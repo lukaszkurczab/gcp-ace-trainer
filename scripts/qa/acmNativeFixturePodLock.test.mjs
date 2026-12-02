@@ -10,7 +10,10 @@ const require = createRequire(import.meta.url);
 const yaml = require("yaml");
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
-test("resolves the verified Ruby and CocoaPods versions in one private command environment", () => {
+// The verified Ruby/CocoaPods toolchain exists only on the macOS iOS build host; Linux CI has no rbenv or pod.
+const COCOAPODS_HOST_SKIP = process.platform === "darwin" ? false : "the verified Ruby and CocoaPods toolchain is installed only on macOS iOS build hosts";
+
+test("resolves the verified Ruby and CocoaPods versions in one private command environment", { skip: COCOAPODS_HOST_SKIP }, () => {
   const runtime = resolveCocoaPodsRuntime(root);
   assert.match(runtime.command, /\/versions\/3\.3\.6\/bin\/ruby$/u);
   assert.equal(runtime.env.RBENV_VERSION, "3.3.6");
