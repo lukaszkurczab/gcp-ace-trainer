@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { cp, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import test from "node:test";
+import test, { before } from "node:test";
 
 import {
   describeCodingExplanationDelta,
@@ -1062,13 +1062,18 @@ test("check rejects a temporary root inside appRoot before any app-tree write", 
 });
 
 const REAL_CONTENT_ROOT = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? path.resolve(import.meta.dirname, "../../patternly-content"));
-const REAL_GENERATED = path.resolve(REAL_CONTENT_ROOT, "../patternly", GENERATED_DIRECTORY);
-const codingBaseline = JSON.parse(await readFile(path.join(REAL_GENERATED, `${APPROACH_CHALLENGE_TRACK_ID}.json`), "utf8"));
-// Exercise the exact reviewed predecessor prompts even after the current APP advances.
-for (const [id, prompt] of Object.entries({
-  "alg-hms-choose-015-distinct-membership": "Which state is sufficient when the output asks for the number of distinct values only?",
-  "alg-tp-dup-13-both-sides": "Why may both pointers need duplicate skipping after a successful pair match?",
-})) codingBaseline.questions.find((q) => q.questionId === id).prompt = prompt;
+// The baseline is this application checkout's own tracked bank, never a sibling directory
+// derived from the content root: CI checks the APP out under a different directory name.
+const APP_GENERATED = path.resolve(import.meta.dirname, "..", GENERATED_DIRECTORY);
+let codingBaseline;
+before(async () => {
+  codingBaseline = JSON.parse(await readFile(path.join(APP_GENERATED, `${APPROACH_CHALLENGE_TRACK_ID}.json`), "utf8"));
+  // Exercise the exact reviewed predecessor prompts even after the current APP advances.
+  for (const [id, prompt] of Object.entries({
+    "alg-hms-choose-015-distinct-membership": "Which state is sufficient when the output asks for the number of distinct values only?",
+    "alg-tp-dup-13-both-sides": "Why may both pointers need duplicate skipping after a successful pair match?",
+  })) codingBaseline.questions.find((q) => q.questionId === id).prompt = prompt;
+});
 const promptSuccessors = {
   "alg-hms-choose-015-distinct-membership": "Which minimal hash-based state is sufficient when the output asks only for the number of distinct values?",
   "alg-tp-dup-13-both-sides": "After emitting a unique value pair from a sorted array, which symmetric policy skips repetitions of both just-used boundary values before the next comparison?",
