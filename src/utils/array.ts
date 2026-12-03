@@ -20,6 +20,18 @@ export function areOptionSetsEqual(left: readonly string[], right: readonly stri
     return false;
   }
 
-  const rightSet = new Set(right);
-  return left.every((optionId) => rightSet.has(optionId));
+  const counts = new Map<string, number>();
+  for (const optionId of left) {
+    counts.set(optionId, (counts.get(optionId) ?? 0) + 1);
+  }
+
+  for (const optionId of right) {
+    const remaining = counts.get(optionId);
+    if (!remaining) {
+      return false;
+    }
+    counts.set(optionId, remaining - 1);
+  }
+
+  return true;
 }
