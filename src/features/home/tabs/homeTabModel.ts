@@ -150,7 +150,7 @@ function titleForDesignMode(modeId: DesignInterviewModeId): string {
   return modeId.replace(/^design-interview-/, "").replace(/-/g, " ").replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
-export function homePlanPlacement(input: Readonly<{ hasActiveSession: boolean; hasPracticeRecommendation: boolean; planKind: "ready" | "unavailable" | "none" | undefined }>): "primary" | "secondary" | "hidden" {
-  if (input.hasActiveSession || !input.planKind || input.planKind === "none") return "hidden";
+export function homePlanPlacement(input: Readonly<{ hasActiveSession: boolean; hasPracticeRecommendation: boolean; planKind: "ready" | "unavailable" | "none" | undefined; planNeedsReview?: boolean }>): "primary" | "secondary" | "hidden" {
+  if (input.hasActiveSession || !input.planKind || (input.planKind === "none" && input.planNeedsReview !== true)) return "hidden";
   return input.hasPracticeRecommendation ? "secondary" : "primary";
 }

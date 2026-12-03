@@ -682,6 +682,11 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           return;
         }
         if (!lifetime.isCurrent()) return;
+        // A plan from before study-day budgets (schema v1) needs the budget before a proposal exists.
+        if (result.kind === "budget_required" || result.kind === "goal_paused") {
+          navigation.navigate(ROUTES.GOAL_CADENCE, { returnTo, trackId: selectedTrackId });
+          return;
+        }
         Alert.alert(tLearningPlan("Recommendation unavailable"), tLearningPlan("The learning plan could not be opened. Try again."));
         return;
       } catch {
