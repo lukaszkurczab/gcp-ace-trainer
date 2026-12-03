@@ -166,6 +166,7 @@ export const runtimeSelectors = Object.freeze({
     backToPractice: (sessionId: string) => selector("summary", "back-to-practice", sessionId),
     reviewAnswers: (sessionId: string) => selector("summary", "review-answers", sessionId),
     diagnosticReport: () => selector("summary", "diagnostic-report"),
+    reviewSchedule: () => selector("summary", "review-schedule"),
     diagnosticRecommendation: () => selector("summary", "diagnostic-recommendation"),
     configuration: (sessionId: string, length: number, feedbackTiming: AlgorithmFeedbackMode) => selector("summary", "configuration", sessionId, String(length), feedbackTimingSegment(feedbackTiming)),
     feedbackItem: (sessionId: string, occurrenceId: string) => selector("summary", "feedback-item", sessionId, occurrenceId),
