@@ -20,6 +20,8 @@ import type { ResolvedContentRef } from "../domain/learning/resolvedContentRef";
 import type { PaceForecast, ImmutableCompletedFacts } from "../domain/learning/paceForecast";
 import { canonicalSerialize } from "../domain/identity/canonicalSerialization";
 import { contentPackageRuntimeOwner, type ResolvedPackageRuntime } from "./contentPackageRuntimeOwner";
+import { ExactContentArtifactUnavailableError } from "./trainingLifecycle/contracts";
+import { getTrackRegistration } from "../domain/tracks/trackRegistry";
 import { requireGoalPolicy } from "../domain/tracks/trackGoalPolicies";
 import {
   projectTargetDateGuidance,
@@ -118,6 +120,8 @@ export type HomePlanReadInput = Readonly<{
 export type HomePlanSnapshotReaderDependencies = Readonly<{
   readInputs(trackId: TrackId, policy: ReturnType<typeof requireGoalPolicy>): CompleteLearningPlanInputSnapshot;
   resolveExactArtifact(identity: Pick<ResolvedContentRef, "trackId" | "contentVersion" | "artifactSha256">): Promise<ResolvedPackageRuntime>;
+  /** Identity of the bank this app currently ships for the track (used when a plan's pinned bank is gone). */
+  resolveCurrentArtifact?(trackId: TrackId): Promise<Readonly<{ contentVersion: string; artifactSha256: string }>>;
 }>;
 
 type HomeReadGeneration = Readonly<{
@@ -133,6 +137,10 @@ type HomeReadGeneration = Readonly<{
 const defaultDependencies: HomePlanSnapshotReaderDependencies = {
   readInputs: (trackId) => readLearningPlanInputSnapshot(trackId, requireGoalPolicy(trackId), productionTrackAdmissionContext),
   resolveExactArtifact: (identity) => contentPackageRuntimeOwner.resolveExactArtifact(identity),
+  resolveCurrentArtifact: async (trackId) => {
+    const resolved = await contentPackageRuntimeOwner.resolveForDiscovery(trackId, getTrackRegistration(trackId).familyId);
+    return { contentVersion: resolved.track.contentVersion, artifactSha256: resolved.track.artifactSha256 };
+  },
 };
 
 const EMPTY_GUIDANCE_ARTIFACT_SHA256 = "0".repeat(64);
@@ -179,6 +187,40 @@ export class HomePlanSnapshotReader {
     });
   }
 
+  /**
+   * The plan's pinned bank is no longer shipped. History and progress do not depend on that bank
+   * (bank history contract, 21.10.2026): offer the updated-plan review against the current bank
+   * instead of a retryable package error. Any doubt keeps the original package error.
+   */
+  private async projectContentUpdate(trackId: TrackId, generation: HomeReadGeneration, goal: GoalSnapshot, plan: LearningPlanSnapshot["plan"], instant: string): Promise<HomePlanSnapshot | null> {
+    if (!this.dependencies.resolveCurrentArtifact) return null;
+    let current: Readonly<{ contentVersion: string; artifactSha256: string }>;
+    try { current = await this.dependencies.resolveCurrentArtifact(trackId); } catch { return null; }
+    if (current.artifactSha256 === plan.artifactSha256) return null;
+    try {
+      const finalGeneration = await this.readGeneration(trackId);
+      if (!generationsEqual(generation, finalGeneration)) return unavailable(trackId, "concurrent_change");
+    } catch {
+      return unavailable(trackId, "storage_error");
+    }
+    let guidance: TargetDateGuidance;
+    try {
+      guidance = projectTargetDateGuidance({
+        currentGoal: goal,
+        acceptedPlan: plan,
+        currentVerifiedArtifactSha256: current.artifactSha256,
+        c3Result: "unknown",
+        today: localDateForInstant(instant, plan.timezone),
+        completedFacts: EMPTY_COMPLETED_FACTS,
+        paceForecast: Object.freeze({ kind: "unavailable", reason: "no_target" }),
+      });
+    } catch {
+      return null;
+    }
+    if (guidance.home.primary.kind !== "review_updated_plan") return null;
+    return Object.freeze({ kind: "none", trackId, goal, guidance });
+  }
+
   private async project(trackId: TrackId, generation: HomeReadGeneration, instant: string, requestedToday?: string, premiumAccess: "allowed" | "denied" | "unavailable" = "unavailable"): Promise<HomePlanSnapshot> {
     if (generation.plan === null) {
       let goal: GoalSnapshot | null = null;
@@ -216,6 +258,10 @@ export class HomePlanSnapshotReader {
     try {
       resolved = await this.dependencies.resolveExactArtifact({ trackId: plan.trackId, contentVersion: plan.contentVersion, artifactSha256: plan.artifactSha256 });
     } catch (error) {
+      if (error instanceof ExactContentArtifactUnavailableError) {
+        const updated = await this.projectContentUpdate(trackId, generation, goal, plan, instant);
+        if (updated) return updated;
+      }
       return unavailable(trackId, isPackageUnavailable(error) ? "package_unavailable" : "package_error");
     }
     // The awaited package read is inside the snapshot boundary, including the opaque A→B→A lease.

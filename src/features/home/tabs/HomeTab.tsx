@@ -180,28 +180,33 @@ export function HomeTab({
   const model = buildHomeTabModel({ activeSession, activeTrack, currentNodeId, algorithmsDashboard, dashboardError, hasTrackAttempts: history.hasTrackAttempts, singleCaseRecommendation, dueReviewRecommendation });
   const recommendation = model.recommendations[0];
   const hasActiveSession = activeSession?.status === "active" && activeSession.trackId === activeTrack.id;
-  const planPlacement = homePlanPlacement({ hasActiveSession, hasPracticeRecommendation: Boolean(singleCaseRecommendation || dueReviewRecommendation), planKind: homePlan?.kind });
+  // A plan pinned to a retired content bank has no ready snapshot; Today still offers the re-pin review.
+  const planNeedsReview = homePlan?.kind === "none" && homePlan.guidance.home.primary.kind === "review_updated_plan";
+  const planPlacement = homePlanPlacement({ hasActiveSession, hasPracticeRecommendation: Boolean(singleCaseRecommendation || dueReviewRecommendation), planKind: homePlan?.kind, planNeedsReview });
   const secondaryPlan = planPlacement === "secondary" && homePlan?.kind === "ready" ? homePlan : null;
   const secondaryPlanPresentation = secondaryPlan ? presentTargetDateGuidance({ guidance: secondaryPlan.guidance, locale, timezone: secondaryPlan.plan.timezone }) : null;
   const readyHomePlan = planPlacement === "primary" && homePlan?.kind === "ready" ? homePlan : null;
   const homePlanReady = readyHomePlan !== null;
   const homePlanUnavailable = planPlacement === "primary" && homePlan?.kind === "unavailable";
+  const reviewHomePlan = planPlacement === "primary" && planNeedsReview && homePlan?.kind === "none" ? homePlan : null;
   const homePlanPresentation = homePlanReady
     ? presentTargetDateGuidance({
       guidance: readyHomePlan.guidance,
       locale,
       timezone: readyHomePlan.plan.timezone,
     })
-    : null;
+    : reviewHomePlan
+      ? presentTargetDateGuidance({ guidance: reviewHomePlan.guidance, locale, timezone: "UTC" })
+      : null;
   const isReviewRecommendation = recommendation?.action.kind === "start_supported_mode" &&
     recommendation.action.evidenceSources !== undefined;
-  const isRecommendationSettingsAction = !hasActiveSession && !homePlanReady && !homePlanUnavailable && recommendation !== undefined;
+  const isRecommendationSettingsAction = !hasActiveSession && !homePlanReady && !homePlanUnavailable && reviewHomePlan === null && recommendation !== undefined;
   const resumeSessionId = recommendation?.action.kind === "resume_active_practice" || recommendation?.action.kind === "resume_certification_practice" || recommendation?.action.kind === "resume_design_interview"
     ? recommendation.action.sessionId
     : undefined;
   const decisionTitle = hasActiveSession
     ? "Session in progress"
-    : homePlanPresentation && readyHomePlan
+    : homePlanPresentation && (readyHomePlan || reviewHomePlan)
       ? homePlanPresentation.stateLabel
       : homePlanUnavailable
         ? tPlan("Home plan unavailable")
@@ -223,6 +228,8 @@ export function HomeTab({
         reviews: readyHomePlan.dueReviewCount,
         status: tPlan(`homePlan.day.${readyHomePlan.day.status}`),
         })
+      : homePlanPresentation && reviewHomePlan
+        ? homePlanPresentation.message
       : homePlanUnavailable
         ? tPlan(`homePlan.unavailable.${homePlan.reason}`)
     : isReviewRecommendation
@@ -243,14 +250,14 @@ export function HomeTab({
         ? "route"
         : recommendation?.icon ?? (isFrontendTrack ? getTrackIconName(activeTrack.id) : isCodingInterviewTrack ? "route" : "cloud");
   const decisionTone = homePlanUnavailable || recommendation?.enabled === false ? "muted" : "primary";
-  const decisionEnabled = homePlanUnavailable || homePlanReady || recommendation?.enabled !== false;
+  const decisionEnabled = homePlanUnavailable || homePlanReady || reviewHomePlan !== null || recommendation?.enabled !== false;
   const recentAttemptModeId = history.recentAttemptModeId;
   const overview = history.overview;
   const isFirstUse = !hasActiveSession && history.isEmpty;
 
   const trackIcon = isFrontendTrack ? getTrackIconName(activeTrack.id) : isCodingInterviewTrack ? "code-brackets" : "cloud";
-  const renderedTitle = homePlanReady && homePlanPresentation ? decisionTitle : t(decisionTitle);
-  const renderedPrimaryLabel = homePlanReady || homePlanUnavailable ? decisionLabel : t(decisionLabel);
+  const renderedTitle = (homePlanReady || reviewHomePlan) && homePlanPresentation ? decisionTitle : t(decisionTitle);
+  const renderedPrimaryLabel = homePlanReady || homePlanUnavailable || reviewHomePlan ? decisionLabel : t(decisionLabel);
   const renderedSecondary = hasActiveSession || isFirstUse ? null : { label: t(isRecommendationSettingsAction ? "Manage settings" : "Choose another topic"), chevron: !isRecommendationSettingsAction };
   const firstScreenView = useMemo<FirstScreenTodayView | null>(() => {
     if (!onFirstScreenView) return null;
@@ -302,6 +309,10 @@ export function HomeTab({
   function runPrimary(): void {
     if (homePlanReady) {
       onHomePlanAction(readyHomePlan.guidance.home.primary);
+      return;
+    }
+    if (reviewHomePlan) {
+      onHomePlanAction(reviewHomePlan.guidance.home.primary);
       return;
     }
     if (homePlanUnavailable) {
@@ -403,12 +414,12 @@ export function HomeTab({
       <HomeDecisionCard
         largeText={largeText} stretchCopy={largeText && activeTrack.id === "claude-certified-architect-professional-certification"}
         icon={decisionIcon} muted={decisionTone === "muted"} enabled={decisionEnabled}
-        title={homePlanReady && homePlanPresentation ? decisionTitle : t(decisionTitle)} detail={decisionDetail}
-        primaryLabel={homePlanReady || homePlanUnavailable ? decisionLabel : t(decisionLabel)}
+        title={renderedTitle} detail={decisionDetail}
+        primaryLabel={renderedPrimaryLabel}
         secondary={hasActiveSession || isFirstUse ? undefined : { label: t(isRecommendationSettingsAction ? "Manage settings" : "Choose another topic"), chevron: !isRecommendationSettingsAction, onPress: isRecommendationSettingsAction ? onOpenSettings : onChooseTopic }}
         headingTestID={resumeSessionId
             ? runtimeSelectors.resume.card(resumeSessionId)
-            : homePlanReady || homePlanUnavailable
+            : homePlanReady || homePlanUnavailable || reviewHomePlan
               ? runtimeSelectors.targetDateGuidance.root("home")
               : undefined}
 
