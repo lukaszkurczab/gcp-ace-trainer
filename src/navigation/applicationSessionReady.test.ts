@@ -13,6 +13,8 @@ test("locally saved account changes waiting for the network keep the application
   assert.equal(isApplicationSessionReady(authenticated("offlinePending")), true);
   assert.equal(isApplicationSessionReady(authenticated("offlinePending", { lastFailureCode: "offline" })), true);
   assert.equal(isApplicationSessionReady(authenticated("offlinePending", { lastFailureCode: "local_dataset_changed_during_sync" })), true);
+  // Observed on the simulator right after finishing a session offline.
+  assert.equal(isApplicationSessionReady(authenticated("offlinePending", { lastFailureCode: "offline", pendingMutationCount: 18, activeSessionBlocked: true })), true);
 });
 
 test("pending changes that carry a repair state still open the account recovery screen", () => {
@@ -22,7 +24,7 @@ test("pending changes that carry a repair state still open the account recovery 
     { lastFailureCode: "active_session_adoption_blocked" },
     { blockingConflictCode: "version_conflict" },
     { syncConflict: { code: "version_conflict" } },
-    { activeSessionBlocked: true },
+    { lastFailureCode: "active_session_adoption_blocked", activeSessionBlocked: true },
   ]) assert.equal(isApplicationSessionReady(authenticated("offlinePending", extra)), false, JSON.stringify(extra));
 });
 

@@ -14,8 +14,9 @@ function isNetworkWaitOnly(accountData: AccountData): boolean {
   return accountData.status === "offlinePending"
     && NETWORK_WAIT_FAILURE_CODES.includes(accountData.lastFailureCode)
     && accountData.blockingConflictCode === null
-    && !accountData.syncConflict
-    && !accountData.activeSessionBlocked;
+    && !accountData.syncConflict;
+  // activeSessionBlocked is not checked: an ordinary sync that meets the session being finished
+  // sets it (P0.2-RECHECK simulator, 03.12.2026); the adoption block has its own failure code.
 }
 
 /** Whether the main application stack (Home, sessions, Settings) may be shown for this account state. */
