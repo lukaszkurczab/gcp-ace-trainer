@@ -45,7 +45,7 @@ function entry(rawMarker: string | null, configMatches = true) {
     if (name === "./firstScreenNative") return { reportFirstScreenReady: () => undefined };
     return assert.fail(`Unexpected pre-gate dependency: ${name}`);
   }).default;
-  const app = compile(new URL("../../../App.tsx", import.meta.url), (name) => {
+  const appModule = compile(new URL("../../../App.tsx", import.meta.url), (name) => {
     if (name === "react/jsx-runtime") return { jsx, jsxs: jsx };
     // Fixture entries added to App.tsx in 475b1e5b/4357860d resolve to the regular path without their flags.
     if (name === "react-native") return { NativeModules: {} };
@@ -58,8 +58,14 @@ function entry(rawMarker: string | null, configMatches = true) {
     if (name === "./src/infrastructure/identity/installNativeCore") return { installNativeCore() {} };
     if (name === "./src/infrastructure/runtime/EnvironmentGate") return { default: gate };
     if (name === "./src/RegularApplicationRoot") { rootLoads++; return { default: "regular" }; }
+    // ERR-01: the global render boundary wraps the entry; its crash screen loads only on failure.
+    if (name === "./src/components/RenderErrorBoundary") return { RenderErrorBoundary: "render-error-boundary" };
     return assert.fail(`Unexpected app dependency: ${name}`);
-  }).default({});
+  }) as unknown as { default: (props: Record<string, unknown>) => Element; ApplicationEntry: (props: Record<string, unknown>) => Element };
+  const root = appModule.default({});
+  assert.equal(root.type, "render-error-boundary");
+  assert.equal((root.props.children as Element).type, appModule.ApplicationEntry);
+  const app = appModule.ApplicationEntry({});
   assert.equal(rootLoads, 0);
   const render = () => { hookIndex = 0; return gate(app.props); };
   const settle = async () => { const callback = effect; effect = null; callback?.(); for (let index = 0; index < 10; index++) await Promise.resolve(); return render(); };

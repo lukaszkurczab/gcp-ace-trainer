@@ -14,7 +14,9 @@ test("Approach Challenge is an independently registered route with direct hub an
 
   assert.match(routes, /APPROACH_CHALLENGE:\s*"ApproachChallenge"/u);
   assert.match(types, /\[ROUTES\.APPROACH_CHALLENGE\]:\s*\{ sessionId\?: string \} \| undefined/u);
-  assert.match(navigator, /name=\{ROUTES\.APPROACH_CHALLENGE\}\s+component=\{AccountBackedApproachChallengeScreen\}/u);
+  // ERR-01: the route renders the account-backed screen inside its session crash boundary.
+  assert.match(navigator, /name=\{ROUTES\.APPROACH_CHALLENGE\}\s+component=\{ApproachChallengeRouteScreen\}/u);
+  assert.match(navigator, /const ApproachChallengeRouteScreen = withSessionScreenErrorBoundary\(AccountBackedApproachChallengeScreen\);/u);
   assert.match(hub, /navigation\.navigate\(ROUTES\.APPROACH_CHALLENGE\)/u);
   assert.ok(home.includes("session.modeId !== action.modeId"), "Home confirms the resumed durable mode matches its recommendation");
   assert.ok(home.includes('action.modeId === "coding-interview-approach-challenge"'), "Home recognizes the ACM lifecycle mode");

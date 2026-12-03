@@ -8,6 +8,7 @@ import { AppShellHeader } from "../components";
 import { usePatternlyAccount } from "../application/account/AccountSessionProvider";
 import { StartupLoadingSurface } from "../content/application/startupPreparationSurfaces";
 import { ROUTES } from "../constants/routes";
+import { withHomeScreenErrorBoundary, withSessionScreenErrorBoundary } from "./screenErrorBoundaries";
 import { CertificationExamReviewFixtureNavigator } from "../features/exam/certificationExamReviewFixtureNavigator";
 import { createCertificationExamReviewFixtureRuntime } from "../features/exam/certificationExamReviewFixtureRuntime";
 import { nextCertificationExamReviewFixtureLaunch, parseCertificationExamReviewFixtureUrl, type CertificationExamReviewFixtureLaunch } from "../features/exam/certificationExamReviewFixtureCommand";
@@ -80,6 +81,12 @@ const getDesignInterviewSimulationResultScreen = () => getDesignInterviewScreens
 const getDesignInterviewSimulationReviewScreen = () => getDesignInterviewScreens().DesignInterviewSimulationReviewScreen;
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+
+// ERR-01: local crash screens for Home and every quiz/session route.
+const HomeRouteScreen = withHomeScreenErrorBoundary(HomeScreen);
+const PracticeSessionRouteScreen = withSessionScreenErrorBoundary(PracticeSessionScreen);
+const AlgorithmsInterviewSimulationRouteScreen = withSessionScreenErrorBoundary(AlgorithmsInterviewSimulationScreen);
+const ApproachChallengeRouteScreen = withSessionScreenErrorBoundary(AccountBackedApproachChallengeScreen);
 
 function AccountBackedApproachChallengeScreen(props: NativeStackScreenProps<RootStackParamList, typeof ROUTES.APPROACH_CHALLENGE>) {
   const account = usePatternlyAccount();
@@ -246,7 +253,7 @@ export function RootNavigator() {
         <Stack.Group>
           <Stack.Screen
             name={ROUTES.HOME}
-            component={HomeScreen}
+            component={HomeRouteScreen}
             options={{ headerShown: false, title: "Patternly" }}
           />
           <Stack.Screen
@@ -326,7 +333,7 @@ export function RootNavigator() {
           />
           <Stack.Screen
             name={ROUTES.EXAM}
-            getComponent={getExamScreen}
+            getComponent={() => withSessionScreenErrorBoundary(getExamScreen())}
             options={{ title: t("Exam") }}
           />
           <Stack.Screen
@@ -346,10 +353,10 @@ export function RootNavigator() {
           />
           <Stack.Screen
             name={ROUTES.PRACTICE_SESSION}
-            component={PracticeSessionScreen}
+            component={PracticeSessionRouteScreen}
             options={{ headerShown: false, title: t("Practice Session") }}
           />
-          <Stack.Screen name={ROUTES.APPROACH_CHALLENGE} component={AccountBackedApproachChallengeScreen} options={{ headerShown: false, title: t("Approach Challenge") }} />
+          <Stack.Screen name={ROUTES.APPROACH_CHALLENGE} component={ApproachChallengeRouteScreen} options={{ headerShown: false, title: t("Approach Challenge") }} />
           <Stack.Screen name={ROUTES.APPROACH_CHALLENGE_REVIEW} component={ApproachChallengeReviewScreen} options={{ headerShown: false, title: t("Answer review") }} />
           <Stack.Screen
             name={ROUTES.ALGORITHMS_PRACTICE_REVIEW}
@@ -363,7 +370,7 @@ export function RootNavigator() {
           />
           <Stack.Screen
             name={ROUTES.ALGORITHMS_INTERVIEW_SIMULATION}
-            component={AlgorithmsInterviewSimulationScreen}
+            component={AlgorithmsInterviewSimulationRouteScreen}
             options={{ headerShown: false, title: t("Interview Simulation") }}
           />
           <Stack.Screen
@@ -376,7 +383,7 @@ export function RootNavigator() {
             component={AlgorithmsInterviewSimulationReviewScreen}
             options={{ headerShown: false, title: t("Simulation review") }}
           />
-          <Stack.Screen name={ROUTES.DESIGN_INTERVIEW_SIMULATION} getComponent={getDesignInterviewSimulationScreen} options={{ headerShown: false, title: t("Design Interview Simulation") }} />
+          <Stack.Screen name={ROUTES.DESIGN_INTERVIEW_SIMULATION} getComponent={() => withSessionScreenErrorBoundary(getDesignInterviewSimulationScreen())} options={{ headerShown: false, title: t("Design Interview Simulation") }} />
           <Stack.Screen name={ROUTES.DESIGN_INTERVIEW_SIMULATION_RESULT} getComponent={getDesignInterviewSimulationResultScreen} options={{ headerShown: false, title: t("Simulation result") }} />
           <Stack.Screen name={ROUTES.DESIGN_INTERVIEW_SIMULATION_REVIEW} getComponent={getDesignInterviewSimulationReviewScreen} options={{ headerShown: false, title: t("Simulation review") }} />
           <Stack.Screen
