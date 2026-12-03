@@ -238,6 +238,8 @@ export async function runAccountIdentityProof<T>(input: Readonly<{
   isCurrentGeneration: (token: AccountSessionGenerationToken) => boolean;
   isLeaseCurrent: (lease: ActiveProfileStorageLease) => boolean;
   readBinding: (lease: ActiveProfileStorageLease) => Promise<AccountIdentityBindingRead>;
+  /** Active account-profile lease of an `authenticated` actor; enables same-actor retention on network loss. */
+  captureLease?: () => ActiveProfileStorageLease | null;
   revokeDeniedBinding: (error: unknown) => Promise<void>;
 }>): Promise<Readonly<{ kind: "verified"; value: T; barrier: AccountIdentityProofBarrierContext | null } | { kind: "failed"; failure: AccountFailure; state: AccountState; cause?: unknown }>> {
   let barrier = input.barrier ?? null;
@@ -301,6 +303,30 @@ export async function runAccountIdentityProof<T>(input: Readonly<{
       }
     }
     const failure = classifyAccountFailure(error);
+    // Network loss is not identity evidence: an already-authenticated actor stays published
+    // (the app keeps working offline and sync retries later) only while the same actor,
+    // generation and account-profile lease still hold a verified local binding.
+    const lease = failure === "offline" && original.kind === "authenticated" ? input.captureLease?.() ?? null : null;
+    if (lease && original.kind === "authenticated" && !isAuthoritativeIdentityProofDenial(error)
+      && original.user.uid === input.user.uid
+      && input.getCurrentSdkUid() === input.user.uid
+      && input.isCurrentGeneration(input.generation)
+      && lease.profile.kind === "account" && lease.profile.accountId === original.backendUser.id
+      && input.isLeaseCurrent(lease)) {
+      const binding = await input.readBinding(lease);
+      const latest = input.getCurrentState();
+      if (latest.kind === "authenticated" && latest.user.uid === original.user.uid
+        && latest.backendUser.id === original.backendUser.id
+        && input.getCurrentSdkUid() === input.user.uid
+        && input.isCurrentGeneration(input.generation)
+        && input.isLeaseCurrent(lease)
+        && binding.kind === "verified" && binding.binding.accountId === original.backendUser.id
+        && binding.binding.firebaseUid === original.user.uid
+        && binding.binding.profileId === lease.profile.id
+        && binding.binding.profileKind === lease.profile.kind) {
+        return { kind: "failed", failure, state: latest, cause: error };
+      }
+    }
     return { kind: "failed", failure, state: accountSessionFailureState(failure, input.user), cause: error };
   }
 }
@@ -2358,6 +2384,7 @@ export function PatternlyAccountProvider({ children }: Readonly<{ children: Reac
             request: () => auth.refreshAccountIdentity(),
             user: previousUser,
             generation,
+            captureLease: captureActiveProfileStorageLease,
             beginBarrier: () => beginIdentityProofBarrier(auth, previousUser, generation),
             resolveBarrier: (barrier) => resolveIdentityProofBarrier(barrier, auth, previousUser, generation),
             matchesProofSubject: (refreshed, barrier) => refreshed?.uid === barrier.requestUid && refreshed?.uid === previousUser.uid,
@@ -2392,6 +2419,7 @@ export function PatternlyAccountProvider({ children }: Readonly<{ children: Reac
             generation,
             barrier: sdkRefresh.barrier,
             barrierAlreadyCaptured: true,
+            captureLease: captureActiveProfileStorageLease,
             beginBarrier: () => beginIdentityProofBarrier(auth, user, generation),
             resolveBarrier: (barrier) => resolveIdentityProofBarrier(barrier, auth, user, generation),
             matchesProofSubject: (response, barrier) => accountIdentityProofMatchesSubject(response, barrier.previousBinding.accountId, user.uid)

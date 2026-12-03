@@ -23,3 +23,10 @@ export function claimLocalOfflineInitialRefresh(input: Readonly<{
   }
   return { shouldRefresh: true, attemptedUid: input.uid };
 }
+
+/** A confirmed reconnect retries queued account changes of a signed-in actor (the account data service deduplicates runs). */
+export function shouldRetryPendingAccountSyncOnReconnect(state: Readonly<{ kind: string; accountData?: Readonly<{ status: string; pendingMutationCount: number }> }>): boolean {
+  if (state.kind !== "authenticated" || !state.accountData) return false;
+  const { status, pendingMutationCount } = state.accountData;
+  return status === "offlinePending" || (status === "synced" && pendingMutationCount > 0);
+}
