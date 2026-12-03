@@ -1,6 +1,9 @@
-/** Unknown reachability never establishes either side of a reconnect transition. */
+/**
+ * Unknown reachability never establishes either side of a reconnect transition, and it does not
+ * erase the last confirmed side: Android reports false -> null -> true when airplane mode ends.
+ */
 export function observeReachability(previous: boolean | null, current: boolean | null): Readonly<{ next: boolean | null; reconnected: boolean }> {
-  return { next: current, reconnected: previous === false && current === true };
+  return { next: current ?? previous, reconnected: previous === false && current === true };
 }
 
 /** Run the initial reachability probe once per uninterrupted local-offline actor state. */

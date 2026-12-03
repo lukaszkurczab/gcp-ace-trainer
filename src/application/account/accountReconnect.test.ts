@@ -6,10 +6,23 @@ import { claimLocalOfflineInitialRefresh, observeReachability, shouldRetryPendin
 test("only confirmed offline to confirmed online is a reconnect", () => {
   assert.deepEqual(observeReachability(null, true), { next: true, reconnected: false });
   assert.deepEqual(observeReachability(null, false), { next: false, reconnected: false });
-  assert.deepEqual(observeReachability(false, null), { next: null, reconnected: false });
+  assert.deepEqual(observeReachability(false, null), { next: false, reconnected: false });
   assert.deepEqual(observeReachability(null, true), { next: true, reconnected: false });
   assert.deepEqual(observeReachability(false, true), { next: true, reconnected: true });
   assert.deepEqual(observeReachability(true, true), { next: true, reconnected: false });
+});
+
+test("an unknown reachability report between offline and online keeps the confirmed offline side", () => {
+  // P0.2-RECHECK Redmi 03.12.2026: leaving airplane mode reported false -> null -> true and the
+  // reconnect retry never fired, so queued changes waited for the next Home focus.
+  let previous: boolean | null = null;
+  const reconnects: boolean[] = [];
+  for (const reachable of [true, false, null, null, true, null, true]) {
+    const transition = observeReachability(previous, reachable);
+    previous = transition.next;
+    reconnects.push(transition.reconnected);
+  }
+  assert.deepEqual(reconnects, [false, false, false, false, true, false, false]);
 });
 
 test("a failed initial local-offline probe does not rearm on its own preparation transitions", () => {
