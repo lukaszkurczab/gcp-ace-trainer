@@ -188,6 +188,7 @@
   "homePlan.day.skipped": "Skipped today",
   "homePlan.day.rest": "Rest day",
   "homePlan.todayDetail": "{{status}} · {{count}} questions · {{area}} · {{reviews}} reviews due. {{message}}",
+  "homePlan.purpose.interleaved": "Mixed practice: questions from topics you have already practiced, shuffled so you learn to tell them apart.",
   "homePlan.purpose.examRehearsal_one": "Your exam is in {{count}} day: take a full mock exam under exam conditions.",
   "homePlan.purpose.examRehearsal_few": "Your exam is in {{count}} days: take a full mock exam under exam conditions.",
   "homePlan.purpose.examRehearsal_many": "Your exam is in {{count}} days: take a full mock exam under exam conditions.",

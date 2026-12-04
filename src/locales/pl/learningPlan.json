@@ -188,6 +188,7 @@
   "homePlan.day.skipped": "Pominięto dziś",
   "homePlan.day.rest": "Dzień odpoczynku",
   "homePlan.todayDetail": "{{status}} · {{count}} pytań · {{area}} · zaległe powtórki: {{reviews}}. {{message}}",
+  "homePlan.purpose.interleaved": "Ćwiczenie mieszane: pytania z tematów, które już ćwiczysz, przemieszane, żeby uczyć się je rozróżniać.",
   "homePlan.purpose.examRehearsal_one": "Do egzaminu został {{count}} dzień: zrób pełny egzamin próbny w warunkach egzaminu.",
   "homePlan.purpose.examRehearsal_few": "Do egzaminu zostały {{count}} dni: zrób pełny egzamin próbny w warunkach egzaminu.",
   "homePlan.purpose.examRehearsal_many": "Do egzaminu zostało {{count}} dni: zrób pełny egzamin próbny w warunkach egzaminu.",

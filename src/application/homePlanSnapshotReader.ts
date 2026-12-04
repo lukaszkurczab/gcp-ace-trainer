@@ -29,7 +29,8 @@ import {
   type TargetDateGuidance,
 } from "./learningPlan/targetDateGuidance";
 import { recommendLearningPlanMode } from "./learningPlan/learningPlanModeRecommendation";
-import { choosePlanSession, EXAM_SIMULATION_MODE_ID } from "./learningPlan/planSessionSelection";
+import { choosePlanSession, EXAM_SIMULATION_MODE_ID, MIXED_PRACTICE_MODE_ID } from "./learningPlan/planSessionSelection";
+import { practicedUnitKeys, standaloneMixedPracticeScope } from "./certification/mixedPracticeSelection";
 import { getProductSimulationModeConfig } from "../content/canonical/productModeConfig";
 import { projectGoalTargetDate } from "../domain/goals/goalTargetDateSemantics";
 import { ActiveSessionPlanningError } from "./learningPlan/learningPlanModeRecommendation";
@@ -90,7 +91,7 @@ export type HomePlanReady = Readonly<{
   session: Readonly<{
     modeId: string;
     /** Why the plan proposes this session when it differs from ordinary practice (owner decision 04.12.2026). */
-    purpose?: "exam_rehearsal";
+    purpose?: "exam_rehearsal" | "interleaved";
     /** Whole days until the goal's target date for an exam rehearsal. */
     daysToTarget?: number;
     /** Present only when the canonical next mode selects a concrete node. */
@@ -401,6 +402,8 @@ export class HomePlanSnapshotReader {
       today,
       trackId,
       sessions,
+      mixedPracticeUnitCount: countMixedPracticeUnits(resolved.track, attempts, trackId),
+      paceAtRisk: paceForecast.kind === "available" && paceForecast.status === "at_risk",
     });
     const focusMode = choice.kind === "coverage" ? resolved.track.getMode("certification-focus-practice") : null;
 
@@ -431,6 +434,11 @@ export class HomePlanSnapshotReader {
         daysToTarget: choice.daysToTarget,
         sessionLength: examLength,
         areaLabel: humanizeScope("track"),
+      }) : choice.kind === "interleaved" ? Object.freeze({
+        modeId: MIXED_PRACTICE_MODE_ID,
+        purpose: "interleaved" as const,
+        sessionLength: resolved.track.getMode(MIXED_PRACTICE_MODE_ID).defaultRequestedLength,
+        areaLabel: humanizeScope("track"),
       }) : Object.freeze({
         modeId: focusMode?.modeId ?? nextMode.modeId,
         ...(focusMode && nextCoverageTarget ? { topicId: nextCoverageTarget.nodeId, mentalUnitId: nextCoverageTarget.mentalUnitId } : nextMode.selection.kind === "node" ? { topicId: nextMode.selection.nodeId } : {}),
@@ -445,6 +453,17 @@ export class HomePlanSnapshotReader {
 }
 
 export const homePlanSnapshotReader = new HomePlanSnapshotReader();
+
+/** Practiced units in the Mixed Practice pool (Free node scope, as the session runtime uses by default). */
+function countMixedPracticeUnits(track: ResolvedPackageRuntime["track"], attempts: readonly TrainingAttempt<unknown>[], trackId: string): number {
+  try {
+    const mode = track.getMode(MIXED_PRACTICE_MODE_ID);
+    if (mode.selection.kind !== "practiced_units") return 0;
+    return practicedUnitKeys(standaloneMixedPracticeScope(track.getPool(MIXED_PRACTICE_MODE_ID), track.questions), attempts, trackId).size;
+  } catch {
+    return 0;
+  }
+}
 
 export function selectRequiredCoverageAction(
   completion: PackageCompletionState,

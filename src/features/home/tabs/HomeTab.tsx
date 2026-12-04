@@ -223,6 +223,7 @@ export function HomeTab({
         count: readyHomePlan.session.sessionLength,
         message: [homePlanPresentation.message,
           readyHomePlan.session.purpose === "exam_rehearsal" ? tPlan("homePlan.purpose.examRehearsal", { count: readyHomePlan.session.daysToTarget ?? 0 }) : null,
+          readyHomePlan.session.purpose === "interleaved" ? tPlan("homePlan.purpose.interleaved") : null,
           readyHomePlan.chapterAccess.some((chapter) => chapter.access === "locked") ? tPlan("A Premium chapter is locked but remains required to complete this track.") : null,
           readyHomePlan.chapterAccess.some((chapter) => chapter.access === "unavailable") ? tPlan("Premium chapter access could not be verified. The chapter remains required.") : null,
         ].filter(Boolean).join(" "),

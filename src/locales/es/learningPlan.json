@@ -188,6 +188,7 @@
   "homePlan.day.skipped": "Omitido hoy",
   "homePlan.day.rest": "Día de descanso",
   "homePlan.todayDetail": "{{status}} · {{count}} preguntas · {{area}} · {{reviews}} repasos pendientes. {{message}}",
+  "homePlan.purpose.interleaved": "Práctica mixta: preguntas de temas que ya has practicado, mezcladas para que aprendas a distinguirlos.",
   "homePlan.purpose.examRehearsal_one": "Tu examen es dentro de {{count}} día: haz un simulacro completo en condiciones de examen.",
   "homePlan.purpose.examRehearsal_few": "Tu examen es dentro de {{count}} días: haz un simulacro completo en condiciones de examen.",
   "homePlan.purpose.examRehearsal_many": "Tu examen es dentro de {{count}} días: haz un simulacro completo en condiciones de examen.",
