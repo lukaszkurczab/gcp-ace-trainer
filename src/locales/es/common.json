@@ -945,5 +945,13 @@
   "Diagnostic code": "Código de diagnóstico",
   "Loading…": "Cargando…",
   "Opening…": "Abriendo…",
-  "Today changed. Choose again.": "Hoy ha cambiado. Vuelve a elegir."
+  "Today changed. Choose again.": "Hoy ha cambiado. Vuelve a elegir.",
+  "Something went wrong": "Algo salió mal",
+  "Patternly hit an unexpected problem. Your saved progress stays on this device. Restart the app to continue.": "Patternly encontró un problema inesperado. Tu progreso guardado sigue en este dispositivo. Reinicia la app para continuar.",
+  "Restart Patternly": "Reiniciar Patternly",
+  "This screen could not be shown": "No se pudo mostrar esta pantalla",
+  "Your saved answers stay on this device. You can resume an unfinished session from Today.": "Tus respuestas guardadas siguen en este dispositivo. Puedes reanudar una sesión sin terminar desde Hoy.",
+  "Your saved progress stays on this device. Try again to reload Today.": "Tu progreso guardado sigue en este dispositivo. Inténtalo de nuevo para volver a cargar Hoy.",
+  "Your saved progress stays on this device. Go back to Today to continue.": "Tu progreso guardado sigue en este dispositivo. Vuelve a Hoy para continuar.",
+  "Back to Today": "Volver a Hoy"
 }

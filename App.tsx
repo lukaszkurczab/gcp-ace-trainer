@@ -5,6 +5,7 @@ import { resolvePersist13Entry, type Persist13Entry } from "./src/application/ru
 import { resolveACMNativeFixtureEntry, type ACMNativeFixtureNativeIdentity } from "./src/application/runtimeAuditability/acmNativeFixtureProtocol";
 import type { ReactElement } from "react";
 import { installNativeCore } from "./src/infrastructure/identity/installNativeCore";
+import { RenderErrorBoundary } from "./src/components/RenderErrorBoundary";
 
 // B0 (Plan T1.1): native identity primitives, installed before any domain code
 // hashes or serializes. No-op off iOS (no Android adapter yet).
@@ -12,8 +13,18 @@ installNativeCore();
 
 declare const require: (path: string) => unknown;
 
-/** Select the isolated fixture before loading any regular application providers. */
+/** ERR-01: one crash screen above every entry and provider; it reloads JS and writes nothing. */
 export default function App() {
+  return <RenderErrorBoundary fallback={(reset) => {
+    const { AppCrashScreen } = require("./src/components/AppCrashScreen") as { AppCrashScreen: (props: Readonly<{ onRestartUnavailable: () => void }>) => ReactElement };
+    return <AppCrashScreen onRestartUnavailable={reset} />;
+  }}>
+    <ApplicationEntry />
+  </RenderErrorBoundary>;
+}
+
+/** Select the isolated fixture before loading any regular application providers. */
+export function ApplicationEntry() {
   const nativeIdentity = (require("react-native") as { NativeModules?: Record<string, unknown> }).NativeModules?.PatternlyACMNativeFixtureIdentity as ACMNativeFixtureNativeIdentity | undefined;
   const acmEntry = resolveACMNativeFixtureEntry({
     jsEnabled: process.env.EXPO_PUBLIC_PATTERNLY_ACM_NATIVE_FIXTURE,

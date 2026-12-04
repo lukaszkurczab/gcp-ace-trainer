@@ -73,6 +73,7 @@ import {
 } from "../practice/sessionConfig";
 import { resolveCertificationExamAccess } from "../practice/certificationExamAccess";
 import { HomeLoadingSkeleton, HomeTab } from "./tabs/HomeTab";
+import { ShellTabErrorBoundary } from "./ShellTabErrorBoundary";
 import type { HomeRecommendationAction } from "./tabs/homeTabModel";
 import { projectHomeHistorySummary, type HomeHistorySummary } from "./tabs/homeHistorySummary";
 import { ProgressLoadingSkeleton, ProgressTab } from "./tabs/ProgressTab";
@@ -773,6 +774,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                 </View>
               </View>
             ) : null}
+            <ShellTabErrorBoundary tab="home" resetKey={data} onRetry={() => setShellReload((reload) => reload + 1)}>
             <HomeTab
               activeSession={homeActiveSession}
               resumeUnavailableReason={resumeUnavailableReason}
@@ -810,9 +812,11 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                 && account.state.accountData.lastFailureCode === null))
                 && homeActiveSession === null && data.goal === null && !data.goalOnboardingDismissed}
               />
+            </ShellTabErrorBoundary>
           </>
         ) : null}
         {activeTab === "progress" ? (
+          <ShellTabErrorBoundary tab="progress" onBackToHome={() => handleHomeTabChange("home")}>
           <ProgressTab
             activeTrack={activeTrack}
             activityRecords={data.activityRecords}
@@ -829,6 +833,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             onProgressAction={handleProgressAction}
             homePlan={data.homePlan}
           />
+          </ShellTabErrorBoundary>
         ) : null}
         {activeTab === "settings" ? (
           <SettingsTab
