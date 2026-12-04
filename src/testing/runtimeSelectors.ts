@@ -181,6 +181,8 @@ export const runtimeSelectors = Object.freeze({
   progress: Object.freeze({
     root: () => selector("progress", "root"),
     goal: () => selector("progress", "goal"),
+    readiness: () => selector("progress", "readiness"),
+    readinessItem: (itemId: string, state: string) => selector("progress", "readiness-item", itemId, state),
     activitySection: () => selector("progress", "activity-section"),
     node: (roadmapNodeId: string) => selector("progress", "node", roadmapNodeId),
     activity: () => selector("progress", "activity"),
