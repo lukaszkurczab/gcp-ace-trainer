@@ -1,4 +1,5 @@
 import type { TrainingAttempt } from "../../domain";
+import { indexCaseRecipes } from "../../content/canonical/caseRecipe";
 
 type Question = Readonly<{ questionId: string; trackId: string; nodeId: string; mentalUnitId: string }>;
 
@@ -25,6 +26,12 @@ export function practicedUnitKeys(scope: readonly Question[], attempts: readonly
     if (question) units.add(unitKey(question));
   }
   return units;
+}
+
+/** Mixed Practice uses standalone questions only: steps of an authored case never enter its scope. */
+export function standaloneMixedPracticeScope<Q extends Question>(scope: readonly Q[], catalogQuestions: Parameters<typeof indexCaseRecipes>[0]): readonly Q[] {
+  const caseQuestionIds = new Set(indexCaseRecipes(catalogQuestions).flatMap((recipe) => recipe.steps.map((step) => step.questionId)));
+  return Object.freeze(scope.filter((question) => !caseQuestionIds.has(question.questionId)));
 }
 
 /**

@@ -188,6 +188,7 @@
   "homePlan.day.skipped": "Heute ausgelassen",
   "homePlan.day.rest": "Ruhetag",
   "homePlan.todayDetail": "{{status}} · {{count}} Fragen · {{area}} · {{reviews}} Wiederholungen fällig. {{message}}",
+  "homePlan.purpose.interleaved": "Gemischtes Üben: Fragen aus bereits geübten Themen, gemischt, damit du sie unterscheiden lernst.",
   "homePlan.purpose.examRehearsal_one": "Deine Prüfung ist in {{count}} Tag: Mach eine vollständige Probeprüfung unter Prüfungsbedingungen.",
   "homePlan.purpose.examRehearsal_few": "Deine Prüfung ist in {{count}} Tagen: Mach eine vollständige Probeprüfung unter Prüfungsbedingungen.",
   "homePlan.purpose.examRehearsal_many": "Deine Prüfung ist in {{count}} Tagen: Mach eine vollständige Probeprüfung unter Prüfungsbedingungen.",

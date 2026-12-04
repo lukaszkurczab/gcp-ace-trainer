@@ -673,6 +673,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         navigation.navigate(ROUTES.EXAM, { trackId: selectedTrackId });
         return;
       }
+      // Owner decision 04.12.2026: about every third plan session interleaves the units already practiced.
       navigation.navigate(ROUTES.PRACTICE_SETUP, buildHomePlanPracticeSetupParams(homePlan, selectedTrackId));
       return;
     }

@@ -18,7 +18,7 @@ import type { CanonicalProductSimulationProfile } from "../../content/canonical/
 import { createAttemptResult } from "../../domain/learning/attemptResult";
 import { isValidCertificationExamDraftResponse } from "./certificationExamDraftResponse";
 import { CCARP_EXAM_SCORING_POLICY } from "./certificationExamScoringPolicy";
-import { isInterleavedPlan, selectMixedPracticeQuestions } from "./mixedPracticeSelection";
+import { isInterleavedPlan, selectMixedPracticeQuestions, standaloneMixedPracticeScope } from "./mixedPracticeSelection";
 
 const FAMILY: TrackFamilyId = "certification";
 const RELEASE = CANONICAL_TRAINING_RELEASE;
@@ -115,8 +115,7 @@ export class CertificationTrainingRuntime implements TrainingFamilyRuntime {
     if (raw.scope !== undefined && raw.scope !== "free_node" && raw.scope !== "package") throw new Error("Mixed practice scope is invalid.");
     const request = parseRequest(input.request, mode.defaultRequestedLength);
     if (!mode.requestedLengths.includes(request.requestedLength)) throw new Error("Requested length is unavailable for this Certification mode.");
-    const caseQuestionIds = new Set(indexCaseRecipes(this.catalog.questions).flatMap(c => c.steps.map(step => step.questionId)));
-    const scope = (raw.scope === "package" ? this.catalog.questions : this.catalog.getPool(mode.modeId)).filter(question => !caseQuestionIds.has(question.questionId));
+    const scope = standaloneMixedPracticeScope(raw.scope === "package" ? this.catalog.questions : this.catalog.getPool(mode.modeId), this.catalog.questions);
     const questions = selectMixedPracticeQuestions({ scope, attempts: input.attempts, trackId: this.catalog.trackId, requestedLength: request.requestedLength, minimumActualLength: mode.minimumActualLength, minimumPracticedUnits: mode.selection.minimumPracticedUnits });
     const feedbackMode = feedbackModeFor(mode, request.feedbackTiming);
     const sessionId = requireSessionId(input.request);

@@ -45,3 +45,24 @@ test("without Premium access, an exam profile or a target date the plan keeps co
   assert.deepEqual(choosePlanSession({ ...base, targetDate: null }), { kind: "coverage" });
   assert.deepEqual(choosePlanSession({ ...base, targetDate: null, hasCoverageTarget: false }), { kind: "recommended" });
 });
+
+const completed = (modeId: string, completedAt: string) => ({ trackId, modeId, status: "completed", completedAt }) as unknown as TrainingSession;
+const noExam = { ...base, targetDate: null, mixedPracticeUnitCount: 3 };
+
+test("about every third plan session interleaves practiced units when the pace is not at risk", () => {
+  const twoFocus = [completed("certification-focus-practice", "2026-12-01T10:00:00Z"), completed("certification-focus-practice", "2026-12-02T10:00:00Z")];
+  assert.deepEqual(choosePlanSession({ ...noExam, sessions: twoFocus }), { kind: "interleaved" });
+  assert.deepEqual(choosePlanSession({ ...noExam, sessions: twoFocus.slice(0, 1) }), { kind: "coverage" });
+  assert.deepEqual(choosePlanSession({ ...noExam, sessions: twoFocus, mixedPracticeUnitCount: 2 }), { kind: "coverage" });
+  assert.deepEqual(choosePlanSession({ ...noExam, sessions: twoFocus, paceAtRisk: true }), { kind: "coverage" });
+  const afterMixed = [...twoFocus, completed("certification-mixed-practice", "2026-12-03T10:00:00Z"), completed("certification-focus-practice", "2026-12-04T09:00:00Z")];
+  assert.deepEqual(choosePlanSession({ ...noExam, sessions: afterMixed }), { kind: "coverage" });
+  assert.deepEqual(choosePlanSession({ ...noExam, sessions: [...afterMixed, completed("certification-focus-practice", "2026-12-04T11:00:00Z")] }), { kind: "interleaved" });
+});
+
+test("due reviews, an active session and the mock exam stay ahead of mixed practice", () => {
+  const twoFocus = [completed("certification-focus-practice", "2026-12-01T10:00:00Z"), completed("certification-focus-practice", "2026-12-02T10:00:00Z")];
+  assert.deepEqual(choosePlanSession({ ...noExam, sessions: twoFocus, recommendationPhase: "review" }), { kind: "recommended" });
+  assert.deepEqual(choosePlanSession({ ...noExam, sessions: twoFocus, continuesActiveSession: true }), { kind: "recommended" });
+  assert.deepEqual(choosePlanSession({ ...base, mixedPracticeUnitCount: 3, sessions: twoFocus }), { kind: "exam_rehearsal", daysToTarget: 10 });
+});
