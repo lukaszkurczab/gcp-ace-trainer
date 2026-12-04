@@ -61,6 +61,9 @@ import { MutationCommitFailure, type RetryMutationCommandHandle, type RetryableM
 import type { DraftStorageLeaseHandle, DraftWriteReceipt, PracticeProfileLeaseHandle, TrainingMutationGuard } from "../trainingLifecycle/contracts";
 import type { LocalTrainingMutationGuard } from "../learningMutations/commitTrainingOutcome";
 import { STORAGE_KEYS } from "../../storage/keys";
+import { readGoalRecordForGuidance } from "../../storage/repositories/goalRepository";
+import { requireGoalPolicy } from "../../domain/tracks/trackGoalPolicies";
+import { reviewExamDateFromGoal } from "../../domain/learning/reviewExamHorizon";
 
 export type WallClock = Readonly<{ now(): string }>;
 export type AdjustableWallClock = WallClock & Readonly<{ advanceBy(milliseconds: number): string }>;
@@ -280,6 +283,9 @@ export function composeTrainingLifecycleUseCases(dependencies: TrainingLifecycle
       },
       async recover() { await recoverPendingMutation(); },
       async reset() { await commitLearningStateReset(wallClock.now()); },
+    },
+    async reviewExamDate(trackId) {
+      return reviewExamDateFromGoal(readGoalRecordForGuidance(trackId, requireGoalPolicy(trackId)));
     },
     ...(developmentAuditability && adjustableWallClock ? { runtimeAuditability: { advanceWallClockBy: (milliseconds: number) => adjustableWallClock.advanceBy(milliseconds) } } : {}),
   };

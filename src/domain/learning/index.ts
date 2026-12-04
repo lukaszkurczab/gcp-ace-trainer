@@ -24,3 +24,4 @@ export * from "./trainingSessionDraft";
 export * from "./foregroundTimerState";
 export * from "./paceForecast";
 export * from "./resolvedContentRef";
+export * from "./reviewExamHorizon";
