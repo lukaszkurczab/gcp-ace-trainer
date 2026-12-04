@@ -354,7 +354,13 @@ test("pull-request mode builds the APP bank from an exact PR commit on top of ma
 
 test("pull-request mode fails closed without the exact SHA, with WIP, or on a commit that does not contain master", async (t) => {
   const cases = [
-    ["no expected SHA", async (state) => { commitPullRequest(state.producerRoot); state.options.expectedContentCommit = undefined; }, /requires the exact expected content SHA/u],
+    ["no expected SHA", async (state, t) => {
+      commitPullRequest(state.producerRoot);
+      state.options.expectedContentCommit = undefined;
+      const inherited = process.env.PATTERNLY_CONTENT_EXPECTED_CURRENT_SHA;
+      delete process.env.PATTERNLY_CONTENT_EXPECTED_CURRENT_SHA;
+      t.after(() => { if (inherited !== undefined) process.env.PATTERNLY_CONTENT_EXPECTED_CURRENT_SHA = inherited; });
+    }, /requires the exact expected content SHA/u],
     ["wrong expected SHA", async (state) => { commitPullRequest(state.producerRoot); state.options.expectedContentCommit = "f".repeat(40); }, /expected exact SHA/u],
     ["working changes", async (state) => { state.options.expectedContentCommit = commitPullRequest(state.producerRoot); await writeFile(path.join(state.producerRoot, "wip.json"), "{}\n"); }, /Pull-request content source has working changes/u],
     ["master moved past the PR", async (state) => {
@@ -369,7 +375,7 @@ test("pull-request mode fails closed without the exact SHA, with WIP, or on a co
   for (const [name, change, category] of cases) await t.test(name, async (t) => {
     const state = await fixture();
     t.after(() => rm(state.root, { recursive: true, force: true }));
-    await change(state);
+    await change(state, t);
     const before = await snapshot(state.targetDirectory);
     const lockBefore = await readFile(state.targetLockFile);
     let buildCalled = false;
