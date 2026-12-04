@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import { cp, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -41,6 +42,7 @@ test("sync arguments keep candidate mode explicit and separate", () => {
   assert.deepEqual(parseArgs([]), { mode: "sync" });
   assert.deepEqual(parseArgs(["check", "--content-root", "../content"]), { mode: "check", producerRoot: path.resolve("../content") });
   assert.deepEqual(parseArgs(["candidate", "--content-root", "../content"]), { mode: "candidate", producerRoot: path.resolve("../content") });
+  assert.deepEqual(parseArgs(["pull-request", "--content-root", "../content"]), { mode: "pull-request", producerRoot: path.resolve("../content") });
   assert.deepEqual(parseArgs(["sync-current-approach-challenge", "--content-root", "../content"]), { mode: "authorized-current-approach-challenge", producerRoot: path.resolve("../content") });
   assert.throws(() => parseArgs(["check", "--local-reviewed-candidate", "acceptance.json"]), /Usage:/u);
 });
@@ -326,6 +328,56 @@ test("candidate mode rejects a clean source and never weakens ordinary sync", as
   await writeFile(path.join(state.producerRoot, "candidate-content.json"), "local candidate\n");
   await assert.rejects(syncCanonicalContent(state.options), /has working changes/u);
   assert.deepEqual(await snapshot(state.targetDirectory), before);
+});
+
+function commitPullRequest(root, file = "pull-request.json") {
+  writeFileSync(path.join(root, file), "{}\n");
+  git(root, "add", "-A");
+  git(root, "-c", "user.name=content-sync-test", "-c", "user.email=content-sync-test@example.com", "commit", "-qm", "pull request");
+  return git(root, "rev-parse", "HEAD");
+}
+
+test("pull-request mode builds the APP bank from an exact PR commit on top of master and marks it local", async (t) => {
+  const state = await fixture();
+  t.after(() => rm(state.root, { recursive: true, force: true }));
+  const pullRequestHead = commitPullRequest(state.producerRoot);
+  // Ordinary sync still refuses anything but origin/master.
+  await assert.rejects(syncCanonicalContent({ ...state.options, expectedContentCommit: pullRequestHead }), /HEAD must match origin\/master/u);
+  const result = await syncCanonicalContent({ ...state.options, mode: "pull-request", expectedContentCommit: pullRequestHead });
+  assert.equal(result.head, pullRequestHead);
+  const lock = JSON.parse(await readFile(state.targetLockFile, "utf8"));
+  assert.equal(lock.releaseId, `patternly-local-candidate-pr-${result.currentIdentity.sourceInputFingerprint.slice(0, 20)}`);
+  assert.ok(lock.releaseId.startsWith("patternly-local-candidate-"), "the release gate rejects it as release input");
+  assert.equal(lock.sourceRepositoryCommit, pullRequestHead);
+  assert.equal(lock.currentIdentity.sourceRepositoryCommit, pullRequestHead);
+});
+
+test("pull-request mode fails closed without the exact SHA, with WIP, or on a commit that does not contain master", async (t) => {
+  const cases = [
+    ["no expected SHA", async (state) => { commitPullRequest(state.producerRoot); state.options.expectedContentCommit = undefined; }, /requires the exact expected content SHA/u],
+    ["wrong expected SHA", async (state) => { commitPullRequest(state.producerRoot); state.options.expectedContentCommit = "f".repeat(40); }, /expected exact SHA/u],
+    ["working changes", async (state) => { state.options.expectedContentCommit = commitPullRequest(state.producerRoot); await writeFile(path.join(state.producerRoot, "wip.json"), "{}\n"); }, /Pull-request content source has working changes/u],
+    ["master moved past the PR", async (state) => {
+      const base = state.head;
+      const pullRequestHead = commitPullRequest(state.producerRoot);
+      git(state.producerRoot, "checkout", "-q", "-b", "later-master", base);
+      git(state.producerRoot, "update-ref", "refs/remotes/origin/master", commitPullRequest(state.producerRoot, "later.json"));
+      git(state.producerRoot, "checkout", "-q", pullRequestHead);
+      state.options.expectedContentCommit = pullRequestHead;
+    }, /must contain origin\/master/u],
+  ];
+  for (const [name, change, category] of cases) await t.test(name, async (t) => {
+    const state = await fixture();
+    t.after(() => rm(state.root, { recursive: true, force: true }));
+    await change(state);
+    const before = await snapshot(state.targetDirectory);
+    const lockBefore = await readFile(state.targetLockFile);
+    let buildCalled = false;
+    await assert.rejects(syncCanonicalContent({ ...state.options, mode: "pull-request", runBuild: async () => { buildCalled = true; } }), category);
+    assert.equal(buildCalled, false);
+    assert.deepEqual(await snapshot(state.targetDirectory), before);
+    assert.deepEqual(await readFile(state.targetLockFile), lockBefore);
+  });
 });
 
 test("authorized current-bank sync fails closed without a source-derived accepted bank manifest", async (t) => {

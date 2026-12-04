@@ -2168,14 +2168,14 @@
       "reviewedHash": "9f4e976994b5f7c567cdb31c4f628a06135a4f3dd60e4628e28ee1ab336772e2"
     },
     "patternly/scripts/syncBundledContentRelease.mjs": {
-      "description": "Synchronizator kanonicznych artefaktów APP. Zwykły sync/check wymaga czystego CONTENT z HEAD=origin/master. Jawny candidate dopuszcza lokalny WIP tylko kanonicznego checkoutu, sprawdza build, świeżość fingerprintu i byte-identical pozostałe 8 banków. Tryb sync-current-approach-challenge wiąże bank ACM z kontraktem 472 zadań/944 pytań (21 rodzin, Free 16/Premium 456) wyprowadzonym z manifestu źródeł, a poprzednie bazy 36/72 i 52/104 rozpoznaje tylko jako historyczne; uwzględnia manifest wyjaśnień Coding. Podmiana i recovery pozostają transakcyjne.",
+      "description": "Synchronizator kanonicznych artefaktów APP. Zwykły sync/check wymaga czystego CONTENT z HEAD=origin/master. Jawny candidate dopuszcza lokalny WIP tylko kanonicznego checkoutu, sprawdza build, świeżość fingerprintu i byte-identical pozostałe 8 banków. Tryb sync-current-approach-challenge wiąże bank ACM z kontraktem 472 zadań/944 pytań (21 rodzin, Free 16/Premium 456) wyprowadzonym z manifestu źródeł, a poprzednie bazy 36/72 i 52/104 rozpoznaje tylko jako historyczne; uwzględnia manifest wyjaśnień Coding. Podmiana i recovery pozostają transakcyjne. Tryb pull-request (04.12.2026): CI PR-a CONTENT buduje bank APP z dokładnego, czystego commita PR, który zawiera origin/master; lock release ma prefiks patternly-local-candidate-pr i bramka wydania go odrzuca.",
       "flow": "Treść od producenta do sesji",
-      "reviewedHash": "0715551c93db639e9b6d03bc0000380631f44b34523e254d26c7ab767954704b"
+      "reviewedHash": "7b18c67610e5ee2a068d91b8a78842bd6567d92691e10ee95095786859f342b8"
     },
     "patternly/scripts/syncBundledContentRelease.test.mjs": {
-      "description": "Regresje synchronizacji na izolowanych fixture Git/FS: czysty główny commit, odmowa WIP/obcego katalogu/origin/ref/SHA, zmiana źródła w trakcie, parity, proweniencja i atomowa podmiana/recovery. Obejmują tryb current-approach-challenge (odmowa bez manifestu wyprowadzonego ze źródeł, kontrakt 472/944 i SHA artefaktu) oraz różnicę wyjaśnień Coding. Lista przypadków nie jest wynikiem wykonania.",
+      "description": "Regresje synchronizacji na izolowanych fixture Git/FS: czysty główny commit, odmowa WIP/obcego katalogu/origin/ref/SHA, zmiana źródła w trakcie, parity, proweniencja i atomowa podmiana/recovery. Obejmują tryb current-approach-challenge (odmowa bez manifestu wyprowadzonego ze źródeł, kontrakt 472/944 i SHA artefaktu) oraz różnicę wyjaśnień Coding. Lista przypadków nie jest wynikiem wykonania. Testy trybu pull-request: budowa z commita PR, odmowy bez SHA, z WIP, bez master.",
       "flow": "Treść od producenta do sesji",
-      "reviewedHash": "55a2479ad733fb5154c9832f655c56f6b786dacd16d88a170d9466d524b5cbc1"
+      "reviewedHash": "470ff4948d6ec3ccd7fac812c7ddb7bbbbad0a1cee7adb4f5b782a3130cd284c"
     },
     "patternly/scripts/releaseManifest.test.mjs": {
       "description": "Regresje integralności manifestu wydania, tożsamości wejść i dowodów. Fixture synchronizacji identyfikuje własny czysty główny commit CONTENT i sprawdza, że tylko pochodne banku APP mogą pozostać niezacommitowane; nie uruchamia prawdziwego wydania.",
