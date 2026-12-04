@@ -61,6 +61,7 @@ import { clearGoalPlanAcceptanceInterruptionArm, DEVELOPMENT_INTERRUPT_GOAL_PLAN
 // the release legal-approval guard (fail fast instead of on the first legal screen).
 import "../infrastructure/notifications/expoNotificationPlatform";
 import "../legal/legalVariables";
+import { isApplicationSessionReady } from "./applicationSessionReady";
 
 // T1.5: screens off the start path load on first navigation (explicit `require`, so this
 // does not depend on the Metro flag). Exam, design interview, purchases, diagnostics.
@@ -199,7 +200,7 @@ export function RootNavigator() {
     );
   }
 
-  const applicationSessionReady = state.kind === "guest" || state.kind === "localOffline" || state.kind === "signingOut" || state.kind === "deleting" || (state.kind === "authenticated" && state.accountData.status === "synced") || (state.kind === "authenticated" && ["resumeRequired", "remoteDeletionPending", "localCleanupPending"].includes(state.accountData.status));
+  const applicationSessionReady = isApplicationSessionReady(state);
 
   if (state.kind === "loading" || state.kind === "profilePreparing") {
     return (

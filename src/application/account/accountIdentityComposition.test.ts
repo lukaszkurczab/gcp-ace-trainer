@@ -796,7 +796,8 @@ test("startup waits for persisted auth resolution before choosing the entry scre
   // 475b1e5b: the shared startup surface owns the restore/profile-preparing wait (see loadingStateOwnership.test.ts).
   assert.match(rootNavigator, /state\.kind === "loading" \|\| state\.kind === "profilePreparing"[\s\S]*?<StartupLoadingSurface center testID="account-session-restore-loading" \/>/);
   assert.match(rootNavigator, /import \{ StartupLoadingSurface \} from "\.\.\/content\/application\/startupPreparationSurfaces"/);
-  assert.match(rootNavigator, /applicationSessionReady = state\.kind === "guest" \|\| state\.kind === "localOffline" \|\| state\.kind === "signingOut" \|\| state\.kind === "deleting" \|\| \(state\.kind === "authenticated" && state\.accountData\.status === "synced"\)/);
+  assert.match(rootNavigator, /const applicationSessionReady = isApplicationSessionReady\(state\);/);
+  // The readiness states themselves are covered behaviourally in src/navigation/applicationSessionReady.test.ts.
   assert.match(rootNavigator, /initialRouteName=\{applicationSessionReady \? ROUTES\.HOME : ROUTES\.ACCOUNT_ENTRY\}/);
   assert.match(rootNavigator, /key=\{applicationSessionReady \? "application" : "account"\}/);
   assert.match(rootNavigator, /applicationSessionReady \? \([\s\S]*?<Stack\.Group>[\s\S]*?name=\{ROUTES\.HOME\}[\s\S]*?<\/Stack\.Group>[\s\S]*?\) : null/);
@@ -1177,6 +1178,80 @@ test(`the production identity-proof boundary retains exact localOffline on ${fai
   }
 });
 
+}
+
+for (const [label, networkError] of [["firebase network", { code: "auth/network-request-failed" }], ["api transport", new PatternlyApiClientError("transport_failed")]] as const) {
+test(`an authenticated actor survives a ${label} failure of the identity refresh only while its binding stays verified`, async () => {
+  // P0.2-RECHECK 03.12.2026: returning to the app offline replaced the signed-in account with
+  // the full-screen backendUnavailable gate although nothing denied the identity.
+  assert.equal(classifyAccountFailure(networkError), "offline");
+  const accountId = "authenticated-offline-account";
+  const uid = "authenticated-offline-uid";
+  const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  const base = new MemoryKeyValueStorage();
+  const controlValues = new Map<string, string>();
+  const control: StorageManifestStore = {
+    async get(key) { return controlValues.get(key) ?? null; },
+    async set(key, value) { controlValues.set(key, value); },
+    async remove(key) { controlValues.delete(key); },
+  };
+  let nextIdentity = 700;
+  const identity = { async create() { return { installationId: uuid(nextIdentity++), localDatasetId: uuid(nextIdentity++) }; } };
+  let router = await openProfileStorageRouter(base, control, { identity });
+  const profile = await router.selectAccount(accountId);
+  router = await openProfileStorageRouter(base, control);
+  const binding = await router.writeVerifiedSelectedAccountIdentityBinding({ firebaseUid: uid, accountId, canContinue: () => true });
+  setProfileStoragePreparationFactoryForTests(async () => ({ base, router }));
+  try {
+    await prepareProfileStorage();
+    activatePreparedProfile(profile.id, profile.kind);
+    const lease = captureActiveProfileStorageLease();
+    assert.ok(lease);
+    const user = { uid, email: "authenticated-offline@example.test", emailVerified: true, providers: ["password"] as const };
+    const coordinator = createAccountSessionCoordinator<unknown>(() => undefined);
+    const generation = coordinator.begin(uid);
+    const authenticated = {
+      kind: "authenticated", user,
+      backendUser: { id: accountId, email: user.email, emailVerified: true, providers: ["password"], identity: { provider: "firebase", subject: uid } },
+      accountData: { status: "offlinePending", preview: null, lastSuccessfulSyncAt: null, pendingMutationCount: 3, blockingConflictCode: null, lastFailureCode: "offline", activeSessionBlocked: false },
+    } as unknown as AccountState;
+    const prove = (error: unknown, state: AccountState, captureLease: () => typeof lease | null = () => lease) => runAccountIdentityProof({
+      request: async () => { throw error; },
+      user, generation, getCurrentState: () => state, getCurrentSdkUid: () => uid,
+      beginBarrier: async () => {
+        const receipt = await beginAccountIdentityProofBarrier({ profileId: profile.id, accountId, firebaseUid: uid, verificationRevision: binding.verificationRevision, lease, canContinue: () => coordinator.isCurrent(generation) });
+        return receipt ? { receipt, lease, profile, previousBinding: binding, requestUid: uid, generation } : null;
+      },
+      resolveBarrier: (barrier) => resolveAccountIdentityProofBarrier({ receipt: barrier.receipt, lease, canContinue: () => coordinator.isCurrent(generation) }),
+      matchesProofSubject: () => false,
+      isCurrentGeneration: coordinator.isCurrent, isLeaseCurrent: isActiveProfileStorageLeaseCurrent,
+      readBinding: readActiveAccountIdentityBinding,
+      captureLease,
+      revokeDeniedBinding: async (denied) => { await revokeBindingForAuthoritativeIdentityDenial(denied, { profile, uid, lease, canContinue: () => coordinator.isCurrent(generation) }); },
+    });
+
+    const retained = await prove(networkError, authenticated);
+    assert.equal(retained.kind, "failed");
+    if (retained.kind === "failed") {
+      assert.equal(retained.failure, "offline");
+      assert.equal(retained.state, authenticated, "the same signed-in actor stays published");
+    }
+    assert.equal((await readActiveAccountIdentityBinding(lease)).kind, "verified");
+
+    const noLease = await prove(networkError, authenticated, () => null);
+    assert.equal(noLease.kind === "failed" ? noLease.state.kind : "verified", "backendUnavailable", "no verified local scope, no retention");
+    const otherAccount = { ...authenticated, backendUser: { ...(authenticated as Extract<AccountState, { kind: "authenticated" }>).backendUser, id: "another-account" } } as AccountState;
+    const mismatch = await prove(networkError, otherAccount);
+    assert.equal(mismatch.kind === "failed" ? mismatch.state.kind : "verified", "backendUnavailable", "a binding for another account is not retained");
+    const serverUnavailable = await prove(new PatternlyApiClientError("server_error", 503), authenticated);
+    assert.equal(serverUnavailable.kind === "failed" ? serverUnavailable.state.kind : "verified", "backendUnavailable", "only network loss is retained");
+    const revoked = await prove({ code: "auth/user-token-expired" }, authenticated);
+    assert.notEqual(revoked.kind === "failed" ? revoked.state.kind : "verified", "authenticated", "an authoritative denial is never retained");
+  } finally {
+    closeActiveProfileStorage();
+    setProfileStoragePreparationFactoryForTests(null);
+  }
+});
 }
 
 test("a lost tombstone readback prevents every identity proof call and leaves the cold binding invalidated", async () => {

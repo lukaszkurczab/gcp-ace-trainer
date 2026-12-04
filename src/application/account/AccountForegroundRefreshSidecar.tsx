@@ -6,7 +6,7 @@ import NetInfo from "@react-native-community/netinfo";
 import { createRevenueCatGateway, readPurchaseConfig } from "../../infrastructure/purchases";
 import { usePatternlyAccount, type AccountSessionContextValue, type AccountState } from "./AccountSessionProvider";
 import { createAccountForegroundRefreshScheduler, type AccountForegroundRefreshIntent } from "./accountForegroundRefresh";
-import { claimLocalOfflineInitialRefresh, observeReachability } from "./accountReconnect";
+import { claimLocalOfflineInitialRefresh, observeReachability, shouldRetryPendingAccountSyncOnReconnect } from "./accountReconnect";
 
 type ForegroundRefreshIntent = AccountForegroundRefreshIntent & Readonly<{ sessionGeneration: number }>;
 
@@ -80,6 +80,7 @@ export function AccountForegroundRefreshSidecar() {
         return;
       }
       if (current.kind === "authenticated") {
+        if (shouldRetryPendingAccountSyncOnReconnect(current)) void accountRef.current.retryPendingAccountSync();
         void accountRef.current.refreshPremiumEntitlement(current.backendUser.id);
         void accountRef.current.retryLearningPlanRecovery(current.backendUser.id);
       }

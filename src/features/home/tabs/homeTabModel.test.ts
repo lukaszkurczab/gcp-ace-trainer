@@ -43,6 +43,11 @@ test("a short case keeps ready and unavailable plans visible below it", () => {
     assert.equal(homePlanPlacement({hasActiveSession:true,hasPracticeRecommendation:true,planKind}), "hidden");
   }
 });
+test("a plan without a snapshot stays hidden unless it needs a content review", () => {
+  assert.equal(homePlanPlacement({hasActiveSession:false,hasPracticeRecommendation:false,planKind:"none"}), "hidden");
+  assert.equal(homePlanPlacement({hasActiveSession:false,hasPracticeRecommendation:false,planKind:"none",planNeedsReview:true}), "primary");
+  assert.equal(homePlanPlacement({hasActiveSession:true,hasPracticeRecommendation:false,planKind:"none",planNeedsReview:true}), "hidden");
+});
 test("legal due review, including a contrast obligation, outranks whole-case work", () => {
   const common = {enabled:true,icon:"practice",label:"Start",primaryLabel:"Start",tone:"primary",detail:"",title:""} as const;
   const singleCaseRecommendation: HomeRecommendationModel = {...common,action:{kind:"start_single_case",caseId:"case",nodeId:"node",decisionCount:3}};
