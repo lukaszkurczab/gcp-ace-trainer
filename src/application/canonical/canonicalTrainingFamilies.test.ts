@@ -718,9 +718,17 @@ test("only declared due-queue modes can advance a scheduled cycle across all fam
       request: { sessionId: `due-mode-matrix:${trackId}:${modeId}`, requestedLength: mode.requestedLengths[0], reviewSource: "due_queue" },
       attempts: [], reviews: [existing], now: NOW,
     });
-    assert.deepEqual(prepared.session.itemOrder[0]?.item, sourceItem, `${trackId}/${modeId} must select the exact due reference`);
+    const selected = track.getQuestion(prepared.session.itemOrder[0]!.item.questionId)!;
+    if (modeId.startsWith("certification-")) {
+      // Owner decision 04.12.2026: a Certification review prefers another question of the same learning unit.
+      assert.equal(`${selected.nodeId}/${selected.mentalUnitId}`, `${question.nodeId}/${question.mentalUnitId}`, `${trackId}/${modeId} stays in the due unit`);
+      const unitSize = track.getPool(modeId).filter((candidate) => candidate.nodeId === question.nodeId && candidate.mentalUnitId === question.mentalUnitId).length;
+      if (unitSize >= 2) assert.notEqual(selected.questionId, question.questionId, `${trackId}/${modeId} uses a variant`);
+    } else {
+      assert.deepEqual(prepared.session.itemOrder[0]?.item, sourceItem, `${trackId}/${modeId} must select the exact due reference`);
+    }
     assert.equal(prepared.session.itemOrder[0]?.reviewSourceSnapshot?.source, "due_queue");
-    const submitted = await runtime.submitPractice({ session: prepared.session, response: responseFor(question), attempts: [], reviews: [existing], now: NOW });
+    const submitted = await runtime.submitPractice({ session: prepared.session, response: responseFor(selected), attempts: [], reviews: [existing], now: NOW });
     assert.equal(submitted.attempt.result.kind, "correct");
     assert.equal(submitted.reviewMutations.length, 1);
     const mutation = submitted.reviewMutations[0]!;
