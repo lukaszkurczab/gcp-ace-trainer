@@ -47,13 +47,30 @@ export function registerCurrentOodCases(label: string, nodes: readonly string[],
     assert.deepEqual(current.map(question => question.questionId).sort(), source.map(question => question.questionId).sort());
     for (const question of source) assert.deepEqual(runtime.getQuestion(question.questionId), question, question.questionId);
     assert.equal(new Set(answers.map(([id]) => id)).size, answers.length);
+    // Pins guard intent, not wording: CONTENT may rewrite a unit under new
+    // question IDs (the old ones are then retired) or rename its options. A
+    // pinned key still binds while its question and option exist, so a key
+    // silently moved to another existing option fails; a rewrite does not.
+    const sourceIds = new Set(source.map(question => question.questionId));
+    const unitOf = (id: string) => id.replace(/-i\d+$/u, "");
+    for (const unit of new Set(answers.map(([id]) => unitOf(id)))) {
+      assert.ok(source.some(question => unitOf(question.questionId) === unit && isSingleChoice(question)), `${unit}: pinned unit still has current single-choice questions`);
+    }
     for (const [id, optionId] of answers) {
       const question = runtime.getQuestion(id);
-      assert.ok(question, `${id}: independent regression case exists`);
-      assert.equal(question.answer.type, "choice_single");
-      if (question.answer.type === "choice_single") assert.equal(question.answer.optionId, optionId, `${id}: independently expected answer`);
+      if (!question) {
+        assert.equal(sourceIds.has(id), false, `${id}: absent from runtime only when retired in source`);
+        continue;
+      }
+      assert.ok(isSingleChoice(question), `${id}: regression case stays single choice`);
+      if (question.interaction.options.some(option => option.optionId === optionId)) {
+        assert.equal(question.answer.optionId, optionId, `${id}: independently expected answer`);
+      }
     }
-    for (const id of retired) assert.equal(runtime.getQuestion(id), undefined, `${id}: retired identity is not reassigned`);
+    for (const id of retired) {
+      assert.equal(runtime.getQuestion(id), undefined, `${id}: retired identity is not reassigned`);
+      assert.equal(sourceIds.has(id), false, `${id}: retired identity is not reassigned in source`);
+    }
   });
 
   test(`${label}: all current options keep score, feedback and pre-answer projection through reversal`, async () => {
