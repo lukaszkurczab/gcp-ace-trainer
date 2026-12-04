@@ -62,7 +62,7 @@ export class CertificationTrainingRuntime implements TrainingFamilyRuntime {
     const supportsCaseBlocks = this.catalog.trackId === CASE_TRACK_ID && mode.modeId === "certification-focus-practice" && mode.selection.kind === "node";
     const caseQuestionIds = new Set(indexCaseRecipes(this.catalog.questions).flatMap(c => c.steps.map(step => step.questionId)));
     const eligibleStandalone = (questions: readonly TrainingQuestionSummary[]) => questions.filter(q => !caseQuestionIds.has(q.questionId));
-    const baseSource = mode.selection.kind === "evidence_conditioned" ? this.eligibleEvidence(mode, input.reviews, input.now, reviewSource).filter(q => !caseQuestionIds.has(q.questionId) || (reviewSource === "due_queue" && this.usesDueQueueReview(mode.modeId))) : supportsCaseBlocks ? this.catalog.getPool(mode.modeId) : eligibleStandalone(this.catalog.getPool(mode.modeId));
+    const baseSource = mode.selection.kind === "evidence_conditioned" ? this.eligibleEvidence(mode, input.reviews, input.now, reviewSource, input.attempts).filter(q => !caseQuestionIds.has(q.questionId) || (reviewSource === "due_queue" && this.usesDueQueueReview(mode.modeId))) : supportsCaseBlocks ? this.catalog.getPool(mode.modeId) : eligibleStandalone(this.catalog.getPool(mode.modeId));
     const selectedNodeId = request.mentalUnitId === undefined ? mode.selection.kind === "node" ? mode.selection.nodeId : undefined
       : this.catalog.completionRule?.ruleVersion === 3 ? requiredUnitNodeId(this.catalog, request.mentalUnitId) : mode.selection.kind === "node" ? mode.selection.nodeId : undefined;
     const v3UnitTarget = request.mentalUnitId !== undefined && isRequiredV3Unit(this.catalog, selectedNodeId, request.mentalUnitId);
@@ -318,7 +318,7 @@ export class CertificationTrainingRuntime implements TrainingFamilyRuntime {
   }
 
   private mode(modeId: string): ProductModeConfig { try { return this.catalog.getMode(modeId); } catch { throw new ProductModeUnavailableError(`Certification mode ${this.catalog.trackId}/${modeId} is unavailable.`); } }
-  private eligibleEvidence(mode: ProductModeConfig, reviews: readonly ReviewQueueEntry[], now: string, source: string | undefined): readonly TrainingQuestionSummary[] {
+  private eligibleEvidence(mode: ProductModeConfig, reviews: readonly ReviewQueueEntry[], now: string, source: string | undefined, attempts?: readonly TrainingAttempt<unknown>[]): readonly TrainingQuestionSummary[] {
     if (mode.selection.kind !== "evidence_conditioned") return this.catalog.getPool(mode.modeId);
     const pool = this.catalog.getPool(mode.modeId);
     const selected = reviews.filter((entry) => source === "due_queue" ? this.isSelectedReviewEntry(entry, source, now) : source === "manual_request" ? this.isSelectedReviewEntry(entry, source, now) : false);
@@ -326,7 +326,7 @@ export class CertificationTrainingRuntime implements TrainingFamilyRuntime {
       const evidence = canonicalQuestionReviewEvidence(this.catalog, question);
       return selected.some((entry) => sameCurrentReviewUnit(entry, evidence, this.catalog));
     };
-    if (this.catalog.trackId !== CASE_TRACK_ID || source !== "due_queue" || !this.usesDueQueueReview(mode.modeId)) return limitQuestionsToReviewNeeds(pool.filter(matchesCurrentUnit), selected, this.catalog);
+    if (this.catalog.trackId !== CASE_TRACK_ID || source !== "due_queue" || !this.usesDueQueueReview(mode.modeId)) return limitQuestionsToReviewNeeds(pool.filter(matchesCurrentUnit), selected, this.catalog, attempts ? { attempts } : undefined);
     // Exact due pins may belong to any Claude node. Lifecycle checks actual-node
     // entitlement before durable start; current content supplies the question.
     return limitQuestionsToReviewNeeds(this.catalog.questions.filter(matchesCurrentUnit), selected, this.catalog);

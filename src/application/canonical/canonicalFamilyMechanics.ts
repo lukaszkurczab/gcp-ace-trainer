@@ -51,24 +51,62 @@ export function reviewConcurrencyKey(entry: ReviewQueueEntry): string {
 }
 
 /** A recorded review need admits one current question; duplicate old question refs do not fan out to an entire unit bank. */
-export function limitQuestionsToReviewNeeds(candidates: readonly TrainingQuestionSummary[], reviews: readonly ReviewQueueEntry[], catalog: TrainingCatalog): readonly TrainingQuestionSummary[] {
+/**
+ * Owner decision 04.12.2026 (learning-guidance discovery, opportunity 5): in a review, prefer another
+ * question of the same learning unit over the one that created the need, then the least recently
+ * answered one, but only in units with at least this many current eligible questions; smaller units
+ * keep the pool order.
+ */
+export const REVIEW_VARIANT_MINIMUM_UNIT_QUESTIONS = 2;
+
+export type ReviewVariantPreference = Readonly<{ attempts: readonly TrainingAttempt<unknown>[] }>;
+
+export function limitQuestionsToReviewNeeds(candidates: readonly TrainingQuestionSummary[], reviews: readonly ReviewQueueEntry[], catalog: TrainingCatalog, preference?: ReviewVariantPreference): readonly TrainingQuestionSummary[] {
   const remaining = new Map<string, number>();
+  const sourceQuestionIds = new Map<string, Set<string>>();
   for (const entry of reviews) {
     const unit = learningUnitInCurrentCatalog(entry, catalog);
     if (!unit) continue;
     const key = `unit:${unit.nodeId}:${unit.mentalUnitId}`;
     remaining.set(key, (remaining.get(key) ?? 0) + 1);
+    sourceQuestionIds.set(key, (sourceQuestionIds.get(key) ?? new Set()).add(entry.sourceItem.questionId));
   }
-  return candidates.filter((question) => {
-    const evidence = canonicalQuestionReviewEvidence(catalog, question);
-    const unit = learningUnitIdentity(evidence);
-    if (!unit) return false;
-    const key = `unit:${unit.nodeId}:${unit.mentalUnitId}`;
+  const unitKey = (question: TrainingQuestionSummary): string | undefined => {
+    const unit = learningUnitIdentity(canonicalQuestionReviewEvidence(catalog, question));
+    return unit ? `unit:${unit.nodeId}:${unit.mentalUnitId}` : undefined;
+  };
+  if (!preference) {
+    return candidates.filter((question) => {
+      const key = unitKey(question);
+      if (!key) return false;
+      const count = remaining.get(key) ?? 0;
+      if (!count) return false;
+      remaining.set(key, count - 1);
+      return true;
+    });
+  }
+  const lastAnsweredMs = new Map<string, number>();
+  for (const attempt of preference.attempts) {
+    if (attempt.item.trackId !== catalog.trackId) continue;
+    const answeredMs = Date.parse(attempt.answeredAt);
+    if (Number.isFinite(answeredMs) && answeredMs > (lastAnsweredMs.get(attempt.item.questionId) ?? Number.NEGATIVE_INFINITY)) lastAnsweredMs.set(attempt.item.questionId, answeredMs);
+  }
+  const byUnit = new Map<string, TrainingQuestionSummary[]>();
+  for (const question of candidates) {
+    const key = unitKey(question);
+    if (!key || !remaining.get(key)) continue;
+    byUnit.set(key, [...(byUnit.get(key) ?? []), question]);
+  }
+  const selected = new Set<string>();
+  for (const [key, unitQuestions] of byUnit) {
     const count = remaining.get(key) ?? 0;
-    if (!count) return false;
-    remaining.set(key, count - 1);
-    return true;
-  });
+    const ordered = unitQuestions.length < REVIEW_VARIANT_MINIMUM_UNIT_QUESTIONS ? unitQuestions : unitQuestions
+      .map((question, index) => ({ question, index, isSource: sourceQuestionIds.get(key)?.has(question.questionId) ? 1 : 0, last: lastAnsweredMs.get(question.questionId) ?? Number.NEGATIVE_INFINITY }))
+      .sort((left, right) => left.isSource - right.isSource || left.last - right.last || left.index - right.index)
+      .map((entry) => entry.question);
+    for (const question of ordered.slice(0, count)) selected.add(question.questionId);
+  }
+  return candidates.filter((question) => selected.has(question.questionId));
 }
 
 /** Assign each admitted current question a distinct original queue record in stable due/id order. */

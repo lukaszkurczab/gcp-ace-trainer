@@ -264,7 +264,10 @@ test("single-source Certification weak-area review also keeps its due-only defau
     attempts: [], reviews: [dueReview(track, question, "certification-default")], now: NOW,
   });
   assert.equal(prepared.session.actualLength, 1);
-  assert.deepEqual(prepared.session.itemOrder.map((entry) => entry.item.questionId), [question.questionId]);
+  // Owner decision 04.12.2026: the due unit is reviewed with another of its questions when it has two or more.
+  const selected = track.getQuestion(prepared.session.itemOrder[0]!.item.questionId)!;
+  assert.equal(`${selected.nodeId}/${selected.mentalUnitId}`, `${question.nodeId}/${question.mentalUnitId}`);
+  assert.notEqual(selected.questionId, question.questionId);
 });
 
 test("due review selection rejects unqualified sources and preserves distinct persisted needs within one unit", async () => {
