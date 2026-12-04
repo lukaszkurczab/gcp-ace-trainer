@@ -300,4 +300,6 @@ export type TrainingLifecyclePorts = Readonly<{
   mutations: TrainingMutationCoordinatorPort;
   premiumSessionAdmission?: PremiumSessionAdmissionPort;
   runtimeAuditability?: RuntimeAuditabilityPort;
+  /** Target date of the track's active goal that bounds new review gaps (owner decision 04.12.2026); null without one. */
+  reviewExamDate?: (trackId: TrackId) => Promise<string | null>;
 }>;
