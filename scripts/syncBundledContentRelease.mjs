@@ -5,7 +5,6 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { resolveContentRepositoryRoot } from "./contentRepositoryRoot.mjs";
 
 export const EXPECTED_TRACK_IDS = Object.freeze([
   "aws-certified-solutions-architect-associate",
@@ -83,7 +82,7 @@ const scriptRoot = path.resolve(fileURLToPath(new URL("../", import.meta.url)));
 const validationModulesByProducerRoot = new Map();
 
 async function producerValidationModules(producerRoot) {
-  const resolvedRoot = path.resolve(producerRoot ?? process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? resolveContentRepositoryRoot(scriptRoot, {}));
+  const resolvedRoot = path.resolve(producerRoot ?? process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? path.resolve(scriptRoot, "../patternly-content"));
   let pending = validationModulesByProducerRoot.get(resolvedRoot);
   if (!pending) {
     pending = Promise.all([
@@ -442,7 +441,7 @@ export async function validateBuiltContent(directory, { expectedInventory = null
     if (Object.hasOwn(artifact, "approachChallengeProblems")) {
       const problems = artifact.approachChallengeProblems;
       if (entry.trackId !== APPROACH_CHALLENGE_TRACK_ID || !Array.isArray(problems)) fail(`Invalid approach-challenge paired bank for ${entry.trackId}`);
-      const { validateApproachChallengeProblem } = await import(pathToFileURL(path.join(path.resolve(producerRoot ?? resolveContentRepositoryRoot(scriptRoot, {})), "scripts/content/approach-challenge-contract.mjs")).href);
+      const { validateApproachChallengeProblem } = await import(pathToFileURL(path.join(path.resolve(producerRoot ?? path.resolve(scriptRoot, "../patternly-content")), "scripts/content/approach-challenge-contract.mjs")).href);
       const problemIds = new Set();
       const pairedQuestionIds = new Set();
       const familyCounts = Object.fromEntries(Object.keys(APPROACH_CHALLENGE_BANK_CONTRACT.familyCounts).map((familyId) => [familyId, 0]));
@@ -1052,7 +1051,7 @@ async function replaceCurrentBank({ stagedDirectory, targetDirectory, stagedLock
   await remove(lockBackup, { force: false });
   await remove(journalPath, { force: false });
 }
-async function syncCanonicalContentUnlocked({ mode = "sync", appRoot = scriptRoot, producerRoot = process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? resolveContentRepositoryRoot(scriptRoot, {}), targetDirectory = path.join(appRoot, GENERATED_DIRECTORY), targetLockFile = path.join(appRoot, RELEASE_LOCK_RELATIVE_PATH), temporaryRoot = tmpdir(), runBuild = defaultRunBuild, expectedContentCommit = process.env.PATTERNLY_CONTENT_EXPECTED_CURRENT_SHA, getCurrentIdentity, getFreshSourceFingerprint, expectedInventory = null, remove = rm, move = rename, explanationsManifestPath, expectedManifestSha256 } = {}) {
+async function syncCanonicalContentUnlocked({ mode = "sync", appRoot = scriptRoot, producerRoot = process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? path.resolve(scriptRoot, "../patternly-content"), targetDirectory = path.join(appRoot, GENERATED_DIRECTORY), targetLockFile = path.join(appRoot, RELEASE_LOCK_RELATIVE_PATH), temporaryRoot = tmpdir(), runBuild = defaultRunBuild, expectedContentCommit = process.env.PATTERNLY_CONTENT_EXPECTED_CURRENT_SHA, getCurrentIdentity, getFreshSourceFingerprint, expectedInventory = null, remove = rm, move = rename, explanationsManifestPath, expectedManifestSha256 } = {}) {
   if (mode !== "sync" && mode !== "check" && mode !== "candidate" && mode !== "pull-request" && mode !== "authorized-current-approach-challenge" && mode !== "coding-explanations") fail(`Unknown mode: ${mode}`);
   const explanations = mode === "coding-explanations";
   const explanationReview = explanations ? await loadCodingExplanationsReview(explanationsManifestPath, expectedManifestSha256) : undefined;
