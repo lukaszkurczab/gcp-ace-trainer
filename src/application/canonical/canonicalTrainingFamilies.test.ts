@@ -38,15 +38,15 @@ const wrongResponse = (question: Question): CanonicalQuestionResponse => {
 const itemRef = (track: { trackId: string; contentVersion: string; artifactSha256: string }, questionId: string) => ({ trackId: track.trackId, questionId, contentVersion: track.contentVersion, artifactSha256: track.artifactSha256 });
 const reviewFor = (item: TrainingAttempt<unknown>["item"], dueAt: string, sourceSessionId = "old"): ReviewQueueEntry => ({ id: "review:stable", trackId: item.trackId, sourceAttemptId: "old-attempt", sourceSessionId, sourceItem: item, taxonomyOrSkillRefs: [], reasons: ["scheduled_retrieval"], dueAt, createdAt: NOW, consecutiveAfterDueSuccesses: 0, persistent: false });
 
-test("real loader prepares all 29 modes across nine tracks", async () => {
+test("real loader prepares all 34 modes across nine tracks", async () => {
   const catalog = await catalogPromise; let modes = 0;
   for (const trackId of catalog.tracks) for (const mode of catalog.getTrack(trackId).modes) {
     const track = catalog.getTrack(trackId); const question = track.getPool(mode.modeId)[0]!;
     const reviews = mode.selection.kind === "evidence_conditioned" ? [reviewFor(itemRef(track, question.questionId), NOW)] : [];
-    const prepared = await createCanonicalTrainingFamilyRuntime(track).prepare({ trackId, modeId: mode.modeId, request: { sessionId: `${trackId}:${mode.modeId}`, requestedLength: mode.defaultRequestedLength, ...(mode.selection.kind === "evidence_conditioned" ? { reviewSource: "due_queue" } : {}) }, attempts: [], reviews, now: NOW });
+    const prepared = await createCanonicalTrainingFamilyRuntime(track).prepare({ trackId, modeId: mode.modeId, request: { sessionId: `${trackId}:${mode.modeId}`, requestedLength: mode.defaultRequestedLength, ...(mode.selection.kind === "evidence_conditioned" ? { reviewSource: "due_queue" } : {}) }, attempts: practicedUnitAttempts(track, mode), reviews, now: NOW });
     assert.ok(prepared.session.actualLength > 0); await createCanonicalTrainingFamilyRuntime(track).validateResume({ session: prepared.session, draft: null }); modes += 1;
   }
-  assert.equal(modes, 29);
+  assert.equal(modes, 34);
 });
 
 test("short evidence-conditioned sessions remain resumable below the node-mode minimum", async () => {
@@ -673,7 +673,7 @@ test("new correct per-item work seeds seven-day retention for every declared non
         trackId,
         modeId: mode.modeId,
         request: { sessionId: `retention-seed:${trackId}:${mode.modeId}`, requestedLength: mode.requestedLengths[0] },
-        attempts: [], reviews: [], now: NOW,
+        attempts: practicedUnitAttempts(track, mode), reviews: [], now: NOW,
       });
       const question = track.getQuestion(prepared.session.itemOrder[0]!.item.questionId)!;
       const submitted = await runtime.submitPractice({ session: prepared.session, response: responseFor(question), attempts: [], reviews: [], now: NOW });
@@ -1253,3 +1253,11 @@ test("legacy A/B journal refuses a changed review revision or profile lease befo
     assert.deepEqual((await getReviewQueueItems(productionTrackAdmissionContext)).value, [original]);
   }
 });
+
+/** Mixed Practice (practiced units) needs prior attempts in three units of its pool. */
+function practicedUnitAttempts(track: { trackId: string; contentVersion: string; artifactSha256: string; getPool(modeId: string): readonly { questionId: string; mentalUnitId: string }[] }, mode: { modeId: string; selection: { kind: string } }): TrainingAttempt<unknown>[] {
+  if (mode.selection.kind !== "practiced_units") return [];
+  const pool = track.getPool(mode.modeId);
+  const units = [...new Set(pool.map((question) => question.mentalUnitId))].slice(0, 3);
+  return units.map((unit, index) => ({ trackId: track.trackId, modeId: "certification-focus-practice", item: { trackId: track.trackId, questionId: pool.find((question) => question.mentalUnitId === unit)!.questionId, contentVersion: track.contentVersion, artifactSha256: track.artifactSha256 }, committedAt: `2025-12-0${index + 1}T00:00:00.000Z` }) as unknown as TrainingAttempt<unknown>);
+}

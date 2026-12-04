@@ -18,6 +18,7 @@ import type { CanonicalProductSimulationProfile } from "../../content/canonical/
 import { createAttemptResult } from "../../domain/learning/attemptResult";
 import { isValidCertificationExamDraftResponse } from "./certificationExamDraftResponse";
 import { CCARP_EXAM_SCORING_POLICY } from "./certificationExamScoringPolicy";
+import { isInterleavedPlan, selectMixedPracticeQuestions } from "./mixedPracticeSelection";
 
 const FAMILY: TrackFamilyId = "certification";
 const RELEASE = CANONICAL_TRAINING_RELEASE;
@@ -44,6 +45,7 @@ export class CertificationTrainingRuntime implements TrainingFamilyRuntime {
       return this.prepareSimulation(input);
     }
     const mode = this.mode(input.modeId);
+    if (mode.selection.kind === "practiced_units") return this.prepareMixed(input, mode);
     const raw = requestRecord(input.request);
     if (raw.caseId !== undefined && raw.preset !== "single_case") throw new Error("A case identity requires the single-case preset.");
     if (raw.preset !== undefined) {
@@ -101,6 +103,30 @@ export class CertificationTrainingRuntime implements TrainingFamilyRuntime {
     return Object.freeze({ session, firstOccurrence: session.itemOrder[0]!.item, draft: null });
   }
 
+  /**
+   * Owner decision 04.12.2026: interleaved practice over units the learner already practiced. `scope:
+   * "package"` widens the pool from the Free node to every node; items outside the Free node go through the
+   * lifecycle's Premium admission exactly like Focus. Standalone questions only, no reinsertion.
+   */
+  private async prepareMixed(input: Parameters<TrainingFamilyRuntime["prepare"]>[0], mode: ProductModeConfig): Promise<PreparedSession> {
+    if (mode.selection.kind !== "practiced_units") throw new Error("Mixed practice requires a practiced-unit selection.");
+    const raw = requestRecord(input.request);
+    if (raw.preset !== undefined || raw.caseId !== undefined || raw.reviewSource !== undefined || raw.reviewItemRefs !== undefined || raw.mentalUnitId !== undefined || raw.expectedContentVersion !== undefined || raw.expectedArtifactSha256 !== undefined) throw new Error("Mixed practice does not accept a case, review or unit scope.");
+    if (raw.scope !== undefined && raw.scope !== "free_node" && raw.scope !== "package") throw new Error("Mixed practice scope is invalid.");
+    const request = parseRequest(input.request, mode.defaultRequestedLength);
+    if (!mode.requestedLengths.includes(request.requestedLength)) throw new Error("Requested length is unavailable for this Certification mode.");
+    const caseQuestionIds = new Set(indexCaseRecipes(this.catalog.questions).flatMap(c => c.steps.map(step => step.questionId)));
+    const scope = (raw.scope === "package" ? this.catalog.questions : this.catalog.getPool(mode.modeId)).filter(question => !caseQuestionIds.has(question.questionId));
+    const questions = selectMixedPracticeQuestions({ scope, attempts: input.attempts, trackId: this.catalog.trackId, requestedLength: request.requestedLength, minimumActualLength: mode.minimumActualLength, minimumPracticedUnits: mode.selection.minimumPracticedUnits });
+    const feedbackMode = feedbackModeFor(mode, request.feedbackTiming);
+    const sessionId = requireSessionId(input.request);
+    const prepared = prepareCanonicalPlanOccurrences(this.catalog, this.interactions, sessionId, questions.map(question => ({ item: ref(this.catalog, question) })));
+    const session = await buildCanonicalSessionPlan(this.catalog, { sessionId, modeId: mode.modeId,
+      configurationSnapshot: { kind: "practice", timer: "elapsedForeground", feedbackMode, answerChanges: "none", submission: "perItem", reinsertEnabled: false },
+      requestedLength: request.requestedLength, preparedOccurrences: prepared, conditionalReinsertSlots: this.buildReinsertionSlots(mode, prepared.itemOrder, prepared.optionOrderByOccurrence), startedAt: input.now });
+    return Object.freeze({ session, firstOccurrence: session.itemOrder[0]!.item, draft: null });
+  }
+
   async validateResume(input: Readonly<{ session: TrainingSession; draft: TrainingSessionDraft | null }>): Promise<void> {
     if (input.session.modeId === "certification-exam-simulation") return this.validateSimulationResume(input);
     if (input.draft) throw new Error("Certification practice has no simulation draft.");
@@ -124,6 +150,11 @@ export class CertificationTrainingRuntime implements TrainingFamilyRuntime {
       const question = this.catalog.getQuestion(occurrence.item.questionId);
       return !question || (mentalUnitId !== undefined && (question.nodeId !== selectedNodeId || question.mentalUnitId !== mentalUnitId));
     })) throw new Error("Certification session scope or minimum length is invalid.");
+    if (mode.selection.kind === "practiced_units") {
+      const caseQuestionIds = new Set(indexCaseRecipes(this.catalog.questions).flatMap(c => c.steps.map(step => step.questionId)));
+      const planned = session.itemOrder.map((occurrence) => this.catalog.getQuestion(occurrence.item.questionId)!);
+      if (session.configurationSnapshot.caseBlockPolicy !== undefined || session.configurationSnapshot.caseReviewPolicy !== undefined || planned.some(question => caseQuestionIds.has(question.questionId)) || !isInterleavedPlan(planned)) throw new Error("Certification mixed practice plan is invalid.");
+    }
     if (mode.selection.kind === "exact_ordered_questions" && JSON.stringify(session.itemOrder.map((entry) => entry.item.questionId)) !== JSON.stringify(mode.selection.questionIds.slice(0, session.actualLength))) throw new Error("Certification exact-order session is invalid.");
     this.validateCaseBlocks(session, selectedNodeId);
     await validateCanonicalSessionPlan(this.catalog, this.interactions, session);
