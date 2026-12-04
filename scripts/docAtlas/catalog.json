@@ -775,8 +775,8 @@
       "flow": "Start aplikacji i nawigacja"
     },
     "patternly/src/navigation/RootNavigator.tsx": {
-      "description": "Registers the dedicated Approach Challenge screen and its separate review route apart from legacy Practice Session while preserving existing startup and account gates; several screens are loaded lazily instead of imported eagerly. Source wiring does not establish native navigation behavior. ERR-01 (02.12.2026): Home jest owinięty withHomeScreenErrorBoundary, a trasy quizu/sesji (Practice Session, Exam, Approach Challenge, obie symulacje) withSessionScreenErrorBoundary; leniwe getComponent zachowują tożsamość komponentu.",
-      "reviewedHash": "9c81026eb32cddd1c7320656098fa27fd0ae8c3d72a506819ba41e5e176bf10f",
+      "description": "Registers the dedicated Approach Challenge screen and its separate review route apart from legacy Practice Session while preserving existing startup and account gates; several screens are loaded lazily instead of imported eagerly. Source wiring does not establish native navigation behavior. ERR-01 (02.12.2026): Home jest owinięty withHomeScreenErrorBoundary, a trasy quizu/sesji (Practice Session, Exam, Approach Challenge, obie symulacje) withSessionScreenErrorBoundary; leniwe getComponent zachowują tożsamość komponentu. P0.2 (03.12.2026): gotowość sesji aplikacji liczy applicationSessionReady — offlinePending czekające tylko na sieć jest dopuszczone; stany z kodem naprawy, konfliktem albo blokadą adopcji nadal otwierają ekran odzyskiwania.",
+      "reviewedHash": "bebc3cbdad91d2c185218b7faa0fdcf2319e42dba791e59a33b21e38fc1f8ae7",
       "flow": "Start aplikacji i nawigacja"
     },
     "patternly/src/constants/routes.ts": {
@@ -800,8 +800,8 @@
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/application/account/AccountSessionProvider.tsx": {
-      "description": "Właściciel sesji konta/Gościa, dowodu tożsamości, generacji, lease profilu i operacji konta. Bootstrap publikuje zakończony aktor do synchronicznych czytelników przed React dispatch, zachowując fence. Od 24.11.2026 zawiera wczesne przywracanie sesji Firebase (prewarm), harmonogram synchronizacji w tle i rewalidację po pierwszej użytecznej klatce oraz znaczniki sync_start/sync_end; nie ma już stanu ani retry cleanupu wycofanych sekretów.",
-      "reviewedHash": "63a509e10a73c59948025b85b92321ab9ca91599816a8c31c6568c89bcdcccc0",
+      "description": "Właściciel sesji konta/Gościa, dowodu tożsamości, generacji, lease profilu i operacji konta. Bootstrap publikuje zakończony aktor do synchronicznych czytelników przed React dispatch, zachowując fence. Od 24.11.2026 zawiera wczesne przywracanie sesji Firebase (prewarm), harmonogram synchronizacji w tle i rewalidację po pierwszej użytecznej klatce oraz znaczniki sync_start/sync_end; nie ma już stanu ani retry cleanupu wycofanych sekretów. P0.2 (03.12.2026): przy samej utracie sieci dowód tożsamości zachowuje opublikowanego zalogowanego aktora, jeśli ten sam aktor, generacja i lease profilu konta nadal mają zweryfikowane lokalne powiązanie; odmowy autorytatywne i inne błędy bez zmian.",
+      "reviewedHash": "e5f6fed49dabf03a077a86f830e8015a70278b31b751b1e5a96750ddd13a860b",
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly/src/application/account/ProfileStoragePreparationGate.tsx": {
@@ -1278,8 +1278,8 @@
       "flow": "Dane, prywatność i zgłoszenia"
     },
     "patternly/src/features/home/HomeScreen.tsx": {
-      "description": "Prezentuje dzisiejsze wejścia bieżącego tracku/profilu i odrębny powrót do Approach Challenge po zweryfikowaniu identity, track i mode wznowionej sesji. Renderuje się z lokalnego stanu; synchronizacja w tle dodaje tylko wskaźnik i odświeża po udanej synchronizacji. Projekcja Today jest ponownie używana, dopóki magazyn nauki jest niezmieniony, i zasila natywny pierwszy ekran iOS. ERR-01 (02.12.2026): zakładki Dzisiaj i Postęp mają ShellTabErrorBoundary — błąd renderu zakładki zostawia dolną nawigację; Dzisiaj ponownie czyta powłokę (shellReload), Postęp wraca do Dzisiaj.",
-      "reviewedHash": "e5d4506de3d56f2669eaf03938dbbdc8d4986c4ac477022aeaa1c4ed0523a981",
+      "description": "Prezentuje dzisiejsze wejścia bieżącego tracku/profilu i odrębny powrót do Approach Challenge po zweryfikowaniu identity, track i mode wznowionej sesji. Renderuje się z lokalnego stanu; synchronizacja w tle dodaje tylko wskaźnik i odświeża po udanej synchronizacji. Projekcja Today jest ponownie używana, dopóki magazyn nauki jest niezmieniony, i zasila natywny pierwszy ekran iOS. ERR-01 (02.12.2026): zakładki Dzisiaj i Postęp mają ShellTabErrorBoundary — błąd renderu zakładki zostawia dolną nawigację; Dzisiaj ponownie czyta powłokę (shellReload), Postęp wraca do Dzisiaj. PLAN-STALE-ARTIFACT (03.12.2026): plan schematu v1 bez budżetu dnia (budget_required/goal_paused) prowadzi do ekranu rytmu zamiast alertu.",
+      "reviewedHash": "065cf2f0f00fa40e8ae42b27225021a660664ff1a291655db96c486fb233429e",
       "flow": "Start aplikacji i nawigacja"
     },
     "patternly/src/features/review/MistakesReviewScreen.tsx": {
@@ -1654,8 +1654,8 @@
     },
     "patternly/src/application/account/AccountForegroundRefreshSidecar.tsx": {
       "flow": "Konto, Gość i synchronizacja",
-      "description": "Odnawia tożsamość po foreground i zamyka skorelowany RAM span identity proof; kolejne odświeżanie Premium pozostaje poza tym span.",
-      "reviewedHash": "d78b3431068f8b9a5e554442d14b77739224ea3668fee6c9abc2d7935b9ef252"
+      "description": "Odnawia tożsamość po foreground i zamyka skorelowany RAM span identity proof; kolejne odświeżanie Premium pozostaje poza tym span. P0.2 (03.12.2026): potwierdzone odzyskanie sieci ponawia też oczekujące zmiany konta zalogowanego aktora (shouldRetryPendingAccountSyncOnReconnect), bez czekania na foreground lub fokus Home.",
+      "reviewedHash": "9d3fc27b4439e3e10c02a6b03b409c8a64a4731b90779b037b23be879de58f81"
     },
     "patternly/scripts/qa/prepareAndroidClockJsDerivative.py": {
       "flow": "Sesja, odpowiedź i trwały wynik",
@@ -2578,8 +2578,8 @@
       "reviewedHash": "edde731b5fd76ee597ecc602ec7a2adaf7cd2886c07c5fce757b90c96d617fab"
     },
     "patternly/src/features/home/tabs/HomeTab.tsx": {
-      "description": "Oblicza rekomendację i status Home, w tym exact resume reason; główna karta używa HomeDecisionCard, a wspólny handler primary obsługuje też akcję dotkniętą na natywnym pierwszym ekranie. Korzysta z podsumowania historii zamiast surowych prób i kolejki review.",
-      "reviewedHash": "af33bdb25bf8f3d41667157118eaf0dc83ff027635a1daf17308be033899539f"
+      "description": "Oblicza rekomendację i status Home, w tym exact resume reason; główna karta używa HomeDecisionCard, a wspólny handler primary obsługuje też akcję dotkniętą na natywnym pierwszym ekranie. Korzysta z podsumowania historii zamiast surowych prób i kolejki review. PLAN-STALE-ARTIFACT (03.12.2026): plan przypięty do wycofanego banku (none + review_updated_plan) ma główną kartę „Review updated plan” zamiast błędu pakietu.",
+      "reviewedHash": "7f1dcdd9d90c586d96d02e512a6a5bdf0b4850401bdc2ac1e21c82efd3512dce"
     },
     "patternly/src/locales/de/common.json": {
       "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp).",
