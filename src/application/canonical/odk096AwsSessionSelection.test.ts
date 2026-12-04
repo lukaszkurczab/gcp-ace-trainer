@@ -109,7 +109,12 @@ test("ODK-096 AWS evidence-conditioned review truthfully shortens to due evidenc
     });
     assert.equal(shortened.session.requestedLength, 20);
     assert.equal(shortened.session.actualLength, 1);
-    assert.deepEqual(shortened.session.itemOrder.map((occurrence) => occurrence.item.questionId), [question.questionId]);
+    // Owner decision 04.12.2026: a review uses another question of the due unit when the unit has two or more.
+    const reviewed = track.getQuestion(shortened.session.itemOrder[0]!.item.questionId)!;
+    assert.equal(`${reviewed.nodeId}/${reviewed.mentalUnitId}`, `${question.nodeId}/${question.mentalUnitId}`);
+    const unitSize = track.getPool(reviewMode.modeId).filter((candidate) => candidate.nodeId === question.nodeId && candidate.mentalUnitId === question.mentalUnitId).length;
+    if (unitSize >= 2) assert.notEqual(reviewed.questionId, question.questionId);
+    else assert.equal(reviewed.questionId, question.questionId);
     await assert.rejects(() => runtime.prepare({
       trackId: AWS_TRACK_ID,
       modeId: reviewMode.modeId,
