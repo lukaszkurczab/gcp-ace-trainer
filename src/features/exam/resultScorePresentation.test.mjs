@@ -164,3 +164,34 @@ test("review schedule copy keeps plural forms and placeholders in all seven loca
     for (const key of ["title", "availableNow", "note"]) assert.ok(messages[`result.reviewSchedule.${key}`]?.trim(), `${locale} ${key}`);
   }
 });
+
+test("actual multi-topic practice result ranks topics to revisit and opens Focus practice for one", async () => {
+  const rendered = await runActualResultScreen({ splitTopics: true });
+  const card = rendered.byType("Card").find((node) => node.props.testID === "weak-topics");
+  assert.ok(card, "Expected the topics-to-revisit card");
+  assert.match(rendered.text, /result\.weakTopics\.title/);
+  assert.match(rendered.text, /result\.weakTopics\.count/);
+  assert.match(rendered.text, /result\.weakTopics\.note/);
+  const practice = rendered.byType("Button").filter((node) => String(node.props.testID).startsWith("weak-topic-practice:"));
+  assert.ok(practice.length >= 1 && practice.length <= 2, "one action per listed topic");
+  practice[0].props.onPress();
+  const [route, params] = rendered.navigationCalls.at(-1);
+  assert.equal(route, "practice-setup");
+  assert.equal(params.mode, "certification-focus-practice");
+  assert.match(params.topicId, /^topic_(even|odd)$/);
+  assert.equal(params.trackId, rendered.trackId);
+  assert.match(rendered.text, /Session complete/, "the verified result stays in place");
+});
+
+test("a single-topic practice result shows no topics to revisit", async () => {
+  const rendered = await runActualResultScreen();
+  assert.equal(rendered.byType("Card").some((node) => node.props.testID === "weak-topics"), false);
+});
+
+test("topics-to-revisit copy is present with matching placeholders in all seven locales", () => {
+  for (const locale of ["en", "pl", "de", "fr", "es", "it", "et"]) {
+    const messages = JSON.parse(readFileSync(new URL(`../../locales/${locale}/common.json`, import.meta.url), "utf8"));
+    assert.match(messages["result.weakTopics.count"], /\{\{missed\}\}[\s\S]*\{\{total\}\}/, locale);
+    for (const key of ["title", "practice", "note"]) assert.ok(messages[`result.weakTopics.${key}`]?.trim(), `${locale} ${key}`);
+  }
+});

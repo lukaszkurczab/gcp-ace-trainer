@@ -15,6 +15,7 @@ import type { RootStackParamList } from "../../navigation";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 import { useAppPreferences, useThemedStyles } from "../../preferences";
 import { projectSessionReviewSchedule, type SessionReviewSchedule } from "../../application/sessionReviewSchedule";
+import { projectSessionWeakTopics, type SessionWeakTopic } from "../../application/sessionWeakTopics";
 import { radius, spacing, type AppColors } from "../../theme";
 import { formatSessionTopic, normalizeSessionResultDetails } from "./sessionResultPresentation";
 import { contentPackageRuntimeOwner } from "../../application/contentPackageRuntimeOwner";
@@ -35,6 +36,8 @@ export type Summary = Readonly<{
   designTopicId: string | null;
   /** Review obligations the session's answers now hold; null when unavailable or not applicable. */
   reviewSchedule?: SessionReviewSchedule | null;
+  /** Topics of a multi-topic session with items that were not fully correct, weakest first. */
+  weakTopics?: readonly SessionWeakTopic[];
   result: Awaited<ReturnType<ReturnType<typeof getTrainingLifecycleUseCases>["loadSummary"]>>;
   session: Awaited<ReturnType<ReturnType<typeof getTrainingLifecycleUseCases>["loadSessionRecord"]>>;
 }>;
@@ -86,8 +89,9 @@ export function ResultScreen({ navigation, route, readSummary, fixtureNotice, on
         : session.modeId === "certification-diagnostic-baseline" && exact ? exact.track.questions[0]?.nodeId ?? null : null;
       const certificationMaxPoints = certificationExam?.maxPoints ?? certificationPracticeReview?.maxPoints ?? null;
       const reviewSchedule = await readSessionReviewSchedule(session);
+      const weakTopics = await readSessionWeakTopics(session, certificationExam?.items ?? certificationPracticeReview?.items ?? null, exact?.track ?? null);
       if (!live) return null;
-      return { result, session, designTopicId, reviewSchedule, certificationTopicId, certificationMaxPoints, certificationExam, ...(reviewConflict ? { reviewConflict: true as const } : {}), certificationPracticeOverallPoints, certificationPracticeReview };
+      return { result, session, designTopicId, reviewSchedule, weakTopics, certificationTopicId, certificationMaxPoints, certificationExam, ...(reviewConflict ? { reviewConflict: true as const } : {}), certificationPracticeOverallPoints, certificationPracticeReview };
     })()
       .then((summary) => { if (live && summary) setReadState({ kind: "ready", requestKey: capturedRequestKey, summary }); })
       .catch((cause) => { if (live) setReadState({ kind: "unavailable", requestKey: capturedRequestKey, reason: describeOperationalFailure(cause, t("We couldn’t load the session result.")) }); });
@@ -161,6 +165,11 @@ export function ResultScreen({ navigation, route, readSummary, fixtureNotice, on
         unansweredCount={unansweredCount}
       />
       {summary.reviewSchedule ? <SessionReviewScheduleCard schedule={summary.reviewSchedule} /> : null}
+      {summary.weakTopics?.length ? <SessionWeakTopicsCard
+        topics={summary.weakTopics}
+        topicLabel={(nodeId) => formatSessionTopic(session.trackId, nodeId, t)}
+        onPractice={(nodeId) => navigation.navigate(ROUTES.PRACTICE_SETUP, { mode: "certification-focus-practice", source: "practiceHub", topicId: nodeId, trackId: session.trackId })}
+      /> : null}
       {(summary.certificationPracticeReview?.caseSummary ? [summary.certificationPracticeReview.caseSummary] : summary.certificationPracticeReview?.caseSummaries ?? []).map((caseSummary, caseIndex) => <Card key={`case-comparison-${caseIndex}`} style={styles.diagnosticCard}>
         <Text style={styles.diagnosticTitle}>{t("Compare your decisions")}</Text>
         <Text style={styles.diagnosticTitle}>{caseSummary.title}</Text>
@@ -224,6 +233,38 @@ async function readSessionReviewSchedule(session: Summary["session"]): Promise<S
   } catch {
     return null;
   }
+}
+
+/**
+ * Best-effort ranking of the session's topics by items that were not fully correct. Only
+ * Certification practice and exam results carry graded items; a failed read hides the card.
+ */
+async function readSessionWeakTopics(
+  session: Summary["session"],
+  items: readonly Readonly<{ questionId: string; result: string }>[] | null,
+  exactTrack: Readonly<{ getQuestion(questionId: string): Readonly<{ nodeId: string }> | undefined }> | null,
+): Promise<readonly SessionWeakTopic[]> {
+  if (!items?.length || session.caseState) return [];
+  try {
+    const track = exactTrack ?? (await contentPackageRuntimeOwner.resolveExactArtifact({ trackId: session.trackId, contentVersion: session.contentVersion, artifactSha256: session.artifactSha256 })).track;
+    return projectSessionWeakTopics({ items, nodeIdForQuestion: (questionId) => track.getQuestion(questionId)?.nodeId });
+  } catch {
+    return [];
+  }
+}
+
+function SessionWeakTopicsCard({ topics, topicLabel, onPractice }: Readonly<{ topics: readonly SessionWeakTopic[]; topicLabel: (nodeId: string) => string; onPractice: (nodeId: string) => void }>) {
+  const { t } = useTranslation("common");
+  const styles = useThemedStyles(createStyles);
+  return <Card style={styles.diagnosticCard} testID={runtimeSelectors.summary.weakTopics()}>
+    <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.diagnosticTitle}>{t("result.weakTopics.title")}</Text>
+    {topics.map((topic) => <View key={topic.nodeId} style={styles.weakTopic}>
+      <Text maxFontSizeMultiplier={2} style={styles.weakTopicTitle}>{topicLabel(topic.nodeId)}</Text>
+      <Text maxFontSizeMultiplier={2} style={styles.diagnosticBody}>{t("result.weakTopics.count", { missed: topic.missedCount, total: topic.totalCount })}</Text>
+      <Button variant="secondary" onPress={() => onPractice(topic.nodeId)} testID={runtimeSelectors.summary.weakTopicPractice(topic.nodeId)}>{t("result.weakTopics.practice")}</Button>
+    </View>)}
+    <Text maxFontSizeMultiplier={2} style={styles.diagnosticBody}>{t("result.weakTopics.note")}</Text>
+  </Card>;
 }
 
 function SessionReviewScheduleCard({ schedule }: Readonly<{ schedule: SessionReviewSchedule }>) {
@@ -370,6 +411,8 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   diagnosticCard: { gap: spacing.md, width: "100%" },
   diagnosticTitle: { color: palette.textPrimary, fontSize: 18, fontWeight: "700" },
   diagnosticBody: { color: palette.textSecondary, fontSize: 15, lineHeight: 22 },
+  weakTopic: { gap: spacing.sm },
+  weakTopicTitle: { color: palette.textPrimary, fontSize: 16, fontWeight: "600", lineHeight: 22 },
 });
 
 function formatElapsed(milliseconds: number): string {
