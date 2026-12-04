@@ -22,3 +22,16 @@ export function approachChallengeDetailLines(feedback: Readonly<{
   return [feedback.approachExplanation.reason, ...feedback.approachExplanation.options.flatMap((option) => [option.text, option.reason])]
     .filter((line) => line !== feedback.reason);
 }
+
+export type FeedbackMessage = Readonly<{ kind: string; targetId: string; text: string }>;
+
+/**
+ * Owner decision 04.12.2026 (learning-guidance discovery, opportunity 2): after an incorrect or
+ * partial answer the authored choice messages (why the selected option is wrong, why a missed
+ * required option matters) are shown at once under Reason; otherwise they stay inside Details.
+ * Text, order and identities are the authored ones; nothing is generated.
+ */
+export function splitFeedbackMessages(result: string, messages: readonly FeedbackMessage[] | undefined): Readonly<{ inline: readonly FeedbackMessage[]; details: readonly FeedbackMessage[] }> {
+  const authored = messages ?? [];
+  return result === "incorrect" || result === "partial" ? { inline: authored, details: [] } : { inline: [], details: authored };
+}

@@ -11,7 +11,7 @@ import type { AppColors } from "../../theme";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 import type { ResolvedContentRef } from "../../domain";
 import { ContentReportSheet, type ContentReportSurfaceContext } from "../reports/ContentReportSheet";
-import { detailLines } from "./feedbackDetails";
+import { detailLines, splitFeedbackMessages } from "./feedbackDetails";
 import { createOneTimeTextMinimumHeight, textMeasurementKey } from "../../components/textLayoutHeight";
 
 function FeedbackText({ contextKey, physicalScale, style, text }: Readonly<{ contextKey: string; physicalScale: number; style: StyleProp<TextStyle>; text: string }>) {
@@ -37,6 +37,8 @@ export function PracticeFeedbackContent({ feedback, itemId, initiallyExpanded = 
   const { fontScale, scale: windowScale, width: windowWidth } = useWindowDimensions();
   const { t } = useTranslation("common");
   const [detailsOpen, setDetailsOpen] = useState(initiallyExpanded);
+  // Owner decision 04.12.2026: choice messages of an incorrect or partial answer are shown at once.
+  const { inline: inlineMessages, details: detailMessages } = splitFeedbackMessages(feedback.result, feedback.messages);
   const detailsDisclosure = <DetailsDisclosure expanded={detailsOpen} onPress={() => setDetailsOpen((current) => !current)} testID={runtimeSelectors.session.detailsToggle(itemId)} />;
   return (
     <View style={styles.feedbackCard} testID={runtimeSelectors.session.feedback(itemId)}>
@@ -44,10 +46,20 @@ export function PracticeFeedbackContent({ feedback, itemId, initiallyExpanded = 
         <Text key={`reason-label:${fontScale}`} maxFontSizeMultiplier={2} style={styles.reasonLabel}>{t("Reason")}</Text>
         <Text key={`reason:${fontScale}`} accessibilityLabel={`${t("Answer explanation.")} ${feedback.reason}`} maxFontSizeMultiplier={2} style={styles.reason} testID={runtimeSelectors.session.reason(itemId)}>{feedback.reason}</Text>
       </View>
+      {inlineMessages.length > 0 ? <View style={styles.reasonPanel} testID={runtimeSelectors.session.answerChoiceFeedback(itemId)}>
+        <Text key={`choice-label:${fontScale}`} maxFontSizeMultiplier={2} style={styles.reasonLabel}>{t("feedback.yourAnswer")}</Text>
+        {inlineMessages.map((message) => <FeedbackText
+          key={`${message.kind}:${message.targetId}`}
+          contextKey={textMeasurementKey(message.text, windowWidth, fontScale, windowScale)}
+          physicalScale={windowScale}
+          style={styles.reason}
+          text={message.text}
+        />)}
+      </View> : null}
       <View style={styles.detailsSection}>
         <View style={styles.detailsDivider} />
         {detailsDisclosure}
-        {detailsOpen ? <View style={styles.details} testID={runtimeSelectors.session.details(itemId)}>{feedback.messages?.map((message) => <FeedbackText
+        {detailsOpen ? <View style={styles.details} testID={runtimeSelectors.session.details(itemId)}>{detailMessages.map((message) => <FeedbackText
           key={`${message.kind}:${message.targetId}`}
           contextKey={textMeasurementKey(message.text, windowWidth, fontScale, windowScale)}
           physicalScale={windowScale}

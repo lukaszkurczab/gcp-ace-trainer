@@ -611,6 +611,7 @@
   "Choose a topic for {{mode}}": "Vali teema režiimi {{mode}} jaoks",
   "Session progress": "Sessiooni edenemine",
   "Answer explanation.": "Vastuse selgitus.",
+  "feedback.yourAnswer": "Sinu vastuse kohta",
   "Bullet list": "Täpploend",
   "Numbered list": "Nummerdatud loend",
   "Code sample in {{language}}": "Koodinäide keeles {{language}}",
