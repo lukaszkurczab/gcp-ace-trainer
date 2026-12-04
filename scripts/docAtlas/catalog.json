@@ -1698,8 +1698,8 @@
       "flow": "Dane, prywatność i zgłoszenia"
     },
     "patternly/src/legal/providerRegistrationDocuments.test.ts": {
-      "description": "Regresje smoke/sandbox EN/PL i odmowy nieobsługiwanych locale. Świeży proces wybiera syntetyczne zatwierdzone źródło release z rzeczywistym SHA-256 14 dokumentów; UNAPPROVED lub brak supportUrl odmawia bez lokalnego fallbacku. JSON podmieniany wyłącznie w pamięci testu, bez zmiany release config.",
-      "reviewedHash": "7890dac3f1aff1ba19d18c9930f0a46b3a24016620b2fb202537d4f7c2b6146b",
+      "description": "Regresje smoke/sandbox EN/PL i odmowy nieobsługiwanych locale. Świeży proces wybiera syntetyczne zatwierdzone źródło release z rzeczywistym SHA-256 14 dokumentów; UNAPPROVED lub brak supportUrl odmawia bez lokalnego fallbacku. JSON podmieniany wyłącznie w pamięci procesu potomnego (źródło z pliku tymczasowego, nie ze stdin; limit 120 s), bez zmiany release config.",
+      "reviewedHash": "4ea34c33fc015a24071f4a6584ba62280a8038c9896a92a3c33468343a4e73d4",
       "flow": "Dane, prywatność i zgłoszenia"
     },
     "patternly/src/application/design-interview/designInterviewSessionFacade.ts": {
