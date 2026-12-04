@@ -32,9 +32,10 @@ import {
 import { canonicalHash, signingManifestBinding, validateRuntimeReceipt } from "./releaseEvidence.mjs";
 import { currentContentWorktreeStatus } from "./currentContentWorktree.mjs";
 import { syncCanonicalContent } from "./syncBundledContentRelease.mjs";
+import { contentRepositoryRoot } from "./contentRepositoryRoot.mjs";
 
 const root = process.cwd();
-const contentRoot = resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? resolve(root, "../patternly-content"));
+const contentRoot = resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? contentRepositoryRoot);
 const backendRoot = resolve(process.env.PATTERNLY_BACKEND_ROOT ?? resolve(root, "../patternly-backend"));
 let fixtureRoot;
 let applicationRoot;

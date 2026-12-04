@@ -14,6 +14,7 @@ import { loadCanonicalRuntimeCatalog } from "./canonical/runtimeCatalog";
 import { scoreCanonicalQuestion } from "./canonical/questionScoring";
 import type { CanonicalFeedbackMessage, Question } from "./canonical/questionTypes";
 import { currentContentProducer } from "../../scripts/fixtures/currentContentProducer";
+import { contentRepositoryRoot } from "../../scripts/contentRepositoryRoot.mjs";
 
 const PACKET = "src/content/__fixtures__/release-acceptance/ood-node-closure-16";
 const TRACK = "object-oriented-design-interview";
@@ -28,7 +29,7 @@ let currentContentRoot = "";
 before(async () => {
   currentContentRoot = await currentContentProducer({
     appRoot: process.cwd(),
-    contentRoot: process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? path.resolve("../patternly-content"),
+    contentRoot: process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? contentRepositoryRoot,
     trackId: TRACK,
   });
 });

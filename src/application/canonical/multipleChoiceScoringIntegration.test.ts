@@ -14,6 +14,7 @@ import { commitTrainingOutcome, commitTrainingSessionStart } from "../learningMu
 import { createCanonicalTrainingFamilyRuntime } from "../canonicalTrainingFamilyComposition";
 import { composeCanonicalFeedback, projectCanonicalChoiceFeedbackControls } from "./canonicalInteractionPresentation";
 import { productionTrackAdmissionContext } from "../tracks/trackAdmissionContext";
+import { contentRepositoryRoot } from "../../../scripts/contentRepositoryRoot.mjs";
 
 
 const NOW = "2026-10-02T12:00:00.000Z";
@@ -22,7 +23,7 @@ const multiple = (question: unknown): question is ChoiceMultipleQuestion => Bool
 
 test("all current actual multiple-choice items reject every wrong-containing subset independently of oracle parity", async () => {
   const catalog = await catalogPromise;
-  const oracle = await import(pathToFileURL(path.resolve("../patternly-content/scripts/content/question-contract.mjs")).href);
+  const oracle = await import(pathToFileURL(path.resolve(contentRepositoryRoot, "scripts/content/question-contract.mjs")).href);
   let items = 0, subsets = 0;
   for (const trackId of catalog.tracks) for (const question of catalog.getTrack(trackId).questions.filter(multiple)) {
     items += 1;

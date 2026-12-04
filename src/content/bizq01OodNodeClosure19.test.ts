@@ -14,6 +14,7 @@ import { loadCanonicalRuntimeCatalog } from "./canonical/runtimeCatalog";
 import { scoreCanonicalQuestion } from "./canonical/questionScoring";
 import type { CanonicalFeedbackMessage, Question } from "./canonical/questionTypes";
 import { currentContentProducer } from "../../scripts/fixtures/currentContentProducer";
+import { contentRepositoryRoot } from "../../scripts/contentRepositoryRoot.mjs";
 
 const PACKET = "src/content/__fixtures__/release-acceptance/ood-node-closure-19";
 const REASON_AMENDMENT = `${PACKET}/reason-amendment-19a/PROPOSED-REASONS.json`;
@@ -32,7 +33,7 @@ let currentContentRoot = "";
 before(async () => {
   currentContentRoot = await currentContentProducer({
     appRoot: process.cwd(),
-    contentRoot: process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? path.resolve("../patternly-content"),
+    contentRoot: process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? contentRepositoryRoot,
     trackId: TRACK,
   });
 });

@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { resolveContentRepositoryRoot } from "./contentRepositoryRoot.mjs";
 import { CANDIDATE_TRACK_IDS } from "./releaseManifest.mjs";
 
 const APP_ROOT = path.resolve(fileURLToPath(new URL("../", import.meta.url)));
@@ -20,7 +21,7 @@ export const AUD02D_FEEDBACK_REFERENCES = Object.freeze([
   ".maestro/aud02d-feedback-after-each-answer.yaml",
 ]);
 
-export async function readAud02dBindings(appRoot = APP_ROOT, contentRoot = path.resolve(appRoot, "../patternly-content")) {
+export async function readAud02dBindings(appRoot = APP_ROOT, contentRoot = resolveContentRepositoryRoot(appRoot, {})) {
   const lockBytes = await readFile(path.join(appRoot, "integration/contracts/content-release/release.lock.json"));
   const lock = JSON.parse(lockBytes.toString("utf8"));
   const trackIds = lock.artifacts.map(({ trackId }) => trackId).sort();

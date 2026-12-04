@@ -7,6 +7,7 @@ import { projectCanonicalChoiceFeedbackMessages } from "../application/canonical
 import { scoreCanonicalQuestion } from "./canonical/questionScoring";
 import { loadCanonicalRuntimeCatalog } from "./canonical/runtimeCatalog";
 import type { CanonicalFeedbackMessage, Question } from "./canonical/questionTypes";
+import { contentRepositoryRoot } from "../../scripts/contentRepositoryRoot.mjs";
 
 const TRACK_ID = "object-oriented-design-interview";
 const MODE_ID = "design-interview-learn-framework";
@@ -22,7 +23,7 @@ test("OOD source replacement is the exact bundled and eligible canonical item wi
   const track = catalog.getTrack(TRACK_ID);
   const replacement = track.getQuestion(REPLACEMENT_ID);
   assert.ok(replacement, `bundled artifact contains ${REPLACEMENT_ID}`);
-  const sourcePath = path.resolve("../patternly-content/content/object-oriented-design-interview/requirements_use_cases_domain_vocabulary_and_model_boundaries/OOD-N01-B01.json");
+  const sourcePath = path.resolve(contentRepositoryRoot, "content/object-oriented-design-interview/requirements_use_cases_domain_vocabulary_and_model_boundaries/OOD-N01-B01.json");
   const sourceQuestions = JSON.parse(readFileSync(sourcePath, "utf8")) as readonly Question[];
   const sourceReplacement = sourceQuestions.find((question) => question.questionId === REPLACEMENT_ID);
   assert.ok(sourceReplacement, `canonical source contains ${REPLACEMENT_ID}`);

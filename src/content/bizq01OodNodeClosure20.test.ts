@@ -13,6 +13,7 @@ import { toCanonicalQuestionViewModel } from "../features/practice/canonicalQues
 import { loadCanonicalRuntimeCatalog } from "./canonical/runtimeCatalog";
 import { scoreCanonicalQuestion } from "./canonical/questionScoring";
 import type { Question } from "./canonical/questionTypes";
+import { contentRepositoryRoot } from "../../scripts/contentRepositoryRoot.mjs";
 
 const PACKET = "src/content/__fixtures__/release-acceptance/ood-node-closure-20";
 const TRACK = "object-oriented-design-interview";
@@ -52,7 +53,7 @@ function isSingleChoice(question: Question): question is SingleChoiceQuestion {
 }
 
 function sourcePath(relativePath: string): string {
-  return path.resolve("../patternly-content", relativePath);
+  return path.resolve(contentRepositoryRoot, relativePath);
 }
 
 function unitSourcePath(unit: Unit): string {

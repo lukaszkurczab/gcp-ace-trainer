@@ -12,9 +12,10 @@ import type { Question, CanonicalContentLockRecord } from "../../content/canonic
 import { sha256Utf8 } from "../../infrastructure/identity/sha256";
 import { prepareCanonicalOptionOrder, projectCanonicalQuestionInSessionOrder, isCanonicalOptionOrder } from "./canonicalOptionOrder";
 import { buildCanonicalInteractionViewModel, projectCanonicalChoiceFeedbackMessages } from "./canonicalInteractionPresentation";
+import { contentRepositoryRoot } from "../../../scripts/contentRepositoryRoot.mjs";
 
 const trackId = "microsoft-azure-ai-fundamentals-ai-901";
-const contentRoot = process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? process.env.PATTERNLY_CONTENT_ROOT ?? path.resolve(process.cwd(), "../patternly-content");
+const contentRoot = process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? process.env.PATTERNLY_CONTENT_ROOT ?? contentRepositoryRoot;
 const unitRoot = path.join(contentRoot, "content", trackId, "responsible_ai_model_foundations_and_deployment_choices");
 const repaired = [1, 2, 3].flatMap(unit => JSON.parse(readFileSync(path.join(unitRoot, `AI901-N01-B0${unit}.json`), "utf8")) as Question[]);
 const expectedIds = [1, 2, 3].flatMap(unit => Array.from({ length: 12 }, (_, index) => `AI901-N01-B0${unit}-Q${String(index + 13).padStart(3, "0")}`));

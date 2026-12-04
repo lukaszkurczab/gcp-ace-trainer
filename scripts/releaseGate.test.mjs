@@ -5,9 +5,10 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, 
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import test from "node:test";
+import { contentRepositoryRoot } from "./contentRepositoryRoot.mjs";
 
 const root = process.cwd();
-const sourceContentRoot = resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? join(root, "..", "patternly-content"));
+const sourceContentRoot = resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? contentRepositoryRoot);
 function run(enforce = false) {
   try {
     return {

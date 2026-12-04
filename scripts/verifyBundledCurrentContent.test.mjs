@@ -8,11 +8,12 @@ import { fileURLToPath } from "node:url";
 
 import { APPROACH_CHALLENGE_BANK_CONTRACT, RELEASE_LOCK_RELATIVE_PATH, GENERATED_DIRECTORY } from "./syncBundledContentRelease.mjs";
 import { CONTENT_TRUST_MANIFEST_RELATIVE_PATH, RETAINED_CONTENT_RELATIVE_DIRECTORY, checkContentTrustManifest, validateBundledApproachChallengeBank, verifyBundledCurrentContent, verifyContentTrustManifestBinding, writeContentTrustManifest } from "./verifyBundledCurrentContent.mjs";
+import { contentRepositoryRoot } from "./contentRepositoryRoot.mjs";
 
 const root = path.resolve(fileURLToPath(new URL("../", import.meta.url)));
 
 test("standalone verifier accepts the real paired bank and rejects malformed or foreign pairs without CONTENT runtime imports", async () => {
-  const contentRoot = path.resolve(root, "../patternly-content");
+  const contentRoot = contentRepositoryRoot;
   const familyCounts = APPROACH_CHALLENGE_BANK_CONTRACT.familyCounts;
   const problems = [];
   for (const [familyIndex, [familyId, count]] of Object.entries(familyCounts).entries()) {

@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 import test from "node:test";
 import { scoreCanonicalQuestion } from "./canonical";
 import { createCanonicalQuestionCatalog } from "./canonical/questionCatalog";
@@ -18,10 +18,10 @@ import { buildTrackReviewQueueViewModel } from "../application/reviewQueueQuerie
 import { installMemoryStorage } from "../testing/journalTestSupport";
 import { addReviewQueueItems, getReviewQueueItems } from "../storage/repositories";
 import { productionTrackAdmissionContext } from "../application/tracks/trackAdmissionContext";
+import { contentRepositoryRoot } from "../../scripts/contentRepositoryRoot.mjs";
 
 const trackId = "backend-system-design-interview";
-const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const contentRoot = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? path.resolve(appRoot, "../patternly-content"));
+const contentRoot = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? contentRepositoryRoot);
 const currentTrackPromise = (async () => {
   const outputRoot = await mkdtemp(path.join(os.tmpdir(), "patternly-bizq01-current-source-"));
   try {

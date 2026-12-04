@@ -15,11 +15,12 @@ import type { CanonicalArtifact, CanonicalContentLockRecord, CanonicalSimulation
 import { createCanonicalTrainingFamilyRuntime, createTrainingCatalog, createTrainingInteractionPort } from "../canonicalTrainingFamilyComposition";
 import { projectCertificationExamReview } from "./certificationExamReviewProjection";
 import { buildCertificationPracticeStartCommand } from "./certificationSessionFacade";
+import { contentRepositoryRoot } from "../../../scripts/contentRepositoryRoot.mjs";
 
 const GCP = "google-cloud-associate-cloud-engineer";
 const NOW = "2026-10-15T12:00:00.000Z";
 const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
-const producerRepositoryRoot = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? "../patternly-content");
+const producerRepositoryRoot = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? contentRepositoryRoot);
 
 /** Test adapter uses the real validated artifact and production interaction modules. */
 async function admittedFixture(artifact: CanonicalArtifact, lock: CanonicalContentLockRecord): Promise<CanonicalTrackRuntime> {
