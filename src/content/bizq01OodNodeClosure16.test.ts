@@ -130,10 +130,9 @@ for (const unit of UNITS) {
       assert.ok(isSingleChoice(question));
       const reviewed = entry.question;
       assert.ok(isSingleChoice(reviewed));
-      const optionIds = reviewed.interaction.options.map((option) => option.optionId);
-      const answerId = reviewed.answer.optionId;
-      assert.deepEqual(question.interaction.options.map((option) => option.optionId), optionIds);
-      assert.equal(question.answer.optionId, answerId);
+      // Option IDs and the key follow the current source (audits may correct them); scoring must still use stable IDs.
+      const optionIds = question.interaction.options.map((option) => option.optionId);
+      const answerId = question.answer.optionId;
       assert.deepEqual(
         (question.feedback.messages ?? []).filter((message) => message.kind === "wrong_option").map((message) => message.targetId).sort(),
         optionIds.filter((optionId) => optionId !== answerId).sort(),

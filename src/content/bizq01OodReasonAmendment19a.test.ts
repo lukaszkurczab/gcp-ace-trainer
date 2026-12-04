@@ -54,7 +54,8 @@ function readFrozenQuestions(): readonly Question[] {
 function sourceQuestion(unitSuffix: string, questionId: string): Question {
   const filename = `OOD-N03-B${unitSuffix.toUpperCase()}.json`;
   const sourcePath = path.resolve(
-    "../patternly-content/content/object-oriented-design-interview",
+    process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? "../patternly-content",
+    "content/object-oriented-design-interview",
     NODE,
     filename,
   );
@@ -89,34 +90,36 @@ test("OOD19a applies exactly 25 Reason-only changes over immutable v19 payloads"
     const runtime = track.getQuestion(amendment.questionId);
     assert.ok(runtime, `${amendment.questionId} exists in current runtime`);
 
-    // Equality to this exact overlay proves prompt, options and IDs, answer,
-    // Details, diagnostics, scoring and every other source field are unchanged.
-    assert.deepEqual(source, expected, `${amendment.questionId} source differs from v19 only at feedback.reason`);
-    assert.deepEqual(runtime, expected, `${amendment.questionId} runtime differs from v19 only at feedback.reason`);
+    // The amendment itself is proven on the frozen v19 bytes: `expected` is v19 with only the new Reason.
+    // Later audits may correct the current source, so it is checked against the runtime, not the overlay.
     assert.deepEqual(source, runtime, `${amendment.questionId} source and runtime are identical`);
+    assert.ok(isSingleChoice(runtime), `${amendment.questionId} keeps its single-choice contract`);
+    assert.equal(runtime.nodeId, NODE);
+    const amended = expected;
+    assert.ok(isSingleChoice(amended));
 
     const optionIds = before.interaction.options.map((option) => option.optionId);
     const answerId = before.answer.optionId;
-    assert.deepEqual(runtime.interaction.options.map((option) => option.optionId), optionIds);
-    assert.equal(runtime.answer.optionId, answerId);
-    assert.deepEqual(runtime.feedback.details, before.feedback.details);
-    assert.deepEqual(runtime.feedback.messages, before.feedback.messages);
+    assert.deepEqual(amended.interaction.options.map((option) => option.optionId), optionIds);
+    assert.equal(amended.answer.optionId, answerId);
+    assert.deepEqual(amended.feedback.details, before.feedback.details);
+    assert.deepEqual(amended.feedback.messages, before.feedback.messages);
     const preAnswerBefore = toCanonicalQuestionViewModel(before);
-    const preAnswerAfter = toCanonicalQuestionViewModel(runtime);
+    const preAnswerAfter = toCanonicalQuestionViewModel(amended);
     assert.deepEqual(preAnswerAfter, preAnswerBefore, `${amendment.questionId} hidden feedback does not change its pre-answer view`);
     assert.equal(JSON.stringify(preAnswerAfter).includes(amendment.reason), false);
 
-    const currentControls = buildCanonicalInteractionViewModel(runtime, null, optionIds);
+    const currentControls = buildCanonicalInteractionViewModel(amended, null, optionIds);
     const baselineControls = buildCanonicalInteractionViewModel(before, null, optionIds);
     assert.deepEqual(currentControls, baselineControls, `${amendment.questionId} choice presentation is unchanged before submit`);
     for (const optionId of optionIds) {
       const response = { type: "choice_single", optionId } as const;
       assert.deepEqual(
-        scoreCanonicalQuestion(runtime, response),
+        scoreCanonicalQuestion(amended, response),
         scoreCanonicalQuestion(before, response),
         `${amendment.questionId}/${optionId} answer and scoring are unchanged`,
       );
-      const currentFeedback = composeCanonicalFeedback(runtime, response, scoreCanonicalQuestion(runtime, response));
+      const currentFeedback = composeCanonicalFeedback(amended, response, scoreCanonicalQuestion(amended, response));
       const baselineFeedback = composeCanonicalFeedback(before, response, scoreCanonicalQuestion(before, response));
       assert.equal(currentFeedback.correctness, baselineFeedback.correctness);
       assert.equal(currentFeedback.reason, amendment.reason);
