@@ -44,6 +44,9 @@ export function validateLearningPlanningPolicy(
   if (policy.schemaVersion !== "patternly-learning-planning-policy-v1" || !safeId(policy.policyVersion) || !Array.isArray(policy.workEstimates) || !Array.isArray(policy.unavailableScopes)) fail();
 
   const scopePairs = new Set(questions.map(scopeKey));
+  // Mixed Practice (practiced units, owner decision 04.12.2026) only revisits units already estimated for
+  // Focus, so it carries no authored estimates of its own; its time estimate uses the Focus estimates.
+  modes = modes.filter((mode) => mode.selection.kind !== "practiced_units");
   const modeById = new Map(modes.map((mode) => [mode.modeId, mode]));
   // Scope inventory is immutable during this validation. Resolve lazily at the
   // original first-use boundary, and never reuse it across validation calls.

@@ -1,3 +1,4 @@
+import type { TrainingAttempt } from "../../domain";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createCanonicalTrainingFamilyRuntime } from "../canonicalTrainingFamilyComposition";
@@ -108,7 +109,7 @@ test("all current actual items preserve control membership, ID answers and non-c
   assert.equal(observedQuestionCount, catalog.tracks.reduce((total, trackId) => total + catalog.getTrack(trackId).questions.length, 0));
 });
 
-test("all real 29 practice modes and canonical simulation profiles prepare valid frozen orders with unchanged question selection", async () => {
+test("all real 34 practice modes and canonical simulation profiles prepare valid frozen orders with unchanged question selection", async () => {
   const catalog = await catalogPromise;
   let modes = 0, simulations = 0;
   for (const trackId of catalog.tracks) {
@@ -117,7 +118,7 @@ test("all real 29 practice modes and canonical simulation profiles prepare valid
       const question = track.getPool(mode.modeId)[0]!;
       const sourceItem = { trackId, questionId: question.questionId, contentVersion: track.contentVersion, artifactSha256: track.artifactSha256 };
       const reviews = mode.selection.kind === "evidence_conditioned" ? [{ id: `review:${trackId}`, trackId, sourceAttemptId: "prior", sourceSessionId: "prior", sourceItem, taxonomyOrSkillRefs: [], reasons: ["incorrect" as const], dueAt: NOW, createdAt: NOW, consecutiveAfterDueSuccesses: 0, persistent: true }] : [];
-      const prepared = await runtime.prepare({ trackId, modeId: mode.modeId, request: { sessionId: `modes:${trackId}:${mode.modeId}`, requestedLength: mode.defaultRequestedLength, ...(mode.selection.kind === "evidence_conditioned" ? { reviewSource: "due_queue" } : {}) }, attempts: [], reviews, now: NOW });
+      const prepared = await runtime.prepare({ trackId, modeId: mode.modeId, request: { sessionId: `modes:${trackId}:${mode.modeId}`, requestedLength: mode.defaultRequestedLength, ...(mode.selection.kind === "evidence_conditioned" ? { reviewSource: "due_queue" } : {}) }, attempts: practicedUnitAttempts(track, mode), reviews, now: NOW });
       await runtime.validateResume({ session: prepared.session, draft: null });
       for (const occurrence of prepared.session.itemOrder) assert.equal(isCanonicalOptionOrder(track.getQuestion(occurrence.item.questionId)!, prepared.session.optionOrderByOccurrence[occurrence.occurrenceId]), true);
       modes += 1;
@@ -132,7 +133,7 @@ test("all real 29 practice modes and canonical simulation profiles prepare valid
       simulations += 1;
     }
   }
-  assert.deepEqual({ modes, simulations }, { modes: 29, simulations: 6 });
+  assert.deepEqual({ modes, simulations }, { modes: 34, simulations: 6 });
 });
 
 test("legacy source orders remain valid; malformed orders, stale pins and unstored permutation changes fail resume", async () => {
@@ -208,3 +209,11 @@ test("MC becomes reachable through completed canonical sessions and real persist
     assert.equal(encountered, true, `${trackId} must not exclude MC from its actual eligible pool`);
   }
 });
+
+/** Mixed Practice (practiced units) needs prior attempts in three units of its pool. */
+function practicedUnitAttempts(track: { trackId: string; contentVersion: string; artifactSha256: string; getPool(modeId: string): readonly { questionId: string; mentalUnitId: string }[] }, mode: { modeId: string; selection: { kind: string } }): TrainingAttempt<unknown>[] {
+  if (mode.selection.kind !== "practiced_units") return [];
+  const pool = track.getPool(mode.modeId);
+  const units = [...new Set(pool.map((question) => question.mentalUnitId))].slice(0, 3);
+  return units.map((unit, index) => ({ trackId: track.trackId, modeId: "certification-focus-practice", item: { trackId: track.trackId, questionId: pool.find((question) => question.mentalUnitId === unit)!.questionId, contentVersion: track.contentVersion, artifactSha256: track.artifactSha256 }, committedAt: `2025-12-0${index + 1}T00:00:00.000Z` }) as unknown as TrainingAttempt<unknown>);
+}

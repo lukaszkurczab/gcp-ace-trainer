@@ -132,6 +132,7 @@ test("ProductModeConfig preserves the complete available 9-track mode matrix", (
     [gcp, "certification-focus-practice", [10, 20, 40]],
     [gcp, "certification-weak-area-review", [10, 20]],
     [gcp, "certification-quick-review", [10]],
+    [gcp, "certification-mixed-practice", [10, 20]],
     ...([
       ["aws-certified-solutions-architect-associate", [10, 20, 40]],
       ["microsoft-azure-administrator-associate-az-104", [10, 20, 40]],
@@ -141,10 +142,11 @@ test("ProductModeConfig preserves the complete available 9-track mode matrix", (
       [trackId, "certification-focus-practice", focusLengths],
       [trackId, "certification-weak-area-review", [10, 20]],
       [trackId, "certification-quick-review", [focusLengths[0]]],
+      [trackId, "certification-mixed-practice", [10, 20]],
     ]),
   ];
   assert.deepEqual(PRODUCT_MODE_CONFIGS.map(({ trackId, modeId, requestedLengths }) => [trackId, modeId, [...requestedLengths]]), expected);
-  assert.equal(PRODUCT_MODE_CONFIGS.length, 29);
+  assert.equal(PRODUCT_MODE_CONFIGS.length, 34);
   assert.equal(new Set(PRODUCT_MODE_CONFIGS.map(({ trackId }) => trackId)).size, 9);
   for (const entry of PRODUCT_MODE_CONFIGS) assert.deepEqual(Object.keys(entry).sort(), ["availability", "defaultRequestedLength", "feedbackTiming", "minimumActualLength", "modeId", "reinsertPolicy", "requestedLengths", "selection", "timer", "trackId"]);
 });
@@ -320,7 +322,7 @@ test("declared but uninstalled modes fail closed with a stable unavailable error
   for (const [trackId, modeId] of [
     [coding, "coding-interview-recognize-patterns"],
     ["backend-system-design-interview", "design-interview-guided-case"],
-    [gcp, "certification-mixed-practice"],
+    [gcp, "certification-scenario-practice"],
     ["aws-certified-solutions-architect-associate", "certification-diagnostic-baseline"],
   ]) {
     assert.throws(() => getProductModeConfig(trackId!, modeId!), (error: unknown) => error instanceof ProductModeUnavailableError && error.code === "product_mode_unavailable");
