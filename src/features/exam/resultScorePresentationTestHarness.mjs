@@ -18,6 +18,7 @@ import questionScoringModule from "../../content/canonical/questionScoring.ts";
 import certificationPracticeFixtureModule from "../../testing/certificationPracticeAnswerFixture.ts";
 import sessionResultPresentationModule from "./sessionResultPresentation.ts";
 import profileReadFenceModule from "../../application/profileReadFence.ts";
+import sessionReviewScheduleModule from "../../application/sessionReviewSchedule.ts";
 
 const { loadCanonicalRuntimeCatalog } = runtimeCatalogModule;
 const { isCertificationPracticeModeId } = certificationModesModule;
@@ -102,7 +103,7 @@ async function completedCaseFixture(track) {
   return { session: finalized.session, result: finalized.result, attempts, projection };
 }
 
-export async function runActualResultScreen({ projectionFails = false, projectionError = null, genericMode = false, diagnosticReport = null, caseMode = false, continuationGate = null, isFocused = () => true } = {}) {
+export async function runActualResultScreen({ reviewEntries = null, projectionFails = false, projectionError = null, genericMode = false, diagnosticReport = null, caseMode = false, continuationGate = null, isFocused = () => true } = {}) {
   const catalog = await loadCanonicalRuntimeCatalog();
   let fixture;
   let track;
@@ -168,7 +169,7 @@ export async function runActualResultScreen({ projectionFails = false, projectio
   let effectStarted = false;
   const overview = createOverview();
   const Routes = { PRACTICE_HUB: "practice-hub", EXAM_REVIEW: "exam-review", DESIGN_INTERVIEW_SIMULATION_RESULT: "design-simulation-result" };
-  const Result = compileFunction("./ResultScreen.tsx", ["ResultScreen", "formatMode", "CloudDiagnosticReportCard"], {
+  const Result = compileFunction("./ResultScreen.tsx", ["ResultScreen", "formatMode", "CloudDiagnosticReportCard", "readSessionReviewSchedule", "SessionReviewScheduleCard"], {
     useState: (initial) => {
       const index = stateIndex++;
       if (!(index in states)) states[index] = typeof initial === "function" ? initial() : initial;
@@ -194,9 +195,11 @@ export async function runActualResultScreen({ projectionFails = false, projectio
     getApplicationCurrentTime: () => "2026-10-14T12:00:00.000Z",
     selectSingleCase: recommendationModule.selectSingleCase,
     loadTrainingAttempts: async () => ({ value: fixture.attempts }),
-    loadReviewQueueItems: async () => ({ value: [] }),
+    loadReviewQueueItems: async () => ({ value: reviewEntries ? reviewEntries(fixture?.attempts ?? [], session) : [] }),
+    projectSessionReviewSchedule: sessionReviewScheduleModule.projectSessionReviewSchedule,
+    useAppPreferences: () => ({ locale: "en-GB" }),
     getTrackDisplay: () => ({ title: "Cloud certification" }),
-    runtimeSelectors: { summary: { backToPractice: () => "back", configuration: () => "configuration", diagnosticReport: () => "diagnostic-report", diagnosticRecommendation: () => "diagnostic-recommendation", reviewAnswers: () => "review", root: () => "result" } },
+    runtimeSelectors: { summary: { backToPractice: () => "back", configuration: () => "configuration", diagnosticReport: () => "diagnostic-report", reviewSchedule: () => "review-schedule", diagnosticRecommendation: () => "diagnostic-recommendation", reviewAnswers: () => "review", root: () => "result" } },
     formatSessionTopic: (_trackId, value) => value === "organization_projects_policies_services_quotas_and_assets" ? "Organization, projects, policies, services, quotas and assets" : "Unavailable",
     formatElapsed: () => "00:30",
     normalizeSessionResultDetails,

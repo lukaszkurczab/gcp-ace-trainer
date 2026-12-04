@@ -13,7 +13,8 @@ import { ROUTES } from "../../constants";
 import { getTrackDisplay } from "../../domain";
 import type { RootStackParamList } from "../../navigation";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
-import { useThemedStyles } from "../../preferences";
+import { useAppPreferences, useThemedStyles } from "../../preferences";
+import { projectSessionReviewSchedule, type SessionReviewSchedule } from "../../application/sessionReviewSchedule";
 import { radius, spacing, type AppColors } from "../../theme";
 import { formatSessionTopic, normalizeSessionResultDetails } from "./sessionResultPresentation";
 import { contentPackageRuntimeOwner } from "../../application/contentPackageRuntimeOwner";
@@ -32,6 +33,8 @@ export type Summary = Readonly<{
   certificationPracticeReview?: CertificationPracticeReviewProjection | null;
   certificationTopicId: string | null;
   designTopicId: string | null;
+  /** Review obligations the session's answers now hold; null when unavailable or not applicable. */
+  reviewSchedule?: SessionReviewSchedule | null;
   result: Awaited<ReturnType<ReturnType<typeof getTrainingLifecycleUseCases>["loadSummary"]>>;
   session: Awaited<ReturnType<ReturnType<typeof getTrainingLifecycleUseCases>["loadSessionRecord"]>>;
 }>;
@@ -82,7 +85,9 @@ export function ResultScreen({ navigation, route, readSummary, fixtureNotice, on
         ? certificationMode.selection.nodeId
         : session.modeId === "certification-diagnostic-baseline" && exact ? exact.track.questions[0]?.nodeId ?? null : null;
       const certificationMaxPoints = certificationExam?.maxPoints ?? certificationPracticeReview?.maxPoints ?? null;
-      return { result, session, designTopicId, certificationTopicId, certificationMaxPoints, certificationExam, ...(reviewConflict ? { reviewConflict: true as const } : {}), certificationPracticeOverallPoints, certificationPracticeReview };
+      const reviewSchedule = await readSessionReviewSchedule(session);
+      if (!live) return null;
+      return { result, session, designTopicId, reviewSchedule, certificationTopicId, certificationMaxPoints, certificationExam, ...(reviewConflict ? { reviewConflict: true as const } : {}), certificationPracticeOverallPoints, certificationPracticeReview };
     })()
       .then((summary) => { if (live && summary) setReadState({ kind: "ready", requestKey: capturedRequestKey, summary }); })
       .catch((cause) => { if (live) setReadState({ kind: "unavailable", requestKey: capturedRequestKey, reason: describeOperationalFailure(cause, t("We couldn’t load the session result.")) }); });
@@ -155,6 +160,7 @@ export function ResultScreen({ navigation, route, readSummary, fixtureNotice, on
         totalOccurrences={actualCount}
         unansweredCount={unansweredCount}
       />
+      {summary.reviewSchedule ? <SessionReviewScheduleCard schedule={summary.reviewSchedule} /> : null}
       {(summary.certificationPracticeReview?.caseSummary ? [summary.certificationPracticeReview.caseSummary] : summary.certificationPracticeReview?.caseSummaries ?? []).map((caseSummary, caseIndex) => <Card key={`case-comparison-${caseIndex}`} style={styles.diagnosticCard}>
         <Text style={styles.diagnosticTitle}>{t("Compare your decisions")}</Text>
         <Text style={styles.diagnosticTitle}>{caseSummary.title}</Text>
@@ -203,6 +209,37 @@ export function ResultScreen({ navigation, route, readSummary, fixtureNotice, on
         : null}
     </Screen>
   );
+}
+
+/**
+ * Best-effort read of what the session's answers bring back for review. The card is additional
+ * guidance: a failed read hides it and never replaces the verified session result.
+ */
+async function readSessionReviewSchedule(session: Summary["session"]): Promise<SessionReviewSchedule | null> {
+  if (session.caseState) return null;
+  try {
+    const [attempts, reviews] = await Promise.all([loadTrainingAttempts(), loadReviewQueueItems()]);
+    const schedule = projectSessionReviewSchedule({ sessionId: session.id, trackId: session.trackId, attempts: attempts.value, reviews: reviews.value });
+    return schedule.repair || schedule.retention ? schedule : null;
+  } catch {
+    return null;
+  }
+}
+
+function SessionReviewScheduleCard({ schedule }: Readonly<{ schedule: SessionReviewSchedule }>) {
+  const { t } = useTranslation("common");
+  const { locale } = useAppPreferences();
+  const styles = useThemedStyles(createStyles);
+  const nowMs = Date.parse(getApplicationCurrentTime());
+  const when = (dueAt: string) => Date.parse(dueAt) <= nowMs
+    ? t("result.reviewSchedule.availableNow")
+    : t("result.reviewSchedule.firstFrom", { date: new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short" }).format(new Date(dueAt)) });
+  return <Card style={styles.diagnosticCard} testID={runtimeSelectors.summary.reviewSchedule()}>
+    <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.diagnosticTitle}>{t("result.reviewSchedule.title")}</Text>
+    {schedule.repair ? <Text maxFontSizeMultiplier={2} style={styles.diagnosticBody}>{`${t("result.reviewSchedule.repair", { count: schedule.repair.count })} · ${when(schedule.repair.firstDueAt)}`}</Text> : null}
+    {schedule.retention ? <Text maxFontSizeMultiplier={2} style={styles.diagnosticBody}>{`${t("result.reviewSchedule.retention", { count: schedule.retention.count })} · ${when(schedule.retention.firstDueAt)}`}</Text> : null}
+    <Text maxFontSizeMultiplier={2} style={styles.diagnosticBody}>{t("result.reviewSchedule.note")}</Text>
+  </Card>;
 }
 
 function CloudDiagnosticReportCard({ report, onRecommend }: Readonly<{
