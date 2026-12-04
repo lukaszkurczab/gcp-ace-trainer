@@ -668,6 +668,11 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     }
     if (action.kind === "start_next_session" || action.kind === "continue_plan") {
       if (homePlan.kind !== "ready") return;
+      // Owner decision 04.12.2026: in the last 14 days before a dated goal the plan proposes a mock exam.
+      if (homePlan.session.purpose === "exam_rehearsal") {
+        navigation.navigate(ROUTES.EXAM, { trackId: selectedTrackId });
+        return;
+      }
       navigation.navigate(ROUTES.PRACTICE_SETUP, buildHomePlanPracticeSetupParams(homePlan, selectedTrackId));
       return;
     }

@@ -29,6 +29,9 @@ import {
   type TargetDateGuidance,
 } from "./learningPlan/targetDateGuidance";
 import { recommendLearningPlanMode } from "./learningPlan/learningPlanModeRecommendation";
+import { choosePlanSession, EXAM_SIMULATION_MODE_ID } from "./learningPlan/planSessionSelection";
+import { getProductSimulationModeConfig } from "../content/canonical/productModeConfig";
+import { projectGoalTargetDate } from "../domain/goals/goalTargetDateSemantics";
 import { ActiveSessionPlanningError } from "./learningPlan/learningPlanModeRecommendation";
 import { getTrainingSessionProgress } from "./trainingSessions/sessionDurability";
 import { productionTrackAdmissionContext } from "./tracks/trackAdmissionContext";
@@ -86,6 +89,10 @@ export type HomePlanReady = Readonly<{
   chapterAccess: readonly Readonly<{ nodeId: string; access: "free" | "available" | "locked" | "unavailable" }>[];
   session: Readonly<{
     modeId: string;
+    /** Why the plan proposes this session when it differs from ordinary practice (owner decision 04.12.2026). */
+    purpose?: "exam_rehearsal";
+    /** Whole days until the goal's target date for an exam rehearsal. */
+    daysToTarget?: number;
     /** Present only when the canonical next mode selects a concrete node. */
     topicId?: string;
     /** Present when the next required-completion practice is focused on a unit. */
@@ -307,6 +314,7 @@ export class HomePlanSnapshotReader {
     let completedFacts: ImmutableCompletedFacts;
     let nextMode: ReturnType<ResolvedPackageRuntime["track"]["getMode"]>;
     let nextSessionLength = 0;
+    let recommendationPhase: "diagnosis" | "practice" | "review" = "practice";
     if (plan.schemaVersion === 2 && activeSession) {
       try {
         await resolved.runtime.validateResume({ session: activeSession, draft: null });
@@ -333,6 +341,7 @@ export class HomePlanSnapshotReader {
         if (JSON.stringify(recommendation.executionPolicy) !== JSON.stringify(plan.executionPolicy)) return unavailable(trackId, "identity_mismatch");
         nextMode = resolved.track.getMode(recommendation.mode.modeId);
         nextSessionLength = recommendation.requestedLength;
+        recommendationPhase = recommendation.phase;
       } else {
         nextMode = resolved.track.getMode(legacyPrimary!.modeId);
         nextSessionLength = nextMode.defaultRequestedLength;
@@ -377,7 +386,23 @@ export class HomePlanSnapshotReader {
     if (coverageAction.kind === "premium_access_required") {
       guidance = requirePremiumForRemainingCoverage(guidance);
     }
-    const focusMode = nextCoverageTarget ? resolved.track.getMode("certification-focus-practice") : null;
+    const goalTarget = goal.record.status === "active" ? projectGoalTargetDate(goal.record) : null;
+    let exam: ReturnType<typeof getProductSimulationModeConfig> | null = null;
+    try { exam = getProductSimulationModeConfig(trackId, resolved.track.simulationProfiles); } catch { exam = null; }
+    const examFamilyConfig = exam?.config.modeId === EXAM_SIMULATION_MODE_ID ? exam.profile.familyConfig : null;
+    const examLength = examFamilyConfig && "questionCount" in examFamilyConfig ? examFamilyConfig.questionCount.maximum : null;
+    const choice = choosePlanSession({
+      recommendationPhase: plan.schemaVersion === 2 ? recommendationPhase : nextMode.selection.kind === "evidence_conditioned" ? "review" : "practice",
+      continuesActiveSession: activeSession !== null,
+      hasCoverageTarget: nextCoverageTarget !== undefined && nextCoverageTarget !== null,
+      premiumAccess,
+      hasExamSimulation: examLength !== null,
+      targetDate: goalTarget?.availability === "present" ? goalTarget.targetDate ?? null : null,
+      today,
+      trackId,
+      sessions,
+    });
+    const focusMode = choice.kind === "coverage" ? resolved.track.getMode("certification-focus-practice") : null;
 
     let day: HomePlanDay;
     try { day = buildHomeDay(plan, today, matchingSessions); }
@@ -400,11 +425,17 @@ export class HomePlanSnapshotReader {
       dueReviewIds: Object.freeze(dueReviews.map((entry) => entry.id)),
       completion,
       chapterAccess,
-      session: Object.freeze({
+      session: choice.kind === "exam_rehearsal" && examLength !== null ? Object.freeze({
+        modeId: EXAM_SIMULATION_MODE_ID,
+        purpose: "exam_rehearsal" as const,
+        daysToTarget: choice.daysToTarget,
+        sessionLength: examLength,
+        areaLabel: humanizeScope("track"),
+      }) : Object.freeze({
         modeId: focusMode?.modeId ?? nextMode.modeId,
-        ...(nextCoverageTarget ? { topicId: nextCoverageTarget.nodeId, mentalUnitId: nextCoverageTarget.mentalUnitId } : nextMode.selection.kind === "node" ? { topicId: nextMode.selection.nodeId } : {}),
+        ...(focusMode && nextCoverageTarget ? { topicId: nextCoverageTarget.nodeId, mentalUnitId: nextCoverageTarget.mentalUnitId } : nextMode.selection.kind === "node" ? { topicId: nextMode.selection.nodeId } : {}),
         sessionLength: focusMode?.defaultRequestedLength ?? nextSessionLength,
-        areaLabel: humanizeScope(nextCoverageTarget?.nodeId ?? (nextMode.selection.kind === "node" ? nextMode.selection.nodeId : "track")),
+        areaLabel: humanizeScope(focusMode && nextCoverageTarget ? nextCoverageTarget.nodeId : nextMode.selection.kind === "node" ? nextMode.selection.nodeId : "track"),
         ...(nextMode.selection.kind === "evidence_conditioned" && nextMode.selection.evidenceSources.includes("due_queue") ? { reviewSource: "due_queue" as const } : {}),
       }),
       paceForecast,
