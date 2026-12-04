@@ -1,12 +1,15 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { EXPECTED_TRACK_IDS, GENERATED_DIRECTORY, RELEASE_LOCK_RELATIVE_PATH, SUCCESSOR_LEDGER_FILE_NAME } from "./syncBundledContentRelease.mjs";
+import { CONTENT_TRUST_MANIFEST_RELATIVE_PATH } from "./verifyBundledCurrentContent.mjs";
 
 export const DERIVED_CURRENT_CONTENT_PATHS = Object.freeze([
   ...EXPECTED_TRACK_IDS.map((trackId) => `${GENERATED_DIRECTORY}/${trackId}.json`),
   `${GENERATED_DIRECTORY}/content-lock.json`,
   `${GENERATED_DIRECTORY}/${SUCCESSOR_LEDGER_FILE_NAME}`,
   RELEASE_LOCK_RELATIVE_PATH,
+  // T1.4: every sync rewrites the trust manifest from the bundled banks it just produced.
+  CONTENT_TRUST_MANIFEST_RELATIVE_PATH,
 ].sort());
 
 const ALLOWED_DERIVED_PATHS = new Set(DERIVED_CURRENT_CONTENT_PATHS);
