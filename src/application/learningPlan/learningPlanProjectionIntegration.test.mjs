@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { renderProgressPlanSection } from '../../features/home/tabs/progressPlanSectionTestHarness.mjs';
+import { contentRepositoryRoot } from '../../../scripts/contentRepositoryRoot.mjs';
 const require = createRequire(import.meta.url);
 const { contentPackageRuntimeOwner } = require('../contentPackageRuntimeOwner.ts');
 const { loadCanonicalRuntimeCatalog } = require('../../content/canonical/runtimeCatalog.ts');
@@ -36,7 +37,7 @@ function addReviews(entries) {
   return repositories.addReviewQueueItems(entries, productionTrackAdmissionContext);
 }
 
-const CONTENT = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? fileURLToPath(new URL('../../../../patternly-content/', import.meta.url)));
+const CONTENT = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? contentRepositoryRoot);
 const APP_ROOT = path.resolve(fileURLToPath(new URL('../../../', import.meta.url)));
 const { buildTrack, buildAll } = await import(pathToFileURL(path.join(CONTENT, 'scripts/build.mjs')).href);
 const RULE = JSON.parse(readFileSync(path.join(CONTENT, 'content/catalog.json'), 'utf8')).tracks.find(track => track.trackId === TRACK).completionRule;

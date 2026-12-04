@@ -4,6 +4,7 @@ import { dirname, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import "tsx/cjs";
+import { resolveContentRepositoryRoot } from "./contentRepositoryRoot.mjs";
 
 const require = createRequire(import.meta.url);
 const { contentPackageRuntimeOwner } = require("../src/application/contentPackageRuntimeOwner.ts");
@@ -12,7 +13,7 @@ const { validateQuestion } = require("../src/content/canonical/questionValidatio
 const { projectCanonicalSourceLinks } = require("../src/application/canonical/canonicalSourceLinks.ts");
 const { detailLines } = require("../src/features/practice/feedbackDetails.ts");
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const contentRoot = resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? resolve(appRoot, "../patternly-content"));
+const contentRoot = resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? resolveContentRepositoryRoot(appRoot, {}));
 const webOutput = resolve(appRoot, "../patternly-web/src/generated/demoQuestions.json");
 const contentLockPath = resolve(appRoot, "src/content/generated/canonical-content/content-lock.json");
 const releaseLockPath = resolve(appRoot, "integration/contracts/content-release/release.lock.json");
