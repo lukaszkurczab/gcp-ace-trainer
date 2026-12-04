@@ -2583,31 +2583,31 @@
     },
     "patternly/src/locales/de/common.json": {
       "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja).",
-      "reviewedHash": "f338d8da4b7375b05d3c44e8d43867881e068b6dc90a71d4a965273b2855f491"
+      "reviewedHash": "d04509657a9c738c6dcc41e14e6e58c221758220981383d5516bd84e927f6e61"
     },
     "patternly/src/locales/en/common.json": {
       "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja).",
-      "reviewedHash": "c348660bde2407c6dbe43f4e35e4fc57ddafbd083a2d04b816dea6b206655910"
+      "reviewedHash": "a82b2e510384a8de0f4ee34075b846b7b7e2b5b70fddbfbbe0ce652d7c3d8e50"
     },
     "patternly/src/locales/es/common.json": {
       "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja).",
-      "reviewedHash": "51cf869cf602135e56ec56fa3c49d31b6248c7534881ee1ecfbc151edb9886a4"
+      "reviewedHash": "acdcf62d06e898d54761567aed2b8b852324b2521efae2f3e41eb44a0d7473b7"
     },
     "patternly/src/locales/et/common.json": {
       "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja).",
-      "reviewedHash": "357259bd7185835497e51cd07065187908d92bbe436444a931f9b7f2ac2e6285"
+      "reviewedHash": "1d4909d82af3c47d0b78fc299543cb10f8b05b0e2c4bc8828a822c486f7d5198"
     },
     "patternly/src/locales/fr/common.json": {
       "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja).",
-      "reviewedHash": "cc52dc0960519e347bd80cf3dda29eb732d341c902eb3a0ee3d754e1b57be9dd"
+      "reviewedHash": "16c7674500a3c26f55420ec8ab4de0dbcd4a3cdf086616932f3ca99c802cd268"
     },
     "patternly/src/locales/it/common.json": {
       "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja).",
-      "reviewedHash": "17c4b7874d605751c794202a376ef7e34bf105c63d268bd6345b3afb45d88720"
+      "reviewedHash": "b6d4be0ea9fc25c746b61530434409d87d053e3155b418047a5728e6cf8f7e28"
     },
     "patternly/src/locales/pl/common.json": {
       "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; historia ACM używa „prawie” dla partial bez zmiany legacy etykiety „Częściowo poprawne”. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja).",
-      "reviewedHash": "864fe59010b3493bd87ce76ab43dfd0f85ceb0be2b8f7e90d102d6cfcafe40a3"
+      "reviewedHash": "18fef0411cabd9515af2a33efbe80a9915833989178203781493d5a3ab20319a"
     },
     "patternly/src/navigation/loadingStateOwnership.test.ts": {
       "description": "Test kontraktu i regresji UI-STARTUP-REPAIR-01; weryfikuje właściwego ownera lub czystą granicę preview, bez claimu runtime.",
