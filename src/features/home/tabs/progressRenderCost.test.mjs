@@ -49,6 +49,8 @@ function loadProgress() {
     if (name === '../../../preferences') return { useThemedStyles: () => ({ activityChevron: {} }), useAppPreferences: () => ({ colors: {}, locale }) };
     if (name === 'react-i18next') return { useTranslation: () => ({ t: value => value }) };
     if (name === '../../../theme') return {};
+    // Readiness checklist (owner decision 04.12.2026) has its own model tests; this file measures Progress projections.
+    if (name === './ReadinessChecklistSection') return { ReadinessChecklistSection: () => null };
     return req(name);
   });
   return { Progress: ui.ProgressTab, counts, model: () => lastModel, locale: value => { locale = value; } };

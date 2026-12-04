@@ -9,7 +9,7 @@ const { presentProgressEvidence } = require('./progressTabModel.ts');
 const { getTrackDisplay, LAUNCH_TRACK_IDS } = require('../../../domain/index.ts');
 const { runtimeSelectors } = require('../../../testing/runtimeSelectors.ts');
 const Progress = subject('src/features/home/tabs/ProgressTab.tsx', 'ProgressTab', {
-  ...Object.fromEntries(['View', 'Text', 'Button', 'Pressable', 'Icon', 'Card', 'ProgressPlanSection', 'ActivitySection'].map(name => [name, name])),
+  ...Object.fromEntries(['View', 'Text', 'Button', 'Pressable', 'Icon', 'Card', 'ProgressPlanSection', 'ActivitySection', 'ReadinessChecklistSection'].map(name => [name, name])),
   useThemedStyles: () => ({}), createStyles: () => ({}), useAppPreferences: () => ({ colors: {}, locale: 'en' }), useState: () => [false, () => {}],
   useTranslation: () => ({ t: value => value }), presentProgressEvidence, runtimeSelectors, buildProgressPlanPresentationModel: ({ snapshot }) => snapshot ?? ({ kind: 'unavailable' }),
 });
