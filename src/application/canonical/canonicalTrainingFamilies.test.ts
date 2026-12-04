@@ -107,7 +107,8 @@ test("diagnostic recommendation prepares a pinned single-unit Focus pool and ref
   const occurrence = original.itemOrder[0]!;
   const changedOrder = [{ ...occurrence, item: itemRef(track, otherUnitQuestion.questionId) }, ...original.itemOrder.slice(1)];
   const changedOptions = { ...original.optionOrderByOccurrence, [occurrence.occurrenceId]: otherUnitQuestion.interaction.type === "choice_single" || otherUnitQuestion.interaction.type === "choice_multiple" ? otherUnitQuestion.interaction.options.map((option) => option.optionId) : [] };
-  const tamperedBase = createTrainingSession({ ...original, itemOrder: changedOrder, optionOrderByOccurrence: changedOptions, planFingerprint: undefined, taxonomyVersion: undefined });
+  // Slots are dropped so only the out-of-scope item can fail resume (Focus reinsertion, 04.12.2026).
+  const tamperedBase = createTrainingSession({ ...original, itemOrder: changedOrder, optionOrderByOccurrence: changedOptions, conditionalReinsertSlots: [], planFingerprint: undefined, taxonomyVersion: undefined });
   const fingerprint = await createContentSessionPlanFingerprint({ ...tamperedBase, taxonomyVersion: "canonical-content-v1" });
   const tampered = createTrainingSession({ ...tamperedBase, taxonomyVersion: "canonical-content-v1", planFingerprint: fingerprint });
   await assert.rejects(runtime.validateResume({ session: tampered, draft: null }), /session scope or minimum length is invalid/i);

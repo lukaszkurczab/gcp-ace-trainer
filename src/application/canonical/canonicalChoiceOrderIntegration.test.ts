@@ -44,10 +44,11 @@ test("actual GCP practice choice orders vary between session identities and surv
   assert.deepEqual(model.renderer.options.map((option) => option.id), resumed.optionOrderByOccurrence[occurrence.occurrenceId]);
 });
 
+// GCP Diagnostic: a plan without reinsertion slots (Focus reinserts missed questions since 04.12.2026).
 test("resume accepts a fingerprint-bound legal choice permutation without requiring regeneration", async () => {
   const track = (await catalogPromise).getTrack("google-cloud-associate-cloud-engineer");
   const runtime = createCanonicalTrainingFamilyRuntime(track);
-  const { session } = await runtime.prepare({ trackId: track.trackId, modeId: "certification-focus-practice", request: { sessionId: "bizq01-choice-permutation", requestedLength: 10 }, attempts: [], reviews: [], now: NOW });
+  const { session } = await runtime.prepare({ trackId: track.trackId, modeId: "certification-diagnostic-baseline", request: { sessionId: "bizq01-choice-permutation", requestedLength: 40 }, attempts: [], reviews: [], now: NOW });
   const occurrence = session.itemOrder[0]!;
   const order = [...session.optionOrderByOccurrence[occurrence.occurrenceId]!].reverse();
   const optionOrderByOccurrence = { ...session.optionOrderByOccurrence, [occurrence.occurrenceId]: order };
@@ -136,9 +137,10 @@ test("all real 34 practice modes and canonical simulation profiles prepare valid
   assert.deepEqual({ modes, simulations }, { modes: 34, simulations: 6 });
 });
 
+// GCP Diagnostic: a plan without reinsertion slots (Focus reinserts missed questions since 04.12.2026).
 test("legacy source orders remain valid; malformed orders, stale pins and unstored permutation changes fail resume", async () => {
   const track = (await catalogPromise).getTrack("google-cloud-associate-cloud-engineer"), runtime = createCanonicalTrainingFamilyRuntime(track);
-  const { session } = await runtime.prepare({ trackId: track.trackId, modeId: "certification-focus-practice", request: { sessionId: "choice-guards", requestedLength: 10 }, attempts: [], reviews: [], now: NOW });
+  const { session } = await runtime.prepare({ trackId: track.trackId, modeId: "certification-diagnostic-baseline", request: { sessionId: "choice-guards", requestedLength: 40 }, attempts: [], reviews: [], now: NOW });
   const legacyOrders = Object.fromEntries(session.itemOrder.map((entry) => [entry.occurrenceId, (track.getQuestion(entry.item.questionId)!.interaction as { options: readonly { optionId: string }[] }).options.map((option) => option.optionId)]));
   await runtime.validateResume({ session: await refingerprint({ ...session, optionOrderByOccurrence: legacyOrders }), draft: null });
   const occurrence = session.itemOrder[0]!, original = session.optionOrderByOccurrence[occurrence.occurrenceId]!;
