@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 import { loadCanonicalRuntimeCatalog } from "./canonical/runtimeCatalog";
 import { projectCanonicalSourceLinks } from "../application/canonical/canonicalSourceLinks";
 import { createCanonicalTrainingFamilyRuntime } from "../application/canonicalTrainingFamilyComposition";
@@ -16,6 +16,7 @@ import { MemoryKeyValueStorage, installKeyValueStorageForTests } from "../infras
 import { initializeStorageMetadata } from "../storage/repositories/storageMetadataRepository";
 import { addTrainingAttempt, getTrainingAttempts } from "../storage/repositories";
 import { productionTrackAdmissionContext } from "../application/tracks/trackAdmissionContext";
+import { contentRepositoryRoot } from "../../scripts/contentRepositoryRoot.mjs";
 
 
 const TRACK = "claude-certified-architect-professional-certification";
@@ -24,8 +25,7 @@ const NOW = "2026-10-19T12:00:00.000Z";
 test("current Claude preserves CC05 resources and all required completion units", async () => {
   const catalog = await loadCanonicalRuntimeCatalog();
   const track = catalog.getTrack(TRACK);
-  const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-  const contentRoot = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? path.resolve(appRoot, "../patternly-content"));
+  const contentRoot = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? contentRepositoryRoot);
   const outputRoot = await mkdtemp(path.join(os.tmpdir(), "patternly-claude-current-source-"));
   try {
     const { buildAll } = await import(pathToFileURL(path.join(contentRoot, "scripts/build.mjs")).href);

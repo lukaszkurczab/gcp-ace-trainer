@@ -11,8 +11,9 @@ import { createTrainingCatalog, createTrainingInteractionPort } from "../canonic
 import { CodingInterviewTrainingRuntime } from "./codingInterviewTrainingRuntime";
 import { confirmApproachChallengeShortening, selectApproachChallengeProblems, type ApproachChallengeSelection } from "./approachChallengeSelection";
 import { decodeApproachChallengeManifest, projectApproachChallengeManifestIntegrity, projectApproachChallengeMethodReveal } from "./approachChallengeSession";
+import { contentRepositoryRoot } from "../../../scripts/contentRepositoryRoot.mjs";
 
-const fixturesRoot = path.resolve(process.cwd(), "../patternly-content/tests/fixtures/approach-challenge");
+const fixturesRoot = path.resolve(contentRepositoryRoot, "tests/fixtures/approach-challenge");
 const fixture = (name = "W01.json"): ApproachChallengeProblem => JSON.parse(readFileSync(path.join(fixturesRoot, name), "utf8")) as ApproachChallengeProblem;
 const now = "2026-10-30T12:00:00.000Z";
 

@@ -6,12 +6,13 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { assertAdmittedSampleMatchesCurrentRuntime, assertSnapshotCurrent, buildPublicDemoProjection, createPublicDemoCatalog, assertSelectedArtifactAdmitted, assertPreviewSampleManifest, previewSample } from "./exportPublicDemo.mjs";
+import { contentRepositoryRoot } from "./contentRepositoryRoot.mjs";
 
 const require = createRequire(import.meta.url);
 const { loadCanonicalRuntimeCatalog } = require("../src/content/canonical/runtimeCatalog.ts");
 const { contentPackageRuntimeOwner } = require("../src/application/contentPackageRuntimeOwner.ts");
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const contentRoot = resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? resolve(root, "../patternly-content"));
+const contentRoot = resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? contentRepositoryRoot);
 const readAppJson = (path) => JSON.parse(readFileSync(resolve(root, path), "utf8"));
 const readContentJson = (path) => JSON.parse(readFileSync(resolve(contentRoot, path), "utf8"));
 const hashBytes = (value) => createHash("sha256").update(value).digest("hex");

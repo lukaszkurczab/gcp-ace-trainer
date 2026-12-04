@@ -9,6 +9,7 @@ import test from "node:test";
 import { loadCanonicalRuntimeCatalog } from "./canonical";
 import { isFreeApproachChallengeProblem, selectApproachChallengeProblems } from "../application/coding-interview/approachChallengeSelection";
 import type { ApproachChallengeProblem } from "./canonical/approachChallengeProblem";
+import { contentRepositoryRoot } from "../../scripts/contentRepositoryRoot.mjs";
 
 type CurrentProducerBuilder = Readonly<{
   buildAll(options: Readonly<{ rootDirectory: string; outputRoot: string }>): Promise<Readonly<{
@@ -50,7 +51,7 @@ const sha256Raw = (value: string | Buffer): string => createHash("sha256").updat
 
 const contentRoot = (environmentVariable: string): string => {
   const configuredRoot = process.env[environmentVariable];
-  const root = resolve(configuredRoot ?? resolve(process.cwd(), "../patternly-content"));
+  const root = resolve(configuredRoot ?? contentRepositoryRoot);
   assert.ok(existsSync(root), `${environmentVariable} content root does not exist: ${root}`);
   return root;
 };

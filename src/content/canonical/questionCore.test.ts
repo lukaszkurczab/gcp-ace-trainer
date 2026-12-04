@@ -6,9 +6,10 @@ import test from "node:test";
 import { pathToFileURL } from "node:url";
 import { createCanonicalQuestionCatalog, isCanonicalResponseComplete, scoreCanonicalQuestion, validateCanonicalArtifact, validateQuestion, type CanonicalContentLockRecord, type Question } from ".";
 import { canonicalInteractionRegistry } from "./interactions/registry";
+import { contentRepositoryRoot } from "../../../scripts/contentRepositoryRoot.mjs";
 
 const generated = path.resolve("src/content/generated/canonical-content");
-const contentRoot = path.resolve("../patternly-content");
+const contentRoot = contentRepositoryRoot;
 type Oracle = { scoreQuestion(question: unknown, response: unknown): { status: string; earnedPoints: number; maxPoints: number } };
 const lock = JSON.parse(readFileSync(path.join(generated, "content-lock.json"), "utf8")) as { schemaVersion: string; tracks: CanonicalContentLockRecord[] };
 const inputs = lock.tracks.map((entry) => ({ entry, artifact: JSON.parse(readFileSync(path.join(generated, `${entry.trackId}.json`), "utf8")) as unknown }));

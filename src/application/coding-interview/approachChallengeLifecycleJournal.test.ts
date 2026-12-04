@@ -29,8 +29,9 @@ import * as LegacyAlgorithms from "./codingInterviewSessionFacade";
 import { endApproachChallengeSession, pauseApproachChallengeSession } from "./approachChallengeSessionExit";
 import { contentPackageRuntimeOwner } from "../contentPackageRuntimeOwner";
 import { getForegroundSessionTimerFacade, installForegroundSessionTimerFacade, installTrainingLifecycleUseCases, TrainingApplicationFailure, type ForegroundSessionTimerFacade, type TrainingLifecyclePorts } from "../trainingLifecycle";
+import { contentRepositoryRoot } from "../../../scripts/contentRepositoryRoot.mjs";
 
-const fixturePath = path.resolve(process.cwd(), "../patternly-content/tests/fixtures/approach-challenge/W01.json");
+const fixturePath = path.resolve(contentRepositoryRoot, "tests/fixtures/approach-challenge/W01.json");
 const accountWireFixturePath = path.resolve(process.cwd(), ".agent/private/acm5-20261030/account-wire-fixture.json");
 const currentBankAccountWireFixturePath = path.resolve(process.cwd(), "../.agent/private/acm-close-contract-20261030/current-bank-account-wire-fixture.json");
 const problem = JSON.parse(readFileSync(fixturePath, "utf8")) as ApproachChallengeProblem;

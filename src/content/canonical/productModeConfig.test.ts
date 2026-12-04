@@ -24,6 +24,7 @@ import {
   type ProductModeConfig,
 } from "./productModeConfig";
 import type { CanonicalCodingInterviewSimulationProfile, CanonicalSimulationProfile } from "./questionTypes";
+import { contentRepositoryRoot } from "../../../scripts/contentRepositoryRoot.mjs";
 
 const coding = "coding-interview-dsa-problem-solving";
 const gcp = "google-cloud-associate-cloud-engineer";
@@ -152,7 +153,7 @@ test("ProductModeConfig preserves the complete available 9-track mode matrix", (
 });
 
 test("ODK-097 app Design modes stay in parity with the current producer profiles", () => {
-  const contentRoot = process.env.PATTERNLY_CONTENT_ROOT ?? resolve(process.cwd(), "../patternly-content");
+  const contentRoot = process.env.PATTERNLY_CONTENT_ROOT ?? contentRepositoryRoot;
   const modeIds = ["design-interview-learn-framework", "design-interview-tradeoff-practice", "design-interview-weak-area-review"] as const;
 
   for (const expected of designTracks) {

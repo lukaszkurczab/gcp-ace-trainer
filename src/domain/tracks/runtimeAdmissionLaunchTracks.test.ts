@@ -5,10 +5,11 @@ import path from "node:path";
 import test from "node:test";
 import { loadCanonicalRuntimeCatalog } from "../../content/canonical/runtimeCatalog";
 import { LAUNCH_TRACK_IDS } from "..";
+import { contentRepositoryRoot } from "../../../scripts/contentRepositoryRoot.mjs";
 
 test("launch catalog binds the exact current source artifacts and training projections", async () => {
   const appRoot = process.cwd();
-  const contentRoot = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? path.resolve(appRoot, "../patternly-content"));
+  const contentRoot = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? contentRepositoryRoot);
   const verifier = await import("../../../scripts/candidateContentReleaseLock.mjs") as unknown as {
     verifyCandidateContentAdmission(options?: Readonly<{ appRoot?: string; contentRoot?: string }>): Promise<{ sourceInputFingerprint: string; trackIds: readonly string[] }>;
   };

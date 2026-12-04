@@ -24,6 +24,7 @@ import {
   syncCanonicalContent,
   validateBuiltContent,
 } from "./syncBundledContentRelease.mjs";
+import { contentRepositoryRoot } from "./contentRepositoryRoot.mjs";
 
 
 const SMALL_INVENTORY = Object.freeze({ trackCount: 9, nodeCount: 9, mentalUnitCount: 9, questionCount: 48 });
@@ -223,7 +224,7 @@ async function fixture() {
   const producerOutput = path.join(root, "producer-output");
   const targetDirectory = path.join(appRoot, GENERATED_DIRECTORY);
   const targetLockFile = path.join(appRoot, RELEASE_LOCK_RELATIVE_PATH);
-  const contractRoot = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? path.resolve(import.meta.dirname, "../../patternly-content"));
+  const contractRoot = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? contentRepositoryRoot);
   await mkdir(path.dirname(targetDirectory), { recursive: true });
   await mkdir(path.join(producerRoot, "scripts"), { recursive: true });
   await writeFile(path.join(producerRoot, "scripts", "build.mjs"), "// fixture\n");
@@ -1119,7 +1120,7 @@ test("check rejects a temporary root inside appRoot before any app-tree write", 
   assert.equal(await lstat(unsafeTemporaryRoot).then(() => true, () => false), false);
 });
 
-const REAL_CONTENT_ROOT = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? path.resolve(import.meta.dirname, "../../patternly-content"));
+const REAL_CONTENT_ROOT = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? contentRepositoryRoot);
 // The baseline is this application checkout's own tracked bank, never a sibling directory
 // derived from the content root: CI checks the APP out under a different directory name.
 const APP_GENERATED = path.resolve(import.meta.dirname, "..", GENERATED_DIRECTORY);

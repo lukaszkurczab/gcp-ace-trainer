@@ -21,11 +21,12 @@ import { selectSingleCase } from "./singleCaseRecommendation";
 import { STORAGE_KEYS } from "../../storage/keys";
 import { recoverPendingMutation } from "../learningMutations/recoverPendingMutation";
 import { TrainingApplicationFailure } from "../trainingLifecycle/contracts";
+import { contentRepositoryRoot } from "../../../scripts/contentRepositoryRoot.mjs";
 
 const TRACK = "claude-certified-architect-professional-certification", NOW = "2026-10-13T12:00:00.000Z";
 const candidate = (async () => {
   const app = process.cwd();
-  const producer = resolve(app, "../patternly-content");
+  const producer = contentRepositoryRoot;
   const builder = await import(pathToFileURL(join(producer, "scripts/build.mjs")).href);
   const outputRoot = mkdtempSync(join(tmpdir(), "qle-v2-producer-test-"));
   try {
@@ -134,7 +135,7 @@ test("normal Claude practice keeps its original independent pool; no incomplete 
 
 test("producer and consumer reject malformed recipes at actual artifact boundary", async () => {
   const { track } = await candidate;
-  const producer = await import(pathToFileURL(resolve(process.cwd(), "../patternly-content/scripts/content/case-recipe.mjs")).href);
+  const producer = await import(pathToFileURL(resolve(contentRepositoryRoot, "scripts/content/case-recipe.mjs")).href);
   const recipeOwner = track.questions.find(q => q.caseRecipe)!;
   for (const change of [ (r: any) => { r.steps = []; }, (r: any) => { r.steps[1].questionId = "foreign"; }, (r: any) => { r.steps[1].stepId = r.steps[0].stepId; }, (r: any) => { r.steps[0].baseStepId = r.steps[1].stepId; }, (r: any) => { r.steps[1].requiredContext = ""; }, (r: any) => { r.revealPolicy = "immediate"; } ]) {
     const questions = structuredClone(track.questions); const owner = questions.find(q => q.questionId === recipeOwner.questionId)!; change(owner.caseRecipe);

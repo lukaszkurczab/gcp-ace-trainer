@@ -7,6 +7,7 @@ import path from "node:path";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { contentRepositoryRoot } from "../../../scripts/contentRepositoryRoot.mjs";
 
 // The app's TS modules use its existing CommonJS/tsx boundary.
 const runtimeRequire = createRequire(import.meta.url);
@@ -20,7 +21,7 @@ const { prepareCanonicalOptionOrder, projectCanonicalQuestionInSessionOrder, isC
 const { buildCanonicalInteractionViewModel, projectCanonicalChoiceFeedbackMessages } = runtimeRequire("./canonicalInteractionPresentation.ts");
 
 const appRoot = fileURLToPath(new URL("../../../", import.meta.url));
-const contentRoot = process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? path.resolve(appRoot, "../patternly-content");
+const contentRoot = process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? contentRepositoryRoot;
 const trackId = "backend-system-design-interview";
 const currentTrackPromise = (async () => {
   const outputRoot = await mkdtemp(path.join(os.tmpdir(), "patternly-besd-n03-current-source-"));

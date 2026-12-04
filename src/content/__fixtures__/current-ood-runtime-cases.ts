@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { composeCanonicalFeedback, projectCanonicalChoiceFeedbackControls } from "../../application/canonical/canonicalInteractionPresentation";
 import { toCanonicalQuestionViewModel } from "../../features/practice/canonicalQuestionViewModel";
@@ -9,11 +8,11 @@ import { loadCanonicalRuntimeCatalog } from "../canonical/runtimeCatalog";
 import { scoreCanonicalQuestion } from "../canonical/questionScoring";
 import type { CanonicalFeedbackMessage, Question } from "../canonical/questionTypes";
 import successorLedger from "../generated/canonical-content/content-successor-ledger.json";
+import { contentRepositoryRoot } from "../../../scripts/contentRepositoryRoot.mjs";
 
 const TRACK = "object-oriented-design-interview";
 const N01_NODE = "requirements_use_cases_domain_vocabulary_and_model_boundaries";
-const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const sourceRoot = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? path.join(appRoot, "../patternly-content"), "content", TRACK);
+const sourceRoot = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? contentRepositoryRoot, "content", TRACK);
 const modes = ["design-interview-learn-framework", "design-interview-tradeoff-practice", "design-interview-weak-area-review"];
 type SingleChoiceQuestion = Extract<Question, { interaction: { type: "choice_single" } }>;
 function isSingleChoice(question: Question): question is SingleChoiceQuestion {

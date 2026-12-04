@@ -6,6 +6,7 @@ import {loadCanonicalRuntimeCatalog} from "./canonical/runtimeCatalog";
 import {scoreCanonicalQuestion} from "./canonical/questionScoring";
 import {projectCanonicalChoiceFeedbackMessages} from "../application/canonical/canonicalInteractionPresentation";
 import type {Question, CanonicalFeedbackMessage} from "./canonical/questionTypes";
+import { contentRepositoryRoot } from "../../scripts/contentRepositoryRoot.mjs";
 
 // Fixed identities from the independently reviewed cohort; source is the payload parity oracle.
 const BINDINGS = [
@@ -183,7 +184,7 @@ function choice(q:Question):q is Extract<Question,{interaction:{type:"choice_sin
 
 test("OOD13 exact cohort is source-identical and eligible with retired identities absent",async()=>{
  const track=(await loadCanonicalRuntimeCatalog()).getTrack(TRACK);
- const source=JSON.parse(readFileSync(path.resolve("../patternly-content/content/object-oriented-design-interview/requirements_use_cases_domain_vocabulary_and_model_boundaries/OOD-N01-B01.json"),"utf8")) as readonly Question[];
+ const source=JSON.parse(readFileSync(path.resolve(contentRepositoryRoot, "content/object-oriented-design-interview/requirements_use_cases_domain_vocabulary_and_model_boundaries/OOD-N01-B01.json"),"utf8")) as readonly Question[];
  assert.equal(source.length,17);
  for(const b of BINDINGS){
   const q=track.getQuestion(b.newId);assert.ok(q,`bundled cohort contains ${b.newId}`);

@@ -12,6 +12,7 @@ import { toCanonicalQuestionViewModel } from "../features/practice/canonicalQues
 import { loadCanonicalRuntimeCatalog } from "./canonical/runtimeCatalog";
 import { scoreCanonicalQuestion } from "./canonical/questionScoring";
 import type { Question } from "./canonical/questionTypes";
+import { contentRepositoryRoot } from "../../scripts/contentRepositoryRoot.mjs";
 
 const PACKET = "src/content/__fixtures__/release-acceptance/ood-node-closure-19";
 const AMENDMENT_PATH = `${PACKET}/reason-amendment-19a/PROPOSED-REASONS.json`;
@@ -54,7 +55,7 @@ function readFrozenQuestions(): readonly Question[] {
 function sourceQuestion(unitSuffix: string, questionId: string): Question {
   const filename = `OOD-N03-B${unitSuffix.toUpperCase()}.json`;
   const sourcePath = path.resolve(
-    process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? "../patternly-content",
+    process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? contentRepositoryRoot,
     "content/object-oriented-design-interview",
     NODE,
     filename,
