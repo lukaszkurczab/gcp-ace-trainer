@@ -77,7 +77,8 @@ test("actual practice runtime writes zero-point incorrect attempt/review, surviv
   const item = { ...occurrence.item, questionId: question.questionId };
   const itemOrder = prepared.session.itemOrder.map((entry, i) => i === index ? { ...entry, item } : entry);
   const optionOrderByOccurrence = { ...prepared.session.optionOrderByOccurrence, [occurrence.occurrenceId]: question.interaction.options.map((option) => option.optionId) };
-  const base = createTrainingSession({ ...prepared.session, itemOrder, optionOrderByOccurrence, planFingerprint: undefined, taxonomyVersion: undefined });
+  // The reconstructed item replaces the planned source, so the Focus reinsertion slots (04.12.2026) are dropped.
+  const base = createTrainingSession({ ...prepared.session, itemOrder, optionOrderByOccurrence, conditionalReinsertSlots: [], planFingerprint: undefined, taxonomyVersion: undefined });
   const session = createTrainingSession({ ...base, taxonomyVersion: "canonical-content-v1", planFingerprint: await createContentSessionPlanFingerprint({ ...base, taxonomyVersion: "canonical-content-v1" }) });
   await runtime.validateResume({ session, draft: null });
   await commitTrainingSessionStart({ session, draft: null, createdAt: NOW });

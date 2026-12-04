@@ -194,8 +194,9 @@ const designConfigs = (trackId: string, nodeId: string): readonly ProductModeCon
   config({ trackId, modeId: "design-interview-weak-area-review", availability: "evidence_conditioned", requestedLengths: [1, 10, 20], minimumActualLength: 1, defaultRequestedLength: 10, reinsertPolicy: "disabled", selection: reviewSelection(nodeId) }),
 ];
 
+/** Owner decision 04.12.2026: a missed Focus question comes back later in the same session (after four other items). */
 const certificationConfigs = (trackId: string, nodeId: string, lengths: readonly number[], minimum: number, focusFeedbackTiming?: ProductFeedbackTiming): readonly ProductModeConfig[] => [
-  config({ trackId, modeId: "certification-focus-practice", availability: "immediate", requestedLengths: lengths, minimumActualLength: minimum, defaultRequestedLength: minimum, ...(focusFeedbackTiming ? { feedbackTiming: focusFeedbackTiming } : {}), reinsertPolicy: "disabled", selection: nodeSelection(nodeId) }),
+  config({ trackId, modeId: "certification-focus-practice", availability: "immediate", requestedLengths: lengths, minimumActualLength: minimum, defaultRequestedLength: minimum, ...(focusFeedbackTiming ? { feedbackTiming: focusFeedbackTiming } : {}), reinsertPolicy: "conditional_after_incorrect", selection: nodeSelection(nodeId) }),
   config({ trackId, modeId: "certification-weak-area-review", availability: "evidence_conditioned", requestedLengths: lengths.length === 1 ? lengths : [10, 20], minimumActualLength: minimum, defaultRequestedLength: minimum, reinsertPolicy: "disabled", selection: reviewSelection(nodeId) }),
   config({ trackId, modeId: "certification-quick-review", availability: "evidence_conditioned", requestedLengths: [minimum], minimumActualLength: minimum, defaultRequestedLength: minimum, reinsertPolicy: "disabled", selection: reviewSelection(nodeId) }),
   config({ trackId, modeId: MIXED_PRACTICE_MODE_ID, availability: "immediate", requestedLengths: [10, 20], minimumActualLength: 6, defaultRequestedLength: 10, reinsertPolicy: "disabled", selection: practicedUnitsSelection(nodeId) }),

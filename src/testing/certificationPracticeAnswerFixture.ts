@@ -70,7 +70,9 @@ export async function createCertificationPracticeAnswerFixture(): Promise<Certif
     if (interaction.type !== "choice_single" && interaction.type !== "choice_multiple") throw new Error("Canonical practice fixture contains a non-choice occurrence.");
     return [occurrence.occurrenceId, interaction.options.map((option) => option.optionId)];
   }));
-  let planned = await fingerprintSession(createTrainingSession({ ...prepared.session, itemOrder, optionOrderByOccurrence, planFingerprint: undefined, taxonomyVersion: undefined }));
+  // The fixture replaces the planned questions, so it drops the Focus reinsertion slots (04.12.2026) that
+  // referenced the originals: the answer matrix stays a linear ten-item walk.
+  let planned = await fingerprintSession(createTrainingSession({ ...prepared.session, itemOrder, optionOrderByOccurrence, conditionalReinsertSlots: [], planFingerprint: undefined, taxonomyVersion: undefined }));
   await runtime.validateResume({ session: planned, draft: null });
   const attempts: TrainingAttempt<unknown>[] = [];
   const previews: CertificationPracticeAnswerPreview[] = [];

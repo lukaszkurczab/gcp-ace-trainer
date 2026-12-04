@@ -399,7 +399,13 @@ export class CertificationTrainingRuntime implements TrainingFamilyRuntime {
       replacements.push({ targetOccurrenceId: slot.ordinaryBranch.occurrence.occurrenceId, occurrenceId: alternative.occurrence.occurrenceId, item: alternative.occurrence.item, optionOrder: alternative.optionOrder });
       usedSlots.add(slot.slotId);
     }
-    const remaining = slots.filter((slot) => !usedSlots.has(slot.slotId));
+    // A replaced ordinary occurrence leaves the plan, so a later slot sourced from it (or reserving it) is
+    // dropped, as in Coding; otherwise the next plan would reference a missing occurrence.
+    const replacementByTarget = new Map(replacements.map((replacement) => [replacement.targetOccurrenceId, replacement.occurrenceId]));
+    const remainingOccurrenceIds = new Set(session.itemOrder.map((occurrence) => replacementByTarget.get(occurrence.occurrenceId) ?? occurrence.occurrenceId));
+    const remaining = slots.filter((slot) => !usedSlots.has(slot.slotId)
+      && remainingOccurrenceIds.has(slot.sourceOccurrenceId)
+      && remainingOccurrenceIds.has(slot.ordinaryBranch.occurrence.occurrenceId));
     return applyCanonicalPlanReplacements(session, replacements, remaining);
   }
   private isSelectedReviewEntry(entry: ReviewQueueEntry, source: "due_queue" | "manual_request", now: string): boolean {

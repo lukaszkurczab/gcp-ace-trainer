@@ -19,6 +19,8 @@ const ordinaryConfiguration = {
   submission: "perItem",
   timer: "elapsedForeground",
 } as const;
+/** Owner decision 04.12.2026: Certification Focus reinserts a missed question in the same session. */
+const focusConfiguration = { ...ordinaryConfiguration, reinsertEnabled: true } as const;
 
 test("Premium focus config preserves a supported chosen length and rejects unsupported lengths", () => {
   const offer = PREMIUM_NODE_OFFERS[0]!;
@@ -251,10 +253,10 @@ test("Independent Practice direct entry fails because it is excluded from the bu
 test("Certification resume routes preserve exact immutable configuration for package modes", () => {
   const routes = [
     buildCertificationPracticeResumeRoute(certificationSession({ configuration: ordinaryConfiguration, id: "diagnostic", modeId: "certification-diagnostic-baseline", requestedLength: 40 })),
-    buildCertificationPracticeResumeRoute(certificationSession({ configuration: ordinaryConfiguration, id: "focus", modeId: "certification-focus-practice", requestedLength: 20 })),
+    buildCertificationPracticeResumeRoute(certificationSession({ configuration: focusConfiguration, id: "focus", modeId: "certification-focus-practice", requestedLength: 20 })),
     buildCertificationPracticeResumeRoute(certificationSession({ configuration: ordinaryConfiguration, id: "weak", modeId: "certification-weak-area-review", requestedLength: 20 })),
     buildCertificationPracticeResumeRoute(certificationSession({ configuration: ordinaryConfiguration, id: "quick", modeId: "certification-quick-review", requestedLength: 10 })),
-    buildCertificationPracticeResumeRoute(certificationSession({ configuration: { ...ordinaryConfiguration, feedbackMode: "atSessionEnd" }, id: "claude-focus-deferred", modeId: "certification-focus-practice", requestedLength: 20, trackId: "claude-certified-architect-professional-certification" })),
+    buildCertificationPracticeResumeRoute(certificationSession({ configuration: { ...focusConfiguration, feedbackMode: "atSessionEnd" }, id: "claude-focus-deferred", modeId: "certification-focus-practice", requestedLength: 20, trackId: "claude-certified-architect-professional-certification" })),
   ];
 
   assert.deepEqual(routes.map((route) => ({ competencyId: route.competencyId, expectedSessionId: route.expectedSessionId, feedbackMode: route.feedbackMode, mode: route.mode, sessionLength: route.sessionLength, topicId: route.topicId })), [
@@ -267,12 +269,12 @@ test("Certification resume routes preserve exact immutable configuration for pac
 });
 
 test("Certification resume rejects stale, cross-track, exam, and non-active sessions explicitly", () => {
-  const staleFocus = certificationSession({ configuration: ordinaryConfiguration, id: "stale-focus", modeId: "certification-focus-practice", requestedLength: 15 });
+  const staleFocus = certificationSession({ configuration: focusConfiguration, id: "stale-focus", modeId: "certification-focus-practice", requestedLength: 15 });
   assert.throws(() => buildCertificationPracticeResumeRoute(staleFocus), /valid immutable session length/);
   assert.throws(() => buildCertificationPracticeResumeRoute(certificationSession({ configuration: ordinaryConfiguration, id: "exam", modeId: "certification-exam-simulation", requestedLength: 50 })), /ordinary Certification session/);
-  assert.throws(() => buildCertificationPracticeResumeRoute(certificationSession({ configuration: ordinaryConfiguration, id: "cross-track", modeId: "certification-focus-practice", requestedLength: 10, trackId: "coding-interview-dsa-problem-solving" })), /Certification package/);
-  assert.throws(() => buildCertificationPracticeResumeRoute(certificationSession({ configuration: ordinaryConfiguration, id: "completed", modeId: "certification-focus-practice", requestedLength: 10, status: "completed" })), /Only an active/);
-  assert.throws(() => buildCertificationPracticeResumeRoute(certificationSession({ configuration: { ...ordinaryConfiguration, feedbackMode: "atSessionEnd" }, id: "fixed-focus", modeId: "certification-focus-practice", requestedLength: 10 })), /canonical immutable interaction configuration/);
+  assert.throws(() => buildCertificationPracticeResumeRoute(certificationSession({ configuration: focusConfiguration, id: "cross-track", modeId: "certification-focus-practice", requestedLength: 10, trackId: "coding-interview-dsa-problem-solving" })), /Certification package/);
+  assert.throws(() => buildCertificationPracticeResumeRoute(certificationSession({ configuration: focusConfiguration, id: "completed", modeId: "certification-focus-practice", requestedLength: 10, status: "completed" })), /Only an active/);
+  assert.throws(() => buildCertificationPracticeResumeRoute(certificationSession({ configuration: { ...focusConfiguration, feedbackMode: "atSessionEnd" }, id: "fixed-focus", modeId: "certification-focus-practice", requestedLength: 10 })), /canonical immutable interaction configuration/);
 });
 
 test("only Claude Focus exposes selectable feedback while other Certification setup stays fixed", () => {
