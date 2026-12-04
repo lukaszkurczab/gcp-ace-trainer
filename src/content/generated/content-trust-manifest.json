@@ -1,7 +1,7 @@
 {
   "schemaVersion": "patternly-content-trust-manifest-v1",
-  "lockSha": "d32586c23347cf0d6156637c28d13a28d8dc685072c5f96f9b6048c0dddbc2ac",
-  "ledgerSha": "b17a862b44b7f18cb204d8a578d4f631b87c7578e02bbb9a16db4507a962343d",
+  "lockSha": "325499adbc2cd00a09f927fe636cc6e6f9a471167f08e7805105a6c0824e6d6a",
+  "ledgerSha": "6dc57537ab3fcca5bab403c2e9891649110bfcb0ad141be03702e2c62d95f8c8",
   "artifacts": [
     {
       "trackId": "aws-certified-solutions-architect-associate",
@@ -9,7 +9,7 @@
     },
     {
       "trackId": "backend-system-design-interview",
-      "sha": "c7137b9e137e40fbfc32becccc54557dfb293704df04a2f4d37f4ea78e0f802e"
+      "sha": "28fb793a2c02946b8c2a4599f0a90c05ea08c108c7a5accdeba60d728e0e1145"
     },
     {
       "trackId": "claude-certified-architect-professional-certification",
@@ -17,7 +17,7 @@
     },
     {
       "trackId": "coding-interview-dsa-problem-solving",
-      "sha": "6251d0b87e5e59e9a6c5eb35a967b18d8e672efbd85d006e7070c0dafb468241"
+      "sha": "e3f8a03d11328164b110a5ac456206525672a91d1015a83d7bbeee0c14b23a27"
     },
     {
       "trackId": "frontend-system-design-interview",
@@ -25,19 +25,19 @@
     },
     {
       "trackId": "google-cloud-associate-cloud-engineer",
-      "sha": "366ee785fafc600a4f573bdb56ba7ef26e463fbafece55f2cd119d7ab2977b9e"
+      "sha": "6d981bd17b24691538eaf611951151c7b4243f8683c59f0fba52c132ee042ac4"
     },
     {
       "trackId": "microsoft-azure-administrator-associate-az-104",
-      "sha": "9a9c26955e7290ce8a0eeaff9c09b6e8719fdb09a0d81ca3eb7196f7cebf66c4"
+      "sha": "5508c5093b721e6118227b1281e0e05279167662e47cac6e63c62075c8bdd912"
     },
     {
       "trackId": "microsoft-azure-ai-fundamentals-ai-901",
-      "sha": "11f67d04e4b31dd71e867e771985e6f577ea04df1cfb475698b85389833c7604"
+      "sha": "6014deb781640920bec1fd328dec85d9606e338e879676b92489d5f6a6b3946a"
     },
     {
       "trackId": "object-oriented-design-interview",
-      "sha": "b6f047df404864096eebae24a424955228184c6ce9b8e18c8a255a23c343bfcb"
+      "sha": "6be5c66a42ff055442c7f733baa45a5d5b109edbda1051dd5e5e115d51601480"
     }
   ],
   "retained": [
