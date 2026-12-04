@@ -40,7 +40,12 @@ let sequence = 0;
 const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 5));
 const dependencies = { sessionIds: { create: async () => `t22-${++sequence}` }, premiumSessionAdmission: { authorize: async () => "allowed" as const } };
 
-function install(storage: MemoryKeyValueStorage): void {
+/** Installs a new process. The previous one is dead and runs no timers, so
+ * its periodic clock checkpoint must not keep writing into the next storage. */
+async function install(storage: MemoryKeyValueStorage): Promise<void> {
+  let previous: ReturnType<typeof getForegroundSessionTimerFacade> | null = null;
+  try { previous = getForegroundSessionTimerFacade(); } catch { /* first process */ }
+  await previous?.runLocalLearningReset(async () => {});
   installKeyValueStorageForTests(storage);
   setActiveProfileLeaseForTests(PROFILE);
   composeTrainingLifecycleUseCases(dependencies);
@@ -48,7 +53,7 @@ function install(storage: MemoryKeyValueStorage): void {
 
 async function fixture(t: TestContext) {
   const storage = new MemoryKeyValueStorage();
-  install(storage);
+  await install(storage);
   initializeStorageMetadata();
   await contentPackageRuntimeOwner.verifyBundledPackages();
   const { session } = await startAlgorithmsSession({ modeId: "coding-interview-learn-approach", requestedLength: 10 });
@@ -63,7 +68,7 @@ async function fixture(t: TestContext) {
 async function restart(storage: MemoryKeyValueStorage): Promise<MemoryKeyValueStorage> {
   const next = new MemoryKeyValueStorage();
   for (const key of storage.getAllKeys()) next.setString(key, storage.getString(key)!);
-  install(next);
+  await install(next);
   return next;
 }
 
