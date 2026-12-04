@@ -24,7 +24,7 @@ test("reports actual canonical tracks, ordinary pool counts, and production-prep
   assert.equal(report.sourceScope, "bundled_canonical_snapshot");
   assert.equal(report.userAvailability, "not_evaluated");
   assert.equal(report.trackCount, 9);
-  assert.equal(report.ordinaryModeCount, 29);
+  assert.equal(report.ordinaryModeCount, 34);
   const expectedConfiguredIds = [
     "claude-certified-architect-professional-certification",
     GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID,
