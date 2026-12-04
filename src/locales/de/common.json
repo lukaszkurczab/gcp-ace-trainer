@@ -610,6 +610,7 @@
   "Choose a topic for {{mode}}": "Wähle ein Thema für {{mode}}",
   "Session progress": "Fortschritt der Einheit",
   "Answer explanation.": "Erklärung zur Antwort.",
+  "feedback.yourAnswer": "Zu deiner Antwort",
   "Bullet list": "Aufzählungsliste",
   "Numbered list": "Nummerierte Liste",
   "Code sample in {{language}}": "Codebeispiel in {{language}}",

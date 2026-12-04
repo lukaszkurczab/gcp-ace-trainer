@@ -101,11 +101,12 @@ test("both feedback text paths preserve outer sibling identity and use the share
     ts.forEachChild(node, visit);
   };
   visit(file);
-  assert.equal(feedbackNodes.filter((node) => node.getText(file).includes("key=")).length, 2);
+  // Inline choice messages (incorrect/partial, owner decision 04.12.2026), Details messages and Details lines.
+  assert.equal(feedbackNodes.filter((node) => node.getText(file).includes("key=")).length, 3);
   const source = feedbackNodes.map((node) => node.getText(file)).join("\n");
   assert.match(source, /key=\{`\$\{message\.kind\}:\$\{message\.targetId\}`\}/);
   assert.match(source, /key=\{`detail:\$\{index\}`\}/);
-  assert.equal((source.match(/textMeasurementKey\(/g) ?? []).length, 6);
+  assert.equal((source.match(/textMeasurementKey\(/g) ?? []).length, 7);
   assert.doesNotMatch(practiceFeedbackSource, /native28-layout-probe|gcp-ace-gcpace-n01-b03-001|minHeight:\s*221/);
 });
 

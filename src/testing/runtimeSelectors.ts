@@ -133,6 +133,7 @@ export const runtimeSelectors = Object.freeze({
     continue: (itemId: ItemId) => selector("session", "continue", itemId),
     feedback: (itemId: ItemId) => selector("session", "feedback", itemId),
     reason: (itemId: ItemId) => selector("session", "reason", itemId),
+    answerChoiceFeedback: (itemId: ItemId) => selector("session", "answer-choice-feedback", itemId),
     detailsToggle: (itemId: ItemId) => selector("session", "details-toggle", itemId),
     details: (itemId: ItemId) => selector("session", "details", itemId),
     counter: (sessionId: string, ordinal: number, length: number) => {

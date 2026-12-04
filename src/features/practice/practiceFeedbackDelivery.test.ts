@@ -4,6 +4,7 @@ import test from "node:test";
 import ts from "typescript";
 import { buildPracticeResponseControl, practiceOptionCorrectnessValue } from "./practiceSessionPresentation";
 import { textMeasurementKey } from "../../components/textLayoutHeight";
+import { splitFeedbackMessages } from "./feedbackDetails";
 
 const certificationSource = readFileSync(new URL("./CertificationPracticeSessionScreen.tsx", import.meta.url), "utf8");
 const codingSource = readFileSync(new URL("./PracticeSessionScreen.tsx", import.meta.url), "utf8");
@@ -64,7 +65,7 @@ test("Details JSX gates authored messages on expansion and keeps their text scal
     ts.forEachChild(node, visit);
   };
   visit(file);
-  const expandedBranch = detailsConditionals.find((node) => node.whenTrue.getText(file).includes("feedback.messages?.map"));
+  const expandedBranch = detailsConditionals.find((node) => node.whenTrue.getText(file).includes("detailMessages.map"));
   assert.ok(expandedBranch, "expanded Details branch renders feedback messages");
   assert.equal(expandedBranch.whenFalse.kind, ts.SyntaxKind.NullKeyword);
   const expression = `(${expandedBranch.getText(file)})`;
@@ -78,10 +79,10 @@ test("Details JSX gates authored messages on expansion and keeps their text scal
   const runtimeSelectors = { session: { details: (id: string) => `details-${id}` } };
   const detailLines = () => [];
   const evaluate = (detailsOpen: boolean) => new Function(
-    "detailsOpen", "jsx", "View", "Text", "Pressable", "FeedbackText", "textMeasurementKey", "windowWidth", "fontScale", "windowScale", "styles", "runtimeSelectors", "itemId", "feedback", "detailLines", "sourceError", "t", "openCanonicalSourceLink", "openSource", "showReport", "ContentReportSheet", "item", "reportSurface", "setSourceError", "children",
+    "detailsOpen", "detailMessages", "jsx", "View", "Text", "Pressable", "FeedbackText", "textMeasurementKey", "windowWidth", "fontScale", "windowScale", "styles", "runtimeSelectors", "itemId", "feedback", "detailLines", "sourceError", "t", "openCanonicalSourceLink", "openSource", "showReport", "ContentReportSheet", "item", "reportSurface", "setSourceError", "children",
     javascript,
   )(
-    detailsOpen, hostJsx, "View", "Text", "Pressable", "FeedbackText", textMeasurementKey, 328, 3.571, 3, { details: "details-style", sources: "sources-style", sourceLabel: "label-style", sourceUnavailable: "unavailable-style", detailText: "message-style" },
+    detailsOpen, [{ kind: "wrong_option", targetId: "wrong", text: "Authored explanation." }], hostJsx, "View", "Text", "Pressable", "FeedbackText", textMeasurementKey, 328, 3.571, 3, { details: "details-style", sources: "sources-style", sourceLabel: "label-style", sourceUnavailable: "unavailable-style", detailText: "message-style" },
     runtimeSelectors, "item-1", { details: "details", messages: [{ kind: "wrong_option", targetId: "wrong", text: "Authored explanation." }], sources: [] },
     detailLines, false, (value: string) => value, () => "opened", async () => "opened", false, "ContentReportSheet", "item", "report", () => undefined, undefined,
   );
@@ -130,4 +131,24 @@ test("Design screen response adapter delivers keyed feedback and multiple-select
     assert.equal(pendingModel.kind, "choice");
     assert.deepEqual(pendingModel.options.map(({ state }) => state), ["neutral", "selected", "neutral"]);
   }
+});
+
+test("incorrect and partial answers show authored choice messages at once; correct answers keep them in Details", () => {
+  const messages = Object.freeze([
+    { kind: "wrong_option", targetId: "b", text: "Why B is wrong." },
+    { kind: "omitted_option", targetId: "c", text: "Why C was needed." },
+  ]);
+  for (const result of ["incorrect", "partial"]) assert.deepEqual(splitFeedbackMessages(result, messages), { inline: messages, details: [] }, result);
+  for (const result of ["correct", "unanswered"]) assert.deepEqual(splitFeedbackMessages(result, messages), { inline: [], details: messages }, result);
+  assert.deepEqual(splitFeedbackMessages("incorrect", undefined), { inline: [], details: [] });
+  const file = ts.createSourceFile("PracticeFeedbackBlock.tsx", feedbackBlockSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let inlineBranch: ts.ConditionalExpression | undefined;
+  const visit = (node: ts.Node) => {
+    if (ts.isConditionalExpression(node) && node.condition.getText(file) === "inlineMessages.length > 0") inlineBranch = node;
+    ts.forEachChild(node, visit);
+  };
+  visit(file);
+  assert.ok(inlineBranch, "the inline choice-message block is not gated on Details");
+  assert.match(inlineBranch.whenTrue.getText(file), /inlineMessages\.map/);
+  assert.match(inlineBranch.whenTrue.getText(file), /feedback\.yourAnswer/);
 });
