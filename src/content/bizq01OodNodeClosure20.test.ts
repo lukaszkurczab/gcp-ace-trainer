@@ -28,16 +28,20 @@ const ORDINARY_N01_MODES = [
 
 // Fixed proposal hashes from ROOT-FINAL-BINDINGS-v2.json. B05 preserves its
 // 18 existing identities; the other eight units replace i001–i018 with i019–i036.
+// The frozen proposals pin the reviewed identity map only. Question text, options,
+// keys and feedback follow the current CONTENT source, which quality audits keep
+// correcting (owner decision 2026-10-19: canonical fixes flow to APP data); the
+// source must still satisfy the reviewed contract and load into the runtime exactly.
 const UNITS = [
-  { id: "OOD-N04-B01", proposal: "proposals/OOD-N04-B01.json", source: "OOD-N04-B01.json", sha256: "ad156610a40fedb29d0bb14022703b15e19806ac3aaa7d26dfd4258e68c160c5", sourceSha256: "14689bf58bc6b5fc92e19b58f3ea6c030d0d876b9d7f7d0226639f1078b1a3ab", replaces: true },
-  { id: "OOD-N04-B02", proposal: "proposals/OOD-N04-B02.json", source: "OOD-N04-B02.json", sha256: "ee5b26078ae2af3f1221ca2370425d89882fcbac8f598d22ba5dc82e5bb9fa9d", sourceSha256: "07dc546ab1fe0b27faf59b90415dce6d19c5f84fb3d9e0b5d9b9367089540027", replaces: true },
-  { id: "OOD-N04-B03", proposal: "proposals/OOD-N04-B03.json", source: "OOD-N04-B03.json", sha256: "76011c4b1ba9440b126af651a84aae1925c06d4f9955784ebf6f2067562b1e28", sourceSha256: "df3d74abef8658fe3a038af2975644dea70240e549da3c84d0b6358dc27cd770", replaces: true },
-  { id: "OOD-N04-B04", proposal: "proposals/OOD-N04-B04.json", source: "OOD-N04-B04.json", sha256: "f5a3005b9acaccf1c15f4bd6aef56af2a13ebfcfd3d65c5c85f58ef94f8e435e", sourceSha256: "111104dbb3d8b2c1d09c49d824a23719808a194bd4d53842cc573724df003f55", replaces: true },
-  { id: "OOD-N04-B05", proposal: "proposals/OOD-N04-B05.json", source: "OOD-N04-B05.json", sha256: "4e3082cf3cfbe54d3249182d8716c2617957345612a7244841087b83e7b32be7", sourceSha256: "87d3159243ad32fcf4739799478a69b2f8d9eb22994a9a2b701ecaa2752e5950", replaces: false },
-  { id: "OOD-N04-B06", proposal: "proposals/OOD-N04-B06.json", source: "OOD-N04-B06.json", sha256: "5337a01630671e66befadf3fdb51256ede430769b2ea2c4cac12f7288a79ee47", sourceSha256: "ae0a8306d017225a899a8aa7b4038eca836550c51c702a9c9e3c49fd1c30eef0", replaces: true },
-  { id: "OOD-N04-B07", proposal: "proposals/OOD-N04-B07.json", source: "OOD-N04-B07.json", sha256: "dcb09dd65116aede41d068a293ffa25408547df9dd39bb2721112efea61e20df", sourceSha256: "17e336e71bc3690f9c2bf6d0783099261662fb5551f8e2d942df22948bee217f", replaces: true },
-  { id: "OOD-N04-B08", proposal: "proposals/OOD-N04-B08.json", source: "OOD-N04-B08.json", sha256: "568fc311163050145b8b7fa16e5956160c83852da5c7228070f7ce1d711b5c33", sourceSha256: "431555e485c0362703faa4bcd660ad8627774bd6d02619d12520d35d53caf183", replaces: true },
-  { id: "OOD-N04-B09", proposal: "proposals/OOD-N04-B09.json", source: "OOD-N04-B09.json", sha256: "a99275dda3ff1492654aa7777ee3ea56a227926b3730536f5ac6aaea95fa4506", sourceSha256: "f51418182cf1beee23a947de3f67771bddfd023a5e6599350c6be63e9b15a87c", replaces: true },
+  { id: "OOD-N04-B01", proposal: "proposals/OOD-N04-B01.json", source: "OOD-N04-B01.json", sha256: "ad156610a40fedb29d0bb14022703b15e19806ac3aaa7d26dfd4258e68c160c5", replaces: true },
+  { id: "OOD-N04-B02", proposal: "proposals/OOD-N04-B02.json", source: "OOD-N04-B02.json", sha256: "ee5b26078ae2af3f1221ca2370425d89882fcbac8f598d22ba5dc82e5bb9fa9d", replaces: true },
+  { id: "OOD-N04-B03", proposal: "proposals/OOD-N04-B03.json", source: "OOD-N04-B03.json", sha256: "76011c4b1ba9440b126af651a84aae1925c06d4f9955784ebf6f2067562b1e28", replaces: true },
+  { id: "OOD-N04-B04", proposal: "proposals/OOD-N04-B04.json", source: "OOD-N04-B04.json", sha256: "f5a3005b9acaccf1c15f4bd6aef56af2a13ebfcfd3d65c5c85f58ef94f8e435e", replaces: true },
+  { id: "OOD-N04-B05", proposal: "proposals/OOD-N04-B05.json", source: "OOD-N04-B05.json", sha256: "4e3082cf3cfbe54d3249182d8716c2617957345612a7244841087b83e7b32be7", replaces: false },
+  { id: "OOD-N04-B06", proposal: "proposals/OOD-N04-B06.json", source: "OOD-N04-B06.json", sha256: "5337a01630671e66befadf3fdb51256ede430769b2ea2c4cac12f7288a79ee47", replaces: true },
+  { id: "OOD-N04-B07", proposal: "proposals/OOD-N04-B07.json", source: "OOD-N04-B07.json", sha256: "dcb09dd65116aede41d068a293ffa25408547df9dd39bb2721112efea61e20df", replaces: true },
+  { id: "OOD-N04-B08", proposal: "proposals/OOD-N04-B08.json", source: "OOD-N04-B08.json", sha256: "568fc311163050145b8b7fa16e5956160c83852da5c7228070f7ce1d711b5c33", replaces: true },
+  { id: "OOD-N04-B09", proposal: "proposals/OOD-N04-B09.json", source: "OOD-N04-B09.json", sha256: "a99275dda3ff1492654aa7777ee3ea56a227926b3730536f5ac6aaea95fa4506", replaces: true },
 ] as const;
 
 type Unit = (typeof UNITS)[number];
@@ -70,6 +74,12 @@ function readProposal(unit: Unit): readonly SingleChoiceQuestion[] {
   assert.equal(createHash("sha256").update(bytes).digest("hex"), unit.sha256, `${unit.id} frozen proposal bytes`);
   const questions = JSON.parse(bytes.toString("utf8")) as readonly Question[];
   assert.equal(questions.length, 18, `${unit.id} proposal question count`);
+  assertReviewedContract(unit, questions);
+  return questions as readonly SingleChoiceQuestion[];
+}
+
+/** The reviewed N04 contract: fixed identity per position, single choice, one stable-ID diagnostic per wrong option. */
+function assertReviewedContract(unit: Unit, questions: readonly Question[]): asserts questions is readonly SingleChoiceQuestion[] {
   for (const [index, question] of questions.entries()) {
     assert.ok(isSingleChoice(question), `${question.questionId} uses the reviewed single-choice contract`);
     assert.equal(question.questionId, expectedId(unit, index), `${unit.id} fixed question identity at index ${index}`);
@@ -83,13 +93,15 @@ function readProposal(unit: Unit): readonly SingleChoiceQuestion[] {
       `${question.questionId} has exactly one stable-ID diagnostic per incorrect option`,
     );
   }
-  return questions as readonly SingleChoiceQuestion[];
 }
 
-function readSourceQuestions(unit: Unit): readonly Question[] {
-  const bytes = readFileSync(unitSourcePath(unit));
-  assert.equal(createHash("sha256").update(bytes).digest("hex"), unit.sourceSha256, `${unit.id} exact source bytes`);
-  return JSON.parse(bytes.toString("utf8")) as readonly Question[];
+/** Current CONTENT source of a unit, in the fixed identity order of its frozen proposal. */
+function readSourceQuestions(unit: Unit): readonly SingleChoiceQuestion[] {
+  const source = JSON.parse(readFileSync(unitSourcePath(unit), "utf8")) as readonly Question[];
+  assert.equal(source.length, 18, `${unit.id} source count`);
+  assertReviewedContract(unit, source);
+  assert.deepEqual(source.map((question) => question.questionId), readProposal(unit).map((question) => question.questionId), `${unit.id} keeps the reviewed identity map`);
+  return source;
 }
 
 test("OOD20 frozen bindings cover the nine reviewed N04 payloads and exact identity map", () => {
@@ -103,16 +115,11 @@ test("OOD20 frozen bindings cover the nine reviewed N04 payloads and exact ident
 });
 
 for (const unit of UNITS) {
-  test(`OOD20 ${unit.id} source and loaded runtime match the fixed payload and retired identities`, async () => {
-    const proposal = readProposal(unit);
+  test(`OOD20 ${unit.id} source keeps the reviewed contract, loads exactly and retires old identities`, async () => {
     const source = readSourceQuestions(unit);
-    assert.equal(source.length, 18, `${unit.id} source count`);
     const track = (await loadCanonicalRuntimeCatalog()).getTrack(TRACK);
-    for (const [index, expected] of proposal.entries()) {
-      const sourceQuestion = source.find((question) => question.questionId === expected.questionId);
-      assert.ok(sourceQuestion, `source contains ${expected.questionId}`);
-      assert.deepEqual(sourceQuestion, expected, `${expected.questionId} source matches fixed proposal`);
-      assert.deepEqual(track.getQuestion(expected.questionId), expected, `${expected.questionId} loaded artifact matches source`);
+    for (const [index, expected] of source.entries()) {
+      assert.deepEqual(track.getQuestion(expected.questionId), expected, `${expected.questionId} loaded artifact matches current source`);
       if (unit.replaces) {
         const predecessor = oldId(unit, index);
         assert.equal(source.some((question) => question.questionId === predecessor), false, `${predecessor} is retired from source`);
@@ -125,7 +132,7 @@ for (const unit of UNITS) {
 for (const unit of UNITS) {
   test(`OOD20 ${unit.id} scoring, option order, feedback and pre-answer presentation use stable IDs`, async () => {
     const track = (await loadCanonicalRuntimeCatalog()).getTrack(TRACK);
-    for (const expected of readProposal(unit)) {
+    for (const expected of readSourceQuestions(unit)) {
       const question = track.getQuestion(expected.questionId);
       assert.ok(question, `runtime contains ${expected.questionId}`);
       assert.deepEqual(question, expected);
