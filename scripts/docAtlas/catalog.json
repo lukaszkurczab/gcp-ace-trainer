@@ -1298,8 +1298,8 @@
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/exam/ResultScreen.tsx": {
-      "description": "Przedstawia wynik zakończonej sesji. Wersjonowany CCAR-P pokazuje raw practice score x/63 i procent z jawną zasadą pełnego punktu tylko za kompletną poprawną pozycję; bez wyniku skalowanego lub przewidywania zdania. Istniejący Active time nie stanowi zweryfikowanego pomiaru dla absolutnego egzaminu.",
-      "reviewedHash": "3d880210e83143200ff12d6182cb069d5acc63f2fcf285e5e21db3be047829f5",
+      "description": "Przedstawia wynik zakończonej sesji. Wersjonowany CCAR-P pokazuje raw practice score x/63 i procent z jawną zasadą pełnego punktu tylko za kompletną poprawną pozycję; bez wyniku skalowanego lub przewidywania zdania. Istniejący Active time nie stanowi zweryfikowanego pomiaru dla absolutnego egzaminu. Pod wynikiem karty tylko do odczytu: „Wróci do powtórki” (`sessionReviewSchedule`, etapy repair/retention z pierwszym terminem) i „Tematy do powtórzenia” (`sessionWeakTopics`, do 3 tematów sesji wielotematycznej z akcją Focus Practice); błąd odczytu ukrywa kartę, nie wynik.",
+      "reviewedHash": "ce0c5794de61da813de6c596a732f06191ce278149c9cabace71a1d61493a221",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/account/AccountEntryScreen.tsx": {
@@ -2578,8 +2578,8 @@
       "reviewedHash": "edde731b5fd76ee597ecc602ec7a2adaf7cd2886c07c5fce757b90c96d617fab"
     },
     "patternly/src/features/home/tabs/HomeTab.tsx": {
-      "description": "Oblicza rekomendację i status Home, w tym exact resume reason; główna karta używa HomeDecisionCard, a wspólny handler primary obsługuje też akcję dotkniętą na natywnym pierwszym ekranie. Korzysta z podsumowania historii zamiast surowych prób i kolejki review. PLAN-STALE-ARTIFACT (03.12.2026): plan przypięty do wycofanego banku (none + review_updated_plan) ma główną kartę „Review updated plan” zamiast błędu pakietu.",
-      "reviewedHash": "7f1dcdd9d90c586d96d02e512a6a5bdf0b4850401bdc2ac1e21c82efd3512dce"
+      "description": "Oblicza rekomendację i status Home, w tym exact resume reason; główna karta używa HomeDecisionCard, a wspólny handler primary obsługuje też akcję dotkniętą na natywnym pierwszym ekranie. Korzysta z podsumowania historii zamiast surowych prób i kolejki review. PLAN-STALE-ARTIFACT (03.12.2026): plan przypięty do wycofanego banku (none + review_updated_plan) ma główną kartę „Review updated plan” zamiast błędu pakietu. Zaległa powtórka (`homePractice.kind = \"due\"`, każda ścieżka certyfikacyjna bez gotowego planu) podaje liczbę pytań (`home.review.dueNow`); plan przypięty do wycofanego banku pokazuje przegląd planu, gdy nie ma rekomendacji praktyki.",
+      "reviewedHash": "13f26506d764831d3fa94b8497b2231aa44245b9198afd705d380a4abf79f28e"
     },
     "patternly/src/locales/de/common.json": {
       "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja).",
