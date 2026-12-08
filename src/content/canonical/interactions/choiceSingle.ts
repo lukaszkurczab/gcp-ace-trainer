@@ -4,7 +4,7 @@ import { canonicalEvaluation, exactResponse } from "./utils";
 import { exact, id, validateChoiceOptions, validateFeedback, validateQuestionBase } from "./validation";
 
 export type ChoiceSingleQuestion = QuestionBase<"choice_single"> & Readonly<{
-  interaction: Readonly<{ type: "choice_single"; scoringMethod: "exact_selected_set"; options: readonly Readonly<{ optionId: string; text: string; explanation?: string }>[] }>;
+  interaction: Readonly<{ type: "choice_single"; scoringMethod: "exact_selected_set"; options: readonly Readonly<{ optionId: string; text: string }>[] }>;
   answer: Readonly<{ type: "choice_single"; optionId: string }>;
 }>;
 export type ChoiceSingleResponse = Readonly<{ type: "choice_single"; optionId: string }>;
