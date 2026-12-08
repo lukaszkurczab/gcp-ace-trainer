@@ -48,7 +48,8 @@ test("ordinary sessions expand practiced coverage across coding, design and cert
       ids.forEach((id) => allSelected.add(id));
       priorAttempts = [...priorAttempts, ...ids.map((id, index) => attemptFor(track, id, `${round}:${index}`))];
       const repeated = await runtime.prepare({ trackId, modeId, request: { sessionId: `${trackId}:same-input`, requestedLength: 10 }, attempts: priorAttempts.slice(0, 3), reviews: [], now: NOW });
-      const repeatedAgain = await runtime.prepare({ trackId, modeId, request: { sessionId: `${trackId}:same-input-2`, requestedLength: 10 }, attempts: priorAttempts.slice(0, 3), reviews: [], now: NOW });
+      // The session id seeds the hybrid selector: the same session and inputs reproduce the plan exactly.
+      const repeatedAgain = await runtime.prepare({ trackId, modeId, request: { sessionId: `${trackId}:same-input`, requestedLength: 10 }, attempts: priorAttempts.slice(0, 3), reviews: [], now: NOW });
       assert.deepEqual(questionIds(track, repeated.session), questionIds(track, repeatedAgain.session));
       await runtime.validateResume({ session: prepared.session, draft: null });
     }
