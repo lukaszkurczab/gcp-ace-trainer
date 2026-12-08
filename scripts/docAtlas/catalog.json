@@ -1033,8 +1033,8 @@
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly-backend/src/modules/progress/store.ts": {
-      "description": "Firestore przechowuje postęp, batch receipts i staged adoption. Klucz v2 ma prefix dokumentu v2_ rozłączny ze starym 64hex; v2 wymaga dokładnej pary i fingerprintu, fallback v1 uznaje tylko dokładną legalną parę. Oba receipty (v2 i v1) są czytane jednym getAll; v1 jest brany pod uwagę tylko gdy v2 nie istnieje.",
-      "reviewedHash": "75a91e3680db5d7f7fae02ba4a194638f5d0588d016064fce4e13b07eae77bef",
+      "description": "Firestore przechowuje postęp, batch receipts i staged adoption. Klucz v2 ma prefix dokumentu v2_ rozłączny ze starym 64hex; v2 wymaga dokładnej pary i fingerprintu, fallback v1 uznaje tylko dokładną legalną parę. Oba receipty (v2 i v1) są czytane jednym getAll; v1 jest brany pod uwagę tylko gdy v2 nie istnieje. Od 03.12.2026 odczyt toleruje podsumowania sesji terminalnych zapisane przed terminal-session-v1 (kształt runtime, bez schemaVersion) po tych samych kontrolach co APP normalizeLegacyTerminalSessionRead; ścieżka zapisu sync traktuje taki rekord jako bieżącą wersję, adopcja/merge pozostają ścisłe.",
+      "reviewedHash": "be974ae4f781d56d263dc1134f6cf4ce37bf255e9ec608ff566c3f95b4e6efc6",
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly-backend/src/modules/users/merge.ts": {
@@ -1278,8 +1278,8 @@
       "flow": "Dane, prywatność i zgłoszenia"
     },
     "patternly/src/features/home/HomeScreen.tsx": {
-      "description": "Prezentuje dzisiejsze wejścia bieżącego tracku/profilu i odrębny powrót do Approach Challenge po zweryfikowaniu identity, track i mode wznowionej sesji. Renderuje się z lokalnego stanu; synchronizacja w tle dodaje tylko wskaźnik i odświeża po udanej synchronizacji. Projekcja Today jest ponownie używana, dopóki magazyn nauki jest niezmieniony, i zasila natywny pierwszy ekran iOS. ERR-01 (02.12.2026): zakładki Dzisiaj i Postęp mają ShellTabErrorBoundary — błąd renderu zakładki zostawia dolną nawigację; Dzisiaj ponownie czyta powłokę (shellReload), Postęp wraca do Dzisiaj. PLAN-STALE-ARTIFACT (03.12.2026): plan schematu v1 bez budżetu dnia (budget_required/goal_paused) prowadzi do ekranu rytmu zamiast alertu. Akcja planu z `session.purpose = exam_rehearsal` otwiera ekran egzaminu próbnego zamiast ustawień praktyki.",
-      "reviewedHash": "f4961b47d958e916e463ce816daf95d7306eb8a8b86fd038ac2f2967fa6fc63d",
+      "description": "Prezentuje dzisiejsze wejścia bieżącego tracku/profilu i odrębny powrót do Approach Challenge po zweryfikowaniu identity, track i mode wznowionej sesji. Renderuje się z lokalnego stanu; synchronizacja w tle dodaje tylko wskaźnik i odświeża po udanej synchronizacji. Projekcja Today jest ponownie używana, dopóki magazyn nauki jest niezmieniony, i zasila natywny pierwszy ekran iOS. ERR-01 (02.12.2026): zakładki Dzisiaj i Postęp mają ShellTabErrorBoundary — błąd renderu zakładki zostawia dolną nawigację; Dzisiaj ponownie czyta powłokę (shellReload), Postęp wraca do Dzisiaj. PLAN-STALE-ARTIFACT (03.12.2026): plan schematu v1 bez budżetu dnia (budget_required/goal_paused) prowadzi do ekranu rytmu zamiast alertu. Akcja planu z `session.purpose = exam_rehearsal` otwiera ekran egzaminu próbnego zamiast ustawień praktyki. Akcja planu Mixed Practice (APP #43) otwiera setup trybu `certification-mixed-practice`.",
+      "reviewedHash": "45864d0f49c0456b5b2ee26c25bc9e44babe6e13a15be6566825204cbc3e32e4",
       "flow": "Start aplikacji i nawigacja"
     },
     "patternly/src/features/review/MistakesReviewScreen.tsx": {
@@ -1313,8 +1313,8 @@
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly/src/features/practice/PracticeSetupScreen.tsx": {
-      "description": "Właściciel draftu ustawień tematu, liczby pytań i feedbacku. TopicRoadmap obsługuje wybór i przygotowanie Premium; Start ponownie sprawdza dokładnie przygotowany pakiet. Powrót jest poza scrollem formularza. Tryb review zależny od dowodów (evidence_conditioned) bez bieżącej powtórki lub ręcznej prośby pokazuje stan niedostępny zamiast aktywnego Start, tak jak hub Practice (obserwacja 8B.R3).",
-      "reviewedHash": "a64f7fbfe94a9e55ad31948782fb497b5bb102a8e59b6402868b5d45562862d5",
+      "description": "Właściciel draftu ustawień tematu, liczby pytań i feedbacku. TopicRoadmap obsługuje wybór i przygotowanie Premium; Start ponownie sprawdza dokładnie przygotowany pakiet. Powrót jest poza scrollem formularza. Tryb review zależny od dowodów (evidence_conditioned) bez bieżącej powtórki lub ręcznej prośby pokazuje stan niedostępny zamiast aktywnego Start, tak jak hub Practice (obserwacja 8B.R3). Mixed Practice Certification (04.12.2026, APP #43) startuje tylko z długością sesji, bez tematu i ustawień Focus.",
+      "reviewedHash": "3885fff1742f8a1ea43606f34868d6656e5393a040969754d6fca53f60bdd271",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/practice/PracticeHubScreen.tsx": {
@@ -1633,12 +1633,12 @@
       "reviewedHash": "48d291a35d32ea94912295eeb7c5f417f283a0f612aca531a624432aec1ee9f3"
     },
     "patternly/integration/contracts/content-release/release.lock.json": {
-      "description": "Pochodna tożsamość dziewięciu zwykłych banków APP: fingerprint źródeł, hashe/rozmiary i kategorie kontroli. ACM przechowuje osobny, dokładnie przypięty challenge bank i nie zmienia liczby ani zakresu zwykłych banków w tym locku. Od 24.11.2026 lock przypina czysty CONTENT (sourceTree clean, commit b994cd7); semantic approval, publikacja, deployment i device acceptance nie są deklarowane.",
+      "description": "Pochodna tożsamość dziewięciu zwykłych banków APP: fingerprint źródeł, hashe/rozmiary i kategorie kontroli. ACM przechowuje osobny, dokładnie przypięty challenge bank i nie zmienia liczby ani zakresu zwykłych banków w tym locku. Lock przypina czysty CONTENT (sourceTree clean); od 08.12.2026 (APP #44) commit 35862c6b. Semantic approval, publikacja, deployment i device acceptance nie są deklarowane.",
       "flow": "Treść od producenta do sesji",
-      "reviewedHash": "6a26475781c3ae6769198d75948381708462b00bc888de064a14945a7cc54c67"
+      "reviewedHash": "37e4430f8bafa75a70c365927e7dae95b2bc941c97831c33cad71d9b88641e3a"
     },
     "patternly/scripts/fixtures/currentContentProducer.ts": {
-      "description": "Wejście aktualnych testów integracyjnych: sprawdza pełną bieżącą tożsamość wybranego CONTENT i niezależnie zweryfikowany pakiet APP, porównując fingerprint oraz dokładny hash i rozmiar ścieżki. Bez odtwarzania historii Git.",
+      "description": "Wejście aktualnych testów integracyjnych: sprawdza pełną bieżącą tożsamość wybranego CONTENT i niezależnie zweryfikowany pakiet APP, porównując fingerprint oraz dokładny hash i rozmiar ścieżki. Bez odtwarzania historii Git. Od 04.12.2026 (APP #41) katalog CONTENT rozwiązuje `scripts/contentRepositoryRoot.mjs`, także z linked worktree.",
       "reviewedHash": "6c0f0b386115f93b2e150d1d846b7169a3ca41af293e0d33a5c8f566a2838aa8",
       "flow": "Treść od producenta do sesji"
     },
@@ -1713,9 +1713,9 @@
       "reviewedHash": "0fc62122e619913a3994fcda5315984770457ce3759cb7dcc8a6bb0585b1aec8"
     },
     "patternly/src/application/canonical/canonicalOrderingPracticeResume.test.ts": {
-      "description": "Sprawdza zwykły plan FESD tradeoff-40: normalny submit poprawnej i błędnej kolejności, trwałą próbę, memory rebind i resume. Chroni dokładny porządek oraz komunikaty relacji; nie jest próbą natywnego urządzenia lub selektora N09.",
+      "description": "Sprawdza zwykły plan FESD tradeoff-40: normalny submit poprawnej i błędnej kolejności, trwałą próbę, memory rebind i resume. Chroni dokładny porządek oraz komunikaty relacji; nie jest próbą natywnego urządzenia lub selektora N09. SEL-HYBRID-01 (08.12.2026): zwykłe pule Design mają od CONTENT 35862c6b tylko choice_single, więc test bierze bieżące pytanie ordering z relacjami z całego banku i wstawia je do planu (`withQuestionAtOccurrence`).",
       "flow": "Sesja, odpowiedź i trwały wynik",
-      "reviewedHash": "414fea820609e9c6c1a816a46b6dfd85572780c5dea823f67fdb8bbd9d370f64"
+      "reviewedHash": "beca9ae2d33a148a3c5c0b37003bfea92fe6c1cfc0cb526003f368991a58a76c"
     },
     "patternly/scripts/qa/measureCost02LifecycleTriggers.mjs": {
       "description": "Mierzy efekty produkcyjnego React sidecar dla cold/warm JS, idle, foreground i reconnect konta/Gościa. Kontroluje źródła AppState/NetInfo oraz pamięciowy SecureStore; prawdziwy Firebase SDK ogranicza transport do emulatora i rejestruje nazwy RPC. Nie mierzy natywnego uruchomienia ani dysku.",
@@ -1828,9 +1828,9 @@
       "reviewedHash": "28f04c989cd50457fdc27502b8d24efd923d82f06d716f2321a3ecb7e05ee249"
     },
     "patternly-web/.github/workflows/verify.yml": {
-      "description": "Workflow WEB z przypiętymi wejściami APP475b1e5/CONTENT718e4c1 zgodnymi z odświeżoną projekcją demo. Raportuje rzeczywisteSHA/status, wykonuje dotychczasowe canonical/build/legal/admin/demo gates; aktualizacja28.10 zmienia tylko2refs, bez uruchomieniaCI lub zmian uprawnień.",
+      "description": "Workflow WEB: przypięte wejścia APP/CONTENT czyta z `demo-source-pins.json` (od 02.12.2026; aktualizacja razem ze snapshotem przez `npm run bump:demo-pins`), więc nowe commity APP nie czerwienią weryfikacji. Wykonuje canonical/build/legal/admin/demo gates; uprawnienia tylko do odczytu.",
       "flow": "Witryna, demo i panel",
-      "reviewedHash": "b8216a2453df9760681414e7da1ebd7a5b5f66778a0d0fd57ac0ee1eaf4b2e66"
+      "reviewedHash": "d9a3f98b2273ba5611fc61e2b42cfa1aed9c32d876850c185ca8d0632b4421ba"
     },
     "patternly-web/scripts/current-demo-contract.mjs": {
       "description": "Wspólny kontrakt verifiera i recordera: uruchamia rzeczywisty createPublicDemoCatalog producenta APP i porównuje pełny katalog z projekcją zwalidowanych bieżących źródeł, locków i puli Free. Dla obrazu odczytuje bank z historycznej rewizji APP wskazanej w manifeście, sprawdza jego SHA256 i pełną zgodność wybranego pytania z aktualnym źródłem CONTENT. Nie wymaga równości historycznego i bieżącego hasha całego banku.",
@@ -2163,9 +2163,9 @@
       "reviewedHash": "d5bbadbc15d7881ac2863ed76b3ca6437f27ddee322a7f90f7c15f4cc579b99f"
     },
     "patternly-content/tests/dsa-20261024-targeted-corrections.test.mjs": {
-      "description": "Przekazuje bieżący wyemitowany bank Coding Interview DSA przez kontrakt producenta i istniejących konsumentów APP dla 47 wskazanych pytań z ośmiu jednostek complexity_and_constraints: walidację/scoring, runtime interaction registry, option-order, feedback i presentation. P01–P06 obejmują ordering i permutacje, ograniczenia złożoności, najsilniejsze zaoferowane ograniczenia, tightest upper bounds i stabilne ID distractorów; D07–D08 są wyłącznie diagnostyczne. Zadeklarowany zakres nie dowodzi wykonania testu, oceny pełnej jakości banku ani synchronizacji/instalacji APP.",
+      "description": "Przekazuje bieżący wyemitowany bank Coding Interview DSA przez kontrakt producenta i istniejących konsumentów APP dla 47 wskazanych pytań z ośmiu jednostek complexity_and_constraints: walidację/scoring, runtime interaction registry, option-order, feedback i presentation. P01–P06 obejmują ordering i permutacje, ograniczenia złożoności, najsilniejsze zaoferowane ograniczenia, tightest upper bounds i stabilne ID distractorów; D07–D08 są wyłącznie diagnostyczne. Zadeklarowany zakres nie dowodzi wykonania testu, oceny pełnej jakości banku ani synchronizacji/instalacji APP. Oczekiwania zaktualizowane po przepisaniu słabych distractorów two-pointer i zbyt długich kluczy (CONTENT #16, 04.12.2026).",
       "flow": "Treść od producenta do sesji",
-      "reviewedHash": "9f4e976994b5f7c567cdb31c4f628a06135a4f3dd60e4628e28ee1ab336772e2"
+      "reviewedHash": "8ebe0c948f98ccba02bea1b384352d4604f9a411bfc51c8c770bbfbd6cf813a7"
     },
     "patternly/scripts/syncBundledContentRelease.mjs": {
       "description": "Synchronizator kanonicznych artefaktów APP. Zwykły sync/check wymaga czystego CONTENT z HEAD=origin/master. Jawny candidate dopuszcza lokalny WIP tylko kanonicznego checkoutu, sprawdza build, świeżość fingerprintu i byte-identical pozostałe 8 banków. Tryb sync-current-approach-challenge wiąże bank ACM z kontraktem 472 zadań/944 pytań (21 rodzin, Free 16/Premium 456) wyprowadzonym z manifestu źródeł, a poprzednie bazy 36/72 i 52/104 rozpoznaje tylko jako historyczne; uwzględnia manifest wyjaśnień Coding. Podmiana i recovery pozostają transakcyjne. Tryb pull-request (04.12.2026): CI PR-a CONTENT buduje bank APP z dokładnego, czystego commita PR, który zawiera origin/master; lock release ma prefiks patternly-local-candidate-pr i bramka wydania go odrzuca.",
@@ -2173,12 +2173,12 @@
       "reviewedHash": "7b18c67610e5ee2a068d91b8a78842bd6567d92691e10ee95095786859f342b8"
     },
     "patternly/scripts/syncBundledContentRelease.test.mjs": {
-      "description": "Regresje synchronizacji na izolowanych fixture Git/FS: czysty główny commit, odmowa WIP/obcego katalogu/origin/ref/SHA, zmiana źródła w trakcie, parity, proweniencja i atomowa podmiana/recovery. Obejmują tryb current-approach-challenge (odmowa bez manifestu wyprowadzonego ze źródeł, kontrakt 472/944 i SHA artefaktu) oraz różnicę wyjaśnień Coding. Lista przypadków nie jest wynikiem wykonania. Testy trybu pull-request: budowa z commita PR, odmowy bez SHA, z WIP, bez master.",
+      "description": "Regresje synchronizacji na izolowanych fixture Git/FS: czysty główny commit, odmowa WIP/obcego katalogu/origin/ref/SHA, zmiana źródła w trakcie, parity, proweniencja i atomowa podmiana/recovery. Obejmują tryb current-approach-challenge (odmowa bez manifestu wyprowadzonego ze źródeł, kontrakt 472/944 i SHA artefaktu) oraz różnicę wyjaśnień Coding. Lista przypadków nie jest wynikiem wykonania. Testy trybu pull-request: budowa z commita PR, odmowy bez SHA, z WIP, bez master. Od 04.12.2026 (APP #41) domyślny CONTENT jest rozwiązywany również z linked worktree.",
       "flow": "Treść od producenta do sesji",
       "reviewedHash": "62689e70fdca11c7d66024c0f44f93c8818ad950895f9171d4bf14fc91107274"
     },
     "patternly/scripts/releaseManifest.test.mjs": {
-      "description": "Regresje integralności manifestu wydania, tożsamości wejść i dowodów. Fixture synchronizacji identyfikuje własny czysty główny commit CONTENT i sprawdza, że tylko pochodne banku APP mogą pozostać niezacommitowane; nie uruchamia prawdziwego wydania.",
+      "description": "Regresje integralności manifestu wydania, tożsamości wejść i dowodów. Fixture synchronizacji identyfikuje własny czysty główny commit CONTENT i sprawdza, że tylko pochodne banku APP mogą pozostać niezacommitowane; nie uruchamia prawdziwego wydania. Od 04.12.2026 (APP #41) ścieżkę CONTENT rozwiązuje `contentRepositoryRoot.mjs`.",
       "flow": "Treść od producenta do sesji",
       "reviewedHash": "8df0ed97974b6e7a6b86e2f2601b06f101e100603006e2bb451ab75d095cd5f0"
     },
@@ -2273,9 +2273,9 @@
       "reviewedHash": "fb7439f5487e79a28a1fea63fa8490babe39d4dba047de32e4d08a9255956c64"
     },
     "patternly-content/config/ccarp-exam-authoring-review.json": {
-      "description": "Hash-bound dedykowana recenzja CCAR-P: 972 dyspozycje oryginałów, 10 nowych pozycji, dokładne hashe aktualnej treści i 23 grupy źródeł. Nie nadaje globalnemu FCA PASS.",
+      "description": "Hash-bound dedykowana recenzja CCAR-P: 972 dyspozycje oryginałów, 10 nowych pozycji, dokładne hashe aktualnej treści i grupy źródeł. Od 04–05.12.2026 zawiera ponowne recenzje (`reReviews`, pole `reReview` pozycji) po korektach brzmienia CCA-P (CONTENT #49, #117). Nie nadaje globalnemu FCA PASS.",
       "flow": "Treść od producenta do sesji",
-      "reviewedHash": "f38fe463429679e79c1bbb05d6c4abbe7e221fbe2471478848461888817aa3a5"
+      "reviewedHash": "7835502996b6f2248e27e37fe4fcb481da03402feb9cc7c8297dc53d8ccea98c"
     },
     "patternly/src/application/trainingLifecycle/expiredCertificationSimulationBootstrap.test.ts": {
       "description": "Pamięciowa regresja aktualnego GCP: 50 pytań, jedna odpowiedź i flaga, niezmienny timerDeadlineAt przekroczony sterowanym zegarem. Rzeczywisty lifecycle i bootstrap finalizują własną fixture oraz tworzą jedną próbę. Nie odtwarza dokładnych bajtów dawnej sesji ani natywnego przerwania.",
@@ -2307,9 +2307,9 @@
       "reviewedHash": "046389027e2ded44194f097eb27b7345992a8af106b38121d646f18cf747a13c"
     },
     "patternly-backend/tests/progressStorage.emulator.test.ts": {
-      "description": "Rzeczywisty store Firestore: canonical records, goal/plan atomowość i CAS, adoption oraz replay po późniejszej rewizji. Obserwuje faktyczne odczyty dla 1/100 mutacji: fresh ma jedno getAll na dwa receipty, replay v2 kończy się po getAll na receiptach bez progress/syncMutations i bez odnowienia TTL/snapshotScope; chroni auth/lease/generację.",
+      "description": "Rzeczywisty store Firestore: canonical records, goal/plan atomowość i CAS, adoption oraz replay po późniejszej rewizji. Obserwuje faktyczne odczyty dla 1/100 mutacji: fresh ma jedno getAll na dwa receipty, replay v2 kończy się po getAll na receiptach bez progress/syncMutations i bez odnowienia TTL/snapshotScope; chroni auth/lease/generację. Obejmuje odczyt legacy podsumowań sesji terminalnych sprzed terminal-session-v1 (03.12.2026).",
       "flow": "Konto, Gość i synchronizacja",
-      "reviewedHash": "8bd255c1a6b2fd7e733b43c5489aa410a99db5e59bf9f2f74eb0fbd0144ee127"
+      "reviewedHash": "bdc881a8c0df303a32186d780c7d442b9c0dd9865b8fdc4619b35a80c75901a7"
     },
     "patternly/src/application/learningPlan/nextSessionTimeEstimate.ts": {
       "description": "Wycenia następną sesję i legalne długości. Combined helper tworzy leniwą, lokalną bazę generic observed calibration tylko dla jednego inputu; każda długość zachowuje własną walidację, selekcję i koszt. One-shot API pozostaje zgodne z wymaganiem planu i buduje świeżą bazę; brak publicznego prepared object lub cache między propozycjami. Recipe-specific case/full-goal pozostają osobno.",
@@ -2382,8 +2382,8 @@
       "flow": "Cel, plan i postęp"
     },
     "patternly/src/locales/pl/learningPlan.json": {
-      "description": "Polskie teksty planu nauki. Komunikat shortfall zachowuje requested/available/missing oraz eligibility, a zgoda z liczbą pytań unika błędnej odmiany przy 0/1/2; pozostałe locale mają osobne zasoby. I18N-01 (04.12.2026): dodane klucze używane przez ekran propozycji planu i Home (tPlan). Teksty egzaminu próbnego proponowanego przez plan (formy liczby mnogiej).",
-      "reviewedHash": "7af1ac6c8c83eeee275489ba99dfaff055a584f3cfd70e49ed3fcd8b29823a9c",
+      "description": "Polskie teksty planu nauki. Komunikat shortfall zachowuje requested/available/missing oraz eligibility, a zgoda z liczbą pytań unika błędnej odmiany przy 0/1/2; pozostałe locale mają osobne zasoby. I18N-01 (04.12.2026): dodane klucze używane przez ekran propozycji planu i Home (tPlan). Teksty egzaminu próbnego proponowanego przez plan (formy liczby mnogiej). Powód propozycji Mixed Practice (APP #43).",
+      "reviewedHash": "c6f099cda7f0a179abbfe372fe3c45de6b7e4965b515212d3c0d4f4f588cd9b3",
       "flow": "Cel, plan i postęp"
     },
     "patternly/.maestro/ui-plan-shortfall-capture.yaml": {
@@ -2467,9 +2467,9 @@
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly-content/tests/content-builder.test.mjs": {
-      "description": "Testy rzeczywistego buildera: walidacja źródeł i profili, deterministyczne artefakty/lock, legalne v1→v2 z nową polityką i regułą ukończenia, ochrona pozostawionych ścieżek, uszkodzonych i niepełnych par oraz rollback/retry po błędzie stagingu lub rename podczas przejścia wersji. Opcjonalnie utrwalają syntetyczne snapshoty w nowym katalogu dowodów. Dla toru Coding sprawdzają też liczby banku ACM w artefakcie (472 zadania / 944 pytania, Free 16 / Premium 456) przy niezmienionych 3404 zwykłych pytaniach.",
+      "description": "Testy rzeczywistego buildera: walidacja źródeł i profili, deterministyczne artefakty/lock, legalne v1→v2 z nową polityką i regułą ukończenia, ochrona pozostawionych ścieżek, uszkodzonych i niepełnych par oraz rollback/retry po błędzie stagingu lub rename podczas przejścia wersji. Opcjonalnie utrwalają syntetyczne snapshoty w nowym katalogu dowodów. Dla toru Coding sprawdzają też liczby banku ACM w artefakcie (472 zadania / 944 pytania, Free 16 / Premium 456) przy niezmienionych 3404 zwykłych pytaniach. Od 04.12.2026 (CONTENT #19) test relacji GCP N01-B04 nie porównuje już źródła z historycznym commitem, tylko sprawdza bieżące pary relacji.",
       "flow": "Treść od producenta do sesji",
-      "reviewedHash": "77b9df76a63c5a2acd5ac60d776f959fc88cd62a23a3cf59d18e0f93906c2470"
+      "reviewedHash": "64845a52982e0a9167ddb32b0370704cf00a7aef725f1a043538f077b3ef3d6f"
     },
     "patternly-content/scripts/content/reproduce-content-version-transition.mjs": {
       "description": "Izolowany reproduktor PAT-CODE-018: minimalna fixture AWS, dziewięć przypadków legalnej zmiany contentVersion, uszkodzenia starej pary i obsłużonych błędów rename. Używa produkcyjnego buildTrack/buildAll i prawdziwego filesystemu; każdy przebieg zachowuje scope, candidate i actual w nowym ignorowanym katalogu .local.",
@@ -2578,36 +2578,36 @@
       "reviewedHash": "edde731b5fd76ee597ecc602ec7a2adaf7cd2886c07c5fce757b90c96d617fab"
     },
     "patternly/src/features/home/tabs/HomeTab.tsx": {
-      "description": "Oblicza rekomendację i status Home, w tym exact resume reason; główna karta używa HomeDecisionCard, a wspólny handler primary obsługuje też akcję dotkniętą na natywnym pierwszym ekranie. Korzysta z podsumowania historii zamiast surowych prób i kolejki review. PLAN-STALE-ARTIFACT (03.12.2026): plan przypięty do wycofanego banku (none + review_updated_plan) ma główną kartę „Review updated plan” zamiast błędu pakietu. Zaległa powtórka (`homePractice.kind = \"due\"`, każda ścieżka certyfikacyjna bez gotowego planu) podaje liczbę pytań (`home.review.dueNow`); plan przypięty do wycofanego banku pokazuje przegląd planu, gdy nie ma rekomendacji praktyki. Szczegół planu dopisuje zdanie o egzaminie próbnym w ostatnich 14 dniach (`homePlan.purpose.examRehearsal`).",
-      "reviewedHash": "e68c3ff07ef5b9fa0786bf38bed139001efdcb2d80200f333df845acea1d5c88"
+      "description": "Oblicza rekomendację i status Home, w tym exact resume reason; główna karta używa HomeDecisionCard, a wspólny handler primary obsługuje też akcję dotkniętą na natywnym pierwszym ekranie. Korzysta z podsumowania historii zamiast surowych prób i kolejki review. PLAN-STALE-ARTIFACT (03.12.2026): plan przypięty do wycofanego banku (none + review_updated_plan) ma główną kartę „Review updated plan” zamiast błędu pakietu. Zaległa powtórka (`homePractice.kind = \"due\"`, każda ścieżka certyfikacyjna bez gotowego planu) podaje liczbę pytań (`home.review.dueNow`); plan przypięty do wycofanego banku pokazuje przegląd planu, gdy nie ma rekomendacji praktyki. Szczegół planu dopisuje zdanie o egzaminie próbnym w ostatnich 14 dniach (`homePlan.purpose.examRehearsal`). Plan proponujący Mixed Practice (APP #43) pokazuje powód tej propozycji.",
+      "reviewedHash": "f0e58e080443cba2715886d8a430b37571923b45f84f5758d04d4f5dd678d0fb"
     },
     "patternly/src/locales/de/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja).",
-      "reviewedHash": "d04509657a9c738c6dcc41e14e6e58c221758220981383d5516bd84e927f6e61"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice.",
+      "reviewedHash": "4f90c8de2cc94946aaa12a9f5da31b9164219a15a01fb82b470e93a81125dbdb"
     },
     "patternly/src/locales/en/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja).",
-      "reviewedHash": "a82b2e510384a8de0f4ee34075b846b7b7e2b5b70fddbfbbe0ce652d7c3d8e50"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice.",
+      "reviewedHash": "56c13edc5f2803d2227aa39b57931f340263748dab054c0b09077f6efa9e6e0f"
     },
     "patternly/src/locales/es/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja).",
-      "reviewedHash": "acdcf62d06e898d54761567aed2b8b852324b2521efae2f3e41eb44a0d7473b7"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice.",
+      "reviewedHash": "4d32a706cd3704ecf7480dfb52acc02dd98a6e2b9017b7125a665fd788dae740"
     },
     "patternly/src/locales/et/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja).",
-      "reviewedHash": "1d4909d82af3c47d0b78fc299543cb10f8b05b0e2c4bc8828a822c486f7d5198"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice.",
+      "reviewedHash": "f12df7fc54f2050b1f14ced5a7a261f017fe35651518688fe126bf37f74cd594"
     },
     "patternly/src/locales/fr/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja).",
-      "reviewedHash": "16c7674500a3c26f55420ec8ab4de0dbcd4a3cdf086616932f3ca99c802cd268"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice.",
+      "reviewedHash": "4f2fd468e1186b8778b1e6f1044b68c2e08f9f304affe6b093c220005b7cc086"
     },
     "patternly/src/locales/it/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja).",
-      "reviewedHash": "b6d4be0ea9fc25c746b61530434409d87d053e3155b418047a5728e6cf8f7e28"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice.",
+      "reviewedHash": "2ccdc23ee0b56b1232b04cab7919c25e85d29b0bc599eca0838f5331441ee864"
     },
     "patternly/src/locales/pl/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; historia ACM używa „prawie” dla partial bez zmiany legacy etykiety „Częściowo poprawne”. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja).",
-      "reviewedHash": "18fef0411cabd9515af2a33efbe80a9915833989178203781493d5a3ab20319a"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; historia ACM używa „prawie” dla partial bez zmiany legacy etykiety „Częściowo poprawne”. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice.",
+      "reviewedHash": "0a6c2b68988364cefe5109e4a2250daceb014c4d685ed1a5bd36b6f1b8d4400b"
     },
     "patternly/src/navigation/loadingStateOwnership.test.ts": {
       "description": "Test kontraktu i regresji UI-STARTUP-REPAIR-01; weryfikuje właściwego ownera lub czystą granicę preview, bez claimu runtime.",
@@ -2796,7 +2796,7 @@
       "reviewedHash": "0c91b26e224bbf39865935b9b606fa6d9ed164473cb064e8dd337adb8a509f09"
     },
     "patternly/src/application/coding-interview/approachChallengeSelection.test.ts": {
-      "description": "Kontrakty deterministycznego wyboru ACM, dostępności, ustawień i skracania puli. Blueprint wymaga Premium (requiresPremiumProductMode=true); wszystkie 8 dodanych rodzin jest ręcznie wybieralnych przy domyślnych filtrach Easy+Medium, a automatyczny wybór obejmuje tylko 7 bezpośrednich mapowań.",
+      "description": "Kontrakty deterministycznego wyboru ACM, dostępności, ustawień i skracania puli. Blueprint wymaga Premium (requiresPremiumProductMode=true); wszystkie 8 dodanych rodzin jest ręcznie wybieralnych przy domyślnych filtrach Easy+Medium, a automatyczny wybór obejmuje tylko 7 bezpośrednich mapowań. Od 04.12.2026 (APP #41) CONTENT przez `contentRepositoryRoot.mjs`.",
       "flow": "Sesja, odpowiedź i trwały wynik",
       "reviewedHash": "127051e7a0d6b406da8936b48ebf04dc0dee84c6d449f47de63eb9d2af80ddb8"
     },
@@ -2816,12 +2816,12 @@
       "reviewedHash": "379469305d3ae87f8ea966867fdd3f91941b15479540394cc509cfaf5654a43a"
     },
     "patternly/src/application/coding-interview/approachChallengeLifecycleJournal.test.ts": {
-      "description": "Production lifecycle tests cover paired-stage persistence, exact-pin resume/history, failed journal writes, retry boundaries, the single attempt snapshot on submit and pause/end exits. The current-bank account snapshot test proves export/import and detailed history use the ACM raw source pin; test results remain tied to their receipt.",
+      "description": "Production lifecycle tests cover paired-stage persistence, exact-pin resume/history, failed journal writes, retry boundaries, the single attempt snapshot on submit and pause/end exits. The current-bank account snapshot test proves export/import and detailed history use the ACM raw source pin; test results remain tied to their receipt. Since 04.12.2026 (APP #41) the CONTENT checkout is resolved through contentRepositoryRoot.mjs.",
       "flow": "Sesja, odpowiedź i trwały wynik",
       "reviewedHash": "4faecff4b7bfbe07ad57914ed33e743586fd8f66d5b970011daa68f9b0a07aab"
     },
     "patternly/src/application/coding-interview/approachChallengeTrainingRuntime.test.ts": {
-      "description": "Testy ACM adaptera wspólnego training lifecycle na exact banku i paired occurrences; poprzednia przypinka banku 36/72 nie może aliasować rozszerzonego artefaktu, a wznowienie odrzuca sesję z niezgodnym pinem względem katalogu runtime.",
+      "description": "Testy ACM adaptera wspólnego training lifecycle na exact banku i paired occurrences; poprzednia przypinka banku 36/72 nie może aliasować rozszerzonego artefaktu, a wznowienie odrzuca sesję z niezgodnym pinem względem katalogu runtime. Od 04.12.2026 (APP #41) CONTENT przez `contentRepositoryRoot.mjs`.",
       "flow": "Sesja, odpowiedź i trwały wynik",
       "reviewedHash": "1d5bbb9360d7b42582d9d891605d487dadb683e9c82961c42dad272753e85a25"
     },
@@ -2831,7 +2831,7 @@
       "reviewedHash": "1afb96cab39b0b562bc476f0e594d1157fcc101b674156fc9723481302f04c2e"
     },
     "patternly/src/content/canonical/approachChallengeProblem.test.ts": {
-      "description": "Testy APP walidacji problemu ACM, dozwolonych pól, rodziny i referencji/pinu.",
+      "description": "Testy APP walidacji problemu ACM, dozwolonych pól, rodziny i referencji/pinu. Od 04.12.2026 (APP #41) CONTENT przez `contentRepositoryRoot.mjs`.",
       "flow": "Treść od producenta do sesji",
       "reviewedHash": "398f06bd56d08442975b8bb2f515b596bde2e3a9d444a2806208105afbe7f431"
     },
@@ -2841,7 +2841,7 @@
       "reviewedHash": "3c97f701eef1304788a339229b0a06266431ab507e0b2caab6000ddd41f5f36c"
     },
     "patternly/src/content/canonical/interactions/approachChoice.test.ts": {
-      "description": "Testy validatora, kompletności i wyniku kanonicznej interakcji ACM approach_choice.",
+      "description": "Testy validatora, kompletności i wyniku kanonicznej interakcji ACM approach_choice. Od 04.12.2026 (APP #41) CONTENT przez `contentRepositoryRoot.mjs`.",
       "flow": "Treść od producenta do sesji",
       "reviewedHash": "9087530a14ab4be55f875b0d4f95cee1caa03916ed4599b4cc4accc92f636ea7"
     },
@@ -2856,9 +2856,9 @@
       "reviewedHash": "f8f3be435f148a98ed98ce5f2c4e4909b65471e34938f20987c5eb90ffd9afcf"
     },
     "patternly-content/config/approach-challenge-registries/coding-interview-dsa-problem-solving.json": {
-      "description": "Rejestr 21 rodzin ACM z regułami dostępności i oczekiwanym pokryciem dla coding-interview-dsa-problem-solving: 472 zadania / 944 pytania (Free 16, Premium 456), wersja rejestru acm-explanations-2026-11-01-v1.",
+      "description": "Rejestr 21 rodzin ACM z regułami dostępności i oczekiwanym pokryciem dla coding-interview-dsa-problem-solving: 472 zadania / 944 pytania (Free 16, Premium 456), wersja rejestru acm-explanations-2026-11-01-v1-qa-2026-12-04-titles (czytelne tytuły metod zamiast wewnętrznych id, CONTENT #31/#42).",
       "flow": "Treść od producenta do sesji",
-      "reviewedHash": "07445306d29e1910a96f1a50c2679a387de112cc33837ebf491514390e9597b3"
+      "reviewedHash": "6bb792144ff006a2eeea19fd2756e08e5af849dc0636ce8bc0e37d3453032136"
     },
     "patternly-content/schemas/content/approach-challenge-problem.schema.json": {
       "description": "JSON Schema `approach-challenge-problem-v1` dla osobnego rekordu paired-stage ACM.",
@@ -3009,6 +3009,31 @@
       "description": "ERR-01: granica zakładek Dzisiaj i Postęp w powłoce Home. Dzisiaj prosi powłokę o ponowny odczyt i renderuje ponownie (także przy nowym resetKey), Postęp wraca do Dzisiaj; dolna nawigacja pozostaje dostępna.",
       "flow": "Start aplikacji i nawigacja",
       "reviewedHash": "7628781249277e9eb1a11ab8430ce233ba8807033dcb8e30f53c7d8358b8c769"
+    },
+    "patternly/src/application/canonical/practiceQuestionSelector.ts": {
+      "description": "Dobór pytań sesji ćwiczeń (SEL-HYBRID-01, 08.12.2026, APP #44): zachłanny wybór z twardymi poziomami (cele pokrycia, jednostka nietknięta, ekspozycja niewidziane < błędne < poprawne) i miękkim wynikiem (obciążenie i pokrycie jednostki, słabość, dopasowanie trudności `difficultyRank`, balans typów interakcji, bliski wariant, liczba prób, losowość z ziarnem `seededUnitInterval`). Ziarno = sessionId sesji; plan utrwala itemOrder, więc wznowienie niczego nie losuje. Wywołania bez sesji (prognozy) są deterministyczne bez składnika losowego. Wagi są stałymi tego pliku.",
+      "flow": "Sesja, odpowiedź i trwały wynik",
+      "reviewedHash": "73c141a67a5a590d708af05510d30a83cc38d2a221456aaad53451461985b2c0"
+    },
+    "patternly/src/application/certification/mixedPracticeSelection.ts": {
+      "description": "Mixed Practice Certification (decyzja 04.12.2026, APP #38): pula z jednostek mentalnych już przećwiczonych (dopasowanie po bieżącej tożsamości pytania, nie pinie treści), tylko samodzielne pozycje bez bloków przypadków; po jednej jednostce naraz, najdawniej ćwiczone najpierw, bez tej samej jednostki dwa razy z rzędu, nieodpowiadane pytania najpierw. Wymaga trzech przećwiczonych jednostek; bez reinsercji.",
+      "flow": "Sesja, odpowiedź i trwały wynik",
+      "reviewedHash": "344814c687a31b61dd68ce841edaca41a1e92f567fa741c492ac0016eb0f1bfc"
+    },
+    "patternly/src/application/learningPlan/planSessionSelection.ts": {
+      "description": "Wybór celu następnej sesji planu: aktywna sesja, zaległa powtórka i diagnoza przed pokryciem; egzamin próbny w 14 dniach przed datą celu (nie częściej niż co 7 dni, APP #31); Mixed Practice, gdy ścieżka ma ≥ 3 przećwiczone jednostki, od ostatniej Mixed minęły ≥ 2 sesje Focus i prognoza tempa nie jest zagrożona (APP #43); w pozostałych przypadkach pokrycie.",
+      "flow": "Cel, plan i postęp",
+      "reviewedHash": "36651d0d4737a6397de1a32003be1908610d36c79b8eda31b9fcd898e0e26d80"
+    },
+    "patternly/scripts/contentRepositoryRoot.mjs": {
+      "description": "Rozwiązuje katalog CONTENT dla testów i domyślnych wejść skryptów (APP #41, 04.12.2026): PATTERNLY_CONTENT_CURRENT_ROOT, PATTERNLY_CONTENT_ROOT, sąsiad workspace, potem sąsiad głównego checkoutu przez wspólny katalog Git (linked worktree). Produkcyjne skrypty z jawnym wejściem nie zmieniają zachowania.",
+      "flow": "Treść od producenta do sesji",
+      "reviewedHash": "d96d01bb4e41a3aad3bdfe1fe41a888c437ddeeacfab4b21e917ff652071d3f2"
+    },
+    "patternly-web/demo-source-pins.json": {
+      "description": "Jedno miejsce przypięcia commitów APP i CONTENT, z których powstał snapshot demo `src/generated/demoQuestions.json`; czyta je workflow verify i check-canonical-demo, zmienia `npm run bump:demo-pins` razem ze snapshotem (02.12.2026).",
+      "flow": "Witryna, demo i panel",
+      "reviewedHash": "b59fa433a8816392b6c0a339333535ca77e70e0250b301fc261efee5bc36af7e"
     }
   },
   "flows": [
@@ -3021,7 +3046,7 @@
         "patternly/src/application/bootstrap",
         "patternly/src/preferences"
       ],
-      "reviewedDigest": "835444a37a8a6564b9b7fa58424232ebe9d9324d538935eb90f2985319adb66b"
+      "reviewedDigest": "e9901a8830f967e4559aa129ae95bb83ba7a7bf9e54a55dc4ed9bc9aac6f7d7f"
     },
     {
       "name": "Konto, Gość i synchronizacja",
@@ -3033,7 +3058,7 @@
         "patternly-backend/src/modules/users",
         "patternly-backend/src/modules/progress"
       ],
-      "reviewedDigest": "5a00fa14981173d1f77f4ed9dbd4bf40f4827e62d47aa01f2360491215b4c00c"
+      "reviewedDigest": "437b23188511612d815fe9876b3ffa98923db5640acee73843dfc0d29670dc3b"
     },
     {
       "name": "Treść od producenta do sesji",
@@ -3045,7 +3070,7 @@
         "patternly/scripts/syncBundledContentRelease",
         "patternly/scripts/releaseManifest.test.mjs"
       ],
-      "reviewedDigest": "8ddfb30786dcaa7ee9cae7910e220890ed22c7f13f10761f7dd5dc2ceea3bace"
+      "reviewedDigest": "0544ab6cb6db4f1f564a363c6e2371604ffc86bf2f9a20872d28b57c5602d80b"
     },
     {
       "name": "Sesja, odpowiedź i trwały wynik",
@@ -3095,7 +3120,7 @@
         "patternly/scripts/qa/persist13-start-cutpoint-seed.yaml",
         "patternly/scripts/qa/persist13-start-recovery.yaml"
       ],
-      "reviewedDigest": "1fba4da5c207fc60ced8a8f3d098f6723922f678eb357d3afc9fa53bf907f987"
+      "reviewedDigest": "29bfc10c24d32923be3274e87ecdd8721a8a82ba109b245ea4f39c6dacb4e99f"
     },
     {
       "name": "Cel, plan i postęp",
@@ -3106,7 +3131,7 @@
         "patternly/src/preferences",
         "patternly-content/config/curricula"
       ],
-      "reviewedDigest": "0c7afe450bc7e65699e6c96309ad3fbb457ee15a7f7a508efacde26d3c92e544"
+      "reviewedDigest": "3e82ea21d2a3da8d8753e0c1d3a501bc1666b199361321bdfcc052afb5a7785a"
     },
     {
       "name": "Premium i zakup",
@@ -3130,7 +3155,7 @@
         "patternly-backend/src/modules/security-incidents",
         "patternly-backend/src/modules/retention"
       ],
-      "reviewedDigest": "30b26b50ff1289ec2cc38aabe916a2d52f2d609fb5b8db0886a752c9dec20699"
+      "reviewedDigest": "1b3ceb1a5f37dcff4761613470cda69d332ca8c461781b02d1311423922d4090"
     },
     {
       "name": "Witryna, demo i panel",
@@ -3139,7 +3164,7 @@
         "patternly-content/scripts/review",
         "patternly-backend/src/modules/admin"
       ],
-      "reviewedDigest": "5564684994332ec66b67aefb50d289272650830b52ed71f61ea96f62b5d1d512"
+      "reviewedDigest": "1d46442041a3ff0b8d002d52b5921d830834cad25b34aa4100022abb29a7910b"
     }
   ]
 }
