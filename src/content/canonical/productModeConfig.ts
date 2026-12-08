@@ -15,6 +15,12 @@ export type ProductReinsertPolicy = "disabled" | "conditional_after_incorrect";
 export type ProductModeSelection =
   | Readonly<{ kind: "node"; nodeId: string; mentalUnitId?: string }>
   | Readonly<{ kind: "exact_ordered_questions"; questionIds: readonly string[] }>
+  /**
+   * Owner decision 04.12.2026 (interleaving): questions from mental units the learner already practiced,
+   * interleaved unit by unit. `nodeId` is the Free node; Premium-admitted sessions may widen the scope to
+   * every node of the package. At least `minimumPracticedUnits` practiced units are required.
+   */
+  | Readonly<{ kind: "practiced_units"; nodeId: string; minimumPracticedUnits: number }>
   | Readonly<{
       kind: "evidence_conditioned";
       nodeId: string;
@@ -169,6 +175,10 @@ const GCP_DIAGNOSTIC_QUESTION_IDS = Object.freeze([
 ] as const);
 
 const nodeSelection = (nodeId: string): ProductModeSelection => ({ kind: "node", nodeId });
+/** Interleaving needs at least three practiced units; fewer is just focused practice. */
+export const MIXED_PRACTICE_MINIMUM_UNITS = 3;
+export const MIXED_PRACTICE_MODE_ID = "certification-mixed-practice";
+const practicedUnitsSelection = (nodeId: string): ProductModeSelection => ({ kind: "practiced_units", nodeId, minimumPracticedUnits: MIXED_PRACTICE_MINIMUM_UNITS });
 const reviewSelection = (nodeId: string, coding = false): ProductModeSelection => ({
   kind: "evidence_conditioned",
   nodeId,
@@ -184,10 +194,12 @@ const designConfigs = (trackId: string, nodeId: string): readonly ProductModeCon
   config({ trackId, modeId: "design-interview-weak-area-review", availability: "evidence_conditioned", requestedLengths: [1, 10, 20], minimumActualLength: 1, defaultRequestedLength: 10, reinsertPolicy: "disabled", selection: reviewSelection(nodeId) }),
 ];
 
+/** Owner decision 04.12.2026: a missed Focus question comes back later in the same session (after four other items). */
 const certificationConfigs = (trackId: string, nodeId: string, lengths: readonly number[], minimum: number, focusFeedbackTiming?: ProductFeedbackTiming): readonly ProductModeConfig[] => [
-  config({ trackId, modeId: "certification-focus-practice", availability: "immediate", requestedLengths: lengths, minimumActualLength: minimum, defaultRequestedLength: minimum, ...(focusFeedbackTiming ? { feedbackTiming: focusFeedbackTiming } : {}), reinsertPolicy: "disabled", selection: nodeSelection(nodeId) }),
+  config({ trackId, modeId: "certification-focus-practice", availability: "immediate", requestedLengths: lengths, minimumActualLength: minimum, defaultRequestedLength: minimum, ...(focusFeedbackTiming ? { feedbackTiming: focusFeedbackTiming } : {}), reinsertPolicy: "conditional_after_incorrect", selection: nodeSelection(nodeId) }),
   config({ trackId, modeId: "certification-weak-area-review", availability: "evidence_conditioned", requestedLengths: lengths.length === 1 ? lengths : [10, 20], minimumActualLength: minimum, defaultRequestedLength: minimum, reinsertPolicy: "disabled", selection: reviewSelection(nodeId) }),
   config({ trackId, modeId: "certification-quick-review", availability: "evidence_conditioned", requestedLengths: [minimum], minimumActualLength: minimum, defaultRequestedLength: minimum, reinsertPolicy: "disabled", selection: reviewSelection(nodeId) }),
+  config({ trackId, modeId: MIXED_PRACTICE_MODE_ID, availability: "immediate", requestedLengths: [10, 20], minimumActualLength: 6, defaultRequestedLength: 10, reinsertPolicy: "disabled", selection: practicedUnitsSelection(nodeId) }),
 ];
 
 const CANDIDATE_CONFIGS: readonly ProductModeConfig[] = [
@@ -317,6 +329,7 @@ function selectionPool(selection: ProductModeSelection, artifact: ProductModeArt
       return question;
     });
   }
+  if (selection.kind === "practiced_units" && (!Number.isSafeInteger(selection.minimumPracticedUnits) || selection.minimumPracticedUnits < 2)) throw new Error("Practiced-unit selection requires at least two units.");
   if (selection.kind === "evidence_conditioned" && (!selection.evidenceSources.length || new Set(selection.evidenceSources).size !== selection.evidenceSources.length)) throw new Error("Evidence-conditioned selection requires unique evidence sources.");
   const pool = artifact.questions.filter((question) => question.nodeId === selection.nodeId && (selection.kind !== "node" || selection.mentalUnitId === undefined || question.mentalUnitId === selection.mentalUnitId));
   if (selection.kind === "node" && selection.mentalUnitId !== undefined && !pool.length) throw new Error(`Selection references foreign mental unit ${selection.mentalUnitId}.`);

@@ -109,7 +109,7 @@ function validateModeRows(track) {
     if (!mode || mode.trackId !== track.trackId || typeof mode.modeId !== "string" || !mode.modeId.trim() || seen.has(mode.modeId)) {
       throw new Error(`Canonical modes are invalid or duplicated for ${track.trackId}.`);
     }
-    if (!mode.selection || !["node", "exact_ordered_questions", "evidence_conditioned"].includes(mode.selection.kind)) {
+    if (!mode.selection || !["node", "exact_ordered_questions", "evidence_conditioned", "practiced_units"].includes(mode.selection.kind)) {
       throw new Error(`Canonical selection kind is unavailable for ${track.trackId}/${mode.modeId}.`);
     }
     seen.add(mode.modeId);
@@ -161,7 +161,7 @@ function projectOrdinaryMode(mode, pool) {
       mentalUnits: Object.freeze(mentalUnits),
       ...(domainCounts.size === 0 ? {} : { contentDomains: Object.freeze([...domainCounts.entries()].sort(([a], [b]) => compareAscii(a, b)).map(([contentDomainId, questionCount]) => Object.freeze({ contentDomainId, questionCount }))) }),
     }),
-    ...(mode.selection.kind === "evidence_conditioned" ? { eligibility: "not_evaluated" } : { eligibility: "canonical_pool_only" }),
+    ...(mode.selection.kind === "evidence_conditioned" || mode.selection.kind === "practiced_units" ? { eligibility: "not_evaluated" } : { eligibility: "canonical_pool_only" }),
     ...(mode.selection.kind === "exact_ordered_questions" ? { exactOrderVerified: true } : {}),
   });
 }

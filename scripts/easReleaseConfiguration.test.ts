@@ -22,7 +22,7 @@ const app = createExpoConfig({
 };
 const eas = JSON.parse(readFileSync("eas.json", "utf8")) as {
   cli: { version: string; appVersionSource: string; requireCommit: boolean };
-  build: Record<string, { distribution: string; environment: string; env: { PATTERNLY_RUNTIME_MODE: string; EXPO_PUBLIC_PATTERNLY_RUNTIME_MODE: string }; android?: { buildType?: string }; channel: string; autoIncrement?: boolean }>;
+  build: Record<string, { distribution?: string; environment?: string; env?: { PATTERNLY_RUNTIME_MODE: string; EXPO_PUBLIC_PATTERNLY_RUNTIME_MODE: string }; android?: { buildType?: string }; ios?: { simulator?: boolean }; channel?: string; autoIncrement?: boolean; extends?: string }>;
 };
 const easIgnore = readFileSync(".easignore", "utf8");
 
@@ -30,13 +30,14 @@ test("EAS release configuration has explicit version, runtime, and channel polic
   assert.equal(app.version, "0.1.1");
   assert.deepEqual(app.runtimeVersion, { policy: "appVersion" });
   assert.equal(app.ios?.buildNumber, "1");
-  assert.equal(app.android?.versionCode, 6);
+  assert.equal(app.android?.versionCode, 8);
   assert.equal(eas.cli.appVersionSource, "local");
   assert.equal(eas.cli.requireCommit, true);
   assert.match(eas.cli.version, /^>= /u);
 
   assert.deepEqual(eas.build, {
     sandbox: { distribution: "internal", android: { buildType: "apk" }, channel: "sandbox", environment: "preview", env: { PATTERNLY_RUNTIME_MODE: "sandbox", EXPO_PUBLIC_PATTERNLY_RUNTIME_MODE: "sandbox" }, node: "24.21.0" },
+    "sandbox-ios-simulator": { extends: "sandbox", ios: { simulator: true } },
     "android-isolation-probe": {
       extends: "sandbox", channel: "android-isolation-probe",
       android: { gradleCommand: ":app:assembleRelease --stacktrace --max-workers=1 --no-parallel" },

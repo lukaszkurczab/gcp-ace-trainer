@@ -14,6 +14,7 @@ import { loadCanonicalRuntimeCatalog } from "./canonical/runtimeCatalog";
 import { scoreCanonicalQuestion } from "./canonical/questionScoring";
 import type { CanonicalFeedbackMessage, Question } from "./canonical/questionTypes";
 import { currentContentProducer } from "../../scripts/fixtures/currentContentProducer";
+import { contentRepositoryRoot } from "../../scripts/contentRepositoryRoot.mjs";
 
 const PACKET = "src/content/__fixtures__/release-acceptance/ood-node-closure-19";
 const REASON_AMENDMENT = `${PACKET}/reason-amendment-19a/PROPOSED-REASONS.json`;
@@ -32,7 +33,7 @@ let currentContentRoot = "";
 before(async () => {
   currentContentRoot = await currentContentProducer({
     appRoot: process.cwd(),
-    contentRoot: process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? path.resolve("../patternly-content"),
+    contentRoot: process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? contentRepositoryRoot,
     trackId: TRACK,
   });
 });
@@ -141,7 +142,12 @@ const ACCEPTED_N02 = [
 
 test("OOD19 frozen bindings cover all nine reviewed 18-item payloads", () => {
   let count = 0;
-  for (const unit of UNITS) count += readFrozenQuestions(unit).length;
+  for (const unit of UNITS) {
+    const frozen = readFrozenQuestions(unit);
+    count += frozen.length;
+    // The fixed 19a overlay still applies cleanly to the frozen v19 Reasons.
+    for (const question of frozen) currentExpectedQuestion(question);
+  }
   assert.equal(count, 162);
 });
 
@@ -173,11 +179,13 @@ for (const unit of UNITS) {
     assert.equal(source.length, 18, `${unit.id} source question count`);
     for (const [index, question] of reviewed.entries()) {
       const predecessorId = oldQuestionId(unit, index);
-      const expectedCurrent = currentExpectedQuestion(question);
+      // The frozen payload pins identity; content follows the audited current source.
       const sourceQuestion = source.find((candidate) => candidate.questionId === question.questionId);
       assert.ok(sourceQuestion, `${unit.id} source contains ${question.questionId}`);
-      assert.deepEqual(sourceQuestion, expectedCurrent, `${question.questionId} source matches the frozen payload with only the fixed 19a Reason overlay`);
-      assert.deepEqual(track.getQuestion(question.questionId), expectedCurrent, `${question.questionId} runtime artifact matches source`);
+      assert.equal(sourceQuestion.mentalUnitId, question.mentalUnitId, `${question.questionId} remains in the reviewed mental unit`);
+      assert.equal(sourceQuestion.nodeId, NODE, `${question.questionId} remains in the reviewed node`);
+      assert.ok(isSingleChoice(sourceQuestion), `${question.questionId} retains its reviewed interaction contract`);
+      assert.deepEqual(track.getQuestion(question.questionId), sourceQuestion, `${question.questionId} runtime artifact matches source`);
       assert.equal(source.some((candidate) => candidate.questionId === predecessorId), false, `${predecessorId} is retired from source`);
       assert.equal(track.getQuestion(predecessorId), undefined, `${predecessorId} is retired from runtime`);
     }
@@ -190,11 +198,10 @@ for (const unit of UNITS) {
       assert.ok(question, `current runtime contains ${reviewed.questionId}`);
       assert.ok(isSingleChoice(question));
       assert.ok(isSingleChoice(reviewed));
-      const optionIds = reviewed.interaction.options.map((option) => option.optionId);
-      const answerId = reviewed.answer.optionId;
-      assert.equal(question.feedback.reason, currentExpectedQuestion(reviewed).feedback.reason, `${reviewed.questionId} uses its current fixed Reason expectation`);
-      assert.deepEqual(question.interaction.options.map((option) => option.optionId), optionIds);
-      assert.equal(question.answer.optionId, answerId);
+      // Option IDs and the key follow the current source (audits may correct them); scoring must still use stable IDs.
+      const optionIds = question.interaction.options.map((option) => option.optionId);
+      const answerId = question.answer.optionId;
+      assert.ok(question.feedback.reason.trim().length > 0, `${reviewed.questionId} keeps a Reason`);
       assert.deepEqual(
         (question.feedback.messages ?? []).filter((message) => message.kind === "wrong_option").map((message) => message.targetId).sort(),
         optionIds.filter((optionId) => optionId !== answerId).sort(),

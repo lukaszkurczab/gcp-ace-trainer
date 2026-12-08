@@ -29,6 +29,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     backgroundColor: palette.effects.unavailableSurface,
     borderColor: palette.effects.subtleBorder,
     borderRadius: 18,
+    borderWidth: 1,
     gap: spacing.lg,
     paddingHorizontal: spacing.xxxl,
     paddingVertical: 28,

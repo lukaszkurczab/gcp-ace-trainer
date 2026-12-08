@@ -173,7 +173,7 @@ export function HomeTab({
     : { activity: 0, focus: 0 };
   const actionWidth = Math.max(actionWidths.focus, actionWidths.activity);
   const dueReviewRecommendation: import("./homeTabModel").HomeRecommendationModel | null = homePractice?.kind === "due"
-    ? { action: { kind: "start_certification_due_review", trackId: homePractice.trackId }, title: "Review weak areas", detail: "Review due items before they become stale.", enabled: true, icon: "practice", label: "Start review", primaryLabel: "Start review", tone: "primary" } : null;
+    ? { action: { kind: "start_certification_due_review", trackId: homePractice.trackId }, title: "Review weak areas", detail: t("home.review.dueNow", { count: homePractice.dueCount }), enabled: true, icon: "practice", label: "Start review", primaryLabel: "Start review", tone: "primary" } : null;
   const singleCaseRecommendation: import("./homeTabModel").HomeRecommendationModel | null = homePractice?.kind === "case"
     ? { action: { kind: "start_single_case", caseId: homePractice.caseId, nodeId: homePractice.nodeId, decisionCount: homePractice.decisionCount }, title: homePractice.title, detail: `${t("One case · {{count}} decisions", { count: homePractice.decisionCount })} · ${t("Initial estimate: about {{minutes}} min", { minutes: homePractice.initialMinutes })}`, enabled: true, icon: "practice", label: "Start", primaryLabel: "Start", tone: "primary" }
     : homePractice?.kind === "unavailable" ? { action: { kind: "unavailable", reason: "This practice mode is unavailable." }, title: "Recommendation unavailable", detail: "This practice mode is unavailable.", unavailableReason: "This practice mode is unavailable.", enabled: false, icon: "alert-triangle", label: "Unavailable", primaryLabel: "Unavailable", tone: "warning" } : null;
@@ -222,6 +222,8 @@ export function HomeTab({
         area: localizeHomePlanArea(readyHomePlan, t),
         count: readyHomePlan.session.sessionLength,
         message: [homePlanPresentation.message,
+          readyHomePlan.session.purpose === "exam_rehearsal" ? tPlan("homePlan.purpose.examRehearsal", { count: readyHomePlan.session.daysToTarget ?? 0 }) : null,
+          readyHomePlan.session.purpose === "interleaved" ? tPlan("homePlan.purpose.interleaved") : null,
           readyHomePlan.chapterAccess.some((chapter) => chapter.access === "locked") ? tPlan("A Premium chapter is locked but remains required to complete this track.") : null,
           readyHomePlan.chapterAccess.some((chapter) => chapter.access === "unavailable") ? tPlan("Premium chapter access could not be verified. The chapter remains required.") : null,
         ].filter(Boolean).join(" "),

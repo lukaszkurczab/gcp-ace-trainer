@@ -18,6 +18,8 @@ import questionScoringModule from "../../content/canonical/questionScoring.ts";
 import certificationPracticeFixtureModule from "../../testing/certificationPracticeAnswerFixture.ts";
 import sessionResultPresentationModule from "./sessionResultPresentation.ts";
 import profileReadFenceModule from "../../application/profileReadFence.ts";
+import sessionReviewScheduleModule from "../../application/sessionReviewSchedule.ts";
+import sessionWeakTopicsModule from "../../application/sessionWeakTopics.ts";
 
 const { loadCanonicalRuntimeCatalog } = runtimeCatalogModule;
 const { isCertificationPracticeModeId } = certificationModesModule;
@@ -102,7 +104,7 @@ async function completedCaseFixture(track) {
   return { session: finalized.session, result: finalized.result, attempts, projection };
 }
 
-export async function runActualResultScreen({ projectionFails = false, projectionError = null, genericMode = false, diagnosticReport = null, caseMode = false, continuationGate = null, isFocused = () => true } = {}) {
+export async function runActualResultScreen({ splitTopics = false, reviewEntries = null, projectionFails = false, projectionError = null, genericMode = false, diagnosticReport = null, caseMode = false, continuationGate = null, isFocused = () => true } = {}) {
   const catalog = await loadCanonicalRuntimeCatalog();
   let fixture;
   let track;
@@ -168,7 +170,7 @@ export async function runActualResultScreen({ projectionFails = false, projectio
   let effectStarted = false;
   const overview = createOverview();
   const Routes = { PRACTICE_HUB: "practice-hub", EXAM_REVIEW: "exam-review", DESIGN_INTERVIEW_SIMULATION_RESULT: "design-simulation-result" };
-  const Result = compileFunction("./ResultScreen.tsx", ["ResultScreen", "formatMode", "CloudDiagnosticReportCard"], {
+  const Result = compileFunction("./ResultScreen.tsx", ["ResultScreen", "formatMode", "CloudDiagnosticReportCard", "readSessionReviewSchedule", "SessionReviewScheduleCard", "readSessionWeakTopics", "SessionWeakTopicsCard"], {
     useState: (initial) => {
       const index = stateIndex++;
       if (!(index in states)) states[index] = typeof initial === "function" ? initial() : initial;
@@ -194,9 +196,12 @@ export async function runActualResultScreen({ projectionFails = false, projectio
     getApplicationCurrentTime: () => "2026-10-14T12:00:00.000Z",
     selectSingleCase: recommendationModule.selectSingleCase,
     loadTrainingAttempts: async () => ({ value: fixture.attempts }),
-    loadReviewQueueItems: async () => ({ value: [] }),
+    loadReviewQueueItems: async () => ({ value: reviewEntries ? reviewEntries(fixture?.attempts ?? [], session) : [] }),
+    projectSessionReviewSchedule: sessionReviewScheduleModule.projectSessionReviewSchedule,
+    projectSessionWeakTopics: sessionWeakTopicsModule.projectSessionWeakTopics,
+    useAppPreferences: () => ({ locale: "en-GB" }),
     getTrackDisplay: () => ({ title: "Cloud certification" }),
-    runtimeSelectors: { summary: { backToPractice: () => "back", configuration: () => "configuration", diagnosticReport: () => "diagnostic-report", diagnosticRecommendation: () => "diagnostic-recommendation", reviewAnswers: () => "review", root: () => "result" } },
+    runtimeSelectors: { summary: { backToPractice: () => "back", configuration: () => "configuration", diagnosticReport: () => "diagnostic-report", reviewSchedule: () => "review-schedule", weakTopics: () => "weak-topics", weakTopicPractice: (nodeId) => `weak-topic-practice:${nodeId}`, diagnosticRecommendation: () => "diagnostic-recommendation", reviewAnswers: () => "review", root: () => "result" } },
     formatSessionTopic: (_trackId, value) => value === "organization_projects_policies_services_quotas_and_assets" ? "Organization, projects, policies, services, quotas and assets" : "Unavailable",
     formatElapsed: () => "00:30",
     normalizeSessionResultDetails,
@@ -207,7 +212,15 @@ export async function runActualResultScreen({ projectionFails = false, projectio
         assert.equal(trackId, track.trackId);
         assert.equal(contentVersion, track.contentVersion);
         assert.equal(artifactSha256, track.artifactSha256);
-        return { track };
+        if (!splitTopics) return { track };
+        // Presents the fixture's questions as two alternating roadmap topics.
+        const questionIds = session.itemOrder.map((occurrence) => occurrence.item.questionId);
+        const getQuestion = (questionId) => {
+          const question = track.getQuestion(questionId);
+          const index = questionIds.indexOf(questionId);
+          return question && index >= 0 ? { ...question, nodeId: index % 2 === 0 ? "topic_even" : "topic_odd" } : question;
+        };
+        return { track: { ...track, getQuestion } };
       },
       resolveItem: async ({ trackId, contentVersion, artifactSha256, questionId }) => {
         assert.equal(trackId, track.trackId);
@@ -239,5 +252,5 @@ export async function runActualResultScreen({ projectionFails = false, projectio
   const render = () => { stateIndex = 0; refIndex = 0; return Result(props); };
   render();
   for (let attempt = 0; attempt < 20 && !states.some(state => state?.kind === "ready" || state?.kind === "unavailable"); attempt += 1) await new Promise((resolve) => setTimeout(resolve, 0));
-  return { ...renderTree(render()), rerender: () => renderTree(render()), navigationCalls, contentVersion: track.contentVersion, artifactSha256: track.artifactSha256 };
+  return { ...renderTree(render()), rerender: () => renderTree(render()), navigationCalls, trackId: session.trackId, contentVersion: track.contentVersion, artifactSha256: track.artifactSha256 };
 }

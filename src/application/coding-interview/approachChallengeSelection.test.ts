@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
 import type { PackageCompletionState } from "../../domain/learning/packageCompletionRule";
 import type { ApproachChallengeProblem } from "../../content/canonical/approachChallengeProblem";
 import { loadCanonicalRuntimeCatalog } from "../../content/canonical/runtimeCatalog";
@@ -15,10 +14,9 @@ import {
   selectApproachChallengeProblems,
   type ApproachChallengeSource,
 } from "./approachChallengeSelection";
-
-const appDirectory = path.dirname(fileURLToPath(import.meta.url));
-const contentFixtures = path.resolve(appDirectory, "../../../../patternly-content/tests/fixtures/approach-challenge");
-const contentConfigPath = path.resolve(appDirectory, "../../../../patternly-content/config/tracks/coding-interview-dsa-problem-solving.json");
+import { contentRepositoryRoot } from "../../../scripts/contentRepositoryRoot.mjs";
+const contentFixtures = path.resolve(contentRepositoryRoot, "tests/fixtures/approach-challenge");
+const contentConfigPath = path.resolve(contentRepositoryRoot, "config/tracks/coding-interview-dsa-problem-solving.json");
 const pin = { contentVersion: "acm-selector-test-v1", artifactSha256: "a".repeat(64) };
 
 function fixture(name: "W01" | "W02" | "W03" | "W04"): ApproachChallengeProblem {

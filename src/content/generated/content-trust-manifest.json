@@ -1,7 +1,7 @@
 {
   "schemaVersion": "patternly-content-trust-manifest-v1",
-  "lockSha": "d32586c23347cf0d6156637c28d13a28d8dc685072c5f96f9b6048c0dddbc2ac",
-  "ledgerSha": "b17a862b44b7f18cb204d8a578d4f631b87c7578e02bbb9a16db4507a962343d",
+  "lockSha": "c547c79f5e7a9f34c78dd0427ee3c605c929f3babd25d9763ded09abc25396af",
+  "ledgerSha": "2faf8472d64127b317f982f13226d55789db4eb9dcc564c495f85fab6b178cfb",
   "artifacts": [
     {
       "trackId": "aws-certified-solutions-architect-associate",
@@ -9,35 +9,35 @@
     },
     {
       "trackId": "backend-system-design-interview",
-      "sha": "c7137b9e137e40fbfc32becccc54557dfb293704df04a2f4d37f4ea78e0f802e"
+      "sha": "a43d7e8397804d31af5a0026da996de7fd8dd3582c8c1032a5d8c08c6def31a8"
     },
     {
       "trackId": "claude-certified-architect-professional-certification",
-      "sha": "f952fd4eca54bed80c0f321903bf4f97a4616eb6d6680a3549f00928591c03dd"
+      "sha": "0ed8cbb03ff28d24a3bc1bc044e5aa0355bc920b3940161108a2f89ca535e606"
     },
     {
       "trackId": "coding-interview-dsa-problem-solving",
-      "sha": "6251d0b87e5e59e9a6c5eb35a967b18d8e672efbd85d006e7070c0dafb468241"
+      "sha": "2b338eb7baaadead02fd4da36ad2b863270f7cde38c72d1c9901e179a8f5a198"
     },
     {
       "trackId": "frontend-system-design-interview",
-      "sha": "17d6fd9cef712fc4b5185ada13cce9db96819aadada0ef27d761593ace9c04f7"
+      "sha": "c2648d14b740d780b8d2a83e173654d0e6dc6364764bbff86b93b60c7b02fe39"
     },
     {
       "trackId": "google-cloud-associate-cloud-engineer",
-      "sha": "366ee785fafc600a4f573bdb56ba7ef26e463fbafece55f2cd119d7ab2977b9e"
+      "sha": "21e53575dde70bfa6153c8d5203e9ba4b828c292bd9f8e2e45503ac0c6303d34"
     },
     {
       "trackId": "microsoft-azure-administrator-associate-az-104",
-      "sha": "9a9c26955e7290ce8a0eeaff9c09b6e8719fdb09a0d81ca3eb7196f7cebf66c4"
+      "sha": "ea4bca284ac696fe71250f4a73532d5501ea8b45e941d2a02d6a12c06fed1151"
     },
     {
       "trackId": "microsoft-azure-ai-fundamentals-ai-901",
-      "sha": "11f67d04e4b31dd71e867e771985e6f577ea04df1cfb475698b85389833c7604"
+      "sha": "8c9dd1602bb5d327682992b676e1143bc6f80138f62af76c89fc4c1c591a4786"
     },
     {
       "trackId": "object-oriented-design-interview",
-      "sha": "b6f047df404864096eebae24a424955228184c6ce9b8e18c8a255a23c343bfcb"
+      "sha": "571b0adf5a8dd67da3d5bc8fab1396084156fb52db420a57a2f271abbf831d1d"
     }
   ],
   "retained": [

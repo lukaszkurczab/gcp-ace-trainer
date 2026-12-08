@@ -6,9 +6,10 @@ import test from "node:test";
 import { pathToFileURL } from "node:url";
 import { createCanonicalQuestionCatalog, isCanonicalResponseComplete, scoreCanonicalQuestion, validateCanonicalArtifact, validateQuestion, type CanonicalContentLockRecord, type Question } from ".";
 import { canonicalInteractionRegistry } from "./interactions/registry";
+import { contentRepositoryRoot } from "../../../scripts/contentRepositoryRoot.mjs";
 
 const generated = path.resolve("src/content/generated/canonical-content");
-const contentRoot = path.resolve("../patternly-content");
+const contentRoot = contentRepositoryRoot;
 type Oracle = { scoreQuestion(question: unknown, response: unknown): { status: string; earnedPoints: number; maxPoints: number } };
 const lock = JSON.parse(readFileSync(path.join(generated, "content-lock.json"), "utf8")) as { schemaVersion: string; tracks: CanonicalContentLockRecord[] };
 const inputs = lock.tracks.map((entry) => ({ entry, artifact: JSON.parse(readFileSync(path.join(generated, `${entry.trackId}.json`), "utf8")) as unknown }));
@@ -31,10 +32,10 @@ function partialResponse(question: Question): unknown {
 
 test("all nine canonical artifacts validate with exact inventory and stable learner whitespace", () => {
   assert.equal(lock.schemaVersion, "patternly-content-lock-v1"); assert.equal(inputs.length, 9);
-  let questions = 0; const nodes = new Set<string>(), units = new Set<string>(); let padded: Question | undefined;
-  for (const { entry, artifact } of inputs) { const validated = validateCanonicalArtifact(artifact, entry, entry.trackId); questions += validated.questions.length; for (const question of validated.questions) { nodes.add(`${question.trackId}\0${question.nodeId}`); units.add(`${question.trackId}\0${question.nodeId}\0${question.mentalUnitId}`); if (question.questionId === "alg-linked-list-cycle-detection-11-entry-phase") padded = question; } }
+  let questions = 0; const nodes = new Set<string>(), units = new Set<string>(); const unstable: string[] = [];
+  for (const { entry, artifact } of inputs) { const validated = validateCanonicalArtifact(artifact, entry, entry.trackId); questions += validated.questions.length; for (const question of validated.questions) { nodes.add(`${question.trackId}\0${question.nodeId}`); units.add(`${question.trackId}\0${question.nodeId}\0${question.mentalUnitId}`); } const raw = new Map((artifact as { questions: Question[] }).questions.map((question) => [question.questionId, question.prompt])); for (const question of validated.questions) if (question.prompt !== raw.get(question.questionId)) unstable.push(question.questionId); }
   assert.deepEqual({ tracks: inputs.length, nodes: nodes.size, mentalUnits: units.size, questions }, { tracks: 9, nodes: 117, mentalUnits: 958, questions: 16_759 });
-  assert.equal(padded?.prompt, "After Floyd's pointers meet, what transformation finds the cycle entry? ");
+  assert.deepEqual(unstable, [], "validated prompts keep their authored bytes, including any edge whitespace");
 });
 
 test("optional question relations require reciprocal same-unit peers with matching rationales", () => {

@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 import test from "node:test";
 import {
   isCanonicalResponseComplete,
@@ -19,10 +19,10 @@ import {
 import { buildCanonicalInteractionViewModel, composeCanonicalFeedback } from "../application/canonical/canonicalInteractionPresentation";
 import { canonicalResponseToPracticeLocalResponse, toCanonicalQuestionViewModel } from "../features/practice/canonicalQuestionViewModel";
 import { detailLines } from "../features/practice/feedbackDetails";
+import { contentRepositoryRoot } from "../../scripts/contentRepositoryRoot.mjs";
 
 const trackId = "coding-interview-dsa-problem-solving";
-const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const contentRoot = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? path.resolve(appRoot, "../patternly-content"));
+const contentRoot = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? contentRepositoryRoot);
 const selectedIds = [
   "alg-arrays-frequency-state-001", "alg-arrays-frequency-state-003", "alg-arrays-frequency-state-017",
   "alg-arrays-frequency-state-016", "alg-arrays-frequency-state-020", "alg-arrays-output-space-016",

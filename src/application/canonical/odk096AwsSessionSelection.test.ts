@@ -9,6 +9,7 @@ import test from "node:test";
 import { buildCanonicalRuntimeCatalog, type CanonicalContentLockRecord } from "../../content/canonical";
 import { createCanonicalTrainingFamilyRuntime } from "../canonicalTrainingFamilyComposition";
 import type { ReviewQueueEntry } from "../../domain";
+import { contentRepositoryRoot } from "../../../scripts/contentRepositoryRoot.mjs";
 
 type CurrentProducerBuilder = Readonly<{
   buildTrack(options: Readonly<{ rootDirectory: string; outputRoot: string; trackId: string }>): Promise<Readonly<{
@@ -24,7 +25,7 @@ const NOW = "2026-09-21T12:00:00.000Z";
 
 test("ODK-096 AWS Free focus selects unique 10/20/40 question plans from the current canonical node", async () => {
   const appRoot = process.cwd();
-  const contentRoot = process.env.PATTERNLY_CONTENT_ROOT ?? resolve(appRoot, "../patternly-content");
+  const contentRoot = process.env.PATTERNLY_CONTENT_ROOT ?? contentRepositoryRoot;
   const generatedRoot = resolve(appRoot, "src/content/generated/canonical-content");
   const outputRoot = await mkdtemp(join(tmpdir(), "patternly-odk096-session-selection-"));
   try {
@@ -66,7 +67,7 @@ test("ODK-096 AWS Free focus selects unique 10/20/40 question plans from the cur
 
 test("ODK-096 AWS evidence-conditioned review truthfully shortens to due evidence and fails closed without it", async () => {
   const appRoot = process.cwd();
-  const contentRoot = process.env.PATTERNLY_CONTENT_ROOT ?? resolve(appRoot, "../patternly-content");
+  const contentRoot = process.env.PATTERNLY_CONTENT_ROOT ?? contentRepositoryRoot;
   const generatedRoot = resolve(appRoot, "src/content/generated/canonical-content");
   const outputRoot = await mkdtemp(join(tmpdir(), "patternly-odk096-evidence-selection-"));
   try {
@@ -109,7 +110,12 @@ test("ODK-096 AWS evidence-conditioned review truthfully shortens to due evidenc
     });
     assert.equal(shortened.session.requestedLength, 20);
     assert.equal(shortened.session.actualLength, 1);
-    assert.deepEqual(shortened.session.itemOrder.map((occurrence) => occurrence.item.questionId), [question.questionId]);
+    // Owner decision 04.12.2026: a review uses another question of the due unit when the unit has two or more.
+    const reviewed = track.getQuestion(shortened.session.itemOrder[0]!.item.questionId)!;
+    assert.equal(`${reviewed.nodeId}/${reviewed.mentalUnitId}`, `${question.nodeId}/${question.mentalUnitId}`);
+    const unitSize = track.getPool(reviewMode.modeId).filter((candidate) => candidate.nodeId === question.nodeId && candidate.mentalUnitId === question.mentalUnitId).length;
+    if (unitSize >= 2) assert.notEqual(reviewed.questionId, question.questionId);
+    else assert.equal(reviewed.questionId, question.questionId);
     await assert.rejects(() => runtime.prepare({
       trackId: AWS_TRACK_ID,
       modeId: reviewMode.modeId,

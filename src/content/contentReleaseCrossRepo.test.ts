@@ -9,6 +9,7 @@ import test from "node:test";
 import { loadCanonicalRuntimeCatalog } from "./canonical";
 import { isFreeApproachChallengeProblem, selectApproachChallengeProblems } from "../application/coding-interview/approachChallengeSelection";
 import type { ApproachChallengeProblem } from "./canonical/approachChallengeProblem";
+import { contentRepositoryRoot } from "../../scripts/contentRepositoryRoot.mjs";
 
 type CurrentProducerBuilder = Readonly<{
   buildAll(options: Readonly<{ rootDirectory: string; outputRoot: string }>): Promise<Readonly<{
@@ -50,7 +51,7 @@ const sha256Raw = (value: string | Buffer): string => createHash("sha256").updat
 
 const contentRoot = (environmentVariable: string): string => {
   const configuredRoot = process.env[environmentVariable];
-  const root = resolve(configuredRoot ?? resolve(process.cwd(), "../patternly-content"));
+  const root = resolve(configuredRoot ?? contentRepositoryRoot);
   assert.ok(existsSync(root), `${environmentVariable} content root does not exist: ${root}`);
   return root;
 };
@@ -177,8 +178,13 @@ test("current canonical producer and installed APP preserve exact training proje
     assert.equal(sha256Raw(JSON.stringify(trainingProjection)), awsSuccessor.training.artifactSha256);
     assert.equal((aws as unknown as { completionRule: { ruleVersion: number; chapters: readonly unknown[] } }).completionRule.ruleVersion, 2);
     assert.equal(awsNodeQuestions.length, 40);
-    assert.equal(builder.sha256(builder.canonicalJson(awsNodeQuestions)), "8dd16df1d7c6741b373026547c35255aea97869542bbb8897a4f36c73730bc33");
     const installedAwsQuestions = [...installedAws.questions].sort((left, right) => left.questionId < right.questionId ? -1 : left.questionId > right.questionId ? 1 : 0);
+    // The node follows the audited current source; it must reach APP exactly (no frozen content hash).
+    assert.equal(
+      builder.sha256(builder.canonicalJson(awsNodeQuestions)),
+      sha256Raw(builder.canonicalJson(installedAwsQuestions.filter((question) => question.nodeId === "aws_secure_architecture_foundations"))),
+      "the producer's aws_secure_architecture_foundations node is installed in APP exactly",
+    );
     assert.equal(builder.sha256(builder.canonicalJson(awsQuestions)), sha256Raw(builder.canonicalJson(installedAwsQuestions)), "the complete current question inventory matches installed APP content without freezing a superseded whole-bank hash");
   } finally {
     await rm(outputRoot, { recursive: true, force: true });

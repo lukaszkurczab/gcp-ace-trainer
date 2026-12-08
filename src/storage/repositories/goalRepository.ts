@@ -20,6 +20,16 @@ export function readGoalSnapshot(trackId: TrackId, policy: GoalPolicy): GoalSnap
   return saved ? Object.freeze({ record: normalizeGoalRecord(saved.payload, policy), revision: saved.revision }) : null;
 }
 
+/**
+ * Guidance-only read of the stored goal (review exam horizon, owner decision 04.12.2026). It skips
+ * the goal/plan pair journal assertion: a concurrent pair change only makes the guidance stale and
+ * never blocks or reorders the learning write that asks for it.
+ */
+export function readGoalRecordForGuidance(trackId: TrackId, policy: GoalPolicy): GoalRecord | null {
+  const saved = readCanonicalEnvelope(STORAGE_KEYS.goal(trackId), (value): value is GoalRecord => isGoalRecordForPolicy(value, policy));
+  return saved ? normalizeGoalRecord(saved.payload, policy) : null;
+}
+
 export async function getGoalSnapshot(trackId: TrackId, policy: GoalPolicy): Promise<GoalSnapshot | null> { return readGoalSnapshot(trackId, policy); }
 
 export async function getGoal(trackId: TrackId, policy: GoalPolicy): Promise<GoalRecord | null> {

@@ -5,8 +5,9 @@ import test from "node:test";
 import { createAttemptResult } from "../../../domain/learning/attemptResult";
 import { canonicalInteractionRegistry } from "./registry";
 import type { ApproachChoiceQuestion } from "./approachChoice";
+import { contentRepositoryRoot } from "../../../../scripts/contentRepositoryRoot.mjs";
 
-const fixtureRoot = path.resolve(process.cwd(), "../patternly-content/tests/fixtures/approach-challenge");
+const fixtureRoot = path.resolve(contentRepositoryRoot, "tests/fixtures/approach-challenge");
 const loadProblem = (name: string): Record<string, any> => {
   assert.ok(existsSync(path.join(fixtureRoot, name)), `shared producer fixture is missing: ${name}`);
   return JSON.parse(readFileSync(path.join(fixtureRoot, name), "utf8"));

@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { loadCanonicalRuntimeCatalog, scoreCanonicalQuestion, type Question } from "./canonical";
 import { toCanonicalQuestionViewModel } from "../features/practice/canonicalQuestionViewModel";
 import { detailLines } from "../features/practice/feedbackDetails";
 import { buildCanonicalInteractionViewModel, composeCanonicalFeedback, projectCanonicalChoiceFeedbackMessages } from "../application/canonical/canonicalInteractionPresentation";
 import { createCanonicalTrainingFamilyRuntime } from "../application/canonicalTrainingFamilyComposition";
+import { contentRepositoryRoot } from "../../scripts/contentRepositoryRoot.mjs";
 
 const trackId = "coding-interview-dsa-problem-solving";
 const questionId = "alg-contrast-binary-scan-correctness-006";
-const contentRoot = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? fileURLToPath(new URL("../../../patternly-content", import.meta.url)));
+const contentRoot = path.resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? contentRepositoryRoot);
 const sourceCatalog = JSON.parse(readFileSync(path.join(contentRoot, "content/catalog.json"), "utf8")) as { tracks: readonly { trackId: string; contentVersion: string }[] };
 const sourceTrack = sourceCatalog.tracks.find((track) => track.trackId === trackId)!;
 const successorLedger = JSON.parse(readFileSync(new URL("./generated/canonical-content/content-successor-ledger.json", import.meta.url), "utf8")) as { tracks: readonly { trackId: string; training: { contentVersion: string; artifactSha256: string }; planningPolicy: { contentVersion: string; artifactSha256: string } }[] };

@@ -14,9 +14,10 @@ import { prepareCanonicalOptionOrder, projectCanonicalQuestionInSessionOrder } f
 import { buildCanonicalInteractionViewModel, composeCanonicalFeedback } from "./canonicalInteractionPresentation";
 import { toCanonicalQuestionViewModel } from "../../features/practice/canonicalQuestionViewModel";
 import { detailLines } from "../../features/practice/feedbackDetails";
+import { contentRepositoryRoot } from "../../../scripts/contentRepositoryRoot.mjs";
 
 const trackId = "google-cloud-associate-cloud-engineer";
-const contentRoot = process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? process.env.PATTERNLY_CONTENT_ROOT ?? path.resolve(process.cwd(), "../patternly-content");
+const contentRoot = process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? process.env.PATTERNLY_CONTENT_ROOT ?? contentRepositoryRoot;
 const nodeId = "cloud_identity_workforce_federation_and_human_access";
 const questions = [1, 2, 3, 4, 5, 6, 7].flatMap(unit => JSON.parse(readFileSync(path.join(contentRoot, "content", trackId, nodeId, `GCPACE-N02-B0${unit}.json`), "utf8")) as Question[]);
 // Exact original audit ledger; b05-010 alone has a new semantic identity.

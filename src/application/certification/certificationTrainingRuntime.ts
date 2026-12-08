@@ -18,6 +18,7 @@ import type { CanonicalProductSimulationProfile } from "../../content/canonical/
 import { createAttemptResult } from "../../domain/learning/attemptResult";
 import { isValidCertificationExamDraftResponse } from "./certificationExamDraftResponse";
 import { CCARP_EXAM_SCORING_POLICY } from "./certificationExamScoringPolicy";
+import { isInterleavedPlan, selectMixedPracticeQuestions, standaloneMixedPracticeScope } from "./mixedPracticeSelection";
 
 const FAMILY: TrackFamilyId = "certification";
 const RELEASE = CANONICAL_TRAINING_RELEASE;
@@ -44,6 +45,7 @@ export class CertificationTrainingRuntime implements TrainingFamilyRuntime {
       return this.prepareSimulation(input);
     }
     const mode = this.mode(input.modeId);
+    if (mode.selection.kind === "practiced_units") return this.prepareMixed(input, mode);
     const raw = requestRecord(input.request);
     if (raw.caseId !== undefined && raw.preset !== "single_case") throw new Error("A case identity requires the single-case preset.");
     if (raw.preset !== undefined) {
@@ -62,7 +64,7 @@ export class CertificationTrainingRuntime implements TrainingFamilyRuntime {
     const supportsCaseBlocks = this.catalog.trackId === CASE_TRACK_ID && mode.modeId === "certification-focus-practice" && mode.selection.kind === "node";
     const caseQuestionIds = new Set(indexCaseRecipes(this.catalog.questions).flatMap(c => c.steps.map(step => step.questionId)));
     const eligibleStandalone = (questions: readonly TrainingQuestionSummary[]) => questions.filter(q => !caseQuestionIds.has(q.questionId));
-    const baseSource = mode.selection.kind === "evidence_conditioned" ? this.eligibleEvidence(mode, input.reviews, input.now, reviewSource).filter(q => !caseQuestionIds.has(q.questionId) || (reviewSource === "due_queue" && this.usesDueQueueReview(mode.modeId))) : supportsCaseBlocks ? this.catalog.getPool(mode.modeId) : eligibleStandalone(this.catalog.getPool(mode.modeId));
+    const baseSource = mode.selection.kind === "evidence_conditioned" ? this.eligibleEvidence(mode, input.reviews, input.now, reviewSource, input.attempts).filter(q => !caseQuestionIds.has(q.questionId) || (reviewSource === "due_queue" && this.usesDueQueueReview(mode.modeId))) : supportsCaseBlocks ? this.catalog.getPool(mode.modeId) : eligibleStandalone(this.catalog.getPool(mode.modeId));
     const selectedNodeId = request.mentalUnitId === undefined ? mode.selection.kind === "node" ? mode.selection.nodeId : undefined
       : this.catalog.completionRule?.ruleVersion === 3 ? requiredUnitNodeId(this.catalog, request.mentalUnitId) : mode.selection.kind === "node" ? mode.selection.nodeId : undefined;
     const v3UnitTarget = request.mentalUnitId !== undefined && isRequiredV3Unit(this.catalog, selectedNodeId, request.mentalUnitId);
@@ -73,9 +75,9 @@ export class CertificationTrainingRuntime implements TrainingFamilyRuntime {
     const scopedMode = v3UnitTarget ? resolveRequiredUnitFocusMode(mode, this.catalog.completionRule, selectedNodeId!, request.mentalUnitId!) : mode;
     const count = Math.min(request.requestedLength, source.length);
     if (count === 0 || (mode.selection.kind !== "evidence_conditioned" && count < scopedMode.minimumActualLength)) throw new Error("Certification mode has insufficient eligible content.");
-    const blocks = supportsCaseBlocks ? selectCaseBlocks({ catalog: this.catalog, pool: source, attempts: input.attempts, requestedLength: request.requestedLength, coverageTargets: coverageTargets?.size ? coverageTargets : undefined }) : null;
+    const blocks = supportsCaseBlocks ? selectCaseBlocks({ catalog: this.catalog, pool: source, attempts: input.attempts, requestedLength: request.requestedLength, coverageTargets: coverageTargets?.size ? coverageTargets : undefined , seed: requireSessionId(input.request) }) : null;
     const questions = blocks?.questions ?? (mode.selection.kind === "node"
-      ? selectPracticeQuestions(source, input.attempts, exactIdentity(this.catalog), count, coverageTargets?.size ? coverageTargets : undefined).map(question => this.catalog.getQuestion(question.questionId)!)
+      ? selectPracticeQuestions(source, input.attempts, exactIdentity(this.catalog), count, coverageTargets?.size ? coverageTargets : undefined, { seed: requireSessionId(input.request) }).map(question => this.catalog.getQuestion(question.questionId)!)
       : source.slice(0, count));
     if (!questions.length || (mode.selection.kind !== "evidence_conditioned" && questions.length < scopedMode.minimumActualLength)) throw new Error("Certification mode has insufficient complete eligible content.");
     const reviewRecipes = this.catalog.trackId === CASE_TRACK_ID && reviewSource === "due_queue" && this.usesDueQueueReview(mode.modeId) ? indexCaseRecipes(this.catalog.questions).filter(recipe => recipe.steps.some(step => questions.some(question => question.questionId === step.questionId))) : [];
@@ -98,6 +100,29 @@ export class CertificationTrainingRuntime implements TrainingFamilyRuntime {
       configurationSnapshot: { kind: "practice", timer: "elapsedForeground", feedbackMode, answerChanges: "none", submission: "perItem", reinsertEnabled: mode.reinsertPolicy === "conditional_after_incorrect", ...(request.mentalUnitId === undefined ? {} : { mentalUnitId: request.mentalUnitId }), ...casePolicy },
       requestedLength: request.requestedLength, preparedOccurrences: prepared, conditionalReinsertSlots: slots, startedAt: input.now, ...(selectedRecipes.length ? { caseStates: selectedRecipes.map(recipe => this.newCaseState(recipe, input)) } : {}) });
     const session = planned;
+    return Object.freeze({ session, firstOccurrence: session.itemOrder[0]!.item, draft: null });
+  }
+
+  /**
+   * Owner decision 04.12.2026: interleaved practice over units the learner already practiced. `scope:
+   * "package"` widens the pool from the Free node to every node; items outside the Free node go through the
+   * lifecycle's Premium admission exactly like Focus. Standalone questions only, no reinsertion.
+   */
+  private async prepareMixed(input: Parameters<TrainingFamilyRuntime["prepare"]>[0], mode: ProductModeConfig): Promise<PreparedSession> {
+    if (mode.selection.kind !== "practiced_units") throw new Error("Mixed practice requires a practiced-unit selection.");
+    const raw = requestRecord(input.request);
+    if (raw.preset !== undefined || raw.caseId !== undefined || raw.reviewSource !== undefined || raw.reviewItemRefs !== undefined || raw.mentalUnitId !== undefined || raw.expectedContentVersion !== undefined || raw.expectedArtifactSha256 !== undefined) throw new Error("Mixed practice does not accept a case, review or unit scope.");
+    if (raw.scope !== undefined && raw.scope !== "free_node" && raw.scope !== "package") throw new Error("Mixed practice scope is invalid.");
+    const request = parseRequest(input.request, mode.defaultRequestedLength);
+    if (!mode.requestedLengths.includes(request.requestedLength)) throw new Error("Requested length is unavailable for this Certification mode.");
+    const scope = standaloneMixedPracticeScope(raw.scope === "package" ? this.catalog.questions : this.catalog.getPool(mode.modeId), this.catalog.questions);
+    const questions = selectMixedPracticeQuestions({ scope, attempts: input.attempts, trackId: this.catalog.trackId, requestedLength: request.requestedLength, minimumActualLength: mode.minimumActualLength, minimumPracticedUnits: mode.selection.minimumPracticedUnits });
+    const feedbackMode = feedbackModeFor(mode, request.feedbackTiming);
+    const sessionId = requireSessionId(input.request);
+    const prepared = prepareCanonicalPlanOccurrences(this.catalog, this.interactions, sessionId, questions.map(question => ({ item: ref(this.catalog, question) })));
+    const session = await buildCanonicalSessionPlan(this.catalog, { sessionId, modeId: mode.modeId,
+      configurationSnapshot: { kind: "practice", timer: "elapsedForeground", feedbackMode, answerChanges: "none", submission: "perItem", reinsertEnabled: false },
+      requestedLength: request.requestedLength, preparedOccurrences: prepared, conditionalReinsertSlots: this.buildReinsertionSlots(mode, prepared.itemOrder, prepared.optionOrderByOccurrence), startedAt: input.now });
     return Object.freeze({ session, firstOccurrence: session.itemOrder[0]!.item, draft: null });
   }
 
@@ -124,6 +149,11 @@ export class CertificationTrainingRuntime implements TrainingFamilyRuntime {
       const question = this.catalog.getQuestion(occurrence.item.questionId);
       return !question || (mentalUnitId !== undefined && (question.nodeId !== selectedNodeId || question.mentalUnitId !== mentalUnitId));
     })) throw new Error("Certification session scope or minimum length is invalid.");
+    if (mode.selection.kind === "practiced_units") {
+      const caseQuestionIds = new Set(indexCaseRecipes(this.catalog.questions).flatMap(c => c.steps.map(step => step.questionId)));
+      const planned = session.itemOrder.map((occurrence) => this.catalog.getQuestion(occurrence.item.questionId)!);
+      if (session.configurationSnapshot.caseBlockPolicy !== undefined || session.configurationSnapshot.caseReviewPolicy !== undefined || planned.some(question => caseQuestionIds.has(question.questionId)) || !isInterleavedPlan(planned)) throw new Error("Certification mixed practice plan is invalid.");
+    }
     if (mode.selection.kind === "exact_ordered_questions" && JSON.stringify(session.itemOrder.map((entry) => entry.item.questionId)) !== JSON.stringify(mode.selection.questionIds.slice(0, session.actualLength))) throw new Error("Certification exact-order session is invalid.");
     this.validateCaseBlocks(session, selectedNodeId);
     await validateCanonicalSessionPlan(this.catalog, this.interactions, session);
@@ -318,7 +348,7 @@ export class CertificationTrainingRuntime implements TrainingFamilyRuntime {
   }
 
   private mode(modeId: string): ProductModeConfig { try { return this.catalog.getMode(modeId); } catch { throw new ProductModeUnavailableError(`Certification mode ${this.catalog.trackId}/${modeId} is unavailable.`); } }
-  private eligibleEvidence(mode: ProductModeConfig, reviews: readonly ReviewQueueEntry[], now: string, source: string | undefined): readonly TrainingQuestionSummary[] {
+  private eligibleEvidence(mode: ProductModeConfig, reviews: readonly ReviewQueueEntry[], now: string, source: string | undefined, attempts?: readonly TrainingAttempt<unknown>[]): readonly TrainingQuestionSummary[] {
     if (mode.selection.kind !== "evidence_conditioned") return this.catalog.getPool(mode.modeId);
     const pool = this.catalog.getPool(mode.modeId);
     const selected = reviews.filter((entry) => source === "due_queue" ? this.isSelectedReviewEntry(entry, source, now) : source === "manual_request" ? this.isSelectedReviewEntry(entry, source, now) : false);
@@ -326,7 +356,7 @@ export class CertificationTrainingRuntime implements TrainingFamilyRuntime {
       const evidence = canonicalQuestionReviewEvidence(this.catalog, question);
       return selected.some((entry) => sameCurrentReviewUnit(entry, evidence, this.catalog));
     };
-    if (this.catalog.trackId !== CASE_TRACK_ID || source !== "due_queue" || !this.usesDueQueueReview(mode.modeId)) return limitQuestionsToReviewNeeds(pool.filter(matchesCurrentUnit), selected, this.catalog);
+    if (this.catalog.trackId !== CASE_TRACK_ID || source !== "due_queue" || !this.usesDueQueueReview(mode.modeId)) return limitQuestionsToReviewNeeds(pool.filter(matchesCurrentUnit), selected, this.catalog, attempts ? { attempts } : undefined);
     // Exact due pins may belong to any Claude node. Lifecycle checks actual-node
     // entitlement before durable start; current content supplies the question.
     return limitQuestionsToReviewNeeds(this.catalog.questions.filter(matchesCurrentUnit), selected, this.catalog);
@@ -369,7 +399,13 @@ export class CertificationTrainingRuntime implements TrainingFamilyRuntime {
       replacements.push({ targetOccurrenceId: slot.ordinaryBranch.occurrence.occurrenceId, occurrenceId: alternative.occurrence.occurrenceId, item: alternative.occurrence.item, optionOrder: alternative.optionOrder });
       usedSlots.add(slot.slotId);
     }
-    const remaining = slots.filter((slot) => !usedSlots.has(slot.slotId));
+    // A replaced ordinary occurrence leaves the plan, so a later slot sourced from it (or reserving it) is
+    // dropped, as in Coding; otherwise the next plan would reference a missing occurrence.
+    const replacementByTarget = new Map(replacements.map((replacement) => [replacement.targetOccurrenceId, replacement.occurrenceId]));
+    const remainingOccurrenceIds = new Set(session.itemOrder.map((occurrence) => replacementByTarget.get(occurrence.occurrenceId) ?? occurrence.occurrenceId));
+    const remaining = slots.filter((slot) => !usedSlots.has(slot.slotId)
+      && remainingOccurrenceIds.has(slot.sourceOccurrenceId)
+      && remainingOccurrenceIds.has(slot.ordinaryBranch.occurrence.occurrenceId));
     return applyCanonicalPlanReplacements(session, replacements, remaining);
   }
   private isSelectedReviewEntry(entry: ReviewQueueEntry, source: "due_queue" | "manual_request", now: string): boolean {

@@ -1,4 +1,6 @@
 import { isActiveReviewQueueEntry } from "../../domain/learning/reviewQueueEntry";
+import { applyReviewExamHorizonToMutations } from "../../domain/learning/reviewExamHorizon";
+import type { ReviewMutationCommand } from "../../domain/learning/reviewMutation";
 import { learningUnitIdentity } from "../../domain/learning/mentalUnitEvidence";
 import { canonicalQuestionReviewEvidence, sameCurrentReviewUnit } from "../canonical/canonicalFamilyMechanics";
 import { CASE_TRACK_ID, sessionCaseStates } from "../../domain/learning/caseEvidence";
@@ -417,7 +419,7 @@ export class TrainingLifecycleUseCases {
       const scored = await this.run("invalid_response", () => runtime.submitPractice({ session, response, attempts: this.forResolvedContent(attempts, session), reviews: this.reviewsForSession(reviewBaseline, session), now: this.ports.clock.now() }));
       // Qualification remains exact-pin/source scoped; concurrency also covers
       // retained versions of the same learning unit from this pre-scoring read.
-      outcome = Object.freeze({ ...scored, reviewBaseline });
+      outcome = Object.freeze({ ...scored, reviewMutations: await this.withReviewExamHorizon(scored.reviewMutations, session.trackId), reviewBaseline });
     } catch (error) {
       if (checkpoint && error instanceof TrainingApplicationFailure && error.code === "invalid_response") await this.persistRejectedPracticeCheckpoint(checkpoint);
       this.operationStates.set(session.id, error instanceof TrainingApplicationFailure && error.code === "invalid_response" ? practice("unanswered") : practiceRecovery("submit_journal_failed"));
@@ -434,6 +436,17 @@ export class TrainingLifecycleUseCases {
       this.operationStates.set(session.id, state);
       throw applicationFailureForPracticeMutation(error);
     }
+  }
+
+  /**
+   * Owner decision 04.12.2026: new review gaps fit before the active goal's target date. The goal
+   * read is best-effort guidance; when it fails the standard BIZQ-04 gaps are kept.
+   */
+  private async withReviewExamHorizon(mutations: readonly ReviewMutationCommand[], trackId: TrackId): Promise<readonly ReviewMutationCommand[]> {
+    if (!this.ports.reviewExamDate || !mutations.some((mutation) => mutation.kind === "upsert")) return mutations;
+    let examDate: string | null = null;
+    try { examDate = await this.ports.reviewExamDate(trackId); } catch { examDate = null; }
+    return applyReviewExamHorizonToMutations(mutations, examDate);
   }
 
   /** Retries only the journal record frozen before a typed prewrite transport failure. */
@@ -884,13 +897,14 @@ export class TrainingLifecycleUseCases {
     if (!this.ports.repositories.isDraftStorageLeaseCurrent || !this.ports.repositories.isDraftStorageLeaseCurrent(lease)) {
       throw new TrainingApplicationFailure("verification_failure", "The original profile lease changed after finalization acceptance.");
     }
-    const outcome = await this.run("persistence_failure", () => source.runtime.finalizeSimulation({
+    const finalizedOutcome = await this.run("persistence_failure", () => source.runtime.finalizeSimulation({
       session: source.session,
       draft: accepted.responseDraft,
       attempts: this.forResolvedContent(source.attempts, source.session),
       reviews: source.reviews,
       now: accepted!.acceptance.capturedAt,
     }));
+    const outcome = Object.freeze({ ...finalizedOutcome, reviewMutations: await this.withReviewExamHorizon(finalizedOutcome.reviewMutations, source.session.trackId) });
     if (outcome.session.id !== session.id) throw new TrainingApplicationFailure("persistence_failure", "Simulation finalization changed session identity.");
     if (!this.ports.repositories.isDraftStorageLeaseCurrent || !this.ports.repositories.isDraftStorageLeaseCurrent(lease)) {
       throw new TrainingApplicationFailure("verification_failure", "The original profile lease changed before finalization could be committed.");

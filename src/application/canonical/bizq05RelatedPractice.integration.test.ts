@@ -12,6 +12,7 @@ import { createContentSessionPlanFingerprint } from "../../content/application/c
 import { selectPracticeQuestions } from "./practiceQuestionSelector";
 import { createTrainingSession, type CompletedTrainingSession, type TrainingAttempt, type TrainingSession } from "../../domain";
 import { projectCertificationPracticeReview } from "../certification/certificationPracticeReviewProjection";
+import { contentRepositoryRoot } from "../../../scripts/contentRepositoryRoot.mjs";
 
 type CurrentProducerBuilder = Readonly<{
   buildTrack(options: Readonly<{ rootDirectory: string; outputRoot: string; trackId: string }>): Promise<Readonly<{
@@ -35,7 +36,7 @@ const TAXONOMY_VERSION = "canonical-content-v1";
 
 test("BIZQ-05 GCP candidate relation metadata reaches actual Focus selection, immutable resume, and completed practice review", async () => {
   const appRoot = process.cwd();
-  const contentRoot = resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? resolve(appRoot, "../patternly-content"));
+  const contentRoot = resolve(process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? contentRepositoryRoot);
   const generatedRoot = resolve(appRoot, "src/content/generated/canonical-content");
   const outputRoot = await mkdtemp(join(tmpdir(), "patternly-bizq05-related-practice-"));
   try {
@@ -133,7 +134,7 @@ test("BIZQ-05 GCP candidate relation metadata reaches actual Focus selection, im
       trackId: track.trackId,
       contentVersion: trainingIdentity.contentVersion,
       artifactSha256: trainingIdentity.artifactSha256,
-    }, 20);
+    }, 20, undefined, { seed: "bizq05-related-same-pin" }); // the runtime seeds selection with its session id
     assert.equal(samePinSelected.length, 20);
     assert.equal(samePinSelected.some((question) => question.questionId === nearVariantPair.rightId), false, "an exact-pin peer history must defer the near variant from a full 22-item pool");
 

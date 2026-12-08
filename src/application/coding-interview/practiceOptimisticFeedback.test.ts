@@ -8,6 +8,8 @@ import { MemoryKeyValueStorage, installKeyValueStorageForTests, setActiveProfile
 import { initializeStorageMetadata } from "../../storage/repositories/storageMetadataRepository";
 import { productionTrackAdmissionContext as admission, productionLearningDataAdmissionContext as learningAdmission } from "../tracks/trackAdmissionContext";
 import { recoverPendingMutation } from "../learningMutations";
+import { correctCanonicalResponse } from "../../testing/sessionPlanTestSupport";
+import { loadCanonicalRuntimeCatalog } from "../../content/canonical/runtimeCatalog";
 import {
   PRACTICE_ANSWER_DRAFT_STORE_KEY,
   advanceAlgorithmsPracticeSession,
@@ -18,6 +20,7 @@ import {
   readAlgorithmsPracticeAnswerDraft,
   resumeAlgorithmsPracticeAnswerDraft,
   startAlgorithmsSession,
+  submitAlgorithmsPracticeInteractionResponse,
   submitAlgorithmsPracticeResponse,
   type AlgorithmsPracticeProjection,
 } from "./codingInterviewSessionFacade";
@@ -38,9 +41,17 @@ import {
 const PROFILE = { id: "t22-optimistic-profile", kind: "guest" as const, accountId: null };
 let sequence = 0;
 const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 5));
-const dependencies = { sessionIds: { create: async () => `t22-${++sequence}` }, premiumSessionAdmission: { authorize: async () => "allowed" as const } };
+// Tests that compare several fresh processes pin one session id, so the seeded
+// selector yields the same plan in every run.
+let pinnedSessionId: string | null = null;
+const dependencies = { sessionIds: { create: async () => pinnedSessionId ?? `t22-${++sequence}` }, premiumSessionAdmission: { authorize: async () => "allowed" as const } };
 
-function install(storage: MemoryKeyValueStorage): void {
+/** Installs a new process. The previous one is dead and runs no timers, so
+ * its periodic clock checkpoint must not keep writing into the next storage. */
+async function install(storage: MemoryKeyValueStorage): Promise<void> {
+  let previous: ReturnType<typeof getForegroundSessionTimerFacade> | null = null;
+  try { previous = getForegroundSessionTimerFacade(); } catch { /* first process */ }
+  await previous?.runLocalLearningReset(async () => {});
   installKeyValueStorageForTests(storage);
   setActiveProfileLeaseForTests(PROFILE);
   composeTrainingLifecycleUseCases(dependencies);
@@ -48,7 +59,7 @@ function install(storage: MemoryKeyValueStorage): void {
 
 async function fixture(t: TestContext) {
   const storage = new MemoryKeyValueStorage();
-  install(storage);
+  await install(storage);
   initializeStorageMetadata();
   await contentPackageRuntimeOwner.verifyBundledPackages();
   const { session } = await startAlgorithmsSession({ modeId: "coding-interview-learn-approach", requestedLength: 10 });
@@ -63,7 +74,7 @@ async function fixture(t: TestContext) {
 async function restart(storage: MemoryKeyValueStorage): Promise<MemoryKeyValueStorage> {
   const next = new MemoryKeyValueStorage();
   for (const key of storage.getAllKeys()) next.setString(key, storage.getString(key)!);
-  install(next);
+  await install(next);
   return next;
 }
 
@@ -107,17 +118,25 @@ test("the grade and draft codec are strict and pure", () => {
   assert.throws(() => createPracticeAnswerDraft({ target, response: "x", grade, capturedAt: "2026-11-14T00:00:00.000Z" }));
 });
 
-test("the preview equals the committed feedback for every option of the first three questions", async (t) => {
-  // One session per option of question 1; questions 2 and 3 are reached by answering option 0.
+test("the preview equals the committed feedback for every option of the first three single-choice questions", async (t) => {
+  // One pinned plan; each run reaches the depth-th single-choice question by answering
+  // the earlier occurrences correctly (the seeded plan mixes interaction types).
+  pinnedSessionId = "t22-preview";
+  t.after(() => { pinnedSessionId = null; });
   const firstOptions = await (async () => { await fixture(t); return choiceOptions(await getAlgorithmsPracticeProjection()); })();
   assert.ok(firstOptions.length >= 2);
   const compared: string[] = [];
   for (const [depth, optionCount] of [[0, firstOptions.length], [1, Infinity], [2, Infinity]] as const) {
     for (let option = 0; option < optionCount; option += 1) {
       await fixture(t);
-      for (let step = 0; step < depth; step += 1) {
+      for (let reached = 0; ;) {
         const current = await getAlgorithmsPracticeProjection();
-        await submitAlgorithmsPracticeResponse(choice((await choiceOptions(current))[0]!));
+        const question = (await loadCanonicalRuntimeCatalog()).getTrack(current.item.trackId).getQuestion(current.item.questionId)!;
+        if (question.interaction.type === "choice_single") {
+          if (reached === depth) break;
+          reached += 1;
+        }
+        await submitAlgorithmsPracticeInteractionResponse(correctCanonicalResponse(question));
         await advanceAlgorithmsPracticeSession();
       }
       const before = await getAlgorithmsPracticeProjection();
@@ -171,6 +190,8 @@ test("the draft is durable before render and is replaced only for its own occurr
 
 test("a kill at every point between the draft and the cleared draft keeps the shown answer and grade (D6 a)", async (t) => {
   type Outcome = Readonly<{ resume: string; attempts: string; operation: string; correctness: string | undefined; draft: boolean; journal: boolean }>;
+  pinnedSessionId = "t22-d6a";
+  t.after(() => { pinnedSessionId = null; });
   const run = async (failAt: number | null, killAfterCommit: boolean): Promise<Outcome & { writes: number; shown: string }> => {
     let { storage } = await fixture(t);
     const before = await getAlgorithmsPracticeProjection();

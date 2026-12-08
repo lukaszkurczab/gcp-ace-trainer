@@ -14,6 +14,7 @@ import { commitTrainingOutcome, commitTrainingSessionStart } from "../learningMu
 import { createCanonicalTrainingFamilyRuntime } from "../canonicalTrainingFamilyComposition";
 import { composeCanonicalFeedback, projectCanonicalChoiceFeedbackControls } from "./canonicalInteractionPresentation";
 import { productionTrackAdmissionContext } from "../tracks/trackAdmissionContext";
+import { contentRepositoryRoot } from "../../../scripts/contentRepositoryRoot.mjs";
 
 
 const NOW = "2026-10-02T12:00:00.000Z";
@@ -22,7 +23,7 @@ const multiple = (question: unknown): question is ChoiceMultipleQuestion => Bool
 
 test("all current actual multiple-choice items reject every wrong-containing subset independently of oracle parity", async () => {
   const catalog = await catalogPromise;
-  const oracle = await import(pathToFileURL(path.resolve("../patternly-content/scripts/content/question-contract.mjs")).href);
+  const oracle = await import(pathToFileURL(path.resolve(contentRepositoryRoot, "scripts/content/question-contract.mjs")).href);
   let items = 0, subsets = 0;
   for (const trackId of catalog.tracks) for (const question of catalog.getTrack(trackId).questions.filter(multiple)) {
     items += 1;
@@ -54,7 +55,7 @@ test("all current actual multiple-choice items reject every wrong-containing sub
     }
   }
   // Counts follow the bundled content lock at fddccc63 (one more 5-option item since d042aa1c).
-  assert.deepEqual({ items, subsets }, { items: 446, subsets: 9088 });
+  assert.deepEqual({ items, subsets }, { items: 446, subsets: 9136 });
 });
 
 function producerQuestionWithoutDomain(question: ChoiceMultipleQuestion) {
@@ -77,7 +78,8 @@ test("actual practice runtime writes zero-point incorrect attempt/review, surviv
   const item = { ...occurrence.item, questionId: question.questionId };
   const itemOrder = prepared.session.itemOrder.map((entry, i) => i === index ? { ...entry, item } : entry);
   const optionOrderByOccurrence = { ...prepared.session.optionOrderByOccurrence, [occurrence.occurrenceId]: question.interaction.options.map((option) => option.optionId) };
-  const base = createTrainingSession({ ...prepared.session, itemOrder, optionOrderByOccurrence, planFingerprint: undefined, taxonomyVersion: undefined });
+  // The reconstructed item replaces the planned source, so the Focus reinsertion slots (04.12.2026) are dropped.
+  const base = createTrainingSession({ ...prepared.session, itemOrder, optionOrderByOccurrence, conditionalReinsertSlots: [], planFingerprint: undefined, taxonomyVersion: undefined });
   const session = createTrainingSession({ ...base, taxonomyVersion: "canonical-content-v1", planFingerprint: await createContentSessionPlanFingerprint({ ...base, taxonomyVersion: "canonical-content-v1" }) });
   await runtime.validateResume({ session, draft: null });
   await commitTrainingSessionStart({ session, draft: null, createdAt: NOW });

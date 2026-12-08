@@ -7,8 +7,9 @@ import {
   validateApproachChallengeProblemRef,
   type ApproachChallengeProblem,
 } from "./approachChallengeProblem";
+import { contentRepositoryRoot } from "../../../scripts/contentRepositoryRoot.mjs";
 
-const fixtureRoot = path.resolve(process.cwd(), "../patternly-content/tests/fixtures/approach-challenge");
+const fixtureRoot = path.resolve(contentRepositoryRoot, "tests/fixtures/approach-challenge");
 function problem(name: string): ApproachChallengeProblem {
   return JSON.parse(readFileSync(path.join(fixtureRoot, name), "utf8")) as ApproachChallengeProblem;
 }

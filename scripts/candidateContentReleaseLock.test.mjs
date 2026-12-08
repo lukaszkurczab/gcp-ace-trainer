@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { parseCandidateContentReleaseLockArgs, verifyCandidateContentAdmission } from "./candidateContentReleaseLock.mjs";
+import { contentRepositoryRoot } from "./contentRepositoryRoot.mjs";
 
 const appRoot = process.cwd();
-const contentRoot = new URL("../../patternly-content", import.meta.url).pathname;
+const contentRoot = contentRepositoryRoot;
 
 test("current-source check accepts only explicit roots and check mode", () => {
   assert.deepEqual(parseCandidateContentReleaseLockArgs(["check", "--content-root", "/tmp/content"]), { appRoot, contentRoot: "/tmp/content" });

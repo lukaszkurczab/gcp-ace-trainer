@@ -38,15 +38,15 @@ const wrongResponse = (question: Question): CanonicalQuestionResponse => {
 const itemRef = (track: { trackId: string; contentVersion: string; artifactSha256: string }, questionId: string) => ({ trackId: track.trackId, questionId, contentVersion: track.contentVersion, artifactSha256: track.artifactSha256 });
 const reviewFor = (item: TrainingAttempt<unknown>["item"], dueAt: string, sourceSessionId = "old"): ReviewQueueEntry => ({ id: "review:stable", trackId: item.trackId, sourceAttemptId: "old-attempt", sourceSessionId, sourceItem: item, taxonomyOrSkillRefs: [], reasons: ["scheduled_retrieval"], dueAt, createdAt: NOW, consecutiveAfterDueSuccesses: 0, persistent: false });
 
-test("real loader prepares all 29 modes across nine tracks", async () => {
+test("real loader prepares all 34 modes across nine tracks", async () => {
   const catalog = await catalogPromise; let modes = 0;
   for (const trackId of catalog.tracks) for (const mode of catalog.getTrack(trackId).modes) {
     const track = catalog.getTrack(trackId); const question = track.getPool(mode.modeId)[0]!;
     const reviews = mode.selection.kind === "evidence_conditioned" ? [reviewFor(itemRef(track, question.questionId), NOW)] : [];
-    const prepared = await createCanonicalTrainingFamilyRuntime(track).prepare({ trackId, modeId: mode.modeId, request: { sessionId: `${trackId}:${mode.modeId}`, requestedLength: mode.defaultRequestedLength, ...(mode.selection.kind === "evidence_conditioned" ? { reviewSource: "due_queue" } : {}) }, attempts: [], reviews, now: NOW });
+    const prepared = await createCanonicalTrainingFamilyRuntime(track).prepare({ trackId, modeId: mode.modeId, request: { sessionId: `${trackId}:${mode.modeId}`, requestedLength: mode.defaultRequestedLength, ...(mode.selection.kind === "evidence_conditioned" ? { reviewSource: "due_queue" } : {}) }, attempts: practicedUnitAttempts(track, mode), reviews, now: NOW });
     assert.ok(prepared.session.actualLength > 0); await createCanonicalTrainingFamilyRuntime(track).validateResume({ session: prepared.session, draft: null }); modes += 1;
   }
-  assert.equal(modes, 29);
+  assert.equal(modes, 34);
 });
 
 test("short evidence-conditioned sessions remain resumable below the node-mode minimum", async () => {
@@ -107,7 +107,8 @@ test("diagnostic recommendation prepares a pinned single-unit Focus pool and ref
   const occurrence = original.itemOrder[0]!;
   const changedOrder = [{ ...occurrence, item: itemRef(track, otherUnitQuestion.questionId) }, ...original.itemOrder.slice(1)];
   const changedOptions = { ...original.optionOrderByOccurrence, [occurrence.occurrenceId]: otherUnitQuestion.interaction.type === "choice_single" || otherUnitQuestion.interaction.type === "choice_multiple" ? otherUnitQuestion.interaction.options.map((option) => option.optionId) : [] };
-  const tamperedBase = createTrainingSession({ ...original, itemOrder: changedOrder, optionOrderByOccurrence: changedOptions, planFingerprint: undefined, taxonomyVersion: undefined });
+  // Slots are dropped so only the out-of-scope item can fail resume (Focus reinsertion, 04.12.2026).
+  const tamperedBase = createTrainingSession({ ...original, itemOrder: changedOrder, optionOrderByOccurrence: changedOptions, conditionalReinsertSlots: [], planFingerprint: undefined, taxonomyVersion: undefined });
   const fingerprint = await createContentSessionPlanFingerprint({ ...tamperedBase, taxonomyVersion: "canonical-content-v1" });
   const tampered = createTrainingSession({ ...tamperedBase, taxonomyVersion: "canonical-content-v1", planFingerprint: fingerprint });
   await assert.rejects(runtime.validateResume({ session: tampered, draft: null }), /session scope or minimum length is invalid/i);
@@ -371,8 +372,9 @@ function registeredFixtureFamily(catalog: TrainingCatalog, interactions: Trainin
 
 test("actual Design runtime rejects a sparse ordering response before creating an outcome", async () => {
   const track = (await catalogPromise).getTrack("frontend-system-design-interview");
-  const question = track.getQuestion("fesd-n01-b01-i003")!;
-  assert.ok(question && question.interaction.type === "ordering");
+  // Any current ordering item: the plan is rewritten below, so the mode pool need not contain one.
+  const question = track.questions.find((candidate) => candidate.interaction.type === "ordering" && candidate.answer.type === "ordering" && candidate.answer.orderedElementIds.length >= 3)!;
+  assert.ok(question, "the current Frontend Design bank still contains ordering items");
   const runtime = createCanonicalTrainingFamilyRuntime(track);
   const prepared = await runtime.prepare({
     trackId: track.trackId,
@@ -673,7 +675,7 @@ test("new correct per-item work seeds seven-day retention for every declared non
         trackId,
         modeId: mode.modeId,
         request: { sessionId: `retention-seed:${trackId}:${mode.modeId}`, requestedLength: mode.requestedLengths[0] },
-        attempts: [], reviews: [], now: NOW,
+        attempts: practicedUnitAttempts(track, mode), reviews: [], now: NOW,
       });
       const question = track.getQuestion(prepared.session.itemOrder[0]!.item.questionId)!;
       const submitted = await runtime.submitPractice({ session: prepared.session, response: responseFor(question), attempts: [], reviews: [], now: NOW });
@@ -718,9 +720,17 @@ test("only declared due-queue modes can advance a scheduled cycle across all fam
       request: { sessionId: `due-mode-matrix:${trackId}:${modeId}`, requestedLength: mode.requestedLengths[0], reviewSource: "due_queue" },
       attempts: [], reviews: [existing], now: NOW,
     });
-    assert.deepEqual(prepared.session.itemOrder[0]?.item, sourceItem, `${trackId}/${modeId} must select the exact due reference`);
+    const selected = track.getQuestion(prepared.session.itemOrder[0]!.item.questionId)!;
+    if (modeId.startsWith("certification-")) {
+      // Owner decision 04.12.2026: a Certification review prefers another question of the same learning unit.
+      assert.equal(`${selected.nodeId}/${selected.mentalUnitId}`, `${question.nodeId}/${question.mentalUnitId}`, `${trackId}/${modeId} stays in the due unit`);
+      const unitSize = track.getPool(modeId).filter((candidate) => candidate.nodeId === question.nodeId && candidate.mentalUnitId === question.mentalUnitId).length;
+      if (unitSize >= 2) assert.notEqual(selected.questionId, question.questionId, `${trackId}/${modeId} uses a variant`);
+    } else {
+      assert.deepEqual(prepared.session.itemOrder[0]?.item, sourceItem, `${trackId}/${modeId} must select the exact due reference`);
+    }
     assert.equal(prepared.session.itemOrder[0]?.reviewSourceSnapshot?.source, "due_queue");
-    const submitted = await runtime.submitPractice({ session: prepared.session, response: responseFor(question), attempts: [], reviews: [existing], now: NOW });
+    const submitted = await runtime.submitPractice({ session: prepared.session, response: responseFor(selected), attempts: [], reviews: [existing], now: NOW });
     assert.equal(submitted.attempt.result.kind, "correct");
     assert.equal(submitted.reviewMutations.length, 1);
     const mutation = submitted.reviewMutations[0]!;
@@ -1080,7 +1090,9 @@ test("all canonical families journal a legacy A need through B in the same unit,
     const track = catalog.getTrack(trackId);
     const mode = track.modes.find(mode => mode.modeId.endsWith("weak-area-review"))!;
     // Partial-capable: free-size multiple choice, ordering, or a decision matrix ("choose N" items are exact-set, 475b1e5b).
-    const b = track.getPool(mode.modeId).find(q => ((q.answer.type === "choice_multiple" && q.answer.optionIds.length > 1 && q.interaction.type === "choice_multiple" && q.interaction.requiredSelectionCount === undefined) || (q.answer.type === "ordering" && q.answer.orderedElementIds.length >= 4) || (q.interaction.type === "decision_matrix" && q.interaction.dimensions.length >= 2)) && track.questions.some(a => a.questionId !== q.questionId && a.nodeId === q.nodeId && a.mentalUnitId === q.mentalUnitId));
+    // B is pinned as the mode pool below, so it is located in the whole current bank:
+    // ordinary Design pools are choice_single-only since CONTENT 35862c6b.
+    const b = track.questions.find(q => ((q.answer.type === "choice_multiple" && q.answer.optionIds.length > 1 && q.interaction.type === "choice_multiple" && q.interaction.requiredSelectionCount === undefined) || (q.answer.type === "ordering" && q.answer.orderedElementIds.length >= 4) || (q.interaction.type === "decision_matrix" && q.interaction.dimensions.length >= 2)) && track.questions.some(a => a.questionId !== q.questionId && a.nodeId === q.nodeId && a.mentalUnitId === q.mentalUnitId));
     assert.ok(b, `${trackId}: partial-capable B and distinct A must exist`);
     const a = track.questions.find(q => q.questionId !== b.questionId && q.nodeId === b.nodeId && q.mentalUnitId === b.mentalUnitId)!;
     for (const kind of ["incorrect", "partial", "correct"] as const) {
@@ -1245,3 +1257,11 @@ test("legacy A/B journal refuses a changed review revision or profile lease befo
     assert.deepEqual((await getReviewQueueItems(productionTrackAdmissionContext)).value, [original]);
   }
 });
+
+/** Mixed Practice (practiced units) needs prior attempts in three units of its pool. */
+function practicedUnitAttempts(track: { trackId: string; contentVersion: string; artifactSha256: string; getPool(modeId: string): readonly { questionId: string; mentalUnitId: string }[] }, mode: { modeId: string; selection: { kind: string } }): TrainingAttempt<unknown>[] {
+  if (mode.selection.kind !== "practiced_units") return [];
+  const pool = track.getPool(mode.modeId);
+  const units = [...new Set(pool.map((question) => question.mentalUnitId))].slice(0, 3);
+  return units.map((unit, index) => ({ trackId: track.trackId, modeId: "certification-focus-practice", item: { trackId: track.trackId, questionId: pool.find((question) => question.mentalUnitId === unit)!.questionId, contentVersion: track.contentVersion, artifactSha256: track.artifactSha256 }, committedAt: `2025-12-0${index + 1}T00:00:00.000Z` }) as unknown as TrainingAttempt<unknown>);
+}

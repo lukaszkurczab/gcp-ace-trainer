@@ -23,6 +23,7 @@ import { formatActivityDateLabel } from "./activityPresentation";
 import type { ActivityItem } from "./activityModel";
 import { buildProgressPlanPresentationModel, type ProgressPlanPresentationModel, type ProgressPlanReadyPresentation } from "../progressPlanPresentationModel";
 import { getTrackRoadmapCatalog } from "../../practice/trackRoadmapCatalog";
+import { ReadinessChecklistSection } from "./ReadinessChecklistSection";
 
 type ProgressTabProps = {
   activeTrack: TrackDisplay;
@@ -166,6 +167,8 @@ export function ProgressTab({
       </View>
 
       <ProgressPlanSection model={planPresentation} onAction={onHomePlanAction} onRetry={onRetryHomePlan} />
+
+      {activeTrack.familyId === "certification" ? <ReadinessChecklistSection trackId={activeTrack.id} homePlan={homePlan} activityRecords={activityRecords} evidence={evidence} /> : null}
 
       <View style={[styles.weekSection, compactProgressLayout ? styles.emptyWeekSection : null]}>
         <Text maxFontSizeMultiplier={2} style={styles.sectionLabel}>{t("This week")}</Text>
@@ -547,7 +550,7 @@ function TrendChart({ points }: Readonly<{
   const { colors } = useAppPreferences();
   const { t } = useTranslation("common");
   return (
-    <View accessible accessibilityLabel={`Effectiveness trend: ${points.join(", ")} percent`} style={styles.trendChart}>
+    <View accessible accessibilityLabel={t("Effectiveness trend: {{points}} percent", { points: points.join(", ") })} style={styles.trendChart}>
           <View style={styles.trendReferenceLineTop} />
           <View style={styles.trendReferenceLineMiddle} />
           <Svg height={130} viewBox="0 0 290 130" width="100%">

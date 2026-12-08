@@ -17,7 +17,7 @@ function shell(overrides = {}) {
   const shellStorageScope = {};
   const shellTrackId = overrides.shellTrackId ?? 'aws-certified-solutions-architect-associate';
   const bindings = {
-    ...Object.fromEntries(['View', 'Screen', 'EmptyState', 'AppShellHeader', 'AppBottomNavigation', 'HomeLoadingSkeleton', 'ProgressLoadingSkeleton', 'SettingsLoadingSkeleton', 'HomeTab', 'ProgressTab', 'SettingsTab'].map(name => [name, name])),
+    ...Object.fromEntries(['View', 'Screen', 'EmptyState', 'AppShellHeader', 'AppBottomNavigation', 'HomeLoadingSkeleton', 'ProgressLoadingSkeleton', 'SettingsLoadingSkeleton', 'HomeTab', 'ProgressTab', 'SettingsTab', 'ShellTabErrorBoundary'].map(name => [name, name])),
     useRouteLifetime: () => hooks.bindings.useMemo(() => createRouteLifetime(), []),
     ...hooks.bindings, useRef: current => hooks.bindings.useMemo(() => ({ current }), []),
     useFocusEffect: callback => hooks.bindings.useEffect(() => focused ? callback() : undefined, [callback, focused]),

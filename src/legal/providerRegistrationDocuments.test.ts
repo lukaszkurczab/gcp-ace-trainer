@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
 import { legalDocumentApprovalIssue, renderCanonicalLegalDocuments, renderedDocumentsSha256 } from "../../scripts/publicLegalApproval.mjs";
 import releaseLegalVariables from "../../config/public-legal.release.json";
@@ -36,25 +39,35 @@ test("provider registration fails closed for draft locales and incomplete releas
 });
 
 // A fresh process exercises runtime source selection without changing the release file or module globals.
+// The source goes through a file, not stdin: a child blocked on a stdin read that never saw EOF hung a
+// local `npm test` for 35 hours (04.12.2026). The timeout turns any other stall into a failure.
 function releaseDocumentsFrom(source: unknown) {
-  const result = spawnSync(process.execPath, ["--import", "tsx", "-e", `
-    const { readFileSync } = require("node:fs");
-    const sourcePath = require.resolve("./config/public-legal.release.json");
-    require(sourcePath);
-    require.cache[sourcePath].exports = JSON.parse(readFileSync(0, "utf8"));
-    try {
-      const { resolveProviderRegistrationDocuments } = require("./src/legal/providerRegistrationDocuments.ts");
-      console.log(JSON.stringify(resolveProviderRegistrationDocuments("en", "release")));
-    } catch (error) {
-      console.log(JSON.stringify({ kind: "rejected", message: error.message }));
-    }
-  `], {
-    cwd: process.cwd(),
-    env: { ...process.env, EXPO_PUBLIC_PATTERNLY_RUNTIME_MODE: "release" },
-    input: JSON.stringify(source), encoding: "utf8",
-  });
-  assert.equal(result.status, 0, result.stderr);
-  return JSON.parse(result.stdout);
+  const directory = mkdtempSync(path.join(tmpdir(), "patternly-provider-registration-"));
+  const sourceFile = path.join(directory, "public-legal.release.json");
+  writeFileSync(sourceFile, JSON.stringify(source));
+  try {
+    const result = spawnSync(process.execPath, ["--import", "tsx", "-e", `
+      const { readFileSync } = require("node:fs");
+      const sourcePath = require.resolve("./config/public-legal.release.json");
+      require(sourcePath);
+      require.cache[sourcePath].exports = JSON.parse(readFileSync(process.env.PATTERNLY_TEST_LEGAL_SOURCE, "utf8"));
+      try {
+        const { resolveProviderRegistrationDocuments } = require("./src/legal/providerRegistrationDocuments.ts");
+        console.log(JSON.stringify(resolveProviderRegistrationDocuments("en", "release")));
+      } catch (error) {
+        console.log(JSON.stringify({ kind: "rejected", message: error.message }));
+      }
+    `], {
+      cwd: process.cwd(),
+      env: { ...process.env, EXPO_PUBLIC_PATTERNLY_RUNTIME_MODE: "release", PATTERNLY_TEST_LEGAL_SOURCE: sourceFile },
+      stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", timeout: 120_000, killSignal: "SIGKILL",
+    });
+    assert.equal(result.error, undefined, String(result.error));
+    assert.equal(result.status, 0, result.stderr);
+    return JSON.parse(result.stdout);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 }
 
 test("release registration uses approved release data and refuses unapproved or incomplete data without local fallback", () => {

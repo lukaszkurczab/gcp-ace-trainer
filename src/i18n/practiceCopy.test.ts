@@ -27,8 +27,9 @@ const dictionaries: Readonly<Record<Locale, TranslationDictionary>> = Object.fro
 
 function assertTranslationKey(key: string, context: string): void {
   for (const locale of locales) {
+    // A count-based key resolves through its i18next plural forms; `_other` is the form every locale has.
     assert.ok(
-      Object.prototype.hasOwnProperty.call(dictionaries[locale], key),
+      Object.prototype.hasOwnProperty.call(dictionaries[locale], key) || Object.prototype.hasOwnProperty.call(dictionaries[locale], `${key}_other`),
       `${locale} is missing ${JSON.stringify(key)} (${context})`,
     );
   }

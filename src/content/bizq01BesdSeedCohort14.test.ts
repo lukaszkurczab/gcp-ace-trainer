@@ -7,6 +7,7 @@ import { scoreCanonicalQuestion } from "./canonical/questionScoring";
 import { buildCanonicalInteractionViewModel, composeCanonicalFeedback } from "../application/canonical/canonicalInteractionPresentation";
 import { canonicalJsonValueText, toCanonicalQuestionViewModel } from "../features/practice/canonicalQuestionViewModel";
 import type { Question, CanonicalFeedbackMessage } from "./canonical/questionTypes";
+import { contentRepositoryRoot } from "../../scripts/contentRepositoryRoot.mjs";
 
 // Fixed answer identities from independently reviewed proposal v5, not inferred from the bundled answer.
 // Source/presentation evidence does not claim these seed units are eligible for a prepared session.
@@ -383,7 +384,7 @@ function isSingleChoice(question: Question): question is Extract<Question, { int
   return question.interaction.type === "choice_single" && question.answer.type === "choice_single";
 }
 function sourceQuestions(sourceFile: string): readonly Question[] {
-  return JSON.parse(readFileSync(path.resolve("../patternly-content", sourceFile), "utf8")) as readonly Question[];
+  return JSON.parse(readFileSync(path.resolve(contentRepositoryRoot, sourceFile), "utf8")) as readonly Question[];
 }
 
 test("BESD14 exact two-unit payloads and preserved items match sources with retired identities absent", async () => {

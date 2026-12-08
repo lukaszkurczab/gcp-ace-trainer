@@ -19,7 +19,7 @@ test("canonical runtime catalog exposes all locked tracks, modes, pools, and exa
   const catalog = await loadCanonicalRuntimeCatalog();
   assert.equal(catalog.tracks.length, 9);
   assert.equal(new Set(catalog.tracks).size, 9);
-  assert.equal(catalog.tracks.reduce((count, trackId) => count + catalog.getTrack(trackId).modes.length, 0), 29);
+  assert.equal(catalog.tracks.reduce((count, trackId) => count + catalog.getTrack(trackId).modes.length, 0), 34);
   for (const trackId of catalog.tracks) {
     const track = catalog.getTrack(trackId);
     assert.equal(track.trackId, trackId);

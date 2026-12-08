@@ -10,6 +10,7 @@ import { getForegroundSessionTimerFacade, getTrainingLifecycleUseCases } from ".
 import { advanceDesignInterviewPracticeSession, getDesignInterviewPracticeProjection, submitDesignInterviewPracticeResponse } from "../design-interview/designInterviewSessionFacade";
 import { getTrainingAttempts } from "../../storage/repositories";
 import { productionTrackAdmissionContext } from "../tracks/trackAdmissionContext";
+import { withQuestionAtOccurrence } from "../../testing/sessionPlanTestSupport";
 
 const NOW = "2026-10-20T12:00:00.000Z";
 
@@ -22,9 +23,13 @@ test("actual Design Interview ordering submissions survive storage rebind with t
   for (const correct of [true, false]) {
     const storage = installMemoryStorage();
     const sessionId = `n09-ordering-resume-${correct}`;
-    const { session } = await runtime.prepare({ trackId, modeId: "design-interview-tradeoff-practice", request: { sessionId, requestedLength: 40 }, attempts: [], reviews: [], now: NOW });
-    const index = session.itemOrder.findIndex((o) => track.getQuestion(o.item.questionId)?.interaction.type === "ordering");
-    assert.ok(index >= 0, "The ordinary 40-item plan must contain an ordering for this regression");
+    const prepared = await runtime.prepare({ trackId, modeId: "design-interview-tradeoff-practice", request: { sessionId, requestedLength: 40 }, attempts: [], reviews: [], now: NOW });
+    // Ordinary Design pools are choice_single-only since CONTENT 35862c6b, so an
+    // exact current ordering item is placed mid-plan to keep the rebind regression.
+    const orderingQuestion = track.questions.find((q) => q.interaction.type === "ordering" && q.answer.type === "ordering" && q.answer.orderedElementIds.length >= 3 && (q.feedback.messages ?? []).some((m) => m.kind === "broken_relation"));
+    assert.ok(orderingQuestion, "The current Frontend Design bank must contain an ordering with authored relations");
+    const index = 2;
+    const session = await withQuestionAtOccurrence(prepared.session, orderingQuestion, index);
     await commitTrainingSessionStart({ session, draft: null, createdAt: NOW });
     const dependencies = { wallClock: { now: () => NOW }, sessionIds: { create: async () => sessionId }, premiumSessionAdmission: { authorize: async () => "allowed" as const } };
     composeTrainingLifecycleUseCases(dependencies);

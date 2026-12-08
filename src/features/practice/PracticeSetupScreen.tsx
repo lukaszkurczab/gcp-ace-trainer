@@ -365,6 +365,8 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
   }
   const weakAreaReview = certificationTrack && selectedMode === "certification-weak-area-review";
   const quickReview = certificationTrack && selectedMode === "certification-quick-review";
+  // Owner decision 04.12.2026: Mixed Practice takes only a length; its scope is the units already practiced.
+  const mixedPractice = certificationTrack && selectedMode === "certification-mixed-practice";
   const algorithmMode = activeTrack.id === CODING_INTERVIEW_TRACK_ID
     ? getAlgorithmMode(selectedMode)
     : null;
@@ -433,10 +435,10 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
               reviewSource: route.params?.reviewSource,
               sessionLength: configuredSessionLength,
             }
-              : diagnosticBaseline ? {} : quickReview ? { reviewSource: route.params?.reviewSource } : focusPractice ? { sessionLength: configuredSessionLength, ...(selectableFeedback ? { feedbackMode } : {}), ...(focusMentalUnitId ? { mentalUnitId: focusMentalUnitId, expectedContentVersion: route.params?.expectedContentVersion, expectedArtifactSha256: route.params?.expectedArtifactSha256 } : {}) } : weakAreaReview ? { sessionLength: configuredSessionLength, reviewSource: route.params?.reviewSource } : designMode ? { sessionLength: configuredSessionLength } : { feedbackMode, reviewBehaviorEnabled, sessionLength: configuredSessionLength }),
+              : diagnosticBaseline ? {} : quickReview ? { reviewSource: route.params?.reviewSource } : focusPractice ? { sessionLength: configuredSessionLength, ...(selectableFeedback ? { feedbackMode } : {}), ...(focusMentalUnitId ? { mentalUnitId: focusMentalUnitId, expectedContentVersion: route.params?.expectedContentVersion, expectedArtifactSha256: route.params?.expectedArtifactSha256 } : {}) } : weakAreaReview ? { sessionLength: configuredSessionLength, reviewSource: route.params?.reviewSource } : mixedPractice ? { sessionLength: configuredSessionLength } : designMode ? { sessionLength: configuredSessionLength } : { feedbackMode, reviewBehaviorEnabled, sessionLength: configuredSessionLength }),
         mode,
         source: "practiceSetup",
-        topicId: diagnosticBaseline ? canonicalNodeId : focusPractice ? selectedFocusTopicId! : weakAreaReview || quickReview ? "" : topic.id,
+        topicId: diagnosticBaseline ? canonicalNodeId : focusPractice ? selectedFocusTopicId! : weakAreaReview || quickReview || mixedPractice ? "" : topic.id,
         trackId: activeTrack.id,
       }),
     );

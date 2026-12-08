@@ -1,3 +1,4 @@
+import type { TrainingAttempt } from "../../domain";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createCanonicalTrainingFamilyRuntime } from "../canonicalTrainingFamilyComposition";
@@ -15,6 +16,8 @@ import { productionTrackAdmissionContext } from "../tracks/trackAdmissionContext
 import { canonicalInteractionRegistry } from "../../content/canonical/interactions/registry";
 
 
+import { correctCanonicalResponse } from "../../testing/sessionPlanTestSupport";
+
 const NOW = "2026-10-02T12:00:00.000Z";
 const catalogPromise = loadCanonicalRuntimeCatalog();
 
@@ -26,7 +29,8 @@ test("actual GCP practice choice orders vary between session identities and surv
   const first = await prepare("bizq01-choice-order:first");
   const second = await prepare("bizq01-choice-order:second");
   for (const session of [first.session, second.session]) for (const [index, occurrence] of session.itemOrder.entries()) assert.equal(occurrence.occurrenceId, `${session.id}:occurrence:${index}`);
-  assert.deepEqual(first.session.itemOrder.map((entry) => entry.item), second.session.itemOrder.map((entry) => entry.item));
+  // SEL-HYBRID-01: the session id also seeds question selection, so different sessions get different plans.
+  assert.notDeepEqual(first.session.itemOrder.map((entry) => entry.item), second.session.itemOrder.map((entry) => entry.item));
   const orders = (session: typeof first.session) => session.itemOrder.map((entry) => session.optionOrderByOccurrence[entry.occurrenceId]);
   assert.notDeepEqual(orders(first.session), orders(second.session), "different session seeds must not always expose source option order");
   assert.deepEqual((await prepare(first.session.id)).session, first.session);
@@ -43,10 +47,11 @@ test("actual GCP practice choice orders vary between session identities and surv
   assert.deepEqual(model.renderer.options.map((option) => option.id), resumed.optionOrderByOccurrence[occurrence.occurrenceId]);
 });
 
+// GCP Diagnostic: a plan without reinsertion slots (Focus reinserts missed questions since 04.12.2026).
 test("resume accepts a fingerprint-bound legal choice permutation without requiring regeneration", async () => {
   const track = (await catalogPromise).getTrack("google-cloud-associate-cloud-engineer");
   const runtime = createCanonicalTrainingFamilyRuntime(track);
-  const { session } = await runtime.prepare({ trackId: track.trackId, modeId: "certification-focus-practice", request: { sessionId: "bizq01-choice-permutation", requestedLength: 10 }, attempts: [], reviews: [], now: NOW });
+  const { session } = await runtime.prepare({ trackId: track.trackId, modeId: "certification-diagnostic-baseline", request: { sessionId: "bizq01-choice-permutation", requestedLength: 40 }, attempts: [], reviews: [], now: NOW });
   const occurrence = session.itemOrder[0]!;
   const order = [...session.optionOrderByOccurrence[occurrence.occurrenceId]!].reverse();
   const optionOrderByOccurrence = { ...session.optionOrderByOccurrence, [occurrence.occurrenceId]: order };
@@ -108,7 +113,7 @@ test("all current actual items preserve control membership, ID answers and non-c
   assert.equal(observedQuestionCount, catalog.tracks.reduce((total, trackId) => total + catalog.getTrack(trackId).questions.length, 0));
 });
 
-test("all real 29 practice modes and canonical simulation profiles prepare valid frozen orders with unchanged question selection", async () => {
+test("all real 34 practice modes and canonical simulation profiles prepare valid frozen orders with unchanged question selection", async () => {
   const catalog = await catalogPromise;
   let modes = 0, simulations = 0;
   for (const trackId of catalog.tracks) {
@@ -117,7 +122,7 @@ test("all real 29 practice modes and canonical simulation profiles prepare valid
       const question = track.getPool(mode.modeId)[0]!;
       const sourceItem = { trackId, questionId: question.questionId, contentVersion: track.contentVersion, artifactSha256: track.artifactSha256 };
       const reviews = mode.selection.kind === "evidence_conditioned" ? [{ id: `review:${trackId}`, trackId, sourceAttemptId: "prior", sourceSessionId: "prior", sourceItem, taxonomyOrSkillRefs: [], reasons: ["incorrect" as const], dueAt: NOW, createdAt: NOW, consecutiveAfterDueSuccesses: 0, persistent: true }] : [];
-      const prepared = await runtime.prepare({ trackId, modeId: mode.modeId, request: { sessionId: `modes:${trackId}:${mode.modeId}`, requestedLength: mode.defaultRequestedLength, ...(mode.selection.kind === "evidence_conditioned" ? { reviewSource: "due_queue" } : {}) }, attempts: [], reviews, now: NOW });
+      const prepared = await runtime.prepare({ trackId, modeId: mode.modeId, request: { sessionId: `modes:${trackId}:${mode.modeId}`, requestedLength: mode.defaultRequestedLength, ...(mode.selection.kind === "evidence_conditioned" ? { reviewSource: "due_queue" } : {}) }, attempts: practicedUnitAttempts(track, mode), reviews, now: NOW });
       await runtime.validateResume({ session: prepared.session, draft: null });
       for (const occurrence of prepared.session.itemOrder) assert.equal(isCanonicalOptionOrder(track.getQuestion(occurrence.item.questionId)!, prepared.session.optionOrderByOccurrence[occurrence.occurrenceId]), true);
       modes += 1;
@@ -132,12 +137,13 @@ test("all real 29 practice modes and canonical simulation profiles prepare valid
       simulations += 1;
     }
   }
-  assert.deepEqual({ modes, simulations }, { modes: 29, simulations: 6 });
+  assert.deepEqual({ modes, simulations }, { modes: 34, simulations: 6 });
 });
 
+// GCP Diagnostic: a plan without reinsertion slots (Focus reinserts missed questions since 04.12.2026).
 test("legacy source orders remain valid; malformed orders, stale pins and unstored permutation changes fail resume", async () => {
   const track = (await catalogPromise).getTrack("google-cloud-associate-cloud-engineer"), runtime = createCanonicalTrainingFamilyRuntime(track);
-  const { session } = await runtime.prepare({ trackId: track.trackId, modeId: "certification-focus-practice", request: { sessionId: "choice-guards", requestedLength: 10 }, attempts: [], reviews: [], now: NOW });
+  const { session } = await runtime.prepare({ trackId: track.trackId, modeId: "certification-diagnostic-baseline", request: { sessionId: "choice-guards", requestedLength: 40 }, attempts: [], reviews: [], now: NOW });
   const legacyOrders = Object.fromEntries(session.itemOrder.map((entry) => [entry.occurrenceId, (track.getQuestion(entry.item.questionId)!.interaction as { options: readonly { optionId: string }[] }).options.map((option) => option.optionId)]));
   await runtime.validateResume({ session: await refingerprint({ ...session, optionOrderByOccurrence: legacyOrders }), draft: null });
   const occurrence = session.itemOrder[0]!, original = session.optionOrderByOccurrence[occurrence.occurrenceId]!;
@@ -165,10 +171,11 @@ test("actual Coding conditional repeat retains the source prepared order after t
   await commitTrainingSessionStart({ session, draft: null, createdAt: NOW });
   for (let index = 0; index < 4; index += 1) {
     const question = track.getQuestion(session.itemOrder[index]!.item.questionId)!;
-    assert.equal(question.interaction.type, "choice_single");
+    // Only the missed source must be a choice; the seeded plan mixes the intervening types.
+    if (index === 0) assert.equal(question.interaction.type, "choice_single");
     const correct = (question.answer as { optionId: string }).optionId;
-    const wrong = (question.interaction as { options: readonly { optionId: string }[] }).options.find((option) => option.optionId !== correct)!.optionId;
-    const outcome = await runtime.submitPractice({ session, response: index === 0 ? { type: "choice_single", optionId: wrong } : question.answer, attempts: (await getTrainingAttempts(productionTrackAdmissionContext)).value, reviews: (await getReviewQueueItems(productionTrackAdmissionContext)).value, now: NOW });
+    const wrong = index === 0 ? (question.interaction as { options: readonly { optionId: string }[] }).options.find((option) => option.optionId !== correct)!.optionId : "";
+    const outcome = await runtime.submitPractice({ session, response: index === 0 ? { type: "choice_single", optionId: wrong } : correctCanonicalResponse(question), attempts: (await getTrainingAttempts(productionTrackAdmissionContext)).value, reviews: (await getReviewQueueItems(productionTrackAdmissionContext)).value, now: NOW });
     await commitTrainingOutcome({ attempt: outcome.attempt, session: outcome.session, reviews: outcome.reviewMutations.filter((mutation) => mutation.kind === "upsert").map((mutation) => mutation.entry), createdAt: NOW });
     session = advanceTrainingSession(outcome.session);
     await commitTrainingSessionAdvance(session, NOW);
@@ -208,3 +215,11 @@ test("MC becomes reachable through completed canonical sessions and real persist
     assert.equal(encountered, true, `${trackId} must not exclude MC from its actual eligible pool`);
   }
 });
+
+/** Mixed Practice (practiced units) needs prior attempts in three units of its pool. */
+function practicedUnitAttempts(track: { trackId: string; contentVersion: string; artifactSha256: string; getPool(modeId: string): readonly { questionId: string; mentalUnitId: string }[] }, mode: { modeId: string; selection: { kind: string } }): TrainingAttempt<unknown>[] {
+  if (mode.selection.kind !== "practiced_units") return [];
+  const pool = track.getPool(mode.modeId);
+  const units = [...new Set(pool.map((question) => question.mentalUnitId))].slice(0, 3);
+  return units.map((unit, index) => ({ trackId: track.trackId, modeId: "certification-focus-practice", item: { trackId: track.trackId, questionId: pool.find((question) => question.mentalUnitId === unit)!.questionId, contentVersion: track.contentVersion, artifactSha256: track.artifactSha256 }, committedAt: `2025-12-0${index + 1}T00:00:00.000Z` }) as unknown as TrainingAttempt<unknown>);
+}

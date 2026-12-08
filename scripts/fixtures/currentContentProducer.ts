@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { contentRepositoryRoot } from "../contentRepositoryRoot.mjs";
 
 type CurrentTrackIdentity = Readonly<{
   trackId: string;
@@ -39,7 +40,7 @@ type AppVerifierApi = Readonly<{
  */
 export async function currentContentProducer({ appRoot, contentRoot, trackId }: Options): Promise<string> {
   const resolvedAppRoot = path.resolve(appRoot);
-  const resolvedContentRoot = path.resolve(contentRoot ?? process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? path.resolve(resolvedAppRoot, "../patternly-content"));
+  const resolvedContentRoot = path.resolve(contentRoot ?? process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? contentRepositoryRoot);
   assert.ok(existsSync(path.join(resolvedContentRoot, "scripts/content/current-source-identity.mjs")), `selected current CONTENT source exists: ${resolvedContentRoot}`);
   assert.ok(existsSync(path.join(resolvedAppRoot, "scripts/verifyBundledCurrentContent.mjs")), `APP current-content verifier exists: ${resolvedAppRoot}`);
 

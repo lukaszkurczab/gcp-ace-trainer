@@ -1,6 +1,7 @@
 import { isTrainingSession } from "../../storage/repositories/trainingModelGuards";
 import { isCompletedTrainingSession } from "../../domain";
 import assert from "node:assert/strict";
+import { selectCaseBlocks } from "./caseBlockSelector";
 import test from "node:test";
 import { readFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -21,11 +22,12 @@ import { selectSingleCase } from "./singleCaseRecommendation";
 import { STORAGE_KEYS } from "../../storage/keys";
 import { recoverPendingMutation } from "../learningMutations/recoverPendingMutation";
 import { TrainingApplicationFailure } from "../trainingLifecycle/contracts";
+import { contentRepositoryRoot } from "../../../scripts/contentRepositoryRoot.mjs";
 
 const TRACK = "claude-certified-architect-professional-certification", NOW = "2026-10-13T12:00:00.000Z";
 const candidate = (async () => {
   const app = process.cwd();
-  const producer = resolve(app, "../patternly-content");
+  const producer = contentRepositoryRoot;
   const builder = await import(pathToFileURL(join(producer, "scripts/build.mjs")).href);
   const outputRoot = mkdtempSync(join(tmpdir(), "qle-v2-producer-test-"));
   try {
@@ -43,7 +45,7 @@ async function harness(allowPremium: boolean | (() => boolean) = true) {
   const family = createCanonicalTrainingFamilyComposition(track);
   let n = 0, now = NOW;
   const compose = () => composeTrainingLifecycleUseCases({ wallClock: { now: () => now }, sessionIds: { async create() { return `qle-case-${++n}`; } }, premiumSessionAdmission: { async authorize() { return (typeof allowPremium === "function" ? allowPremium() : allowPremium) ? "allowed" : "denied"; } }, packages: { async resolveForPreparation() { return { track: family.catalog, runtime: family.runtime }; }, async resolveExactArtifact() { return { track: family.catalog, runtime: family.runtime }; }, async resolveForDiscovery() { return { track: family.catalog, runtime: family.runtime }; } } });
-  return { storage, track, family, compose, setNow: (value: string) => { now = value; } };
+  return { storage, track, family, compose, setNow: (value: string) => { now = value; }, setNextSessionNumber: (value: number) => { n = value - 1; } };
 }
 function command(recipe: CaseRecipe, questions: readonly Question[]) { return { trackId: TRACK, modeId: "certification-focus-practice", request: { preset: "single_case", caseId: recipe.caseId, nodeId: questions.find(q => q.questionId === recipe.steps[0]!.questionId)!.nodeId, requestedLength: recipe.steps.length } }; }
 
@@ -123,7 +125,16 @@ test("normal Claude practice keeps its original independent pool; no incomplete 
   const family = createCanonicalTrainingFamilyComposition(track);
   const caseIds = new Set(indexCaseRecipes(track.questions).flatMap(c => c.steps.map(s => s.questionId)));
   const prepared = await family.runtime.prepare({ trackId: TRACK, modeId: "certification-focus-practice", request: { sessionId: "normal-qle-regression", requestedLength: 40 }, attempts: [], reviews: [], now: NOW });
-  assert.equal(prepared.session.actualLength, 40); assert.ok(prepared.session.itemOrder.every(o => !caseIds.has(o.item.questionId)));
+  assert.equal(prepared.session.actualLength, 40);
+  // Focus may pack authored cases, but only as complete contiguous blocks with their own case state.
+  const planIds = prepared.session.itemOrder.map(o => o.item.questionId);
+  const packed = indexCaseRecipes(track.questions).filter(recipe => recipe.steps.some(step => planIds.includes(step.questionId)));
+  for (const recipe of packed) {
+    const first = planIds.indexOf(recipe.steps[0]!.questionId);
+    assert.deepEqual(planIds.slice(first, first + recipe.steps.length), recipe.steps.map(step => step.questionId), `${recipe.caseId} is a complete ordered block`);
+    assert.ok(prepared.session.caseStates?.some(state => state.caseId === recipe.caseId), `${recipe.caseId} carries its case state`);
+  }
+  assert.equal(planIds.filter(id => caseIds.has(id)).length, packed.reduce((total, recipe) => total + recipe.steps.length, 0), "no partial case enters Focus");
   assert.equal(prepared.session.caseState, undefined);
   for (const id of catalog.tracks.filter(id => id !== TRACK)) {
     const other = createCanonicalTrainingFamilyComposition(catalog.getTrack(id));
@@ -134,7 +145,7 @@ test("normal Claude practice keeps its original independent pool; no incomplete 
 
 test("producer and consumer reject malformed recipes at actual artifact boundary", async () => {
   const { track } = await candidate;
-  const producer = await import(pathToFileURL(resolve(process.cwd(), "../patternly-content/scripts/content/case-recipe.mjs")).href);
+  const producer = await import(pathToFileURL(resolve(contentRepositoryRoot, "scripts/content/case-recipe.mjs")).href);
   const recipeOwner = track.questions.find(q => q.caseRecipe)!;
   for (const change of [ (r: any) => { r.steps = []; }, (r: any) => { r.steps[1].questionId = "foreign"; }, (r: any) => { r.steps[1].stepId = r.steps[0].stepId; }, (r: any) => { r.steps[0].baseStepId = r.steps[1].stepId; }, (r: any) => { r.steps[1].requiredContext = ""; }, (r: any) => { r.revealPolicy = "immediate"; } ]) {
     const questions = structuredClone(track.questions); const owner = questions.find(q => q.questionId === recipeOwner.questionId)!; change(owner.caseRecipe);
@@ -532,6 +543,15 @@ test("historical Claude due Review uses current discovery content and keeps the 
 
 test("real unscoped Focus eventually packs both authored Free-node cases and completes their separate durable states", async () => {
   const h = await harness();
+  // The session id seeds the hybrid selector, so pick the first id whose fresh plan packs
+  // both authored cases; the regression is the two separate durable case states.
+  const focusPool = h.family.catalog.getPool("certification-focus-practice");
+  let start = 1;
+  while (selectCaseBlocks({ catalog: h.family.catalog, pool: focusPool, attempts: [], requestedLength: 40, seed: `qle-case-${start}` }).recipes.length !== 2) {
+    start += 1;
+    assert.ok(start <= 200, "some seeded fresh Focus plan packs both authored cases");
+  }
+  h.setNextSessionNumber(start);
   const completed = new Set<string>();
   let sawBoth = false;
   for (let round = 0; round < 8 && !sawBoth; round++) {

@@ -130,3 +130,68 @@ test("actual case continuation releases a failed attempt for retry and cancels n
   assert.equal(screen.navigationCalls.length, 0);
   assert.equal(screen.rerender().byType("Button").find(node => node.props.children === "Another case").props.loading, false);
 });
+
+test("actual practice result shows what its answers bring back for review and when", async () => {
+  const reviewEntries = (attempts, session) => attempts.map((attempt, index) => ({
+    id: `review-${index}`, trackId: session.trackId, sourceAttemptId: attempt.id, sourceSessionId: session.id, sourceItem: attempt.item, taxonomyOrSkillRefs: [],
+    reasons: attempt.result.kind === "correct" ? ["scheduled_retrieval"] : ["incorrect"], createdAt: attempt.answeredAt,
+    dueAt: attempt.result.kind === "correct" ? "2026-10-21T12:00:00.000Z" : "2026-10-15T12:00:00.000Z",
+    consecutiveAfterDueSuccesses: 0, persistent: true, policyVersion: "bizq04-v1", stage: attempt.result.kind === "correct" ? "retention7" : "repair24", status: "active",
+  }));
+  const rendered = await runActualResultScreen({ reviewEntries });
+  const card = rendered.byType("Card").find((node) => node.props.testID === "review-schedule");
+  assert.ok(card, "Expected the review schedule card");
+  assert.match(rendered.text, /result\.reviewSchedule\.title/);
+  assert.match(rendered.text, /result\.reviewSchedule\.repair · result\.reviewSchedule\.firstFrom/);
+  assert.match(rendered.text, /result\.reviewSchedule\.retention · result\.reviewSchedule\.firstFrom/);
+  assert.match(rendered.text, /result\.reviewSchedule\.note/);
+  assert.match(rendered.text, /Session complete/, "the verified result stays in place");
+});
+
+test("actual practice result hides the review schedule when nothing is scheduled", async () => {
+  const rendered = await runActualResultScreen();
+  assert.equal(rendered.byType("Card").some((node) => node.props.testID === "review-schedule"), false);
+  assert.doesNotMatch(rendered.text, /result\.reviewSchedule/);
+});
+
+test("review schedule copy keeps plural forms and placeholders in all seven locales", () => {
+  for (const locale of ["en", "pl", "de", "fr", "es", "it", "et"]) {
+    const messages = JSON.parse(readFileSync(new URL(`../../locales/${locale}/common.json`, import.meta.url), "utf8"));
+    for (const group of ["repair", "retention"]) for (const form of ["one", "few", "many", "other"]) {
+      assert.match(messages[`result.reviewSchedule.${group}_${form}`], /\{\{count\}\}/, `${locale} ${group}_${form}`);
+    }
+    assert.match(messages["result.reviewSchedule.firstFrom"], /\{\{date\}\}/, locale);
+    for (const key of ["title", "availableNow", "note"]) assert.ok(messages[`result.reviewSchedule.${key}`]?.trim(), `${locale} ${key}`);
+  }
+});
+
+test("actual multi-topic practice result ranks topics to revisit and opens Focus practice for one", async () => {
+  const rendered = await runActualResultScreen({ splitTopics: true });
+  const card = rendered.byType("Card").find((node) => node.props.testID === "weak-topics");
+  assert.ok(card, "Expected the topics-to-revisit card");
+  assert.match(rendered.text, /result\.weakTopics\.title/);
+  assert.match(rendered.text, /result\.weakTopics\.count/);
+  assert.match(rendered.text, /result\.weakTopics\.note/);
+  const practice = rendered.byType("Button").filter((node) => String(node.props.testID).startsWith("weak-topic-practice:"));
+  assert.ok(practice.length >= 1 && practice.length <= 2, "one action per listed topic");
+  practice[0].props.onPress();
+  const [route, params] = rendered.navigationCalls.at(-1);
+  assert.equal(route, "practice-setup");
+  assert.equal(params.mode, "certification-focus-practice");
+  assert.match(params.topicId, /^topic_(even|odd)$/);
+  assert.equal(params.trackId, rendered.trackId);
+  assert.match(rendered.text, /Session complete/, "the verified result stays in place");
+});
+
+test("a single-topic practice result shows no topics to revisit", async () => {
+  const rendered = await runActualResultScreen();
+  assert.equal(rendered.byType("Card").some((node) => node.props.testID === "weak-topics"), false);
+});
+
+test("topics-to-revisit copy is present with matching placeholders in all seven locales", () => {
+  for (const locale of ["en", "pl", "de", "fr", "es", "it", "et"]) {
+    const messages = JSON.parse(readFileSync(new URL(`../../locales/${locale}/common.json`, import.meta.url), "utf8"));
+    assert.match(messages["result.weakTopics.count"], /\{\{missed\}\}[\s\S]*\{\{total\}\}/, locale);
+    for (const key of ["title", "practice", "note"]) assert.ok(messages[`result.weakTopics.${key}`]?.trim(), `${locale} ${key}`);
+  }
+});

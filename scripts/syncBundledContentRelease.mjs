@@ -507,8 +507,8 @@ async function defaultRunBuild({ producerRoot, outputRoot }) {
   const producer = await import(pathToFileURL(path.join(producerRoot, "scripts", "build.mjs")).href);
   return producer.buildAll({ rootDirectory: producerRoot, outputRoot });
 }
-async function inspectProducerSource(producerRoot, { expectedContentCommit, previousHead, allowDirtyCandidate = false, allowAuthorizedCurrentBank = false } = {}) {
-  let root, head, main, remote, status;
+async function inspectProducerSource(producerRoot, { expectedContentCommit, previousHead, allowDirtyCandidate = false, allowAuthorizedCurrentBank = false, pullRequest = false } = {}) {
+  let root, head, main, remote, status, containsMain = false;
   try {
     const git = async (...args) => (await execFileAsync("git", ["-C", producerRoot, ...args], { encoding: "utf8" })).stdout.trim();
     [root, head, main, remote, status] = await Promise.all([
@@ -518,14 +518,20 @@ async function inspectProducerSource(producerRoot, { expectedContentCommit, prev
       git("remote", "get-url", "origin"),
       git("status", "--porcelain=v1", "--untracked-files=all", "--ignore-submodules=none"),
     ]);
+    if (pullRequest) containsMain = await execFileAsync("git", ["-C", producerRoot, "merge-base", "--is-ancestor", main, head]).then(() => true, () => false);
   } catch { fail("Current content source is unavailable; use the canonical patternly-content checkout with origin/master present"); }
   if (await realpath(root) !== await realpath(producerRoot)) fail("Current content source must be the patternly-content repository root");
   if (!/^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)lukaszkurczab\/patternly-content(?:\.git)?$/iu.test(remote)) {
     fail("Current content source origin must identify lukaszkurczab/patternly-content");
   }
-  if (!/^[a-f0-9]{40}$/u.test(head) || head !== main) fail("Current content source HEAD must match origin/master; application bank unchanged");
+  if (pullRequest) {
+    // A pull-request check builds the APP bank from the exact PR commit, which must already contain master.
+    if (!/^[a-f0-9]{40}$/u.test(head) || !expectedContentCommit) fail("Pull-request preparation requires the exact expected content SHA; application bank unchanged");
+    if (!containsMain) fail("Pull-request content source must contain origin/master; application bank unchanged");
+  } else if (!/^[a-f0-9]{40}$/u.test(head) || head !== main) fail("Current content source HEAD must match origin/master; application bank unchanged");
   if (expectedContentCommit && head !== expectedContentCommit) fail("Selected content checkout HEAD differs from the expected exact SHA");
   if (previousHead && head !== previousHead) fail("Current content source commit changed during preparation; application bank unchanged");
+  if (status && pullRequest) fail("Pull-request content source has working changes; application bank unchanged");
   if (status && !allowDirtyCandidate && !allowAuthorizedCurrentBank) fail("Current content source has working changes; preserve WIP and use clean master before preparing the application bank");
   if (!status && allowDirtyCandidate) fail("Local candidate preparation requires explicit uncommitted content changes");
   return { head, sourceTree: status ? "dirty" : "clean" };
@@ -1046,12 +1052,15 @@ async function replaceCurrentBank({ stagedDirectory, targetDirectory, stagedLock
   await remove(journalPath, { force: false });
 }
 async function syncCanonicalContentUnlocked({ mode = "sync", appRoot = scriptRoot, producerRoot = process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? path.resolve(scriptRoot, "../patternly-content"), targetDirectory = path.join(appRoot, GENERATED_DIRECTORY), targetLockFile = path.join(appRoot, RELEASE_LOCK_RELATIVE_PATH), temporaryRoot = tmpdir(), runBuild = defaultRunBuild, expectedContentCommit = process.env.PATTERNLY_CONTENT_EXPECTED_CURRENT_SHA, getCurrentIdentity, getFreshSourceFingerprint, expectedInventory = null, remove = rm, move = rename, explanationsManifestPath, expectedManifestSha256 } = {}) {
-  if (mode !== "sync" && mode !== "check" && mode !== "candidate" && mode !== "authorized-current-approach-challenge" && mode !== "coding-explanations") fail(`Unknown mode: ${mode}`);
+  if (mode !== "sync" && mode !== "check" && mode !== "candidate" && mode !== "pull-request" && mode !== "authorized-current-approach-challenge" && mode !== "coding-explanations") fail(`Unknown mode: ${mode}`);
   const explanations = mode === "coding-explanations";
   const explanationReview = explanations ? await loadCodingExplanationsReview(explanationsManifestPath, expectedManifestSha256) : undefined;
   const candidate = mode === "candidate";
+  // CI of a CONTENT pull request: the APP bank is built from that PR so consumer tests check the PR honestly.
+  // Its release lock is a local candidate, which the release gate never accepts as release input.
+  const pullRequest = mode === "pull-request";
   const authorizedCurrentBank = mode === "authorized-current-approach-challenge";
-  const buildMode = candidate || authorizedCurrentBank || explanations ? "sync" : mode;
+  const buildMode = candidate || pullRequest || authorizedCurrentBank || explanations ? "sync" : mode;
   const resolvedAppRoot = path.resolve(appRoot);
   const resolvedProducerRoot = path.resolve(producerRoot);
   const resolvedTarget = path.resolve(targetDirectory);
@@ -1059,7 +1068,7 @@ async function syncCanonicalContentUnlocked({ mode = "sync", appRoot = scriptRoo
   if (!isWithin(resolvedAppRoot, resolvedTarget) || resolvedTarget !== path.join(resolvedAppRoot, GENERATED_DIRECTORY)) fail(`Target must be exactly ${GENERATED_DIRECTORY} within the application root`);
   if (!isWithin(resolvedAppRoot, resolvedLockFile) || resolvedLockFile !== path.join(resolvedAppRoot, RELEASE_LOCK_RELATIVE_PATH)) fail(`Release lock target must be exactly ${RELEASE_LOCK_RELATIVE_PATH} within the application root`);
   await assertSafeTargetBoundary(resolvedAppRoot, resolvedTarget);
-  const source = await inspectProducerSource(resolvedProducerRoot, { expectedContentCommit, allowDirtyCandidate: candidate, allowAuthorizedCurrentBank: authorizedCurrentBank || explanations });
+  const source = await inspectProducerSource(resolvedProducerRoot, { expectedContentCommit, allowDirtyCandidate: candidate, allowAuthorizedCurrentBank: authorizedCurrentBank || explanations, pullRequest });
   const { head } = source;
   if (buildMode === "sync" && !authorizedCurrentBank && !explanations) await recoverCurrentBank({ targetDirectory: resolvedTarget, targetLockFile: resolvedLockFile, remove, move });
   else await assertNoInterruptedTransaction({ targetDirectory: resolvedTarget, targetLockFile: resolvedLockFile });
@@ -1101,7 +1110,7 @@ async function syncCanonicalContentUnlocked({ mode = "sync", appRoot = scriptRoo
       const codingBuild = buildResult.artifacts?.find((entry) => entry.trackId === APPROACH_CHALLENGE_TRACK_ID);
       assertAuthorizedApproachChallengeDelta(initialTarget.files, staged.files, codingBuild?.approachChallengeManifest, currentIdentity);
     }
-    const releaseId = `${candidate ? "patternly-local-candidate" : "patternly-current"}-${currentIdentity.sourceInputFingerprint.slice(0, 20)}`;
+    const releaseId = `${candidate ? "patternly-local-candidate" : pullRequest ? "patternly-local-candidate-pr" : "patternly-current"}-${currentIdentity.sourceInputFingerprint.slice(0, 20)}`;
     const releaseLock = buildCurrentReleaseLock({ currentIdentity, head, contentLockBytes: staged.files.get(LOCK_FILE_NAME), successorLedgerBytes: staged.files.get(SUCCESSOR_LEDGER_FILE_NAME), releaseId });
     const stagedReleaseLock = Buffer.from(`${JSON.stringify(releaseLock)}\n`);
     let explanationReceipt;
@@ -1130,7 +1139,7 @@ async function syncCanonicalContentUnlocked({ mode = "sync", appRoot = scriptRoo
     } finally {
       if (await pathKind(freshnessDirectory) === "directory") await remove(freshnessDirectory, { recursive: true, force: false });
     }
-    await inspectProducerSource(resolvedProducerRoot, { expectedContentCommit, previousHead: head, allowDirtyCandidate: candidate, allowAuthorizedCurrentBank: authorizedCurrentBank || explanations });
+    await inspectProducerSource(resolvedProducerRoot, { expectedContentCommit, previousHead: head, allowDirtyCandidate: candidate, allowAuthorizedCurrentBank: authorizedCurrentBank || explanations, pullRequest });
     if (candidate) {
       const before = new Map([...initialTarget.files].filter(([name]) => name !== "content-lock.json" && name !== SUCCESSOR_LEDGER_FILE_NAME));
       for (const [fileName, bytes] of before) {
@@ -1226,11 +1235,11 @@ function assertBuildMatchesIdentity(files, identity) {
   if (rows.size !== EXPECTED_TRACK_IDS.length) fail("Current source identity does not contain the exact nine-track set");
 }
 
-function usage() { return "Usage: node scripts/syncBundledContentRelease.mjs [sync|check|candidate|sync-current-approach-challenge|sync-coding-explanations] [--content-root <patternly-content checkout>] [--explanations-manifest <file> --expected-manifest-sha256 <sha256>]"; }
+function usage() { return "Usage: node scripts/syncBundledContentRelease.mjs [sync|check|candidate|pull-request|sync-current-approach-challenge|sync-coding-explanations] [--content-root <patternly-content checkout>] [--explanations-manifest <file> --expected-manifest-sha256 <sha256>]"; }
 export function parseArgs(argv = process.argv.slice(2)) {
   const options = { mode: "sync" };
   let index = 0;
-  if (argv[0] === "sync" || argv[0] === "check" || argv[0] === "candidate") options.mode = argv[index++];
+  if (argv[0] === "sync" || argv[0] === "check" || argv[0] === "candidate" || argv[0] === "pull-request") options.mode = argv[index++];
   else if (argv[0] === "sync-current-approach-challenge") { options.mode = "authorized-current-approach-challenge"; index += 1; }
   else if (argv[0] === "sync-coding-explanations") { options.mode = "coding-explanations"; index += 1; }
   while (index < argv.length) {
@@ -1251,6 +1260,7 @@ async function runCli() {
   else await trustManifest.writeContentTrustManifest();
   console.log(`CONTENT_TRUST_MANIFEST_${result.mode === "check" ? "CHECK" : "WRITE"}=passed`);
   console.log(`CURRENT_SOURCE_FINGERPRINT=${result.currentIdentity.sourceInputFingerprint}`);
+  if (result.mode === "pull-request") console.log(`PULL_REQUEST_PROVENANCE=local_unpublished sourceCommit=${result.head}`);
   if (result.mode === "candidate") console.log(`CANDIDATE_PROVENANCE=local_unpublished sourceTree=${result.currentIdentity.sourceTree} sourceCommit=${result.head}`);
   if (result.mode === "authorized-current-approach-challenge") console.log(`AUTHORIZED_CURRENT_PROVENANCE=source_derived_paired_bank_contract sourceTree=${result.currentIdentity.sourceTree} sourceCommit=${result.head}`);
   if (result.explanationReceipt) console.log(`CODING_EXPLANATIONS_RECEIPT=${JSON.stringify(result.explanationReceipt)}`);
