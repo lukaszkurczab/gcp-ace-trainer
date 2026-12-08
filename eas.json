@@ -19,6 +19,12 @@
       },
       "node": "24.21.0"
     },
+    "sandbox-ios-simulator": {
+      "extends": "sandbox",
+      "ios": {
+        "simulator": true
+      }
+    },
     "release": {
       "distribution": "store",
       "channel": "production",

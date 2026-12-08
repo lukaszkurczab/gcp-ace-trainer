@@ -50,7 +50,7 @@ export class CodingInterviewTrainingRuntime implements TrainingFamilyRuntime {
     const count = Math.min(request.requestedLength, source.length);
     if (!count || (mode.selection.kind !== "evidence_conditioned" && count < mode.minimumActualLength)) throw new Error("Coding Interview mode has insufficient eligible content.");
     const questions = mode.selection.kind === "node"
-      ? selectPracticeQuestions(source, input.attempts, exactIdentity(this.catalog), count)
+      ? selectPracticeQuestions(source, input.attempts, exactIdentity(this.catalog), count, undefined, { seed: requireSessionId(input.request) })
       : mode.selection.kind === "exact_ordered_questions"
         ? mode.selection.questionIds.slice(0, count).map((id) => this.catalog.getQuestion(id)).filter((question): question is TrainingQuestionSummary => Boolean(question))
         : source.slice(0, count);

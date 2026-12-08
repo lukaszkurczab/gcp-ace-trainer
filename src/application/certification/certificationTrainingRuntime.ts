@@ -75,9 +75,9 @@ export class CertificationTrainingRuntime implements TrainingFamilyRuntime {
     const scopedMode = v3UnitTarget ? resolveRequiredUnitFocusMode(mode, this.catalog.completionRule, selectedNodeId!, request.mentalUnitId!) : mode;
     const count = Math.min(request.requestedLength, source.length);
     if (count === 0 || (mode.selection.kind !== "evidence_conditioned" && count < scopedMode.minimumActualLength)) throw new Error("Certification mode has insufficient eligible content.");
-    const blocks = supportsCaseBlocks ? selectCaseBlocks({ catalog: this.catalog, pool: source, attempts: input.attempts, requestedLength: request.requestedLength, coverageTargets: coverageTargets?.size ? coverageTargets : undefined }) : null;
+    const blocks = supportsCaseBlocks ? selectCaseBlocks({ catalog: this.catalog, pool: source, attempts: input.attempts, requestedLength: request.requestedLength, coverageTargets: coverageTargets?.size ? coverageTargets : undefined , seed: requireSessionId(input.request) }) : null;
     const questions = blocks?.questions ?? (mode.selection.kind === "node"
-      ? selectPracticeQuestions(source, input.attempts, exactIdentity(this.catalog), count, coverageTargets?.size ? coverageTargets : undefined).map(question => this.catalog.getQuestion(question.questionId)!)
+      ? selectPracticeQuestions(source, input.attempts, exactIdentity(this.catalog), count, coverageTargets?.size ? coverageTargets : undefined, { seed: requireSessionId(input.request) }).map(question => this.catalog.getQuestion(question.questionId)!)
       : source.slice(0, count));
     if (!questions.length || (mode.selection.kind !== "evidence_conditioned" && questions.length < scopedMode.minimumActualLength)) throw new Error("Certification mode has insufficient complete eligible content.");
     const reviewRecipes = this.catalog.trackId === CASE_TRACK_ID && reviewSource === "due_queue" && this.usesDueQueueReview(mode.modeId) ? indexCaseRecipes(this.catalog.questions).filter(recipe => recipe.steps.some(step => questions.some(question => question.questionId === step.questionId))) : [];

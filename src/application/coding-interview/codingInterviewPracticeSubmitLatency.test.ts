@@ -21,8 +21,10 @@ import { loadCanonicalRuntimeCatalog } from "../../content/canonical/runtimeCata
 import { allowsPracticeResponseEditing, getPracticePrimaryAction } from "../../features/practice/practiceSessionPresentation";
 
 const PROFILE = { id: "quiz-submit-isolated-profile", kind: "guest" as const, accountId: null };
-const RESPONSE = { kind: "choice" as const, selectedOptionIds: ["sequence_average"] };
-const CANONICAL = { type: "choice_single", optionId: "sequence_average" };
+// The hybrid selector seeds each plan with its session id, so the correct answer is
+// derived from the plan's actual first question (a fresh-user intro choice_single).
+let RESPONSE = { kind: "choice" as const, selectedOptionIds: [] as string[] };
+let CANONICAL = { type: "choice_single", optionId: "" };
 
 /** Faults model the real codec's write/readback boundary, not native MMKV behavior. */
 class ProbeStorage extends MemoryKeyValueStorage {
@@ -62,7 +64,11 @@ async function fixture(t: TestContext) {
   const dependencies = { sessionIds: { create: async () => `quiz-submit-${++sequence}` }, premiumSessionAdmission: { authorize: async () => "allowed" as const } };
   const lifecycle = composeTrainingLifecycleUseCases(dependencies);
   const { session } = await startAlgorithmsSession({ modeId: "coding-interview-learn-approach", requestedLength: 10 });
-  assert.equal(session.itemOrder[0]?.item.questionId, "alg-complexity-amortized-001");
+  const first = (await loadCanonicalRuntimeCatalog()).getTrack(session.trackId).getQuestion(session.itemOrder[0]!.item.questionId)!;
+  assert.equal(first.answer.type, "choice_single", "a fresh Learn Approach plan opens with a single-choice question");
+  if (first.answer.type !== "choice_single") throw new Error("unreachable");
+  RESPONSE = { kind: "choice", selectedOptionIds: [first.answer.optionId] };
+  CANONICAL = { type: "choice_single", optionId: first.answer.optionId };
   const timer = getForegroundSessionTimerFacade();
   t.after(() => timer.runLocalLearningReset(async () => {}));
   await timer.enterForeground(session);
@@ -234,7 +240,7 @@ test("fresh compositions recover the journal's answer and time without the trans
 
 test("the facade freezes the original response before its first await", async t => {
   await fixture(t);
-  const response = { kind: "choice" as const, selectedOptionIds: ["sequence_average"] };
+  const response = { kind: "choice" as const, selectedOptionIds: [...RESPONSE.selectedOptionIds] };
   const submit = submitAlgorithmsPracticeResponse(response);
   response.selectedOptionIds[0] = "missing";
   await submit;

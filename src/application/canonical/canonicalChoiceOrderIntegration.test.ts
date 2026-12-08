@@ -16,6 +16,8 @@ import { productionTrackAdmissionContext } from "../tracks/trackAdmissionContext
 import { canonicalInteractionRegistry } from "../../content/canonical/interactions/registry";
 
 
+import { correctCanonicalResponse } from "../../testing/sessionPlanTestSupport";
+
 const NOW = "2026-10-02T12:00:00.000Z";
 const catalogPromise = loadCanonicalRuntimeCatalog();
 
@@ -27,7 +29,8 @@ test("actual GCP practice choice orders vary between session identities and surv
   const first = await prepare("bizq01-choice-order:first");
   const second = await prepare("bizq01-choice-order:second");
   for (const session of [first.session, second.session]) for (const [index, occurrence] of session.itemOrder.entries()) assert.equal(occurrence.occurrenceId, `${session.id}:occurrence:${index}`);
-  assert.deepEqual(first.session.itemOrder.map((entry) => entry.item), second.session.itemOrder.map((entry) => entry.item));
+  // SEL-HYBRID-01: the session id also seeds question selection, so different sessions get different plans.
+  assert.notDeepEqual(first.session.itemOrder.map((entry) => entry.item), second.session.itemOrder.map((entry) => entry.item));
   const orders = (session: typeof first.session) => session.itemOrder.map((entry) => session.optionOrderByOccurrence[entry.occurrenceId]);
   assert.notDeepEqual(orders(first.session), orders(second.session), "different session seeds must not always expose source option order");
   assert.deepEqual((await prepare(first.session.id)).session, first.session);
@@ -168,10 +171,11 @@ test("actual Coding conditional repeat retains the source prepared order after t
   await commitTrainingSessionStart({ session, draft: null, createdAt: NOW });
   for (let index = 0; index < 4; index += 1) {
     const question = track.getQuestion(session.itemOrder[index]!.item.questionId)!;
-    assert.equal(question.interaction.type, "choice_single");
+    // Only the missed source must be a choice; the seeded plan mixes the intervening types.
+    if (index === 0) assert.equal(question.interaction.type, "choice_single");
     const correct = (question.answer as { optionId: string }).optionId;
-    const wrong = (question.interaction as { options: readonly { optionId: string }[] }).options.find((option) => option.optionId !== correct)!.optionId;
-    const outcome = await runtime.submitPractice({ session, response: index === 0 ? { type: "choice_single", optionId: wrong } : question.answer, attempts: (await getTrainingAttempts(productionTrackAdmissionContext)).value, reviews: (await getReviewQueueItems(productionTrackAdmissionContext)).value, now: NOW });
+    const wrong = index === 0 ? (question.interaction as { options: readonly { optionId: string }[] }).options.find((option) => option.optionId !== correct)!.optionId : "";
+    const outcome = await runtime.submitPractice({ session, response: index === 0 ? { type: "choice_single", optionId: wrong } : correctCanonicalResponse(question), attempts: (await getTrainingAttempts(productionTrackAdmissionContext)).value, reviews: (await getReviewQueueItems(productionTrackAdmissionContext)).value, now: NOW });
     await commitTrainingOutcome({ attempt: outcome.attempt, session: outcome.session, reviews: outcome.reviewMutations.filter((mutation) => mutation.kind === "upsert").map((mutation) => mutation.entry), createdAt: NOW });
     session = advanceTrainingSession(outcome.session);
     await commitTrainingSessionAdvance(session, NOW);

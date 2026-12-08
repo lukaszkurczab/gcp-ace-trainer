@@ -134,7 +134,7 @@ test("BIZQ-05 GCP candidate relation metadata reaches actual Focus selection, im
       trackId: track.trackId,
       contentVersion: trainingIdentity.contentVersion,
       artifactSha256: trainingIdentity.artifactSha256,
-    }, 20);
+    }, 20, undefined, { seed: "bizq05-related-same-pin" }); // the runtime seeds selection with its session id
     assert.equal(samePinSelected.length, 20);
     assert.equal(samePinSelected.some((question) => question.questionId === nearVariantPair.rightId), false, "an exact-pin peer history must defer the near variant from a full 22-item pool");
 
