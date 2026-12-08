@@ -68,10 +68,9 @@ export function validateChoiceOptions(interaction: Record<string, unknown>, type
     if (!Array.isArray(interaction.options)) errors.push("question.interaction.options: must be an array");
     else {
       if (interaction.options.length < 2) errors.push("question.interaction.options: must contain at least two options");
-      for (const [i, option] of interaction.options.entries()) if (exact(option, ["optionId", "text", "explanation"], ["optionId", "text"], `question.interaction.options[${i}]`, errors)) {
+      for (const [i, option] of interaction.options.entries()) if (exact(option, ["optionId", "text"], ["optionId", "text"], `question.interaction.options[${i}]`, errors)) {
         if (id(option.optionId, `question.interaction.options[${i}].optionId`, errors)) refs.push(option.optionId);
         text(option.text, `question.interaction.options[${i}].text`, errors);
-        if (Object.hasOwn(option, "explanation")) text(option.explanation, `question.interaction.options[${i}].explanation`, errors);
       }
       if (new Set(refs).size !== refs.length) errors.push("question.interaction.options: option IDs must be unique");
     }

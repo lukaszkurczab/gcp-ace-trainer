@@ -55,7 +55,7 @@ test("all current actual multiple-choice items reject every wrong-containing sub
     }
   }
   // Counts follow the bundled content lock at fddccc63 (one more 5-option item since d042aa1c).
-  assert.deepEqual({ items, subsets }, { items: 446, subsets: 9088 });
+  assert.deepEqual({ items, subsets }, { items: 446, subsets: 9136 });
 });
 
 function producerQuestionWithoutDomain(question: ChoiceMultipleQuestion) {

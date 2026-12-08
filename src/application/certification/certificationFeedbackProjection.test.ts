@@ -14,8 +14,8 @@ const question = Object.freeze({
   feedback: Object.freeze({ details: Object.freeze({ blocks: Object.freeze([Object.freeze({ text: "Full explanation", type: "paragraph" })]) }), messages: Object.freeze([{ kind: "wrong_option", targetId: "wrong", text: "Authored wrong-option explanation." }]), reason: "Correct because of the durable contract." }),
   interaction: Object.freeze({
     options: Object.freeze([
-      Object.freeze({ explanation: "Correct option explanation", optionId: "correct", text: "Correct choice" }),
-      Object.freeze({ explanation: "Wrong option explanation", optionId: "wrong", text: "Wrong choice" }),
+      Object.freeze({ optionId: "correct", text: "Correct choice" }),
+      Object.freeze({ optionId: "wrong", text: "Wrong choice" }),
     ]),
     scoringMethod: "exact_selected_set",
     type: "choice_single",
@@ -87,7 +87,6 @@ test("active Certification projection strips supplementary hints, answers, expla
   });
   assert.equal("answer" in projected, false);
   assert.equal("feedback" in projected, false);
-  assert.equal(projected.interaction.options.some((option) => "explanation" in option), false);
 });
 
 test("deferred feedback remains absent after durable submit while immediate feedback is unchanged", () => {

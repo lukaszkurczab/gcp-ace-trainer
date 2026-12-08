@@ -18,8 +18,11 @@ const trackId = "microsoft-azure-ai-fundamentals-ai-901";
 const contentRoot = process.env.PATTERNLY_CONTENT_CURRENT_ROOT ?? process.env.PATTERNLY_CONTENT_ROOT ?? contentRepositoryRoot;
 const unitRoot = path.join(contentRoot, "content", trackId, "responsible_ai_model_foundations_and_deployment_choices");
 const repaired = [1, 2, 3].flatMap(unit => JSON.parse(readFileSync(path.join(unitRoot, `AI901-N01-B0${unit}.json`), "utf8")) as Question[]);
-const expectedIds = [1, 2, 3].flatMap(unit => Array.from({ length: 12 }, (_, index) => `AI901-N01-B0${unit}-Q${String(index + 13).padStart(3, "0")}`));
+// The 2026-12-04 AI-901 rewrite replaced some repaired Q013-Q024 items with fresh Q1xx identities; the source files define the set.
+const expectedIds = repaired.map(question => question.questionId);
 const track = JSON.parse(readFileSync(path.join(contentRoot, "content/catalog.json"), "utf8")).tracks.find((entry: { trackId: string }) => entry.trackId === trackId);
+
+assert.equal(expectedIds.length, 36);
 
 function verifyBoundary(questions: readonly Question[], pin: { contentVersion: string; artifactSha256: string }) {
   assert.deepEqual(questions.map(question => question.questionId).sort(), [...expectedIds].sort());

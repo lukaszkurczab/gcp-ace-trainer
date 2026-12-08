@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { choiceMultipleHandler, isChoiceMultipleResponseValidPartial, type ChoiceMultipleQuestion } from "./choiceMultiple";
+import { validateChoiceOptions } from "./validation";
 
 const question: ChoiceMultipleQuestion = {
   questionId: "multi-review", trackId: "claude-certified-architect-professional-certification", nodeId: "domain-1", mentalUnitId: "unit-1", prompt: "Choose exactly two.", difficulty: null,
@@ -23,4 +24,10 @@ test("CCAR-P multiple choice partials reject duplicate, unknown and over-limit v
   assert.equal(isChoiceMultipleResponseValidPartial(question, { type: "choice_multiple", optionIds: ["a", "a"] }), false);
   assert.equal(isChoiceMultipleResponseValidPartial(question, { type: "choice_multiple", optionIds: ["unknown"] }), false);
   assert.equal(isChoiceMultipleResponseValidPartial(question, { type: "choice_multiple", optionIds: ["a", "b", "c"] }), false);
+});
+
+test("choice options reject the retired per-option explanation key", () => {
+  const errors: string[] = [];
+  validateChoiceOptions({ type: "choice_single", scoringMethod: "exact_selected_set", options: [{ optionId: "a", text: "A", explanation: "Stale." }, { optionId: "b", text: "B" }] }, "choice_single", errors);
+  assert.ok(errors.some((error) => error.startsWith("question.interaction.options[0].explanation")), errors.join("\n"));
 });

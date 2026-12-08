@@ -4,7 +4,7 @@ import { canonicalEvaluation, exactResponse, isDenseArray } from "./utils";
 import { exact, uniqueIds, validateChoiceOptions, validateFeedback, validateQuestionBase } from "./validation";
 
 export type ChoiceMultipleQuestion = QuestionBase<"choice_multiple"> & Readonly<{
-  interaction: Readonly<{ type: "choice_multiple"; scoringMethod: "exact_selected_set"; requiredSelectionCount?: number; options: readonly Readonly<{ optionId: string; text: string; explanation?: string }>[] }>;
+  interaction: Readonly<{ type: "choice_multiple"; scoringMethod: "exact_selected_set"; requiredSelectionCount?: number; options: readonly Readonly<{ optionId: string; text: string }>[] }>;
   answer: Readonly<{ type: "choice_multiple"; optionIds: readonly string[] }>;
 }>;
 export type ChoiceMultipleResponse = Readonly<{ type: "choice_multiple"; optionIds: readonly string[] }>;

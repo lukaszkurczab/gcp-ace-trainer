@@ -1,7 +1,7 @@
 import type { AttemptResult } from "../../../domain/learning/attemptResult";
 
 export type JsonValue = string | number | boolean | null | readonly JsonValue[] | Readonly<{ [key: string]: JsonValue }>;
-export type CanonicalOption = Readonly<{ optionId: string; text: string; explanation?: string }>;
+export type CanonicalOption = Readonly<{ optionId: string; text: string }>;
 export type CanonicalElement = Readonly<{ elementId: string; text: string }>;
 export type CanonicalValue = Readonly<{ valueId: string; text: string }>;
 export type CanonicalDimension = Readonly<{

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "patternly-content-trust-manifest-v1",
-  "lockSha": "2c2cfd67abe2c12da6ada8d3f9ff9f564bc322d2eef955b780424d23564ffe53",
-  "ledgerSha": "6c6f80dea25a79023732056071b8ff0a544e4a0dce176db2c0c3d4a5cd922465",
+  "lockSha": "c547c79f5e7a9f34c78dd0427ee3c605c929f3babd25d9763ded09abc25396af",
+  "ledgerSha": "2faf8472d64127b317f982f13226d55789db4eb9dcc564c495f85fab6b178cfb",
   "artifacts": [
     {
       "trackId": "aws-certified-solutions-architect-associate",
@@ -17,7 +17,7 @@
     },
     {
       "trackId": "coding-interview-dsa-problem-solving",
-      "sha": "c098b62141cc0a23f98e4d8cb6a9fa488669d6e5537ebfde246aab24ef247717"
+      "sha": "2b338eb7baaadead02fd4da36ad2b863270f7cde38c72d1c9901e179a8f5a198"
     },
     {
       "trackId": "frontend-system-design-interview",
@@ -33,7 +33,7 @@
     },
     {
       "trackId": "microsoft-azure-ai-fundamentals-ai-901",
-      "sha": "12428652661f4d5b837fba77e7b5c81d0cfca9790bd8105bf9e3b779d24d9420"
+      "sha": "8c9dd1602bb5d327682992b676e1143bc6f80138f62af76c89fc4c1c591a4786"
     },
     {
       "trackId": "object-oriented-design-interview",
