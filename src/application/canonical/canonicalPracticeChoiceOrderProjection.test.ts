@@ -29,8 +29,16 @@ for (const config of CASES) test(`${config.trackId} actual practice facade prese
   const track = (await loadCanonicalRuntimeCatalog()).getTrack(config.trackId);
   for (const correct of [false, true]) {
     const storage = installMemoryStorage();
-    const sessionId = `bizq24-ui-order:${config.trackId}`;
-    const { session } = await runtime.prepare({ trackId: config.trackId, modeId: config.modeId, request: { sessionId, requestedLength: 10 }, attempts: [], reviews: [], now: NOW });
+    // The session id seeds both the plan and option order; use the first id whose opening
+    // single-choice occurrence shows a non-source order (the precondition asserted below).
+    let sessionId = "", session: Awaited<ReturnType<typeof runtime.prepare>>["session"] | undefined;
+    for (let attempt = 0; attempt < 20 && !session; attempt += 1) {
+      const candidateId = `bizq24-ui-order:${config.trackId}:${attempt}`;
+      const candidate = (await runtime.prepare({ trackId: config.trackId, modeId: config.modeId, request: { sessionId: candidateId, requestedLength: 10 }, attempts: [], reviews: [], now: NOW })).session;
+      const opening = track.getQuestion(candidate.itemOrder[0]!.item.questionId)!;
+      if (opening.interaction.type === "choice_single" && JSON.stringify(candidate.optionOrderByOccurrence[candidate.itemOrder[0]!.occurrenceId]) !== JSON.stringify(opening.interaction.options.map(o => o.optionId))) { sessionId = candidateId; session = candidate; }
+    }
+    assert.ok(session, "a seeded session with a non-source opening choice order exists");
     await runtime.validateResume({ session, draft: null });
     const occurrence = session.itemOrder[0]!;
     const question = track.getQuestion(occurrence.item.questionId)!;

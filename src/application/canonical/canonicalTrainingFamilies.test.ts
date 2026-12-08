@@ -372,8 +372,9 @@ function registeredFixtureFamily(catalog: TrainingCatalog, interactions: Trainin
 
 test("actual Design runtime rejects a sparse ordering response before creating an outcome", async () => {
   const track = (await catalogPromise).getTrack("frontend-system-design-interview");
-  const question = track.getQuestion("fesd-n01-b01-i003")!;
-  assert.ok(question && question.interaction.type === "ordering");
+  // Any current ordering item: the plan is rewritten below, so the mode pool need not contain one.
+  const question = track.questions.find((candidate) => candidate.interaction.type === "ordering" && candidate.answer.type === "ordering" && candidate.answer.orderedElementIds.length >= 3)!;
+  assert.ok(question, "the current Frontend Design bank still contains ordering items");
   const runtime = createCanonicalTrainingFamilyRuntime(track);
   const prepared = await runtime.prepare({
     trackId: track.trackId,
@@ -1089,7 +1090,9 @@ test("all canonical families journal a legacy A need through B in the same unit,
     const track = catalog.getTrack(trackId);
     const mode = track.modes.find(mode => mode.modeId.endsWith("weak-area-review"))!;
     // Partial-capable: free-size multiple choice, ordering, or a decision matrix ("choose N" items are exact-set, 475b1e5b).
-    const b = track.getPool(mode.modeId).find(q => ((q.answer.type === "choice_multiple" && q.answer.optionIds.length > 1 && q.interaction.type === "choice_multiple" && q.interaction.requiredSelectionCount === undefined) || (q.answer.type === "ordering" && q.answer.orderedElementIds.length >= 4) || (q.interaction.type === "decision_matrix" && q.interaction.dimensions.length >= 2)) && track.questions.some(a => a.questionId !== q.questionId && a.nodeId === q.nodeId && a.mentalUnitId === q.mentalUnitId));
+    // B is pinned as the mode pool below, so it is located in the whole current bank:
+    // ordinary Design pools are choice_single-only since CONTENT 35862c6b.
+    const b = track.questions.find(q => ((q.answer.type === "choice_multiple" && q.answer.optionIds.length > 1 && q.interaction.type === "choice_multiple" && q.interaction.requiredSelectionCount === undefined) || (q.answer.type === "ordering" && q.answer.orderedElementIds.length >= 4) || (q.interaction.type === "decision_matrix" && q.interaction.dimensions.length >= 2)) && track.questions.some(a => a.questionId !== q.questionId && a.nodeId === q.nodeId && a.mentalUnitId === q.mentalUnitId));
     assert.ok(b, `${trackId}: partial-capable B and distinct A must exist`);
     const a = track.questions.find(q => q.questionId !== b.questionId && q.nodeId === b.nodeId && q.mentalUnitId === b.mentalUnitId)!;
     for (const kind of ["incorrect", "partial", "correct"] as const) {

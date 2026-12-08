@@ -66,7 +66,12 @@ test("early-ended quiz restores durable statistics across summary, Activity and 
   assert.equal(summary.completionKind, "abandoned");
   assert.equal(summary.answeredOccurrenceIds.length, 2);
   assert.equal(summary.unansweredOccurrenceIds.length, 8);
-  assert.deepEqual(summary.score, { correctCount: 1, partialCount: 0, incorrectCount: 1, pointsEarned: 1, maxPoints: 2 });
+  // The seeded plan may put a multi-point interaction second; points follow the actual attempts.
+  const scoredAttempts = (await loadTrainingAttempts()).value;
+  const earned = scoredAttempts.reduce((sum, attempt) => sum + attempt.result.earnedPoints, 0);
+  const possible = scoredAttempts.reduce((sum, attempt) => sum + attempt.result.maxPoints, 0);
+  assert.equal(earned, firstAttempts[0]!.result.maxPoints, "only the first, correct answer earns points");
+  assert.deepEqual(summary.score, { correctCount: 1, partialCount: 0, incorrectCount: 1, pointsEarned: earned, maxPoints: possible });
   assert.deepEqual(normalizeSessionResultDetails(summary.score, 2).score, { correctCount: 1, partialCount: 0, incorrectCount: 1 });
   const attempts = (await loadTrainingAttempts()).value;
   assert.equal(attempts.length, 2);

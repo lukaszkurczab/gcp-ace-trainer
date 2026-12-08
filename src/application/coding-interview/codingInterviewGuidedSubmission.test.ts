@@ -10,8 +10,10 @@ import {
   advanceAlgorithmsPracticeSession,
   getAlgorithmsPracticeProjection,
   startAlgorithmsSession,
-  submitAlgorithmsPracticeResponse,
+  submitAlgorithmsPracticeInteractionResponse,
 } from "./codingInterviewSessionFacade";
+import { loadCanonicalRuntimeCatalog } from "../../content/canonical/runtimeCatalog";
+import { correctCanonicalResponse } from "../../testing/sessionPlanTestSupport";
 
 test("Guided Coding preserves the first correct answer across resume and saves the second exactly once", async () => {
   installMemoryStorage();
@@ -22,9 +24,11 @@ test("Guided Coding preserves the first correct answer across resume and saves t
   };
   composeTrainingLifecycleUseCases(dependencies);
   const { session } = await startAlgorithmsSession({ modeId: "coding-interview-guided-practice", requestedLength: 10 });
+  const track = (await loadCanonicalRuntimeCatalog()).getTrack(session.trackId);
+  const planned = session.itemOrder.map(occurrence => track.getQuestion(occurrence.item.questionId)!);
   let projection = await getAlgorithmsPracticeProjection();
-  assert.equal(projection.item.questionId, "alg-complexity-amortized-001");
-  await submitAlgorithmsPracticeResponse({ kind: "choice", selectedOptionIds: ["sequence_average"] });
+  assert.equal(projection.item.questionId, planned[0]!.questionId);
+  await submitAlgorithmsPracticeInteractionResponse(correctCanonicalResponse(planned[0]!));
   const first = (await getTrainingAttempts(productionTrackAdmissionContext)).value.find(attempt => attempt.sessionId === session.id)!;
   assert.equal(first.result.kind, "correct");
 
@@ -39,8 +43,8 @@ test("Guided Coding preserves the first correct answer across resume and saves t
   await advanceAlgorithmsPracticeSession();
   projection = await getAlgorithmsPracticeProjection();
   assert.equal(projection.position.current, 2);
-  assert.equal(projection.item.questionId, "alg-complexity-output-001");
-  await submitAlgorithmsPracticeResponse({ kind: "choice", selectedOptionIds: ["omega_k"] });
+  assert.equal(projection.item.questionId, planned[1]!.questionId, "resume continues the persisted plan");
+  await submitAlgorithmsPracticeInteractionResponse(correctCanonicalResponse(planned[1]!));
   projection = await getAlgorithmsPracticeProjection();
   assert.equal(projection.operation.kind, "feedback");
   assert.equal(projection.feedback?.correctness, "correct");
