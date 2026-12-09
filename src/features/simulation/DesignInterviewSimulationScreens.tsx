@@ -130,7 +130,7 @@ export function DesignInterviewSimulationScreen({ navigation, route }: RunnerPro
   }
 
   if (error && !projection) return <Screen><EmptyState fill title={t("Simulation unavailable")} description={error} actionLabel={t("Back to Practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB, { trackId: route.params.trackId })} /></Screen>;
-  if (!projection) return <Screen><Text style={styles.title}>{t("Design Interview Simulation")}</Text><Text>{t("Loading simulation…")}</Text></Screen>;
+  if (!projection) return <Screen><Text style={styles.title}>{t("Design Interview Simulation")}</Text><Text style={styles.body}>{t("Loading simulation…")}</Text></Screen>;
   const complete = STAGES.every((stage) => (responses[stage] ?? "").trim().length > 0);
   const saving = drain.isSaving();
   const uncertainSave = projection.operation.kind === "save_failed" && projection.operation.error.allowedAction === "reconcile";
@@ -149,18 +149,18 @@ export function DesignInterviewSimulationScreen({ navigation, route }: RunnerPro
     <Text style={styles.brief}>{projection.profile.familyConfig.brief}</Text>
     {acceptedFinalization ? <View accessibilityRole="alert" style={styles.stage}>
       <Text style={styles.stageTitle}>{t(finalizationRecovery ? "Finalization incomplete" : "Finalizing simulation")}</Text>
-      <Text>{t("Your session is frozen and saved responses are preserved.")}</Text>
-      {finalizationCanResume ? <Text>{t("Resume finalization before any results are shown.")}</Text> : null}
+      <Text style={styles.body}>{t("Your session is frozen and saved responses are preserved.")}</Text>
+      {finalizationCanResume ? <Text style={styles.body}>{t("Resume finalization before any results are shown.")}</Text> : null}
     </View> : null}
     {STAGES.map((stageId) => {
       const stage = projection.profile.familyConfig.stages.find((candidate) => candidate.stageId === stageId)!;
       return <View key={stageId} style={styles.stage}>
         <Text style={styles.stageTitle}>{stage.title}</Text>
-        <TextInput accessibilityLabel={stage.title} editable={!editingLocked} multiline onChangeText={(value) => change(stageId, value)} onEndEditing={() => void drain.flush().catch((cause) => setError(describeOperationalFailure(cause, t("Your response could not be saved."))))} placeholder={t("Your response")} style={styles.input} testID={runtimeSelectors.designSimulation.stageResponse(projection.session.id, stageId)} textAlignVertical="top" value={responses[stageId] ?? ""} />
+        <TextInput accessibilityLabel={stage.title} editable={!editingLocked} multiline onChangeText={(value) => change(stageId, value)} onEndEditing={() => void drain.flush().catch((cause) => setError(describeOperationalFailure(cause, t("Your response could not be saved."))))} placeholder={t("Your response")} placeholderTextColor={styles.placeholder.color as string} style={styles.input} testID={runtimeSelectors.designSimulation.stageResponse(projection.session.id, stageId)} textAlignVertical="top" value={responses[stageId] ?? ""} />
         <Text style={styles.completeness}>{(responses[stageId] ?? "").trim() ? t("Complete") : t("Required")}</Text>
       </View>;
     })}
-    <Text accessibilityLiveRegion="polite" testID={runtimeSelectors.designSimulation.saveStatus(projection.session.id, saving ? "saving" : uncertainSave ? "pending" : drain.isSaved(responses) ? "saved" : "pending")}>{saving ? t("Saving…") : uncertainSave ? t("The saved response could not be confirmed.") : drain.isSaved(responses) ? t("Saved") : t("Unsaved changes")}</Text>
+    <Text accessibilityLiveRegion="polite" style={styles.body} testID={runtimeSelectors.designSimulation.saveStatus(projection.session.id, saving ? "saving" : uncertainSave ? "pending" : drain.isSaved(responses) ? "saved" : "pending")}>{saving ? t("Saving…") : uncertainSave ? t("The saved response could not be confirmed.") : drain.isSaved(responses) ? t("Saved") : t("Unsaved changes")}</Text>
     {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
     {staleConflict ? <Text accessibilityRole="alert" style={styles.error}>{t("The saved response changed.")} {t("Your answer is still here. Review it before saving it as a new response.")}</Text> : null}
     {uncertainSave ? <Button onPress={() => void reconcileSave()} testID={runtimeSelectors.designSimulation.retrySave(projection.session.id)} variant="secondary">{t("Check saved response")}</Button> : null}
@@ -181,7 +181,7 @@ export function DesignInterviewSimulationResultScreen({ navigation, route }: Res
   const load = useCallback(() => getDesignInterviewSimulationResult(route.params.sessionId).then(setResult).catch((cause) => setError(describeOperationalFailure(cause, t("The simulation result is unavailable.")))), [route.params.sessionId, t]);
   useEffect(() => { void load(); }, [load]);
   if (error) return <Screen edges={["top", "bottom"]}><EmptyState fill title={t("Simulation result unavailable")} description={error} actionLabel={t("Back to Practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
-  if (!result) return <Screen edges={["top", "bottom"]}><Text>{t("Loading result…")}</Text></Screen>;
+  if (!result) return <Screen edges={["top", "bottom"]}><Text style={styles.body}>{t("Loading result…")}</Text></Screen>;
   return <Screen scroll edges={["top", "bottom"]}>
     <Text style={styles.title} testID={runtimeSelectors.designSimulation.result(result.sessionId)}>{t("Simulation complete")}</Text>
     {result.reviewConflict ? <ReviewCycleConflictNotice /> : null}
@@ -200,7 +200,7 @@ export function DesignInterviewSimulationReviewScreen({ navigation, route }: Rev
   const load = useCallback(() => getDesignInterviewSimulationResult(route.params.sessionId).then(setResult).catch((cause) => setError(describeOperationalFailure(cause, t("The simulation review is unavailable.")))), [route.params.sessionId, t]);
   useEffect(() => { void load(); }, [load]);
   if (error) return <Screen edges={["top", "bottom"]}><EmptyState fill title={t("Simulation review unavailable")} description={error} actionLabel={t("Back to results")} onActionPress={() => navigation.navigate(ROUTES.DESIGN_INTERVIEW_SIMULATION_RESULT, { sessionId: route.params.sessionId })} /></Screen>;
-  if (!result) return <Screen edges={["top", "bottom"]}><Text>{t("Loading review…")}</Text></Screen>;
+  if (!result) return <Screen edges={["top", "bottom"]}><Text style={styles.body}>{t("Loading review…")}</Text></Screen>;
   return <Screen backAction={{ destinationLabel: t("Simulation result"), onPress: () => navigation.navigate(ROUTES.DESIGN_INTERVIEW_SIMULATION_RESULT, { sessionId: result.sessionId }) }} scroll edges={["top", "bottom"]}>
 
     <Text style={styles.title} testID={runtimeSelectors.designSimulation.review(result.sessionId)}>{t("Response review")}</Text>
@@ -223,6 +223,7 @@ export function DesignInterviewSimulationReviewScreen({ navigation, route }: Rev
 
 function formatRemaining(milliseconds: number): string { const total = Math.max(0, Math.ceil(milliseconds / 1000)); return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`; }
 const createStyles = (palette: AppColors) => StyleSheet.create({
+  body: { ...typography.body, color: palette.textSecondary },
   brief: { ...typography.body, color: palette.textSecondary, marginBottom: spacing.lg },
   completeness: { ...typography.caption, color: palette.textSecondary, marginTop: spacing.xs },
   error: { ...typography.body, color: palette.danger, marginVertical: spacing.md },
@@ -230,6 +231,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   input: { ...typography.body, backgroundColor: palette.elevatedSurface, borderColor: palette.border, borderRadius: 6, borderWidth: 1, color: palette.textPrimary, minHeight: 144, padding: spacing.md },
   level: { ...typography.bodyStrong, color: palette.textPrimary },
   reference: { ...typography.body, color: palette.textSecondary, marginTop: spacing.xs },
+  placeholder: { color: palette.textMuted },
   referenceTitle: { ...typography.bodyStrong, color: palette.textPrimary, marginTop: spacing.md },
   response: { ...typography.body, color: palette.textPrimary, marginTop: spacing.sm },
   resultRow: { alignItems: "center", borderBottomColor: palette.border, borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: "row", justifyContent: "space-between", paddingVertical: spacing.md },

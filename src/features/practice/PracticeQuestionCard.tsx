@@ -12,7 +12,7 @@ export function PracticeQuestionCard({ question, presentation = DEFAULT_TRACK_QU
   const { t } = useTranslation("common");
   const styles = useThemedStyles(createStyles);
   const { fontScale } = useWindowDimensions();
-  if (!isSupportedTrackQuestionPresentation(presentation)) return <Text accessibilityRole="alert" maxFontSizeMultiplier={2}>{t("Practice interaction unavailable")}</Text>;
+  if (!isSupportedTrackQuestionPresentation(presentation)) return <Text accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.unavailable}>{t("Practice interaction unavailable")}</Text>;
   const variant = presentation.variant;
   return (
     <View style={styles.questionCard} testID={runtimeSelectors.session.question(question.itemId)}>
@@ -25,6 +25,7 @@ export function PracticeQuestionCard({ question, presentation = DEFAULT_TRACK_QU
 const createStyles = (palette: AppColors) => StyleSheet.create({
   labelRow: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
   questionLabel: { ...typography.caption, color: palette.primary, fontWeight: "600", letterSpacing: 0.5, textTransform: "uppercase" },
+  unavailable: { ...typography.body, color: palette.textPrimary },
   prompt: { color: palette.textPrimary, fontSize: 22, fontWeight: "600", letterSpacing: -0.3, lineHeight: 28 },
   questionCard: { gap: spacing.md },
   structuredPrompt: { fontSize: 20, fontWeight: "500", letterSpacing: -0.2, lineHeight: 28 },

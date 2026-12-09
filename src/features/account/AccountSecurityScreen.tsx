@@ -165,7 +165,7 @@ function SecurityForm({ route, navigation }: Props) {
   const field = (label: string, value: string, setter: (value: string) => void, id: string, secret: boolean) => (
     <View style={styles.field}>
       <Text maxFontSizeMultiplier={2} style={styles.label}>{label}</Text>
-      <TextInput accessibilityHint={errorField === id ? fieldErrorMessage : undefined} accessibilityLabel={label} autoCapitalize="none" autoCorrect={false} editable={!blocked} keyboardType={secret ? "default" : "email-address"} maxFontSizeMultiplier={2} onChangeText={(value) => edit(setter, value, id)} onFocus={revoke} onSubmitEditing={Keyboard.dismiss} returnKeyType="done" secureTextEntry={secret} style={[styles.input, errorField === id && styles.inputError]} testID={id} textContentType={secret ? id === "security-password" ? "password" : "newPassword" : "emailAddress"} value={value} />
+      <TextInput accessibilityHint={errorField === id ? fieldErrorMessage : undefined} accessibilityLabel={label} autoCapitalize="none" autoCorrect={false} editable={!blocked} keyboardType={secret ? "default" : "email-address"} maxFontSizeMultiplier={2} onChangeText={(value) => edit(setter, value, id)} onFocus={revoke} onSubmitEditing={Keyboard.dismiss} placeholderTextColor={styles.placeholder.color as string} returnKeyType="done" secureTextEntry={secret} style={[styles.input, errorField === id && styles.inputError]} testID={id} textContentType={secret ? id === "security-password" ? "password" : "newPassword" : "emailAddress"} value={value} />
       {errorField === id ? <Text selectable accessibilityLabel={`${label}. ${fieldErrorMessage}`} accessibilityLiveRegion="polite" accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.fieldError} testID={`${id}-error`}>{fieldErrorMessage}</Text> : null}
     </View>
   );
@@ -255,6 +255,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   deleteWarningTitle: { ...typography.body, color: palette.textPrimary, fontWeight: "700" },
   inlineError: { ...typography.caption, color: palette.danger, borderColor: palette.danger, borderWidth: 1, borderRadius: radius.md, padding: spacing.md },
   input: { ...typography.body, color: palette.textPrimary, backgroundColor: palette.surface, borderColor: palette.border, borderWidth: 1, borderRadius: radius.md, minHeight: 52, padding: spacing.md },
+  placeholder: { color: palette.textMuted },
   inputError: { borderColor: palette.danger },
   fieldError: { ...typography.caption, color: palette.danger },
 });

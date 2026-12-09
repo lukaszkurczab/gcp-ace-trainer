@@ -151,7 +151,7 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
         </Card>
         <Card>
           <Text maxFontSizeMultiplier={2} style={styles.cardTitle}>{t("Local times")}</Text>
-          {session.slots.map((slot) => <View key={slot.slotId} style={styles.slotRow}><Text maxFontSizeMultiplier={2} style={styles.slotDay}>{t(DAY_KEYS[slot.day])}</Text><TextInput accessibilityLabel={t("Time for {{day}}", { day: t(DAY_KEYS[slot.day]) })} keyboardType="numbers-and-punctuation" maxLength={5} onChangeText={(value) => updateTime(slot.day, value)} style={styles.timeInput} testID={runtimeSelectors.learningPlan.editorTime(slot.day)} value={draftTimes[slot.day] ?? slot.localTime} /></View>)}
+          {session.slots.map((slot) => <View key={slot.slotId} style={styles.slotRow}><Text maxFontSizeMultiplier={2} style={styles.slotDay}>{t(DAY_KEYS[slot.day])}</Text><TextInput placeholderTextColor={styles.placeholder.color as string} accessibilityLabel={t("Time for {{day}}", { day: t(DAY_KEYS[slot.day]) })} keyboardType="numbers-and-punctuation" maxLength={5} onChangeText={(value) => updateTime(slot.day, value)} style={styles.timeInput} testID={runtimeSelectors.learningPlan.editorTime(slot.day)} value={draftTimes[slot.day] ?? slot.localTime} /></View>)}
           {inlineError ? <InfoBlock accessibilityAlert body={inlineError} title={t("Review the schedule and try again.")} testID={runtimeSelectors.learningPlan.editorError("validation")} tone="warning" /> : null}
         </Card>
       </View>
@@ -186,6 +186,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   pressed: { opacity: 0.75 },
   slotRow: { alignItems: "center", borderTopColor: palette.effects.divider, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: "row", gap: spacing.md, justifyContent: "space-between", paddingVertical: spacing.sm },
   slotDay: { ...typography.bodyStrong, color: palette.textPrimary, flex: 1 },
+  placeholder: { color: palette.textMuted },
   timeInput: { ...typography.body, borderColor: palette.border, borderRadius: radius.md, borderWidth: 1, color: palette.textPrimary, minWidth: 92, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, textAlign: "center" },
   footerActions: { gap: spacing.sm },
 });

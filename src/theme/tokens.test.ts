@@ -96,3 +96,13 @@ test("color roles: info and infoSoft are deprecated aliases of primary and prima
     assert.equal(colors[mode].infoSoft, colors[mode].primarySoft);
   }
 });
+
+test("secondary text keeps normal-text contrast on every base surface in both themes", () => {
+  for (const mode of ["light", "dark"] as const) {
+    const palette = colors[mode];
+    for (const surface of ["background", "surface", "surfaceInput", "elevatedSurface"] as const) {
+      const ratio = contrastRatio(palette.textSecondary, palette[surface]);
+      assert.ok(ratio >= 4.5, `${mode} textSecondary on ${surface}: ${ratio.toFixed(2)}`);
+    }
+  }
+});
