@@ -1,0 +1,21 @@
+appId: com.lkurczab.patternly
+# Dismisses stacked development toasts that cover the tab bar (up to 3).
+---
+- runFlow:
+    when:
+      visible: ".*(Open debugger to view warnings|Unknown Home plan).*"
+    commands:
+      - tapOn:
+          point: "92%,93%"
+- runFlow:
+    when:
+      visible: ".*(Open debugger to view warnings|Unknown Home plan).*"
+    commands:
+      - tapOn:
+          point: "92%,93%"
+- runFlow:
+    when:
+      visible: ".*(Open debugger to view warnings|Unknown Home plan).*"
+    commands:
+      - tapOn:
+          point: "92%,93%"

@@ -1,0 +1,61 @@
+appId: com.lkurczab.patternly
+# Brings a freshly (re)installed app to Today as a guest on the DSA track with no goal.
+---
+- runFlow: boot.yaml
+# Keychain key survives reinstall, data does not: hold-to-continue recovery screen.
+- runFlow:
+    when:
+      visible:
+        id: "patternly:content:encrypted-storage:hold"
+    commands:
+      - longPressOn:
+          id: "patternly:content:encrypted-storage:hold"
+      - extendedWaitUntil:
+          visible:
+            id: "patternly:content:encrypted-storage:success"
+          timeout: 60000
+      - tapOn:
+          id: "patternly:content:encrypted-storage:continue"
+      - extendedWaitUntil:
+          visible:
+            id: "main-tab-bar-home|account-guest|account-sign-in-guest|patternly:home:select-track:continue"
+          timeout: 120000
+- runFlow: dismiss-toast.yaml
+- runFlow:
+    when:
+      visible:
+        id: "account-guest"
+    commands:
+      - tapOn:
+          id: "account-guest"
+      - extendedWaitUntil:
+          visible:
+            id: "patternly:home:select-track:continue|main-tab-bar-home"
+          timeout: 30000
+- runFlow:
+    when:
+      visible:
+        id: "account-sign-in-guest"
+    commands:
+      - tapOn:
+          id: "account-sign-in-guest"
+      - extendedWaitUntil:
+          visible:
+            id: "patternly:home:select-track:continue|main-tab-bar-home"
+          timeout: 30000
+- runFlow:
+    when:
+      visible:
+        id: "patternly:home:select-track:continue"
+    commands:
+      - tapOn:
+          id: "patternly:home:select-track:coding-interview-dsa-problem-solving"
+      - tapOn:
+          id: "patternly:home:select-track:continue"
+- extendedWaitUntil:
+    visible:
+      id: "main-tab-bar-home"
+    timeout: 60000
+- evalScript: ${ (function(){ var t=Date.now(); while(Date.now()-t<2500){} })() }
+- runFlow: dismiss-toast.yaml
+- runFlow: settle.yaml

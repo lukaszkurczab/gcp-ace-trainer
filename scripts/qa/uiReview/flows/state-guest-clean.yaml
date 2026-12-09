@@ -1,0 +1,11 @@
+appId: com.lkurczab.patternly
+# Today, DSA, no goal (the state right after reset).
+---
+- runFlow: dismiss-toast.yaml
+- tapOn:
+    id: "main-tab-bar-home"
+- extendedWaitUntil:
+    visible:
+      id: "patternly:home:guest-goal-onboarding:set-goal"
+    timeout: 20000
+- runFlow: settle.yaml

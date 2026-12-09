@@ -1,0 +1,17 @@
+appId: com.lkurczab.patternly
+# Precondition: session open (first question visible). Answers question 1, ends the session early, shows the summary.
+---
+- tapOn:
+    id: "patternly:session:option:.*"
+- tapOn:
+    id: "patternly:session:submit:.*"
+- runFlow: settle.yaml
+- tapOn:
+    id: "patternly:session:leave:.*"
+- tapOn: "End and view summary"
+- extendedWaitUntil:
+    notVisible:
+      id: "patternly:session:root:.*"
+    timeout: 30000
+- runFlow: dismiss-toast.yaml
+- runFlow: settle.yaml

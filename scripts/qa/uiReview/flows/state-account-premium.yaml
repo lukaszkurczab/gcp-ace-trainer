@@ -1,0 +1,75 @@
+appId: com.lkurczab.patternly
+# Precondition: guest Today (after reset) and the local smoke stack up. Env: E2E_EMAIL, E2E_PASSWORD (passed by the driver, never printed).
+# Registers the account in the app (a user pre-created in the emulator gets 404 on session exchange).
+---
+- runFlow: dismiss-toast.yaml
+- tapOn:
+    id: "main-tab-bar-settings"
+- tapOn:
+    id: "settings-account-entry"
+- tapOn:
+    id: "account-entry-register"
+- waitForAnimationToEnd
+- tapOn:
+    id: "account-email"
+- inputText: "${E2E_EMAIL}"
+- runFlow:
+    file: type-password.yaml
+    env:
+      FIELD: "account-password"
+- runFlow:
+    file: type-password.yaml
+    env:
+      FIELD: "account-password-confirmation"
+# The first field tends to lose input when typed right after the email field: type it again last.
+- runFlow:
+    file: type-password.yaml
+    env:
+      FIELD: "account-password"
+- hideKeyboard
+- runFlow: settle.yaml
+- tapOn:
+    id: "account-register-terms-checkbox"
+- tapOn:
+    id: "account-register-submit"
+- extendedWaitUntil:
+    visible:
+      id: "account-entry-continue|account-keep-progress-toggle|main-tab-bar-home|account-open-settings"
+    timeout: 60000
+- runFlow: settle.yaml
+# "Keep your guest progress?" screen
+- runFlow:
+    when:
+      visible:
+        id: "account-entry-continue"
+    commands:
+      - tapOn:
+          id: "account-entry-continue"
+      - runFlow: settle.yaml
+# Notification / onboarding prompts
+- runFlow:
+    when:
+      visible: "Not now"
+    commands:
+      - tapOn: "Not now"
+- runFlow:
+    when:
+      visible: "Nie teraz"
+    commands:
+      - tapOn: "Nie teraz"
+- runFlow:
+    when:
+      visible:
+        id: "account-open-settings"
+    commands:
+      - tapOn:
+          id: "account-open-settings"
+- runFlow: dismiss-toast.yaml
+- extendedWaitUntil:
+    visible:
+      id: "main-tab-bar-home"
+    timeout: 60000
+- tapOn:
+    id: "main-tab-bar-home"
+- runFlow: dismiss-toast.yaml
+- runFlow: settle.yaml

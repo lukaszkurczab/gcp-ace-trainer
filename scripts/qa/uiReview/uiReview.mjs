@@ -1,0 +1,382 @@
+#!/usr/bin/env node
+/**
+ * UI-review toolkit: deterministic iOS Simulator states + light/dark screenshots.
+ *
+ * Usage (simulator "iPhone 17"; one agent at a time, hold the lock while you use it):
+ *   node scripts/qa/uiReview/uiReview.mjs lock            # exit 3 if held (stale after 40 min)
+ *   export PATTERNLY_SIM_LOCK=held                        # tell later commands you hold it
+ *   node scripts/qa/uiReview/uiReview.mjs state guest-goal-plan   # reset + reach state
+ *   node scripts/qa/uiReview/uiReview.mjs shot guest-goal-plan --theme both
+ *   node scripts/qa/uiReview/uiReview.mjs unlock
+ * One-liner with automatic lock/unlock:
+ *   node scripts/qa/uiReview/uiReview.mjs with-lock state track:backend-system-design-interview --then shot bsd-today --theme both
+ * Subcommands: lock | unlock | metro [--stop] | reset | state <name> [--no-reset] | shot <name> [--theme light|dark|both]
+ *              | stack up|down | with-lock <subcommand ...> [--then <subcommand ...>] | states
+ * States: guest-clean, guest-goal-plan, guest-session-open, guest-session-result, track:<trackId>, account-premium
+ * Screenshots: .agent/private/ui-review-2026-12-09/after/<name>-<theme>.png (git-ignored).
+ * `state` runs `reset` first (reinstall of the cached dev-client app) unless --no-reset; Metro is started on demand.
+ * account-premium needs `stack up` (exit 4 if ports 19099/18081/8080 are held by a foreign process).
+ * Credentials for the test account are read from .env.smoke.local and never printed.
+ * Exit codes: 1 failure, 2 usage, 3 simulator lock held, 4 foreign process on a stack port.
+ */
+import { spawn, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import net from "node:net";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+export const REPO = path.resolve(HERE, "../../..");
+export const FLOWS = path.join(HERE, "flows");
+export const SIM = "197E6C9B-EC00-4789-A8E6-AFF53CFDD957";
+export const BUNDLE_ID = "com.lkurczab.patternly";
+export const LOCK_DIR = "/private/tmp/patternly-lock-simulator";
+export const LOCK_TTL_MS = 40 * 60 * 1000;
+export const STATE_FILE = "/private/tmp/patternly-uireview-state.json";
+export const APP_CACHE = "/private/tmp/patternly-uireview-app/Patternly.app";
+export const SHOT_ROOT = path.join(REPO, ".agent/private/ui-review-2026-12-09/after");
+export const STACK_PORTS = [19099, 18081, 8080];
+export const DEV_CLIENT_URL = "com.lkurczab.patternly://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081";
+export const JAVA_HOME = "/Library/Java/JavaVirtualMachines/temurin-23.jdk/Contents/Home";
+
+export const TRACK_IDS = Object.freeze([
+  "coding-interview-dsa-problem-solving",
+  "backend-system-design-interview",
+  "object-oriented-design-interview",
+  "frontend-system-design-interview",
+  "google-cloud-associate-cloud-engineer",
+  "aws-certified-solutions-architect-associate",
+  "microsoft-azure-administrator-associate-az-104",
+  "microsoft-azure-ai-fundamentals-ai-901",
+  "claude-certified-architect-professional-certification",
+]);
+
+export class UsageError extends Error {}
+export class ExitError extends Error {
+  constructor(message, code) { super(message); this.code = code; }
+}
+
+// ---------- pure helpers ----------
+
+/** Registry of reachable states. `flow` is relative to flows/; `needsStack` requires backend. */
+export const STATE_REGISTRY = Object.freeze({
+  "guest-clean": { flow: "state-guest-clean.yaml", needsStack: false },
+  "guest-goal-plan": { flow: "state-guest-goal-plan.yaml", needsStack: false },
+  "guest-session-open": { flow: "state-guest-session-open.yaml", needsStack: false },
+  "guest-session-result": { flow: "state-guest-session-result.yaml", needsStack: false },
+  "account-premium": { flow: "state-account-premium.yaml", needsStack: true },
+});
+
+export function resolveState(name) {
+  if (STATE_REGISTRY[name]) return { name, ...STATE_REGISTRY[name], env: {} };
+  const m = /^track:(.+)$/.exec(name ?? "");
+  if (m) {
+    if (!TRACK_IDS.includes(m[1])) throw new UsageError(`unknown track "${m[1]}"; known: ${TRACK_IDS.join(", ")}`);
+    return { name, flow: "state-track.yaml", needsStack: false, env: { TRACK_ID: m[1] } };
+  }
+  throw new UsageError(`unknown state "${name}"; known: ${[...Object.keys(STATE_REGISTRY), "track:<trackId>"].join(", ")}`);
+}
+
+export function parseArgs(argv) {
+  const [command, ...rest] = argv;
+  const opts = { command, positional: [], theme: "both", noReset: false, stop: false, then: null };
+  if (!command) throw new UsageError("missing subcommand");
+  if (command === "with-lock") {
+    const idx = rest.indexOf("--then");
+    opts.positional = idx < 0 ? rest : rest.slice(0, idx);
+    opts.then = idx < 0 ? null : rest.slice(idx + 1);
+    if (!opts.positional.length) throw new UsageError("with-lock <subcommand ...> [--then <subcommand ...>]");
+    return opts;
+  }
+  for (let i = 0; i < rest.length; i += 1) {
+    const a = rest[i];
+    if (a === "--theme") {
+      const v = rest[++i];
+      if (!["light", "dark", "both"].includes(v)) throw new UsageError("--theme must be light, dark or both");
+      opts.theme = v;
+    } else if (a === "--no-reset") opts.noReset = true;
+    else if (a === "--stop") opts.stop = true;
+    else if (a.startsWith("--")) throw new UsageError(`unknown option ${a}`);
+    else opts.positional.push(a);
+  }
+  return opts;
+}
+
+export function themesFor(theme) { return theme === "both" ? ["light", "dark"] : [theme]; }
+
+export function shotPath(name, theme, root = SHOT_ROOT) {
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name ?? "")) throw new UsageError("shot name must match [A-Za-z0-9][A-Za-z0-9._-]*");
+  if (!["light", "dark"].includes(theme)) throw new UsageError("theme must be light or dark");
+  return path.join(root, `${name}-${theme}.png`);
+}
+
+export function pad2(n) { return String(n).padStart(2, "0"); }
+export function isoDate(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+/** Target date `days` ahead of `now`, plus whether it lies in the next calendar month. */
+export function targetDate(now = new Date(), days = 15) {
+  const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, 12);
+  const nextMonth = t.getFullYear() * 12 + t.getMonth() > now.getFullYear() * 12 + now.getMonth();
+  return { date: isoDate(t), nextMonth };
+}
+
+/** Atomic cross-process mutex on a directory. Returns {acquired, tookOver}. */
+export function acquireLock(dir = LOCK_DIR, now = Date.now(), ttl = LOCK_TTL_MS) {
+  try { fs.mkdirSync(dir); fs.writeFileSync(path.join(dir, "owner"), `${process.pid} ${now}\n`); return { acquired: true, tookOver: false }; }
+  catch (e) { if (e.code !== "EEXIST") throw e; }
+  let ageMs;
+  try { ageMs = now - fs.statSync(dir).mtimeMs; } catch { return acquireLock(dir, now, ttl); }
+  if (ageMs <= ttl) return { acquired: false, tookOver: false, ageMs };
+  fs.rmSync(path.join(dir, "owner"), { force: true });
+  try { fs.rmdirSync(dir); } catch { /* someone else took it */ }
+  try { fs.mkdirSync(dir); fs.writeFileSync(path.join(dir, "owner"), `${process.pid} ${now}\n`); return { acquired: true, tookOver: true }; }
+  catch { return { acquired: false, tookOver: false, ageMs }; }
+}
+export function releaseLock(dir = LOCK_DIR) {
+  fs.rmSync(path.join(dir, "owner"), { force: true });
+  try { fs.rmdirSync(dir); return true; } catch { return false; }
+}
+export function lockHeld(env = process.env, dir = LOCK_DIR) {
+  return env.PATTERNLY_SIM_LOCK === "held" && fs.existsSync(dir);
+}
+
+// ---------- process helpers ----------
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function log(...a) { console.log("[uiReview]", ...a); }
+function sh(cmd, args, opts = {}) { return spawnSync(cmd, args, { encoding: "utf8", ...opts }); }
+
+function portListener(port) {
+  const r = sh("lsof", ["-nP", `-iTCP:${port}`, "-sTCP:LISTEN", "-t"]);
+  return (r.stdout || "").split("\n").filter(Boolean).map(Number);
+}
+function waitPort(port, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  return new Promise((resolve) => {
+    const tick = () => {
+      const s = net.connect(port, "127.0.0.1");
+      s.once("connect", () => { s.destroy(); resolve(true); });
+      s.once("error", () => { s.destroy(); if (Date.now() > deadline) resolve(false); else setTimeout(tick, 1000); });
+    };
+    tick();
+  });
+}
+function readState() { try { return JSON.parse(fs.readFileSync(STATE_FILE, "utf8")); } catch { return {}; } }
+function writeState(s) { fs.writeFileSync(STATE_FILE, JSON.stringify(s)); }
+function killTree(pid) {
+  try { process.kill(-pid, "SIGTERM"); } catch { try { process.kill(pid, "SIGTERM"); } catch { /* gone */ } }
+}
+function startDetached(cmd, args, { cwd, env, logFile }) {
+  const out = fs.openSync(logFile, "a");
+  const child = spawn(cmd, args, { cwd, env, detached: true, stdio: ["ignore", out, out] });
+  child.unref();
+  return child.pid;
+}
+
+// ---------- secrets ----------
+
+function readTestCredentials() {
+  const file = path.join(REPO, ".env.smoke.local");
+  const out = {};
+  for (const line of fs.readFileSync(file, "utf8").split("\n")) {
+    const m = /^(EXPO_PUBLIC_PATTERNLY_E2E_(?:EMAIL|PASSWORD))=(.*)$/.exec(line.trim());
+    if (m) out[m[1]] = m[2].replace(/^["']|["']$/g, "");
+  }
+  if (!out.EXPO_PUBLIC_PATTERNLY_E2E_EMAIL || !out.EXPO_PUBLIC_PATTERNLY_E2E_PASSWORD) throw new ExitError("test credentials missing in .env.smoke.local", 1);
+  return { E2E_EMAIL: out.EXPO_PUBLIC_PATTERNLY_E2E_EMAIL, E2E_PASSWORD: out.EXPO_PUBLIC_PATTERNLY_E2E_PASSWORD };
+}
+function redact(text, secrets) {
+  let t = text;
+  for (const s of secrets) if (s) t = t.split(s).join("***");
+  return t;
+}
+
+// ---------- Maestro ----------
+
+function runMaestro(flowFile, env = {}, { secrets = [] } = {}) {
+  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "patternly-uireview-run-"));
+  const args = ["--device", SIM, "test"];
+  for (const [k, v] of Object.entries(env)) args.push("-e", `${k}=${v}`);
+  args.push("--test-output-dir", outDir, path.join(FLOWS, flowFile));
+  const r = sh("maestro", args, { maxBuffer: 64 * 1024 * 1024 });
+  const text = redact(`${r.stdout || ""}${r.stderr || ""}`, secrets);
+  return { ok: r.status === 0, text, outDir, secrets };
+}
+function cleanupRun(run) { fs.rmSync(run.outDir, { recursive: true, force: true }); }
+function failTail(run) { return run.text.split("\n").filter((l) => /FAILED|rror|Assert|not found/i.test(l)).slice(-6).join("\n") || run.text.split("\n").slice(-10).join("\n"); }
+function findFile(dir, name) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) { const f = findFile(p, name); if (f) return f; } else if (e.name === name) return p;
+  }
+  return null;
+}
+
+// ---------- subcommands ----------
+
+function requireLock() {
+  if (!lockHeld()) throw new ExitError("simulator lock not held: run `uiReview.mjs lock` and `export PATTERNLY_SIM_LOCK=held` (or use `with-lock`)", 3);
+}
+
+async function cmdLock() {
+  const r = acquireLock();
+  if (!r.acquired) throw new ExitError(`simulator lock held by another agent (age ${Math.round((r.ageMs ?? 0) / 1000)}s)`, 3);
+  log(r.tookOver ? "took over stale lock" : "lock acquired", "- now `export PATTERNLY_SIM_LOCK=held`");
+}
+async function cmdUnlock() { log(releaseLock() ? "lock released" : "no lock to release"); }
+
+async function cmdMetro(opts) {
+  const st = readState();
+  if (opts.stop) {
+    if (st.metro) { killTree(st.metro); delete st.metro; writeState(st); log("metro stopped"); } else log("no metro started by this tool");
+    return;
+  }
+  if (portListener(8081).length) { log("metro already listening on 8081 (reusing)"); return; }
+  const envFile = path.join(REPO, ".env.smoke.local");
+  if (!fs.existsSync(envFile)) throw new ExitError(".env.smoke.local missing", 1);
+  const pid = startDetached("/bin/zsh", ["-c", "set -a; . ./.env.smoke.local; set +a; exec npx expo start --localhost --port 8081"],
+    { cwd: REPO, env: process.env, logFile: "/private/tmp/patternly-uireview-metro.log" });
+  writeState({ ...readState(), metro: pid });
+  if (!(await waitPort(8081, 90000))) throw new ExitError("metro did not start (see /private/tmp/patternly-uireview-metro.log)", 1);
+  log("metro started, pid", pid);
+}
+
+function ensureAppCache() {
+  if (fs.existsSync(APP_CACHE)) return;
+  const r = sh("xcrun", ["simctl", "get_app_container", SIM, BUNDLE_ID, "app"]);
+  if (r.status !== 0) throw new ExitError("app not installed and no cached bundle at " + APP_CACHE, 1);
+  fs.mkdirSync(path.dirname(APP_CACHE), { recursive: true });
+  const c = sh("cp", ["-R", r.stdout.trim(), APP_CACHE]);
+  if (c.status !== 0) throw new ExitError("could not cache app bundle", 1);
+  log("cached app bundle");
+}
+
+async function cmdReset() {
+  requireLock();
+  await cmdMetro({});
+  ensureAppCache();
+  sh("xcrun", ["simctl", "boot", SIM]);
+  sh("xcrun", ["simctl", "terminate", SIM, BUNDLE_ID]);
+  // Uninstall wipes app data; keychain survives, so the recovery screen is expected and handled by reset.yaml.
+  sh("xcrun", ["simctl", "uninstall", SIM, BUNDLE_ID]);
+  const inst = sh("xcrun", ["simctl", "install", SIM, APP_CACHE]);
+  if (inst.status !== 0) throw new ExitError("install failed: " + inst.stderr, 1);
+  sh("xcrun", ["simctl", "ui", SIM, "appearance", "light"]);
+  sh("xcrun", ["simctl", "openurl", SIM, DEV_CLIENT_URL]);
+  const run = runMaestro("reset.yaml");
+  const ok = run.ok; const tail = ok ? "" : failTail(run);
+  cleanupRun(run);
+  if (!ok) throw new ExitError("reset failed:\n" + tail, 1);
+  log("reset done (guest, DSA, Today)");
+}
+
+async function cmdState(opts) {
+  requireLock();
+  const st = resolveState(opts.positional[0]);
+  if (st.needsStack) {
+    const s = readState();
+    if (!s.stack || !portListener(8080).length) throw new ExitError("state needs the local stack: run `uiReview.mjs stack up` first", 1);
+  }
+  if (!opts.noReset) await cmdReset();
+  // Composite states build on a lower state.
+  if (st.name === "guest-session-result") {
+    const open = runMaestro(STATE_REGISTRY["guest-session-open"].flow);
+    const openOk = open.ok; const openTail = openOk ? "" : failTail(open);
+    cleanupRun(open);
+    if (!openOk) throw new ExitError(`session could not be opened:\n${openTail}`, 1);
+  }
+  const env = { ...st.env };
+  let secrets = [];
+  if (st.name === "guest-goal-plan") { const t = targetDate(); env.TARGET_DATE = t.date; env.TARGET_NEXT_MONTH = t.nextMonth ? "1" : "0"; }
+  if (st.name === "account-premium") { const c = readTestCredentials(); Object.assign(env, c); secrets = Object.values(c); }
+  const t0 = Date.now();
+  const run = runMaestro(st.flow, env, { secrets });
+  const ok = run.ok; const tail = ok ? "" : failTail(run);
+  if (!ok && opts.keepOnFail) log("run output kept at", run.outDir); else cleanupRun(run);
+  if (!ok) throw new ExitError(`state ${st.name} failed:\n${tail}`, 1);
+  log(`state ${st.name} reached in ${Math.round((Date.now() - t0) / 1000)}s (flow only)`);
+}
+
+async function cmdShot(opts) {
+  requireLock();
+  const name = opts.positional[0];
+  const themes = themesFor(opts.theme);
+  const targets = themes.map((t) => shotPath(name, t));
+  fs.mkdirSync(SHOT_ROOT, { recursive: true });
+  try {
+    for (const theme of themes) {
+      sh("xcrun", ["simctl", "ui", SIM, "appearance", theme]);
+      const run = runMaestro("shot.yaml", { SHOT_NAME: `${name}-${theme}` });
+      const png = run.ok ? findFile(run.outDir, `${name}-${theme}.png`) : null;
+      if (!png) { const tail = failTail(run); cleanupRun(run); throw new ExitError(`screenshot failed:\n${tail}`, 1); }
+      fs.copyFileSync(png, shotPath(name, theme));
+      cleanupRun(run);
+      log("saved", shotPath(name, theme));
+    }
+  } finally {
+    sh("xcrun", ["simctl", "ui", SIM, "appearance", "light"]);
+  }
+  void targets;
+}
+
+async function cmdStack(opts) {
+  const action = opts.positional[0];
+  const st = readState();
+  if (action === "down") {
+    if (st.stack) { for (const pid of Object.values(st.stack)) killTree(pid); delete st.stack; writeState(st); log("stack stopped"); } else log("no stack started by this tool");
+    return;
+  }
+  if (action !== "up") throw new UsageError("stack up|down");
+  if (st.stack && portListener(8080).length) { log("stack already up"); return; }
+  const taken = STACK_PORTS.filter((p) => portListener(p).length);
+  if (taken.length) throw new ExitError(`port(s) ${taken.join(", ")} are in use by a process this tool did not start (probably the owner's \`make patternly-backend\`); not touching it`, 4);
+  const backend = path.resolve(REPO, "../patternly-backend");
+  const env = { ...process.env, JAVA_HOME, PATH: `${JAVA_HOME}/bin:${process.env.PATH}` };
+  const emu = startDetached("firebase", ["emulators:start", "--only", "auth,firestore", "--project", "patternly-app-sandbox"], { cwd: backend, env, logFile: "/private/tmp/patternly-uireview-emulators.log" });
+  writeState({ ...readState(), stack: { emulators: emu } });
+  if (!(await waitPort(19099, 120000)) || !(await waitPort(18081, 120000))) { await cmdStack({ positional: ["down"] }); throw new ExitError("emulators did not start (see /private/tmp/patternly-uireview-emulators.log)", 1); }
+  const api = startDetached("npm", ["run", "dev:smoke"], {
+    cwd: backend, logFile: "/private/tmp/patternly-uireview-backend.log",
+    env: { ...process.env, FIREBASE_AUTH_EMULATOR_HOST: "127.0.0.1:19099", FIRESTORE_EMULATOR_HOST: "127.0.0.1:18081", FIREBASE_PROJECT_ID: "patternly-app-sandbox", PATTERNLY_LOCAL_SMOKE_ENTITLEMENT_STATE: "active" },
+  });
+  writeState({ ...readState(), stack: { emulators: emu, backend: api } });
+  if (!(await waitPort(8080, 120000))) { await cmdStack({ positional: ["down"] }); throw new ExitError("backend did not start (see /private/tmp/patternly-uireview-backend.log)", 1); }
+  log("stack up (/ready returning 503 is expected in smoke)");
+}
+
+async function dispatch(opts) {
+  switch (opts.command) {
+    case "lock": return cmdLock();
+    case "unlock": return cmdUnlock();
+    case "metro": return cmdMetro(opts);
+    case "reset": return cmdReset();
+    case "state": if (!opts.positional[0]) throw new UsageError("state <name>"); return cmdState(opts);
+    case "shot": if (!opts.positional[0]) throw new UsageError("shot <name>"); return cmdShot(opts);
+    case "stack": return cmdStack(opts);
+    case "states": console.log([...Object.keys(STATE_REGISTRY), ...TRACK_IDS.map((t) => `track:${t}`)].join("\n")); return undefined;
+    case "with-lock": {
+      const r = acquireLock();
+      if (!r.acquired) throw new ExitError("simulator lock held by another agent", 3);
+      process.env.PATTERNLY_SIM_LOCK = "held";
+      try {
+        await dispatch(parseArgs(opts.positional));
+        if (opts.then) await dispatch(parseArgs(opts.then));
+      } finally { releaseLock(); }
+      return undefined;
+    }
+    default: throw new UsageError(`unknown subcommand ${opts.command}`);
+  }
+}
+
+export async function main(argv) {
+  try { await dispatch(parseArgs(argv)); return 0; }
+  catch (e) {
+    if (e instanceof UsageError) { console.error("usage error:", e.message, "\n(see header of uiReview.mjs)"); return 2; }
+    if (e instanceof ExitError) { console.error(e.message); return e.code; }
+    console.error(e); return 1;
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  process.exit(await main(process.argv.slice(2)));
+}

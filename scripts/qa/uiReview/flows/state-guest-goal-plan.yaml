@@ -1,0 +1,57 @@
+appId: com.lkurczab.patternly
+# Precondition: Today as guest (after reset). Env: TARGET_DATE (YYYY-MM-DD), TARGET_NEXT_MONTH ("1" if the date is in next month).
+# Defaults already select Mon/Wed/Sat, so days are not toggled.
+---
+- runFlow: dismiss-toast.yaml
+- tapOn:
+    id: "patternly:home:guest-goal-onboarding:set-goal"
+- runFlow: settle.yaml
+- tapOn:
+    id: "patternly:goal:type:prepare_for_an_interview"
+- scroll
+- scroll
+- tapOn: "30 min"
+- tapOn:
+    id: "goal-target-date-open"
+- runFlow: settle.yaml
+- runFlow:
+    when:
+      true: ${TARGET_NEXT_MONTH == '1'}
+    commands:
+      - tapOn:
+          id: "goal-calendar-next-month"
+- tapOn:
+    id: "goal-calendar-date-${TARGET_DATE}"
+- tapOn:
+    id: "goal-target-date-set"
+- runFlow: settle.yaml
+- scrollUntilVisible:
+    element:
+      id: "patternly:goal:save"
+    direction: DOWN
+- tapOn:
+    id: "patternly:goal:save"
+- extendedWaitUntil:
+    visible:
+      id: "patternly:learning-plan:accept"
+    timeout: 30000
+- tapOn:
+    id: "patternly:learning-plan:accept"
+- extendedWaitUntil:
+    visible:
+      id: "patternly:learning-plan:state:accepted"
+    timeout: 30000
+# Back out of the saved-plan and goal screens until the tab bar is visible again.
+- repeat:
+    while:
+      notVisible:
+        id: "main-tab-bar-home"
+    times: 4
+    commands:
+      - tapOn:
+          id: "patternly:navigation:back"
+      - waitForAnimationToEnd
+- tapOn:
+    id: "main-tab-bar-home"
+- runFlow: dismiss-toast.yaml
+- runFlow: settle.yaml

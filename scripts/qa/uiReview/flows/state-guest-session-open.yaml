@@ -1,0 +1,18 @@
+appId: com.lkurczab.patternly
+# Precondition: Today as guest. Starts the default Learn Approach session from Practice; first question visible.
+---
+- runFlow: dismiss-toast.yaml
+- tapOn:
+    id: "main-tab-bar-practice"
+- extendedWaitUntil:
+    visible:
+      id: "patternly:practice:start-session"
+    timeout: 20000
+- tapOn:
+    id: "patternly:practice:start-session"
+- extendedWaitUntil:
+    visible:
+      id: "patternly:session:option:.*"
+    timeout: 30000
+- runFlow: dismiss-toast.yaml
+- runFlow: settle.yaml

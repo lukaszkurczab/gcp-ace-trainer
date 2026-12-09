@@ -1,0 +1,7 @@
+appId: com.lkurczab.patternly
+# Env: SHOT_NAME (file name without extension). Captures the current screen after settling.
+---
+- runFlow: dismiss-toast.yaml
+- runFlow: settle.yaml
+- runFlow: dismiss-toast.yaml
+- takeScreenshot: ${SHOT_NAME}

@@ -1,0 +1,10 @@
+appId: com.lkurczab.patternly
+# Precondition: the dev client was opened with the Metro deep link (driver does this).
+# Waits for the first recognisable screen of the app and clears toasts.
+---
+- extendedWaitUntil:
+    visible:
+      id: "main-tab-bar-home|account-guest|account-sign-in-guest|patternly:content:encrypted-storage:hold|patternly:home:select-track:continue"
+    timeout: 120000
+- evalScript: ${ (function(){ var t=Date.now(); while(Date.now()-t<1500){} })() }
+- runFlow: dismiss-toast.yaml

@@ -1,0 +1,5 @@
+appId: com.lkurczab.patternly
+# Waits for animations plus a fixed pause so captures are never mid-transition.
+---
+- waitForAnimationToEnd
+- evalScript: ${ (function(){ var t=Date.now(); while(Date.now()-t<900){} })() }

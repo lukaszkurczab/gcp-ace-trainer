@@ -1,0 +1,25 @@
+appId: com.lkurczab.patternly
+# Env: TRACK_ID. Switches the active track from Today.
+---
+- runFlow: dismiss-toast.yaml
+- tapOn:
+    id: "main-tab-bar-home"
+- tapOn:
+    id: "patternly:home:change-track"
+- runFlow: settle.yaml
+- scrollUntilVisible:
+    element:
+      id: "patternly:home:select-track:${TRACK_ID}"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "patternly:home:select-track:${TRACK_ID}"
+- tapOn:
+    id: "patternly:home:select-track:continue"
+- extendedWaitUntil:
+    visible:
+      id: "main-tab-bar-home"
+    timeout: 60000
+- evalScript: ${ (function(){ var t=Date.now(); while(Date.now()-t<2500){} })() }
+- runFlow: dismiss-toast.yaml
+- runFlow: settle.yaml
