@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {
-  STATE_REGISTRY, TRACK_IDS, UsageError, acquireLock, lockHeld, parseArgs, releaseLock,
+  PREREQUISITES, STATE_REGISTRY, TRACK_IDS, failTail, flowEnv, UsageError, acquireLock, lockHeld, parseArgs, releaseLock,
   resolveState, shotPath, targetDate, themesFor,
 } from "./uiReview.mjs";
 
@@ -32,7 +32,7 @@ test("with-lock splits the chained subcommand", () => {
 });
 
 test("state registry resolves fixed and track states", () => {
-  for (const name of ["guest-clean", "guest-goal-plan", "guest-session-open", "guest-session-result", "account-premium"]) {
+  for (const name of ["guest-clean", "guest-goal-plan", "guest-session-open", "guest-session-result", "guest-progress", "guest-progress-empty", "account-premium"]) {
     assert.ok(resolveState(name).flow.endsWith(".yaml"));
   }
   assert.equal(STATE_REGISTRY["account-premium"].needsStack, true);
@@ -85,4 +85,25 @@ test("waitPort sees a listener that is bound to ::1 only", async (t) => {
     const { waitPort } = await import("./uiReview.mjs");
     assert.equal(await waitPort(server.address().port, 3000), true);
   } finally { server.close(); }
+});
+
+test("guest-progress builds on goal, session and result; empty variant has no prerequisites", () => {
+  assert.deepEqual(PREREQUISITES["guest-progress"], ["guest-goal-plan", "guest-session-open", "guest-session-result"]);
+  assert.equal(PREREQUISITES["guest-progress-empty"], undefined);
+  for (const name of ["guest-progress", "guest-progress-empty"]) {
+    const st = resolveState(name);
+    assert.equal(st.flow, "state-guest-progress-tab.yaml");
+    assert.equal(st.needsStack, false);
+  }
+  for (const pre of PREREQUISITES["guest-progress"]) assert.ok(STATE_REGISTRY[pre]);
+  assert.deepEqual(flowEnv("guest-goal-plan", new Date(2026, 11, 9)), { TARGET_DATE: "2026-12-24", TARGET_NEXT_MONTH: "0" });
+  assert.deepEqual(flowEnv("guest-progress"), {});
+});
+
+test("failTail surfaces Maestro's failing command and handles empty output", () => {
+  const text = "Running flow\n> Tap on id: x... COMPLETED\n> Assert visible id: y... FAILED\nElement not found: id y\n";
+  const tail = failTail({ text, status: 1 });
+  assert.match(tail, /FAILED/);
+  assert.match(tail, /not found/);
+  assert.match(failTail({ text: "", status: 1 }), /no output \(exit 1\)/);
 });

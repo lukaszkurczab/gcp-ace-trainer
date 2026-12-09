@@ -1,0 +1,12 @@
+appId: com.lkurczab.patternly
+# Precondition: any guest state with the tab bar visible. Opens the Progress tab and waits for its root.
+---
+- runFlow: dismiss-toast.yaml
+- tapOn:
+    id: "main-tab-bar-progress"
+- extendedWaitUntil:
+    visible:
+      id: "patternly:progress:root"
+    timeout: 20000
+- runFlow: dismiss-toast.yaml
+- runFlow: settle.yaml

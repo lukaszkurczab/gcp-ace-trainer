@@ -12,7 +12,8 @@
  *   node scripts/qa/uiReview/uiReview.mjs with-lock state track:backend-system-design-interview --then shot bsd-today --theme both
  * Subcommands: lock | unlock | metro [--stop] | reset | state <name> [--no-reset] | shot <name> [--theme light|dark|both]
  *              | stack up|down | with-lock <subcommand ...> [--then <subcommand ...>] | states
- * States: guest-clean, guest-goal-plan, guest-session-open, guest-session-result, track:<trackId>, account-premium
+ * States: guest-clean, guest-goal-plan, guest-session-open, guest-session-result, guest-progress (goal + finished session, Progress tab),
+ *         guest-progress-empty (Progress tab, no data), track:<trackId>, account-premium
  * Screenshots: .agent/private/ui-review-2026-12-09/after/<name>-<theme>.png (git-ignored).
  * `state` runs `reset` first (reinstall of the cached dev-client app) unless --no-reset; Metro is started on demand.
  * account-premium needs `stack up` (exit 4 if ports 19099/18081/8080 are held by a foreign process).
@@ -65,8 +66,24 @@ export const STATE_REGISTRY = Object.freeze({
   "guest-goal-plan": { flow: "state-guest-goal-plan.yaml", needsStack: false },
   "guest-session-open": { flow: "state-guest-session-open.yaml", needsStack: false },
   "guest-session-result": { flow: "state-guest-session-result.yaml", needsStack: false },
+  // Composite: goal + accepted plan, one finished session, then the Progress tab (see PREREQUISITES).
+  "guest-progress": { flow: "state-guest-progress-tab.yaml", needsStack: false },
+  // Fresh guest, no goal and no session: Progress tab empty state.
+  "guest-progress-empty": { flow: "state-guest-progress-tab.yaml", needsStack: false },
   "account-premium": { flow: "state-account-premium.yaml", needsStack: true },
 });
+
+/** Lower states a composite state runs (in order) after reset and before its own flow. */
+export const PREREQUISITES = Object.freeze({
+  "guest-session-result": ["guest-session-open"],
+  "guest-progress": ["guest-goal-plan", "guest-session-open", "guest-session-result"],
+});
+
+/** Env a state's flow needs, derived from the state name (credentials are added by the driver). */
+export function flowEnv(name, now = new Date()) {
+  if (name === "guest-goal-plan") { const t = targetDate(now); return { TARGET_DATE: t.date, TARGET_NEXT_MONTH: t.nextMonth ? "1" : "0" }; }
+  return {};
+}
 
 export function resolveState(name) {
   if (STATE_REGISTRY[name]) return { name, ...STATE_REGISTRY[name], env: {} };
@@ -205,11 +222,18 @@ function runMaestro(flowFile, env = {}, { secrets = [] } = {}) {
   for (const [k, v] of Object.entries(env)) args.push("-e", `${k}=${v}`);
   args.push("--test-output-dir", outDir, path.join(FLOWS, flowFile));
   const r = sh("maestro", args, { maxBuffer: 64 * 1024 * 1024 });
-  const text = redact(`${r.stdout || ""}${r.stderr || ""}`, secrets);
-  return { ok: r.status === 0, text, outDir, secrets };
+  const text = redact(`${r.stdout || ""}${r.stderr || ""}${r.error ? `\n${r.error.message}` : ""}`, secrets);
+  return { ok: r.status === 0, text, outDir, secrets, status: r.status };
 }
 function cleanupRun(run) { fs.rmSync(run.outDir, { recursive: true, force: true }); }
-function failTail(run) { return run.text.split("\n").filter((l) => /FAILED|rror|Assert|not found/i.test(l)).slice(-6).join("\n") || run.text.split("\n").slice(-10).join("\n"); }
+/** Maestro's real cause: failing command lines and error text, falling back to the last output lines. */
+export function failTail(run) {
+  const lines = String(run.text ?? "").split("\n");
+  const hits = lines.filter((l) => /FAILED|rror|Assert|not found|Unable|Timeout|Exception/i.test(l)).slice(-8);
+  const tail = lines.filter((l) => l.trim()).slice(-6);
+  const merged = hits.length ? [...hits, ...tail.filter((l) => !hits.includes(l))] : tail;
+  return merged.join("\n") || `maestro exited with no output (exit ${run.status ?? "?"}); first run after reinstall is known to be flaky`;
+}
 function findFile(dir, name) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
@@ -269,10 +293,17 @@ async function cmdReset() {
   if (inst.status !== 0) throw new ExitError("install failed: " + inst.stderr, 1);
   sh("xcrun", ["simctl", "ui", SIM, "appearance", "light"]);
   sh("xcrun", ["simctl", "openurl", SIM, DEV_CLIENT_URL]);
-  const run = runMaestro("reset.yaml");
+  let run = runMaestro("reset.yaml");
+  if (!run.ok) {
+    // The first reset in a run is known to be flaky (often an empty error); retry the Maestro step once.
+    log("reset step failed, retrying once. Cause:\n" + failTail(run));
+    cleanupRun(run);
+    sh("xcrun", ["simctl", "openurl", SIM, DEV_CLIENT_URL]);
+    run = runMaestro("reset.yaml");
+  }
   const ok = run.ok; const tail = ok ? "" : failTail(run);
   cleanupRun(run);
-  if (!ok) throw new ExitError("reset failed:\n" + tail, 1);
+  if (!ok) throw new ExitError("reset failed after retry:\n" + tail, 1);
   log("reset done (guest, DSA, Today)");
 }
 
@@ -284,16 +315,17 @@ async function cmdState(opts) {
     if (!s.stack || !portListener(8080).length) throw new ExitError("state needs the local stack: run `uiReview.mjs stack up` first", 1);
   }
   if (!opts.noReset) await cmdReset();
-  // Composite states build on a lower state.
-  if (st.name === "guest-session-result") {
-    const open = runMaestro(STATE_REGISTRY["guest-session-open"].flow);
-    const openOk = open.ok; const openTail = openOk ? "" : failTail(open);
-    cleanupRun(open);
-    if (!openOk) throw new ExitError(`session could not be opened:\n${openTail}`, 1);
+  // Composite states build on lower states.
+  for (const pre of PREREQUISITES[st.name] ?? []) {
+    const lower = resolveState(pre);
+    const run = runMaestro(lower.flow, { ...lower.env, ...flowEnv(pre) });
+    const ok = run.ok; const tail = ok ? "" : failTail(run);
+    cleanupRun(run);
+    if (!ok) throw new ExitError(`prerequisite state ${pre} (for ${st.name}) failed:\n${tail}`, 1);
+    log(`prerequisite ${pre} reached`);
   }
-  const env = { ...st.env };
+  const env = { ...st.env, ...flowEnv(st.name) };
   let secrets = [];
-  if (st.name === "guest-goal-plan") { const t = targetDate(); env.TARGET_DATE = t.date; env.TARGET_NEXT_MONTH = t.nextMonth ? "1" : "0"; }
   if (st.name === "account-premium") { const c = readTestCredentials(); Object.assign(env, c); secrets = Object.values(c); }
   const t0 = Date.now();
   const run = runMaestro(st.flow, env, { secrets });
