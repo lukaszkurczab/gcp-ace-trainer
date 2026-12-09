@@ -415,7 +415,7 @@ function planToneColor(tone: ProgressPlanReadyPresentation["guidance"]["tone"], 
   if (tone === "warning") return palette.warning;
   if (tone === "danger") return palette.danger;
   if (tone === "muted") return palette.textMuted;
-  return palette.info;
+  return palette.primary;
 }
 
 function ActivitySection({ items, locale, onOpenActivity, onOpenActivityItem }: Readonly<{ items: readonly ProgressTabActivityItem[]; locale: AppLocale; onOpenActivity?: () => void; onOpenActivityItem?: (item: ActivityItem) => void }>) {
@@ -780,11 +780,11 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   emptyWeekSection: { gap: 8 },
   emptyProgressState: { alignItems: "center", gap: 16, paddingBottom: 40, paddingHorizontal: spacing.lg, paddingTop: 40 },
   emptyProgressIcon: { alignItems: "center", backgroundColor: palette.surface, borderRadius: 20, height: 48, justifyContent: "center", width: 48 },
-  emptyProgressGlyph: { color: palette.info, fontSize: 24, lineHeight: 29 },
+  emptyProgressGlyph: { color: palette.primary, fontSize: 24, lineHeight: 29 },
   emptyProgressTitle: { color: palette.textPrimary, fontSize: 16, fontWeight: "600", lineHeight: 20, textAlign: "center" },
   emptyProgressDescription: { color: palette.textSecondary, fontSize: 14, lineHeight: 20, maxWidth: 280, textAlign: "center" },
-  emptyProgressAction: { backgroundColor: palette.success, borderColor: palette.success, borderRadius: radius.xxl, minWidth: 0, paddingHorizontal: 24, paddingVertical: 12 },
-  emptyProgressActionLabel: { color: palette.textPrimary, fontSize: 14, fontWeight: "600", lineHeight: 18 },
+  emptyProgressAction: { backgroundColor: palette.primary, borderColor: palette.primary, borderRadius: radius.xxl, minWidth: 0, paddingHorizontal: 24, paddingVertical: 12 },
+  emptyProgressActionLabel: { color: palette.onPrimary, fontSize: 14, fontWeight: "600", lineHeight: 18 },
   sectionTitle: { ...typography.bodyStrong, color: palette.textPrimary },
   activityGroup: { gap: spacing.xs },
   activityGroupLabel: { color: palette.textMuted, fontSize: 11, fontWeight: "600", letterSpacing: 0.8, lineHeight: 13, textTransform: "uppercase" },

@@ -30,7 +30,7 @@ export function IconTile({ iconSize, name, size = 40, tone = "primary" }: IconTi
 function getToneStyles(palette: AppColors): Record<IconTileTone, { backgroundColor: string; color: string }> {
   return {
     danger: { backgroundColor: palette.dangerSoft, color: palette.danger },
-    info: { backgroundColor: palette.infoSoft, color: palette.info },
+    info: { backgroundColor: palette.primarySoft, color: palette.primary },
     muted: { backgroundColor: palette.elevatedSurface, color: palette.textMuted },
     primary: { backgroundColor: palette.primarySoft, color: palette.primary },
     settings: { backgroundColor: palette.listRow.iconSurface, color: palette.listRow.icon },

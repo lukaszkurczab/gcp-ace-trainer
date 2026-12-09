@@ -1,3 +1,14 @@
+/**
+ * Color roles (decision D10, UI-32).
+ * - primary / primarySoft / onPrimary: main action, selection, active navigation. Never a result.
+ * - success / warning / danger (+ Soft): outcome or state only (correct / partial / wrong answer,
+ *   status, problem). Never a choice, a selected item or a main action button.
+ *   Exception: destructive actions (Button variant "destructive", HoldToConfirmButton) stay on
+ *   danger because they warn about an irreversible outcome.
+ * - info / infoSoft: deprecated aliases of primary / primarySoft kept so the API does not break.
+ *   Use primary in new code (an architecture test forbids new palette.info uses).
+ * - Warning is for real problems, not for ordinary states.
+ */
 export const brand = {
   nightNavy: "#0C1324",
   mint: "#5EEAD4",
@@ -20,14 +31,14 @@ export const colors = {
     textMuted: "#626E82",
     primary: "#0F766E",
     primarySoft: "#E6F6F4",
-    success: "#15803D",
+    success: "#137A39",
     successSoft: "#E8F7EE",
-    warning: "#B45309",
+    warning: "#AF5108",
     warningSoft: "#FFF4E5",
     danger: "#B42318",
     dangerSoft: "#FDECEC",
-    info: "#0369A1",
-    infoSoft: "#E7F5FD",
+    info: "#0F766E", // deprecated: use primary
+    infoSoft: "#E6F6F4", // deprecated: use primarySoft
     accentPurple: "#7C3AED",
     accentPurpleSoft: "#F1ECFF",
     accentTeal: "#0F766E",
@@ -144,8 +155,8 @@ export const colors = {
     warningSoft: "#442B0B",
     danger: "#FF6B6B",
     dangerSoft: "#4A1715",
-    info: "#38BDF8",
-    infoSoft: "#0B344A",
+    info: "#20C997", // deprecated: use primary
+    infoSoft: "#143A38", // deprecated: use primarySoft
     accentPurple: "#B99CFF",
     accentPurpleSoft: "#2B2147",
     accentTeal: brand.mint,

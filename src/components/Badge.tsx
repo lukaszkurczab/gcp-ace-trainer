@@ -34,8 +34,8 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     borderColor: palette.border
   },
   primary: {
-    backgroundColor: palette.infoSoft,
-    borderColor: palette.infoSoft
+    backgroundColor: palette.primarySoft,
+    borderColor: palette.primarySoft
   },
   ready: {
     backgroundColor: palette.primarySoft,
@@ -54,8 +54,8 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     borderColor: palette.dangerSoft
   },
   info: {
-    backgroundColor: palette.infoSoft,
-    borderColor: palette.infoSoft
+    backgroundColor: palette.primarySoft,
+    borderColor: palette.primarySoft
   },
   label: {
     ...typography.caption
@@ -64,7 +64,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     color: palette.textSecondary
   },
   primaryLabel: {
-    color: palette.info
+    color: palette.primary
   },
   readyLabel: {
     color: palette.primary
@@ -79,6 +79,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     color: palette.danger
   },
   infoLabel: {
-    color: palette.info
+    color: palette.primary
   }
 });

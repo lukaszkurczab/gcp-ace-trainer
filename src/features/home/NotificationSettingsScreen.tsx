@@ -126,7 +126,7 @@ const createPermissionStyles = (palette: AppColors) => StyleSheet.create({
   permissionTitle: { color: palette.textPrimary, ...typography.bodyStrong },
   permissionDetail: { color: palette.textSecondary, ...typography.small },
   permissionAction: { minHeight: 44, justifyContent: "center" },
-  permissionActionText: { color: palette.warning, ...typography.bodyStrong },
+  permissionActionText: { color: palette.primary, ...typography.bodyStrong },
 });
 
 const createStyles = (palette: AppColors) => StyleSheet.create({

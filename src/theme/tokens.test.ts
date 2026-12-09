@@ -58,3 +58,41 @@ test("muted text keeps normal-text contrast on every base surface in both themes
     }
   }
 });
+
+test("color roles: onPrimary on primary keeps normal-text contrast in both themes", () => {
+  const minimumNormalTextContrast = 4.5;
+
+  for (const mode of ["light", "dark"] as const) {
+    const palette = colors[mode];
+    const ratio = contrastRatio(palette.onPrimary, palette.primary);
+    assert.ok(ratio >= minimumNormalTextContrast, `${mode} onPrimary on primary: ${ratio.toFixed(2)}`);
+    const pressed = contrastRatio(palette.onPrimary, palette.primaryPressed);
+    assert.ok(pressed >= minimumNormalTextContrast, `${mode} onPrimary on primaryPressed: ${pressed.toFixed(2)}`);
+  }
+});
+
+test("color roles: role text keeps normal-text contrast on its Soft tint and on base surfaces", () => {
+  const minimumNormalTextContrast = 4.5;
+
+  for (const mode of ["light", "dark"] as const) {
+    const palette = colors[mode];
+    for (const role of ["primary", "success", "warning", "danger"] as const) {
+      const targets = {
+        [`${role}Soft`]: palette[`${role}Soft` as const],
+        surface: palette.surface,
+        background: palette.background,
+      };
+      for (const [name, background] of Object.entries(targets)) {
+        const ratio = contrastRatio(palette[role], background);
+        assert.ok(ratio >= minimumNormalTextContrast, `${mode} ${role} text on ${name}: ${ratio.toFixed(2)}`);
+      }
+    }
+  }
+});
+
+test("color roles: info and infoSoft are deprecated aliases of primary and primarySoft", () => {
+  for (const mode of ["light", "dark"] as const) {
+    assert.equal(colors[mode].info, colors[mode].primary);
+    assert.equal(colors[mode].infoSoft, colors[mode].primarySoft);
+  }
+});

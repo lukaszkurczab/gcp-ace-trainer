@@ -48,6 +48,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     backgroundColor: palette.danger
   },
   info: {
-    backgroundColor: palette.info
+    backgroundColor: palette.primary
   }
 });
