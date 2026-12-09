@@ -75,3 +75,14 @@ test("lockHeld needs both the env flag and the lock directory", () => {
   assert.equal(lockHeld({ PATTERNLY_SIM_LOCK: "held" }, dir), true);
   releaseLock(dir);
 });
+
+test("waitPort sees a listener that is bound to ::1 only", async (t) => {
+  const { createServer } = await import("node:net");
+  const server = createServer();
+  const bound = await new Promise((resolve) => { server.once("error", () => resolve(false)); server.listen(0, "::1", () => resolve(true)); });
+  if (!bound) { t.skip("IPv6 loopback unavailable"); return; }
+  try {
+    const { waitPort } = await import("./uiReview.mjs");
+    assert.equal(await waitPort(server.address().port, 3000), true);
+  } finally { server.close(); }
+});

@@ -150,15 +150,21 @@ function portListener(port) {
   const r = sh("lsof", ["-nP", `-iTCP:${port}`, "-sTCP:LISTEN", "-t"]);
   return (r.stdout || "").split("\n").filter(Boolean).map(Number);
 }
-function waitPort(port, timeoutMs) {
+/** Metro started with `--localhost` may listen on ::1 only, so a port counts as open when either loopback accepts. */
+export function waitPort(port, timeoutMs) {
   const deadline = Date.now() + timeoutMs;
+  const probe = (host) => new Promise((done) => {
+    const s = net.connect(port, host);
+    s.once("connect", () => { s.destroy(); done(true); });
+    s.once("error", () => { s.destroy(); done(false); });
+  });
   return new Promise((resolve) => {
-    const tick = () => {
-      const s = net.connect(port, "127.0.0.1");
-      s.once("connect", () => { s.destroy(); resolve(true); });
-      s.once("error", () => { s.destroy(); if (Date.now() > deadline) resolve(false); else setTimeout(tick, 1000); });
+    const tick = async () => {
+      if ((await probe("127.0.0.1")) || (await probe("::1"))) return resolve(true);
+      if (Date.now() > deadline) return resolve(false);
+      setTimeout(tick, 1000);
     };
-    tick();
+    void tick();
   });
 }
 function readState() { try { return JSON.parse(fs.readFileSync(STATE_FILE, "utf8")); } catch { return {}; } }
