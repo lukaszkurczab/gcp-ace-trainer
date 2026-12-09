@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, type ReactNode, type RefObject } from "react";
+import { HeaderShownContext } from "@react-navigation/elements";
+import { isValidElement, useCallback, useContext, useEffect, useRef, type ReactElement, type ReactNode, type RefObject } from "react";
 import { Platform, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle, useWindowDimensions } from "react-native";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 
@@ -6,7 +7,9 @@ import { spacing } from "../theme";
 import { useThemedStyles } from "../preferences/appPreferencesContext";
 import type { AppColors } from "../theme";
 import { AmbientBackdrop } from "./AmbientBackdrop";
+import { AppShellHeader } from "./AppShellHeader";
 import { BackLink, type BackLinkProps } from "./BackLink";
+import { SCREEN_NAVIGATION_PADDING_BOTTOM, SCREEN_UNDER_HEADER_PADDING_TOP } from "./stackHeaderSpacing";
 
 
 type ScreenProps = {
@@ -46,7 +49,11 @@ export function Screen({ automaticallyAdjustKeyboardInsets = false, ambient = tr
     const frame = requestAnimationFrame(focusContent);
     return () => cancelAnimationFrame(frame);
   }, [focusContent]);
-  const contentStyle = [styles.content, compact ? styles.contentCompact : null, footer ? styles.contentWithFooter : null, style];
+  const navigatorHeaderShown = useContext(HeaderShownContext);
+  const isStackAppShellHeader = isValidElement(header) && header.type === AppShellHeader && (header as ReactElement<{ placement?: string }>).props.placement === "stack";
+  // UI-14: any stack-style header (back row, navigator header, stack AppShellHeader) sits 12-16 pt above the content.
+  const underStackHeader = Boolean(backAction) || navigatorHeaderShown || isStackAppShellHeader;
+  const contentStyle = [styles.content, underStackHeader ? styles.contentUnderHeader : null, compact ? styles.contentCompact : null, footer ? styles.contentWithFooter : null, style];
   const content = <View ref={contentRef} collapsable={scrollFocus ? false : undefined} style={contentStyle}>{children}</View>;
 
   return (
@@ -89,7 +96,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     backgroundColor: palette.background,
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.md,
-    paddingBottom: spacing.sm,
+    paddingBottom: SCREEN_NAVIGATION_PADDING_BOTTOM,
   },
   scrollContent: {
     flexGrow: 1,
@@ -108,6 +115,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     paddingTop: spacing.xl,
     paddingBottom: spacing.xl
   },
+  contentUnderHeader: { paddingTop: SCREEN_UNDER_HEADER_PADDING_TOP },
   contentCompact: {
     gap: spacing.md,
     padding: spacing.md

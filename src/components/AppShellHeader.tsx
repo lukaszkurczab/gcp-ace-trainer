@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { spacing, typography } from "../theme";
+import { STACK_HEADER_PADDING_BOTTOM } from "./stackHeaderSpacing";
 import { PatternlyMark } from "./PatternlyMark";
 import { BackLink } from "./BackLink";
 import { useAppPreferences, useThemedStyles } from "../preferences";
@@ -78,7 +79,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     flexShrink: 1,
   },
   stackHeader: {
-    paddingBottom: spacing.md,
+    paddingBottom: STACK_HEADER_PADDING_BOTTOM,
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.sm,
   },
