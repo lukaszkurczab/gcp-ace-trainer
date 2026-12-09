@@ -8,7 +8,7 @@ function luminance(hex: string) {
 }
 test("F01 unavailable descriptions use readable secondary text without changing other EmptyState consumers", () => {
   const presentation = readFileSync("src/content/application/startupPreparationSurfaces.tsx", "utf8");
-  assert.equal((presentation.match(/<EmptyState descriptionTone="secondary"/g) ?? []).length, 2);
+  assert.equal((presentation.match(/<EmptyState (?:fill )?descriptionTone="secondary"/g) ?? []).length, 2);
   const empty = readFileSync("src/components/EmptyState.tsx", "utf8");
   assert.match(empty, /descriptionTone = "muted"/);
   assert.match(empty, /descriptionSecondary: \{ color: palette.textSecondary \}/);

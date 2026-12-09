@@ -87,7 +87,7 @@ test("Home practice navigation preserves track identity and unavailable topics k
   assert.match(home, /onStartLearning=\{\(topicId\) => navigation\.navigate\(ROUTES\.PRACTICE_HUB, \{ topicId, trackId: activeTrack\.id \}\)\}/);
   assert.match(hub, /if \(route\.params\?\.topicId !== undefined && route\.params\.topicId !== canonicalNodeId\) \{[\s\S]*?return renderUnavailable\([\s\S]*?requestedTopicTitle,[\s\S]*?\);/);
   assert.match(hub, /title = t\("Practice is unavailable"\)/);
-  assert.match(hub, /<EmptyState[^>]*title=\{title\}[^>]*description=\{description\}/);
+  assert.match(hub, /<EmptyState(?: fill)?[^>]*title=\{title\}[^>]*description=\{description\}/);
 });
 
 test("all practice runners prevent native removal and replay the exact action after leave confirmation", () => {

@@ -364,7 +364,7 @@ test("focused reads retain committed same-screen content while refreshing", () =
 test("the six read owners end rejected reads in explicit unavailable EmptyStates", () => {
   const home = source("src/features/home/HomeScreen.tsx");
   assert.match(home, /catch \(error\) \{[\s\S]*?if \(isActive\) \{[\s\S]*?setShellReadError\("We couldn't load your Patternly data\. Check your connection and try again\."\);[\s\S]*?setHasLoadedActiveTrack\(true\)/);
-  assert.match(home, /if \(shellReadError\)[\s\S]*?<EmptyState actionLabel=\{t\("Try again"\)\}[\s\S]*?onActionPress=\{\(\) => setShellReload\(\(reload\) => reload \+ 1\)\}[\s\S]*?title=\{t\("Patternly is unavailable"\)\}/);
+  assert.match(home, /if \(shellReadError\)[\s\S]*?<EmptyState fill actionLabel=\{t\("Try again"\)\}[\s\S]*?onActionPress=\{\(\) => setShellReload\(\(reload\) => reload \+ 1\)\}[\s\S]*?title=\{t\("Patternly is unavailable"\)\}/);
   assert.notEqual(home.indexOf("if (shellReadError)"), -1);
   assert.ok(home.indexOf("if (shellReadError)") < home.indexOf("if (!activeTrackId)"));
 
@@ -392,7 +392,7 @@ test("the six read owners end rejected reads in explicit unavailable EmptyStates
     }
     if (path === "src/features/practice/PracticeHubScreen.tsx") {
       assert.match(file, /function renderUnavailable\([\s\S]*?title = t\("Practice is unavailable"\)/);
-      assert.match(file, /<EmptyState actionLabel=\{actionLabel\} onActionPress=\{onActionPress\} title=\{title\} description=\{description\} \/>/);
+      assert.match(file, /<EmptyState (?:fill )?actionLabel=\{actionLabel\} onActionPress=\{onActionPress\} title=\{title\} description=\{description\} \/>/);
     } else {
       assert.match(file + source("src/features/review/MistakesReviewView.tsx"), new RegExp(`<EmptyState[\\s\\S]*?title=\\{t\\("${title}"\\)\\}`), `${path} renders unavailable EmptyState`);
     }
