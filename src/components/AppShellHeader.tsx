@@ -6,7 +6,7 @@ import { spacing, typography } from "../theme";
 import { STACK_HEADER_PADDING_BOTTOM } from "./stackHeaderSpacing";
 import { PatternlyMark } from "./PatternlyMark";
 import { BackLink } from "./BackLink";
-import { useAppPreferences, useThemedStyles } from "../preferences";
+import { useAppPreferences, useThemedStyles } from "../preferences/appPreferencesContext";
 import type { AppColors } from "../theme";
 
 type AppShellHeaderProps = {
