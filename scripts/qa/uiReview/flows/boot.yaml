@@ -4,7 +4,7 @@ appId: com.lkurczab.patternly
 ---
 - extendedWaitUntil:
     visible:
-      id: "main-tab-bar-home|account-guest|account-sign-in-guest|patternly:content:encrypted-storage:hold|patternly:home:select-track:continue"
+      id: "main-tab-bar-home|account-guest|account-sign-in-guest|account-sign-out|patternly:content:encrypted-storage:hold|patternly:home:select-track:continue"
     timeout: 120000
 - evalScript: ${ (function(){ var t=Date.now(); while(Date.now()-t<1500){} })() }
 - runFlow: dismiss-toast.yaml

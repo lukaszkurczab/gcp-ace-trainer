@@ -18,9 +18,21 @@ appId: com.lkurczab.patternly
           id: "patternly:content:encrypted-storage:continue"
       - extendedWaitUntil:
           visible:
-            id: "main-tab-bar-home|account-guest|account-sign-in-guest|patternly:home:select-track:continue"
+            id: "main-tab-bar-home|account-guest|account-sign-in-guest|account-sign-out|patternly:home:select-track:continue"
           timeout: 120000
 - runFlow: dismiss-toast.yaml
+# A previous account-premium run leaves the account session in the keychain (survives reinstall).
+- runFlow:
+    when:
+      visible:
+        id: "account-sign-out"
+    commands:
+      - tapOn:
+          id: "account-sign-out"
+      - extendedWaitUntil:
+          visible:
+            id: "account-guest|account-sign-in-guest|account-sign-out|patternly:home:select-track:continue|main-tab-bar-home"
+          timeout: 60000
 - runFlow:
     when:
       visible:
