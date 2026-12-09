@@ -106,7 +106,7 @@ test("goal status and selected day labels use onPrimary on filled backgrounds", 
   assert.match(screen, /statusBadge: \{ backgroundColor: palette\.success,/);
   assert.match(screen, /pausedBadge: \{ backgroundColor: palette\.warning \}/);
   assert.match(screen, /statusBadgeLabel: \{ color: palette\.onPrimary,/);
-  assert.match(screen, /dayButtonSelected: \{ backgroundColor: palette\.success,/);
+  assert.match(screen, /dayButtonSelected: \{ backgroundColor: palette\.primary,/);
   assert.match(screen, /dayLabelSelected: \{ color: palette\.onPrimary \}/);
 });
 
