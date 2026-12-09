@@ -111,7 +111,8 @@ export function composeTrainingLifecycleUseCases(dependencies: TrainingLifecycle
   const wallClock = dependencies.wallClock ?? (developmentAuditability ? createAdjustableWallClock() : realWallClock);
   const adjustableWallClock = isAdjustableWallClock(wallClock) ? wallClock : null;
   let monotonicAuditOffsetMs = 0;
-  const monotonicNow = () => (globalThis.performance?.now?.() ?? Date.now()) + monotonicAuditOffsetMs;
+  const liveNow = () => globalThis.performance?.now?.() ?? Date.now();
+  const monotonicNow = () => liveNow() + monotonicAuditOffsetMs;
   const sessionIds = dependencies.sessionIds ?? (developmentAuditability ? developmentAuditSessionIdentity : trainingSessionIdentity);
   const draftLeaseByHandle = new WeakMap<object, ActiveProfileStorageLease>();
   const practiceLeaseByHandle = new WeakMap<object, ActiveProfileStorageLease>();
@@ -305,7 +306,7 @@ export function composeTrainingLifecycleUseCases(dependencies: TrainingLifecycle
       () => new ForegroundSessionTimer(bindActiveForegroundTimerClock(session, productionTrackAdmissionContext)),
       () => MemoryForegroundSessionTimer.restore({ state,
         port: { save: (timer, expectedRevision) => saveActiveForegroundTimer(timer, expectedRevision, productionTrackAdmissionContext) },
-        monotonicClock: { now: monotonicNow }, wallClock,
+        monotonicClock: { now: monotonicNow }, liveClock: { now: liveNow }, wallClock,
       })),
     schedule: (callback) => setInterval(callback, 1_000),
     cancel: (handle) => clearInterval(handle),

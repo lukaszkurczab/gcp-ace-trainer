@@ -51,3 +51,31 @@ test("foreground timer rejects stale checkpoints and retains the previous durabl
   await assert.rejects(saveActiveForegroundTimer({ ...durable, accumulatedForegroundMs: 200 }, 99, productionTrackAdmissionContext), /expected checkpoint revision is stale/);
   assert.equal((await getActiveForegroundTimer(productionTrackAdmissionContext))?.accumulatedForegroundMs, 100);
 });
+
+test("UI-21: a suspended runtime that delivers its background event late does not count the suspension", async () => {
+  installMemoryStorage();
+  const active = { ...session(), modeId: "coding-interview-simulation", configurationSnapshot: { answerChanges: "untilFinalSubmission", feedbackMode: "atSessionEnd", kind: "coding_interview", submission: "manualOrForegroundTimeout", timer: "elapsedForeground" } };
+  await saveTrainingSession(active, productionTrackAdmissionContext);
+  const initial = await saveActiveForegroundTimer(createForegroundTimerState({
+    schemaVersion: 1, timerVersion: 1, familyId: "coding_interview", sessionId: active.id, trackId: active.trackId,
+    accumulatedForegroundMs: 0, checkpointRevision: 1, lastCheckpointAt: "2026-07-16T10:00:00.000Z", running: false,
+  }), null, productionTrackAdmissionContext);
+  let live = 0;
+  let auditOffset = 0;
+  const port = { save: (timer: ForegroundTimerState, revision: number | null) => saveActiveForegroundTimer(timer, revision, productionTrackAdmissionContext) };
+  const timer = ForegroundSessionTimer.restore({ state: initial, port, monotonicClock: { now: () => live + auditOffset }, liveClock: { now: () => live }, wallClock: { now: () => "2026-07-16T10:00:00.000Z" } });
+
+  await timer.enterForeground();
+  for (let second = 1; second <= 20; second += 1) { live = second * 1_000; await timer.checkpointIfDue(); }
+  assert.equal(timer.getAccumulatedForegroundMs(), 20_000);
+  // The app is suspended overnight with no JS tick; the background event is delivered only after resume.
+  live += 12 * 60 * 60 * 1_000;
+  await timer.leaveForeground("app_background");
+  assert.equal((await getActiveForegroundTimer(productionTrackAdmissionContext))?.accumulatedForegroundMs, 20_000);
+
+  // Audit clock advancement is still foreground time and is not mistaken for a suspension.
+  await timer.enterForeground();
+  auditOffset += 30_000;
+  await timer.leaveForeground();
+  assert.equal((await getActiveForegroundTimer(productionTrackAdmissionContext))?.accumulatedForegroundMs, 50_000);
+});

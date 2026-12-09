@@ -11,18 +11,27 @@ export type MemoryForegroundSessionTimerPort = Readonly<{
 }>;
 
 export type MonotonicClock = Readonly<{ now(): number }>;
+
+/** A running foreground segment is observed at least every second by the
+ * facade's periodic tick. A longer silence means the JS runtime was suspended
+ * (app in background, event loop frozen) and the AppState "background" event
+ * reached us only after resume; that gap is not foreground time. */
+const MEMORY_SUSPENSION_GAP_MS = 5_000;
 export type WallClock = Readonly<{ now(): string }>;
 
 /** Explicit in-memory test clock. Production native storage cannot select it.
  * Kept for deterministic lifecycle/monotonic boundary models, not SDK evidence. */
 export class MemoryForegroundSessionTimer {
   private segmentStartedAt: number | null = null;
+  private lastObservedLiveAt: number | null = null;
 
   constructor(
     private state: ForegroundTimerState,
     private readonly port: MemoryForegroundSessionTimerPort,
     private readonly monotonicClock: MonotonicClock,
     private readonly wallClock: WallClock,
+    /** Real device clock without audit advancement; detects runtime suspension. */
+    private readonly liveClock?: MonotonicClock,
   ) {}
 
   static restore(input: Readonly<{
@@ -30,10 +39,11 @@ export class MemoryForegroundSessionTimer {
     port: MemoryForegroundSessionTimerPort;
     monotonicClock: MonotonicClock;
     wallClock: WallClock;
+    liveClock?: MonotonicClock;
   }>): MemoryForegroundSessionTimer {
     // A persisted running marker is only diagnostic across process death. No
     // segment start survives, therefore no closed-app duration can be counted.
-    return new MemoryForegroundSessionTimer(input.state, input.port, input.monotonicClock, input.wallClock);
+    return new MemoryForegroundSessionTimer(input.state, input.port, input.monotonicClock, input.wallClock, input.liveClock);
   }
 
   getState(): ForegroundTimerState { return this.state; }
@@ -49,6 +59,7 @@ export class MemoryForegroundSessionTimer {
   async enterForeground(): Promise<ForegroundTimerState> {
     if (this.segmentStartedAt !== null) return this.state;
     this.segmentStartedAt = this.monotonicClock.now();
+    this.lastObservedLiveAt = this.liveClock?.now() ?? null;
     return this.persist(true);
   }
 
@@ -66,8 +77,20 @@ export class MemoryForegroundSessionTimer {
     return this.persist(false);
   }
 
+  /** Removes a detected suspension gap from the running segment. */
+  private excludeSuspension(): void {
+    if (!this.liveClock) return;
+    const live = this.liveClock.now();
+    const previous = this.lastObservedLiveAt;
+    this.lastObservedLiveAt = this.segmentStartedAt === null ? null : live;
+    if (this.segmentStartedAt === null || previous === null) return;
+    const gap = live - previous;
+    if (Number.isFinite(gap) && gap > MEMORY_SUSPENSION_GAP_MS) this.segmentStartedAt += gap;
+  }
+
   private currentSegmentMs(): number {
     if (this.segmentStartedAt === null) return 0;
+    this.excludeSuspension();
     const elapsed = this.monotonicClock.now() - this.segmentStartedAt;
     if (!Number.isFinite(elapsed) || elapsed < 0) throw new Error("Monotonic foreground clock moved backwards.");
     return Math.floor(elapsed);
@@ -84,6 +107,7 @@ export class MemoryForegroundSessionTimer {
     const durable = await this.port.save(candidate, this.state.checkpointRevision);
     this.state = durable;
     this.segmentStartedAt = running ? this.monotonicClock.now() : null;
+    this.lastObservedLiveAt = running ? this.liveClock?.now() ?? null : null;
     return durable;
   }
 }
