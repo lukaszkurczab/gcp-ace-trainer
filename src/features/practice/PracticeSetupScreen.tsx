@@ -575,6 +575,7 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
             {reviewBehaviorCopy.showToggle ? (
               <Pressable
                 accessibilityRole="switch"
+                hitSlop={{ top: 6, bottom: 6, left: 0, right: 0 }}
                 accessibilityState={{ checked: reviewBehaviorEnabled }}
                 onPress={() => setReviewBehaviorEnabled((current) => !current)}
                 style={[styles.switchTrack, reviewBehaviorEnabled ? styles.switchTrackEnabled : null]}

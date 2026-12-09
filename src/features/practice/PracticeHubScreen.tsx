@@ -833,7 +833,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     alignSelf: "center",
     flexDirection: "row",
     gap: spacing.xs,
-    minHeight: 36,
+    minHeight: 44,
     paddingHorizontal: spacing.xs,
     paddingVertical: spacing.xs,
   },
