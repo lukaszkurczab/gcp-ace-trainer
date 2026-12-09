@@ -1047,6 +1047,8 @@ function AccountRecoveryScreen({
     : null;
   const presentation = actionFailure ?? status;
   const showCloudRecovery = status.cloudRecovery && feedbackAction !== "signOut";
+  // UI-03: the blocked-by-active-guest-session state has no cloud icon but is centred like the other recovery states.
+  const centerRecoveryBlock = (showCloudRecovery || status.testID === "account-adoption-active-session") && !largeText;
   return (
     <Screen backAction={backAction}
       edges={["top", "bottom"]}
@@ -1064,11 +1066,11 @@ function AccountRecoveryScreen({
       footerVariant="sticky"
     >
       <ScreenHeader title={text.account} />
-      <View style={[styles.accountRecoveryContainer, showCloudRecovery && !largeText ? styles.accountRecoveryCentered : null]} testID={status.testID}>
-        <View style={[styles.accountRecoveryStatus, showCloudRecovery && !largeText ? styles.accountRecoveryCenteredContent : null]} testID={actionFailure?.testID}>
+      <View style={[styles.accountRecoveryContainer, centerRecoveryBlock ? styles.accountRecoveryCentered : null]} testID={status.testID}>
+        <View style={[styles.accountRecoveryStatus, centerRecoveryBlock ? styles.accountRecoveryCenteredContent : null]} testID={actionFailure?.testID}>
           {showCloudRecovery ? <IconTile name="cloud" tone="primary" /> : null}
-          <AuthText accessibilityRole="header" style={[styles.accountHeading, showCloudRecovery && !largeText ? styles.accountRecoveryCenteredText : null]}>{presentation.title}</AuthText>
-          <AuthText style={[styles.accountBody, showCloudRecovery && !largeText ? styles.accountRecoveryCenteredText : null]}>{presentation.body}</AuthText>
+          <AuthText accessibilityRole="header" style={[styles.accountHeading, centerRecoveryBlock ? styles.accountRecoveryCenteredText : null]}>{presentation.title}</AuthText>
+          <AuthText style={[styles.accountBody, centerRecoveryBlock ? styles.accountRecoveryCenteredText : null]}>{presentation.body}</AuthText>
         </View>
         {status.retry && accountSyncAutomaticRetryAllowed(accountData) ? (
           <Button
