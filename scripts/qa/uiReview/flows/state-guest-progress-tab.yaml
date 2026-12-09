@@ -2,6 +2,16 @@ appId: com.lkurczab.patternly
 # Precondition: any guest state with the tab bar visible. Opens the Progress tab and waits for its root.
 ---
 - runFlow: dismiss-toast.yaml
+# After a finished session the summary has no tab bar: leave it first.
+- runFlow:
+    when:
+      visible: "Back to practice"
+    commands:
+      - tapOn: "Back to practice"
+      - extendedWaitUntil:
+          visible:
+            id: "main-tab-bar-progress"
+          timeout: 20000
 - tapOn:
     id: "main-tab-bar-progress"
 - extendedWaitUntil:
