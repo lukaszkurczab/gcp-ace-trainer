@@ -154,7 +154,7 @@ const historySummary = loadComponent("./ApproachChallengeSummary.tsx", {
 });
 const actualAnswerOption = loadComponent("../../components/AnswerOption.tsx", {
   react: React, "react-native": native, "../preferences": preferencesProvider, "../theme": require("../../theme/tokens.ts"),
-  "./textLayoutHeight": require("../../components/textLayoutHeight.ts"),
+  "./textLayoutHeight": require("../../components/textLayoutHeight.ts"), "./Icon": { Icon: host("Icon") },
 });
 const reviewAnswerOption = (props: any) => React.createElement("AnswerOption", props, React.createElement(actualAnswerOption.AnswerOption, props));
 const readOptionsForTest = require("./approachChallengePresentation.ts").readOptions;
