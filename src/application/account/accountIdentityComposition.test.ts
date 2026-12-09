@@ -227,7 +227,7 @@ test("account recovery owns one status message, a truthful retry, and a sign-out
   assert.match(presentation, /account_binding_mismatch[\s\S]*?cloudRecovery: false/u);
   assert.match(presentation, /return \{ body: text\.syncing, cloudRecovery: false/u);
   assert.match(recovery, /const showCloudRecovery = status\.cloudRecovery && feedbackAction !== "signOut"/u);
-  assert.match(recovery, /showCloudRecovery && !largeText \? styles\.accountRecoveryCentered/u);
+  assert.match(recovery, /centerRecoveryBlock \? styles\.accountRecoveryCentered/u);
   assert.match(recovery, /fontScale >= 1\.3/u);
   assert.match(recovery, /<IconTile name="cloud" tone="primary" \/>/u);
   assert.match(screen, /accountRecoveryContainer: \{ flex: 1, gap: spacing\.md \}/u);
