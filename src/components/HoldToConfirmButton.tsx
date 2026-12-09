@@ -35,6 +35,9 @@ export type HoldToConfirmButtonProps = Readonly<{
   variant?: "destructive" | "secondary";
 }>;
 
+/** Same height as `Button` (minHeight 48); keeps the >= 44 pt touch target. */
+export const HOLD_TO_CONFIRM_MIN_HEIGHT = 48;
+
 type ResponderBounds = Readonly<{ height: number; width: number }>;
 
 const DEFAULT_CLOCK: HoldToConfirmClock = Object.freeze({
@@ -163,7 +166,7 @@ export function HoldToConfirmButton({
         <Text maxFontSizeMultiplier={2} style={variant === "secondary" ? styles.secondaryLabel : styles.label}>{children}</Text>
       </View>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={[styles.progressFill, variant === "secondary" ? styles.secondaryProgressFill : null, { width: `${Math.round(state.progress * 100)}%` }]} testID={progressTestID}>
-        <View style={[styles.fillContent, variant === "secondary" ? styles.secondaryFillContent : null, { width: measuredWidth }]}>
+        <View style={[styles.fillContent, { width: measuredWidth }]}>
           {loading ? <ActivityIndicator accessibilityElementsHidden color={variant === "secondary" ? palette.onPrimary : palette.onDanger} importantForAccessibility="no" size="small" /> : null}
           <Text maxFontSizeMultiplier={2} style={variant === "secondary" ? styles.secondaryFillLabel : styles.fillLabel} testID={fillTestID}>{children}</Text>
         </View>
@@ -182,11 +185,12 @@ function createNativeFrameScheduler(): HoldToConfirmFrameScheduler {
 const createStyles = (palette: AppColors) => StyleSheet.create({
   content: {
     alignItems: "center",
-    gap: spacing.xs,
+    flexDirection: "row",
+    gap: spacing.sm,
     justifyContent: "center",
-    minHeight: 48,
+    minHeight: HOLD_TO_CONFIRM_MIN_HEIGHT,
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    paddingVertical: 15,
   },
   disabled: {
     opacity: 0.55,
@@ -206,10 +210,12 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   },
   fillContent: {
     alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.sm,
     justifyContent: "center",
-    minHeight: 64,
+    minHeight: HOLD_TO_CONFIRM_MIN_HEIGHT,
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    paddingVertical: 15,
   },
   fillLabel: {
     ...typography.button,
@@ -223,17 +229,13 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     borderRadius: radius.button,
     borderWidth: 1,
     justifyContent: "center",
-    minHeight: 64,
+    minHeight: HOLD_TO_CONFIRM_MIN_HEIGHT,
     minWidth: 48,
     overflow: "hidden",
   },
   secondaryRoot: {
     backgroundColor: palette.surface,
     borderColor: palette.border,
-    minHeight: 56,
-  },
-  secondaryFillContent: {
-    minHeight: 56,
   },
   secondaryLabel: {
     ...typography.button,
