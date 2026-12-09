@@ -48,7 +48,7 @@ export function ActivityView({ state, filter, filterVisible, selectedUnavailable
     return <Screen backAction={{ onPress: () => onBack() }} ambientVariant="activity" edges={["top", "bottom"]} style={styles.screen}>{header}<ActivityLoadingSkeleton /></Screen>;
   }
   if (state.kind === "unavailable") {
-    return <Screen backAction={{ onPress: () => onBack() }} ambientVariant="activity" edges={["top", "bottom"]}>{header}<EmptyState actionLabel={t("Try again")} description={`${t("Activity data could not be loaded locally.")} [${state.diagnosticCode}]`} onActionPress={onRetry} title={t("Activity unavailable")} /></Screen>;
+    return <Screen backAction={{ onPress: () => onBack() }} ambientVariant="activity" edges={["top", "bottom"]}>{header}<EmptyState fill actionLabel={t("Try again")} description={`${t("Activity data could not be loaded locally.")} [${state.diagnosticCode}]`} onActionPress={onRetry} title={t("Activity unavailable")} /></Screen>;
   }
 
   const model = state.model;

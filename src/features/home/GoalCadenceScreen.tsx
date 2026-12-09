@@ -366,7 +366,7 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
         backAction={{ destinationLabel: backDestinationLabel, onPress: handleBack }}
         scroll={false}
       >
-        <EmptyState
+        <EmptyState fill
           actionLabel={readFailed ? t("Try again") : undefined}
           onActionPress={readFailed ? () => setReadRevision((revision) => revision + 1) : undefined}
           description={t(loadError ?? "Goal data is unavailable.")}

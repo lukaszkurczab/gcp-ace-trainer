@@ -40,7 +40,7 @@ export function AlgorithmsScopeSelectionScreen({ navigation, route }: Props) {
   }, [route.params.modeId, route.params.targetMentalUnitId, t]);
 
   if (state.kind === "unavailable") {
-    return <Screen backAction={{ destinationLabel: navigation.canGoBack() ? undefined : t("Today"), onPress: () => goBackOrHome(navigation) }} edges={["top"]}><EmptyState title={t("Practice scope unavailable")} description={t(state.reason)} actionLabel={t("Back to practice")} onActionPress={() => goBackOrHome(navigation)} /></Screen>;
+    return <Screen backAction={{ destinationLabel: navigation.canGoBack() ? undefined : t("Today"), onPress: () => goBackOrHome(navigation) }} edges={["top"]}><EmptyState fill title={t("Practice scope unavailable")} description={t(state.reason)} actionLabel={t("Back to practice")} onActionPress={() => goBackOrHome(navigation)} /></Screen>;
   }
   if (state.kind === "loading") return <Screen backAction={{ destinationLabel: navigation.canGoBack() ? undefined : t("Today"), onPress: () => goBackOrHome(navigation) }} edges={["top"]} style={{ gap: spacing.lg }}><ScopeLoadingSkeleton /></Screen>;
   const codingInterviewTrackId = CODING_INTERVIEW_TRACK_ID;

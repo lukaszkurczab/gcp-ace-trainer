@@ -146,7 +146,7 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
       <View style={styles.shell}>
         <Screen backAction={{ destinationLabel: route.params?.returnToSetup ? t("Practice setup") : t("Practice"), onPress: navigateBackToPractice }} edges={["top", "bottom"]}>
 
-          <EmptyState actionLabel={actionLabel} onActionPress={onActionPress} title={t("Topic roadmap is unavailable")} description={description} />
+          <EmptyState fill actionLabel={actionLabel} onActionPress={onActionPress} title={t("Topic roadmap is unavailable")} description={description} />
         </Screen>
         <AppBottomNavigation activeId="practice" navigation={navigation} />
       </View>

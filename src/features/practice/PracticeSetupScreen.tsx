@@ -257,7 +257,7 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
   ) {
     return (
       <Screen backAction={{ destinationLabel: navigation.canGoBack() ? undefined : t("Today"), onPress: () => goBackOrHome(navigation) }} edges={["top", "bottom"]}>
-        <EmptyState actionLabel={actionLabel} onActionPress={onActionPress} title={t("Practice setup is unavailable")} description={description} />
+        <EmptyState fill actionLabel={actionLabel} onActionPress={onActionPress} title={t("Practice setup is unavailable")} description={description} />
       </Screen>
     );
   }

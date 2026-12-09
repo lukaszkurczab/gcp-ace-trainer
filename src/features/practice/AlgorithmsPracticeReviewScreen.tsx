@@ -88,14 +88,14 @@ export function AlgorithmsPracticeReviewScreen({ navigation, route }: Props) {
     return <SessionShell headerAction={headerAction} modeLabel={t("Answer review")}><AlgorithmsPracticeReviewLoadingSkeleton /></SessionShell>;
   }
   if (readState.kind === "unavailable") {
-    return <Screen edges={["top", "bottom"]} header={<View style={styles.reviewHeader}>{headerAction}</View>}><EmptyState title={t("Session result unavailable")} description={readState.reason} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
+    return <Screen edges={["top", "bottom"]} header={<View style={styles.reviewHeader}>{headerAction}</View>}><EmptyState fill title={t("Session result unavailable")} description={readState.reason} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
   }
 
   const { result } = readState;
   const index = result.feedbackItems.findIndex((item) => item.occurrenceId === currentOccurrenceId);
   const item = result.feedbackItems[index];
   if (!item) {
-    return <Screen edges={["top", "bottom"]} header={<View style={styles.reviewHeader}>{headerAction}</View>}><EmptyState title={t("Session result unavailable")} description={t("We couldn’t load the session result.")} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
+    return <Screen edges={["top", "bottom"]} header={<View style={styles.reviewHeader}>{headerAction}</View>}><EmptyState fill title={t("Session result unavailable")} description={t("We couldn’t load the session result.")} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
   }
   const previous = result.feedbackItems[index - 1];
   const next = result.feedbackItems[index + 1];

@@ -98,7 +98,7 @@ export function ResultScreen({ navigation, route, readSummary, fixtureNotice, on
     return () => { live = false; };
   }, [navigation, readSummary, requestKey, t]);
   if (readState.requestKey !== requestKey || readState.kind === "pending") return <Screen>{fixtureNotice}<ExamResultLoadingSkeleton /></Screen>;
-  if (readState.kind === "unavailable") return <Screen>{fixtureNotice}<EmptyState title={t("Session summary unavailable")} description={t(readState.reason)} /></Screen>;
+  if (readState.kind === "unavailable") return <Screen>{fixtureNotice}<EmptyState fill title={t("Session summary unavailable")} description={t(readState.reason)} /></Screen>;
   const summary = readState.summary;
   const { result, session } = summary;
   const design = isDesignInterviewModeId(session.modeId) && session.modeId !== "design-interview-simulation";
@@ -116,10 +116,10 @@ export function ResultScreen({ navigation, route, readSummary, fixtureNotice, on
     ? normalizeSessionResultDetails(result.evidence.details, answeredCount, summary.certificationMaxPoints ?? undefined)
     : { points: null, score: null };
   if (certificationExam && !summary.certificationExam) {
-    return <Screen><EmptyState title={t("Session summary unavailable")} description={t("The completed session evidence is incomplete.")} /></Screen>;
+    return <Screen><EmptyState fill title={t("Session summary unavailable")} description={t("The completed session evidence is incomplete.")} /></Screen>;
   }
   if (certificationPractice && (!coverageIsConsistent || !certificationCoverageIsExact || summary.certificationMaxPoints === null || normalizedDetails.points === null || normalizedDetails.score === null)) {
-    return <Screen><EmptyState title={t("Session summary unavailable")} description={t("The completed session evidence is incomplete.")} /></Screen>;
+    return <Screen><EmptyState fill title={t("Session summary unavailable")} description={t("The completed session evidence is incomplete.")} /></Screen>;
   }
   const displayedPoints = session.caseState ? undefined : certificationExam && summary.certificationExam
     ? { earned: summary.certificationExam.overallPointsEarned, max: summary.certificationExam.maxPoints }

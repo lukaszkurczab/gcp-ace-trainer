@@ -55,7 +55,7 @@ export function AlgorithmsPracticeSummaryScreen({ navigation, route }: Props) {
     return <Screen><PracticeResultLoadingSkeleton /></Screen>;
   }
   if (readState.kind === "unavailable") {
-    return <Screen><EmptyState title={t("Session result unavailable")} description={t(readState.reason)} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
+    return <Screen><EmptyState fill title={t("Session result unavailable")} description={t(readState.reason)} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
   }
 
   const { result } = readState;

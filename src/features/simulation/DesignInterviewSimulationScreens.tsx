@@ -129,7 +129,7 @@ export function DesignInterviewSimulationScreen({ navigation, route }: RunnerPro
     }
   }
 
-  if (error && !projection) return <Screen><EmptyState title={t("Simulation unavailable")} description={error} actionLabel={t("Back to Practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB, { trackId: route.params.trackId })} /></Screen>;
+  if (error && !projection) return <Screen><EmptyState fill title={t("Simulation unavailable")} description={error} actionLabel={t("Back to Practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB, { trackId: route.params.trackId })} /></Screen>;
   if (!projection) return <Screen><Text style={styles.title}>{t("Design Interview Simulation")}</Text><Text>{t("Loading simulation…")}</Text></Screen>;
   const complete = STAGES.every((stage) => (responses[stage] ?? "").trim().length > 0);
   const saving = drain.isSaving();
@@ -180,7 +180,7 @@ export function DesignInterviewSimulationResultScreen({ navigation, route }: Res
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(() => getDesignInterviewSimulationResult(route.params.sessionId).then(setResult).catch((cause) => setError(describeOperationalFailure(cause, t("The simulation result is unavailable.")))), [route.params.sessionId, t]);
   useEffect(() => { void load(); }, [load]);
-  if (error) return <Screen edges={["top", "bottom"]}><EmptyState title={t("Simulation result unavailable")} description={error} actionLabel={t("Back to Practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
+  if (error) return <Screen edges={["top", "bottom"]}><EmptyState fill title={t("Simulation result unavailable")} description={error} actionLabel={t("Back to Practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
   if (!result) return <Screen edges={["top", "bottom"]}><Text>{t("Loading result…")}</Text></Screen>;
   return <Screen scroll edges={["top", "bottom"]}>
     <Text style={styles.title} testID={runtimeSelectors.designSimulation.result(result.sessionId)}>{t("Simulation complete")}</Text>
@@ -199,7 +199,7 @@ export function DesignInterviewSimulationReviewScreen({ navigation, route }: Rev
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(() => getDesignInterviewSimulationResult(route.params.sessionId).then(setResult).catch((cause) => setError(describeOperationalFailure(cause, t("The simulation review is unavailable.")))), [route.params.sessionId, t]);
   useEffect(() => { void load(); }, [load]);
-  if (error) return <Screen edges={["top", "bottom"]}><EmptyState title={t("Simulation review unavailable")} description={error} actionLabel={t("Back to results")} onActionPress={() => navigation.navigate(ROUTES.DESIGN_INTERVIEW_SIMULATION_RESULT, { sessionId: route.params.sessionId })} /></Screen>;
+  if (error) return <Screen edges={["top", "bottom"]}><EmptyState fill title={t("Simulation review unavailable")} description={error} actionLabel={t("Back to results")} onActionPress={() => navigation.navigate(ROUTES.DESIGN_INTERVIEW_SIMULATION_RESULT, { sessionId: route.params.sessionId })} /></Screen>;
   if (!result) return <Screen edges={["top", "bottom"]}><Text>{t("Loading review…")}</Text></Screen>;
   return <Screen backAction={{ destinationLabel: t("Simulation result"), onPress: () => navigation.navigate(ROUTES.DESIGN_INTERVIEW_SIMULATION_RESULT, { sessionId: result.sessionId }) }} scroll edges={["top", "bottom"]}>
 

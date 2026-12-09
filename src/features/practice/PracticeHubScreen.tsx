@@ -171,7 +171,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
       <View style={styles.shell}>
         <Screen backAction={{ destinationLabel: navigation.canGoBack() ? undefined : t("Today"), onPress: () => goBackOrHome(navigation) }} edges={["top"]} style={styles.screenContent}>
 
-          <EmptyState actionLabel={actionLabel} onActionPress={onActionPress} title={title} description={description} />
+          <EmptyState fill actionLabel={actionLabel} onActionPress={onActionPress} title={title} description={description} />
         </Screen>
         <AppBottomNavigation activeId="practice" navigation={navigation} />
       </View>

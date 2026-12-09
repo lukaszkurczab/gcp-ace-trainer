@@ -34,7 +34,7 @@ export function CertificationPracticeFeedbackPreview({
     return () => { live = false; };
   }, [loadPreviews]);
   if (state.kind === "pending") return <Screen edges={["top", "bottom"]}><Text style={styles.notice}>Loading local practice preview…</Text></Screen>;
-  if (state.kind === "unavailable" || !state.previews[index]) return <Screen edges={["top", "bottom"]}><EmptyState title="Practice preview unavailable" description="The local practice fixture could not load this answer." actionLabel="Back to results" onActionPress={onBackToResults} /></Screen>;
+  if (state.kind === "unavailable" || !state.previews[index]) return <Screen edges={["top", "bottom"]}><EmptyState fill title="Practice preview unavailable" description="The local practice fixture could not load this answer." actionLabel="Back to results" onActionPress={onBackToResults} /></Screen>;
   const preview = state.previews[index]!;
   const responseControl = buildPracticeResponseControl({
     choiceSelectionMode: preview.question.interaction.type === "choice_multiple" ? "multiple" : "single",

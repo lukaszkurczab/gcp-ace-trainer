@@ -17,7 +17,7 @@ export function StartupUnavailableSurface({ title, description, diagnosticCode, 
   // The cause code is diagnostic only (no record data); it stays visible so a
   // timeout and a storage failure are distinguishable in reports.
   const shown = diagnosticCode ? `${description}\n\n${t("Diagnostic code")}: ${diagnosticCode}` : description;
-  return <View style={{ flex: 1 }} testID={testID} accessibilityHint={diagnosticCode ?? undefined}><Screen><EmptyState descriptionTone="secondary" actionLabel={t("Try again")} description={shown} onActionPress={onRetry} title={title} /></Screen></View>;
+  return <View style={{ flex: 1 }} testID={testID} accessibilityHint={diagnosticCode ?? undefined}><Screen><EmptyState fill descriptionTone="secondary" actionLabel={t("Try again")} description={shown} onActionPress={onRetry} title={title} /></Screen></View>;
 }
 export function ProfileTransitionSurface({ onRetry }: Readonly<{ onRetry?: () => void }>) {
   const { t } = useTranslation("account");

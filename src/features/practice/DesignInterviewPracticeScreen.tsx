@@ -432,7 +432,7 @@ export function DesignInterviewPracticeScreen({ navigation, route }: Props) {
 
 function Unavailable({ navigation, title, description }: Readonly<{ navigation: Props["navigation"]; title: string; description: string }>) {
   const { t } = useTranslation("common");
-  return <Screen backAction={{ destinationLabel: t("Practice"), onPress: () => navigation.navigate(ROUTES.PRACTICE_HUB) }} edges={["top", "bottom"]}><EmptyState title={t(title)} description={t(description)} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
+  return <Screen backAction={{ destinationLabel: t("Practice"), onPress: () => navigation.navigate(ROUTES.PRACTICE_HUB) }} edges={["top", "bottom"]}><EmptyState fill title={t(title)} description={t(description)} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
 }
 
 function designRenderer(projection: DesignInterviewPracticeProjection): PracticeInteractionRenderer {
