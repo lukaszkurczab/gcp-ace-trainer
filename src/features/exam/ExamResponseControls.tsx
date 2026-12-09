@@ -40,7 +40,7 @@ export function ExamResponseControls({ disabled = false, interactionType, itemId
   const selected = response?.type === "choice_single" ? [response.optionId] : response?.type === "choice_multiple" ? response.optionIds : [];
   return <View style={styles.stack}>
     {multiple ? <Text accessibilityLiveRegion="polite" style={styles.text} maxFontSizeMultiplier={2}>{requiredSelectionCount === undefined ? t("Select all that apply") : t("Select {{count}} answers", { count: requiredSelectionCount })}{` · ${selected.length} ${t("selected")}`}</Text> : null}
-    {renderer.options.map((option, index) => <AnswerOption accessibilityLabel={option.text} accessibilityRole={multiple ? "checkbox" : "radio"} accessibilityState={{ checked: selected.includes(option.id), disabled }} disabled={disabled} key={option.id} letter={multiple ? selected.includes(option.id) ? "☑" : "☐" : String.fromCharCode(65 + index)} onPress={() => {
+    {renderer.options.map((option, index) => <AnswerOption accessibilityLabel={option.text} accessibilityRole={multiple ? "checkbox" : "radio"} accessibilityState={{ checked: selected.includes(option.id), disabled }} disabled={disabled} key={option.id} letter={String.fromCharCode(65 + index)} marker={multiple ? "checkbox" : "letter"} onPress={() => {
       if (multiple) {
         const optionIds = toggleExamOption(selected, option.id, requiredSelectionCount);
         onChange(optionIds.length ? { type: "choice_multiple", optionIds } : null);

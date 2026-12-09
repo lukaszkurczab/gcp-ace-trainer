@@ -334,7 +334,7 @@ export function ApproachChallengeScreen({ navigation, route }: Props) {
           {algorithmTaxonomyStructure.patternFamilies.map((family) => {
             const selected = settings.selectedFamilyIds.includes(family.id);
             const label = familyLabel(family.id);
-            return <AnswerOption key={family.id} letter={selected ? "✓" : "○"} text={t(label)} accessibilityRole="checkbox" accessibilityLabel={t(label)}
+            return <AnswerOption key={family.id} marker="checkbox" text={t(label)} accessibilityRole="checkbox" accessibilityLabel={t(label)}
               state={selected ? "selected" : "default"} disabled={busy} onPress={() => {
                 const ids = selected ? settings.selectedFamilyIds.filter((id) => id !== family.id) : [...settings.selectedFamilyIds, family.id];
                 void persistSettings({ ...settings, selectedFamilyIds: ids });

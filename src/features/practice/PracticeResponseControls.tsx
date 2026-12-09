@@ -144,7 +144,7 @@ function ChoiceOption({ editable, index, itemId, onPress, option, role }: Readon
     accessibilityState={{ checked: selected, disabled: !editable }}
     accessibilityValue={correctness ? { text: t(correctness) } : undefined}
     disabled={!editable}
-    letter={role === "checkbox" ? selected ? "☑" : "☐" : String.fromCharCode(65 + index)}
+    letter={String.fromCharCode(65 + index)} marker={role === "checkbox" ? "checkbox" : "letter"}
     onPress={onPress}
     state={option.state === "neutral" ? "default" : option.state as AnswerOptionState}
     testID={itemId ? runtimeSelectors.session.option(itemId, option.id) : undefined}
