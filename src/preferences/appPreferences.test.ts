@@ -153,6 +153,12 @@ test("Legal hub keeps full rules in local documents and presents only proven req
 
   assert.match(enData.privacyRequests.summary, /within one month.+up to two months.+within the first month/u);
   assert.match(plData.privacyRequests.summary, /w ciągu miesiąca.+do dwóch miesięcy.+w pierwszym miesiącu/u);
+
+  // D5 (10.12.2026): the button names the action; the free-of-charge notice lives in the form text.
+  assert.equal(enData.privacyRequests.submit, "Send request");
+  assert.equal(plData.privacyRequests.submit, "Wyślij wniosek");
+  for (const intro of [enData.privacyRequests.formIntro, enData.guestPrivacy.intro]) assert.match(intro, /Requests are free of charge\./u);
+  for (const intro of [plData.privacyRequests.formIntro, plData.guestPrivacy.intro]) assert.match(intro, /Wnioski są bezpłatne\./u);
 });
 
 test("sentence keys containing dots remain literal in common", () => {
