@@ -97,7 +97,11 @@ export function SessionResultOverview({
   const scoreStatus = noAnswers ? "No answers were submitted." : score === null ? "Score unavailable." : null;
   const visibleScore = noAnswers ? null : score;
   const toReviewCount = visibleScore ? visibleScore.incorrectCount + visibleScore.partialCount : 0;
-  const headline = sessionResultHeadline({ completion, score: visibleScore, totalOccurrences, variant });
+  const leadHeadline = sessionResultHeadline({ completion, score: visibleScore, totalOccurrences, variant });
+  // "N to review" only when the screen offers the way to review them; otherwise the score leads (UI-23).
+  const headline = leadHeadline?.kind === "toReview" && review === undefined && visibleScore !== null
+    ? { kind: "score" as const, percent: Math.round(visibleScore.correctCount / totalOccurrences * 100) }
+    : leadHeadline;
   const headlineText = headline === null
     ? null
     : headline.kind === "toReview"
