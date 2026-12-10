@@ -12,7 +12,7 @@ const code = ts.transpileModule(readFileSync('src/features/exam/ExamResponseCont
 vm.runInNewContext(code, { module, exports: module.exports, require: name => {
   if (name === 'react-native') return { Modal: 'Modal', Pressable: 'Pressable', ScrollView: 'ScrollView', Text: 'Text', View: 'View', StyleSheet: { create: value => value } };
   if (name === 'react-i18next') return { useTranslation: () => ({ t: (key, data) => key.replace('{{count}}', String(data?.count)) }) };
-  if (name.endsWith('/components')) return { AnswerOption: 'AnswerOption', Button: 'Button' };
+  if (name.endsWith('/components')) return { AnswerOption: 'AnswerOption', Button: 'Button', Icon: 'Icon' };
   if (name.endsWith('/preferences')) return { useThemedStyles: () => new Proxy({}, { get: () => ({}) }) };
   if (name.endsWith('/theme')) return {};
   if (name.endsWith('/runtimeSelectors')) return { runtimeSelectors: { simulation: { option: (item, option) => `${item}:${option}` } } };
