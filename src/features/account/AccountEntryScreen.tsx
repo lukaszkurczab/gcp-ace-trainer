@@ -1901,6 +1901,7 @@ function CredentialsForm({
         enableFocusHighlight
         error={passwordError}
         errorTestID="account-register-password-error"
+        hint={text.weakPassword}
         inputStyle={inputStyle}
         onChangeText={onPasswordChange}
         placeholder={text.enterPassword}
@@ -1961,13 +1962,15 @@ function FormField({
   children,
   error,
   errorTestID,
+  hint,
   label,
-}: Readonly<{ children: ReactNode; error?: string; errorTestID?: string; label: string }>) {
+}: Readonly<{ children: ReactNode; error?: string; errorTestID?: string; hint?: string; label: string }>) {
   const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.fieldGroup}>
       <AuthText style={styles.fieldLabel}>{label}</AuthText>
       {children}
+      {hint && !error ? <AuthText style={styles.fieldHint} testID={errorTestID ? `${errorTestID.replace(/-error$/u, "")}-hint` : undefined}>{hint}</AuthText> : null}
       {error ? <AuthText accessibilityLabel={`${label}. ${error}`} accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.fieldError} testID={errorTestID}>{error}</AuthText> : null}
     </View>
   );
@@ -1979,6 +1982,7 @@ function AuthPasswordInput({
   enableFocusHighlight = false,
   error,
   errorTestID,
+  hint,
   inputStyle,
   label,
   onBlur,
@@ -1997,6 +2001,7 @@ function AuthPasswordInput({
   enableFocusHighlight?: boolean;
   error?: string;
   errorTestID?: string;
+  hint?: string;
   inputStyle: StyleProp<TextStyle>;
   label?: string;
   onBlur?: () => void;
@@ -2022,9 +2027,9 @@ function AuthPasswordInput({
     onBlur?.();
   };
   return (
-    <FormField error={error} errorTestID={errorTestID} label={label ?? text.password}>
+    <FormField error={error} errorTestID={errorTestID} hint={hint} label={label ?? text.password}>
       <View style={styles.passwordField}>
-        <TextInput accessibilityLabel={accessibilityLabel} autoCapitalize="none" autoComplete={autoComplete} maxFontSizeMultiplier={2} onBlur={enableFocusHighlight || onBlur ? handleBlur : undefined} onChangeText={onChangeText} onFocus={enableFocusHighlight || onFocus ? handleFocus : undefined} placeholder={placeholder} placeholderTextColor={placeholderTextColor} returnKeyType={returnKeyType} secureTextEntry={!visible} style={[inputStyle, styles.centeredInput, styles.passwordInput, enableFocusHighlight && focused ? styles.authInputFocused : null, error ? styles.authInputError : null]} testID={testID} textContentType={textContentType} value={value} />
+        <TextInput accessibilityHint={error ? undefined : hint} accessibilityLabel={accessibilityLabel} autoCapitalize="none" autoComplete={autoComplete} maxFontSizeMultiplier={2} onBlur={enableFocusHighlight || onBlur ? handleBlur : undefined} onChangeText={onChangeText} onFocus={enableFocusHighlight || onFocus ? handleFocus : undefined} placeholder={placeholder} placeholderTextColor={placeholderTextColor} returnKeyType={returnKeyType} secureTextEntry={!visible} style={[inputStyle, styles.centeredInput, styles.passwordInput, enableFocusHighlight && focused ? styles.authInputFocused : null, error ? styles.authInputError : null]} testID={testID} textContentType={textContentType} value={value} />
         <PasswordVisibilityButton hideLabel={text.hidePassword} onToggle={() => setVisible((current) => !current)} showLabel={text.showPassword} testID={`${testID}-visibility`} visible={visible} />
       </View>
     </FormField>
@@ -2055,7 +2060,7 @@ function ResetPasswordForm({
   const weakPassword = feedback?.kind === "failure" && feedback.failure === "weakPassword";
   return (
     <View style={styles.authForm}>
-      <AuthPasswordInput autoComplete="password-new" error={weakPassword ? text.weakPassword : undefined} errorTestID="account-reset-password-error" inputStyle={inputStyle} onChangeText={onPasswordChange} placeholder={text.password} placeholderTextColor={placeholderTextColor} testID="account-reset-password" text={text} value={password} />
+      <AuthPasswordInput autoComplete="password-new" error={weakPassword ? text.weakPassword : undefined} errorTestID="account-reset-password-error" hint={text.weakPassword} inputStyle={inputStyle} onChangeText={onPasswordChange} placeholder={text.password} placeholderTextColor={placeholderTextColor} testID="account-reset-password" text={text} value={password} />
       <AuthPasswordInput autoComplete="password-new" error={passwordMismatch ? text.passwordMismatch : undefined} errorTestID="account-reset-password-confirmation-error" inputStyle={inputStyle} label={text.confirmPassword} onChangeText={onConfirmationChange} placeholder={text.confirmPassword} placeholderTextColor={placeholderTextColor} testID="account-reset-password-confirmation" text={text} value={confirmation} />
     </View>
   );
@@ -2247,6 +2252,7 @@ function isAuthFieldFailure(
     centeredInput: { textAlignVertical: "center" },
     authInputFocused: { borderColor: palette.primary },
     authInputError: { borderColor: palette.danger },
+    fieldHint: { color: palette.textMuted, fontSize: 12, lineHeight: 16 },
     fieldError: {
       color: palette.danger,
       fontSize: 12,

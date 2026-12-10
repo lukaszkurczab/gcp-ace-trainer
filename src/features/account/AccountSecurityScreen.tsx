@@ -169,6 +169,7 @@ function SecurityForm({ route, navigation }: Props) {
       errorField={errorField}
       errorMessage={fieldErrorMessage}
       hideLabel={ta("hidePassword")}
+      hint={id === "security-new-password" ? ta("weakPassword") : undefined}
       id={id}
       label={label}
       onChange={(next) => edit(setter, next, id)}
@@ -216,11 +217,11 @@ function SecurityForm({ route, navigation }: Props) {
   );
 }
 
-function SecurityField({ blocked, errorField, errorMessage, hideLabel, id, label, onChange, onFocus, placeholder, secret, showLabel, value }: Readonly<{ blocked: boolean; errorField: string | null; errorMessage: string; hideLabel: string; id: string; label: string; onChange: (value: string) => void; onFocus: () => void; placeholder?: string; secret: boolean; showLabel: string; value: string }>) {
+function SecurityField({ blocked, errorField, errorMessage, hideLabel, hint, id, label, onChange, onFocus, placeholder, secret, showLabel, value }: Readonly<{ blocked: boolean; errorField: string | null; errorMessage: string; hideLabel: string; hint?: string; id: string; label: string; onChange: (value: string) => void; onFocus: () => void; placeholder?: string; secret: boolean; showLabel: string; value: string }>) {
   const styles = useThemedStyles(createStyles);
   const [visible, setVisible] = useState(false);
   const input = (
-    <TextInput accessibilityHint={errorField === id ? errorMessage : undefined} accessibilityLabel={label} autoCapitalize="none" autoCorrect={false} editable={!blocked} keyboardType={secret ? "default" : "email-address"} maxFontSizeMultiplier={2} onChangeText={onChange} onFocus={onFocus} onSubmitEditing={Keyboard.dismiss} placeholder={placeholder} placeholderTextColor={styles.placeholder.color as string} returnKeyType="done" secureTextEntry={secret && !visible} style={[styles.input, secret ? styles.passwordInput : null, errorField === id && styles.inputError]} testID={id} textContentType={secret ? id === "security-password" ? "password" : "newPassword" : "emailAddress"} value={value} />
+    <TextInput accessibilityHint={errorField === id ? errorMessage : hint} accessibilityLabel={label} autoCapitalize="none" autoCorrect={false} editable={!blocked} keyboardType={secret ? "default" : "email-address"} maxFontSizeMultiplier={2} onChangeText={onChange} onFocus={onFocus} onSubmitEditing={Keyboard.dismiss} placeholder={placeholder} placeholderTextColor={styles.placeholder.color as string} returnKeyType="done" secureTextEntry={secret && !visible} style={[styles.input, secret ? styles.passwordInput : null, errorField === id && styles.inputError]} testID={id} textContentType={secret ? id === "security-password" ? "password" : "newPassword" : "emailAddress"} value={value} />
   );
   return (
     <View style={styles.field}>
@@ -229,6 +230,7 @@ function SecurityField({ blocked, errorField, errorMessage, hideLabel, id, label
         {input}
         <PasswordVisibilityButton hideLabel={hideLabel} onToggle={() => setVisible((current) => !current)} showLabel={showLabel} testID={`${id}-visibility`} visible={visible} />
       </View> : input}
+      {hint && errorField !== id ? <Text maxFontSizeMultiplier={2} style={styles.hint} testID={`${id}-hint`}>{hint}</Text> : null}
       {errorField === id ? <Text selectable accessibilityLabel={`${label}. ${errorMessage}`} accessibilityLiveRegion="polite" accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.fieldError} testID={`${id}-error`}>{errorMessage}</Text> : null}
     </View>
   );
@@ -292,4 +294,5 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   placeholder: { color: palette.textMuted },
   inputError: { borderColor: palette.danger },
   fieldError: { ...typography.caption, color: palette.danger },
+  hint: { ...typography.caption, color: palette.textMuted },
 });

@@ -51,3 +51,18 @@ test("security forms follow the account entry conventions: current password firs
     assert.ok(locale.deleteMyAccount);
   }
 });
+
+test("the 8-character requirement is visible under new-password fields before any attempt (UI-47)", () => {
+  const security = readFileSync("src/features/account/AccountSecurityScreen.tsx", "utf8");
+  const entry = readFileSync("src/features/account/AccountEntryScreen.tsx", "utf8");
+  assert.match(security, /hint=\{id === "security-new-password" \? ta\("weakPassword"\) : undefined\}/u);
+  assert.match(security, /accessibilityHint=\{errorField === id \? errorMessage : hint\}/u);
+  assert.match(security, /hint: \{ \.\.\.typography\.caption, color: palette\.textMuted \}/u);
+  assert.match(entry, /hint=\{text\.weakPassword\}/u);
+  assert.match(entry, /errorTestID="account-reset-password-error" hint=\{text\.weakPassword\}/u);
+  assert.match(entry, /accessibilityHint=\{error \? undefined : hint\}/u);
+  for (const locale of ["en", "pl", "de", "fr", "es", "it", "et"]) {
+    const account = JSON.parse(readFileSync(`src/locales/${locale}/account.json`, "utf8")) as Record<string, string>;
+    assert.match(account.weakPassword ?? "", /8/u, `${locale} weakPassword names the 8-character minimum`);
+  }
+});
