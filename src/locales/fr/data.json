@@ -19,7 +19,6 @@
     "entryTitle": "Réinitialiser l’historique d’apprentissage local",
     "entrySummary": "Supprimer de cet appareil les sessions, tentatives, révisions, brouillons et minuteurs",
     "title": "Réinitialiser l’historique d’apprentissage ?",
-    "intro": "Vérifiez la portée de l’opération avant de supprimer l’historique d’apprentissage local.",
     "scopeTitle": "Éléments réinitialisés",
     "scopeBody": "Cette opération supprime de cet appareil les sessions d’entraînement et d’examen, les résultats, les tentatives, les éléments à réviser, la session active, les brouillons enregistrés et les minuteurs.",
     "confirmationTitle": "Confirmer la réinitialisation locale",
@@ -140,9 +139,7 @@
     "action": "Afficher les détails",
     "title": "Détails des données",
     "scopeTitle": "Portée",
-    "accountIntro": "L’export est un fichier JSON préparé pour le compte connecté.",
     "accountBody": "L’export comprend le profil de votre compte ; les enregistrements d’apprentissage synchronisés pris en charge, tels que le parcours actif, les objectifs et plans d’apprentissage, les résumés et résultats des sessions terminées, les tentatives et la file d’attente des révisions ; ainsi que les signalements de contenu associés. L’activité et le contexte du compte comprennent l’accès aux parcours, les droits d’accès, les acceptations des documents juridiques, les confirmations d’achat, les dossiers de consommateurs, les métadonnées des appareils, les métadonnées de synchronisation et l’historique des exports. Les informations d’accès décrivent les finalités, catégories de données, destinataires, durées de conservation, sources, transferts, décisions automatisées et vos droits. Le manifeste indique les catégories incluses et omises ; les identifiants, secrets, identifiants bruts de fournisseurs ou d’appareils, signalements d’autres personnes et signalements anonymes ne sont pas inclus. Les sessions actives, brouillons, réglages et autres données propres à l’appareil ne sont pas synchronisés. Après vous être connecté au même compte, la synchronisation habituelle peut restaurer les enregistrements pris en charge depuis le cloud du compte. L’adoption des données d’invité est un choix distinct qui fusionne dans le compte la progression admissible de cet appareil. Le fichier JSON est partagé via la feuille système de partage ou d’enregistrement à des fins d’accès et de portabilité ; il ne peut pas être importé dans Patternly. Pour votre sécurité, une nouvelle confirmation de votre identité peut être nécessaire. Les exports sont soumis à une limite de fréquence.",
-    "guestIntro": "Créez une copie locale de vos données d’apprentissage, sans compte, e-mail ni connexion réseau.",
     "guestBody": "Le fichier JSON contient les progrès disponibles, les sessions et brouillons enregistrés, les réponses et résultats, le calendrier de révision, les objectifs et plans acceptés, les préférences de l’application et des rappels, ainsi que les signalements enregistrés sur cet appareil. Le manifeste indique les données incluses et exclues. La feuille système permet d’enregistrer ou de partager le fichier ; Patternly ne peut pas confirmer qu’une autre app l’a enregistré."
   },
   "status": {

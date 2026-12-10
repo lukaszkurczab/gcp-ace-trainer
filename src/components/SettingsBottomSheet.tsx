@@ -5,33 +5,37 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { radius, spacing, typography } from "../theme";
 import { useThemedStyles } from "../preferences/appPreferencesContext";
 import type { AppColors } from "../theme";
-import { Button } from "./Button";
 
 type SettingsBottomSheetProps = {
   children: ReactNode;
+  /** Accessible name of the backdrop that dismisses the sheet; there is no visible close button. */
   closeLabel: string;
-  intro: string;
+  /** Optional context line; omit it when the title and controls already say what to do. */
+  intro?: string;
   onClose: () => void;
   title: string;
-  variant?: "default" | "reminder";
   visible: boolean;
 };
 
-export function SettingsBottomSheet({ children, closeLabel, intro, onClose, title, variant = "default", visible }: SettingsBottomSheetProps) {
+/**
+ * Shared bottom sheet. The grabber and title form one fixed region above the scrolling content
+ * (the future drag-to-dismiss area), so they never scroll away. Dismissal without a gesture:
+ * backdrop tap, Android back (`onRequestClose`) and the VoiceOver escape gesture.
+ */
+export function SettingsBottomSheet({ children, closeLabel, intro, onClose, title, visible }: SettingsBottomSheetProps) {
   const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   return (
     <Modal animationType="slide" onRequestClose={onClose} statusBarTranslucent transparent visible={visible}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.root}>
-        <Pressable accessibilityLabel={closeLabel} accessibilityRole="button" onPress={onClose} style={styles.backdrop} />
-        <View accessibilityViewIsModal style={[styles.sheet, variant === "reminder" ? styles.reminderSheet : null]}>
-          <ScrollView contentContainerStyle={[styles.content, variant === "reminder" ? styles.reminderContent : null, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]} contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-            <View style={[styles.handle, variant === "reminder" ? styles.reminderHandle : null]} />
-            <View style={styles.header}>
-              <Text maxFontSizeMultiplier={2} style={[styles.title, variant === "reminder" ? styles.reminderTitle : null]}>{title}</Text>
-              <Button accessibilityLabel={closeLabel} onPress={onClose} style={styles.closeButton} testID="settings-bottom-sheet-close" variant="ghost">{closeLabel}</Button>
-            </View>
-            <Text maxFontSizeMultiplier={2} style={[styles.intro, variant === "reminder" ? styles.reminderIntro : null]}>{intro}</Text>
+        <Pressable accessibilityLabel={closeLabel} accessibilityRole="button" onPress={onClose} style={styles.backdrop} testID="settings-bottom-sheet-backdrop" />
+        <View accessibilityViewIsModal onAccessibilityEscape={onClose} style={styles.sheet}>
+          <View style={styles.dragRegion} testID="settings-bottom-sheet-drag-region">
+            <View style={styles.handle} />
+            <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.title}>{title}</Text>
+          </View>
+          <ScrollView alwaysBounceVertical={false} contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]} keyboardShouldPersistTaps="handled" overScrollMode="never" showsVerticalScrollIndicator={false} style={styles.scroll}>
+            {intro ? <Text maxFontSizeMultiplier={2} style={styles.intro}>{intro}</Text> : null}
             {children}
           </ScrollView>
         </View>
@@ -56,21 +60,10 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     shadowRadius: 12,
     elevation: 8
   },
-  content: { gap: spacing.md, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  header: { alignItems: "flex-start", flexDirection: "row", gap: spacing.sm },
-  closeButton: { flexShrink: 0, minHeight: 44, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm },
-  reminderSheet: {
-    minHeight: 432,
-  },
-  reminderContent: {
-    gap: spacing.lg,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.md,
-  },
-  reminderHandle: { marginBottom: 0 },
-  handle: { alignSelf: "center", backgroundColor: palette.bottomSheet.handle, borderRadius: radius.pill, height: 4, marginBottom: spacing.xs, width: 44 },
-  title: { ...typography.heading, color: palette.textPrimary, flex: 1, flexShrink: 1 },
-  reminderTitle: { fontSize: 22, letterSpacing: -0.3, lineHeight: 28, fontWeight: "600" },
+  dragRegion: { gap: spacing.md, paddingBottom: spacing.md, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+  scroll: { flexGrow: 0, flexShrink: 1 },
+  content: { gap: spacing.md, paddingHorizontal: spacing.lg },
+  handle: { alignSelf: "center", backgroundColor: palette.bottomSheet.handle, borderRadius: radius.pill, height: 4, width: 44 },
+  title: { ...typography.heading, color: palette.textPrimary },
   intro: { ...typography.small, color: palette.textSecondary },
-  reminderIntro: { fontSize: 14, fontWeight: "400", lineHeight: 22 },
 });

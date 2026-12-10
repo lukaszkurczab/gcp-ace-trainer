@@ -149,7 +149,7 @@ test("Guest local export and separate network privacy request are available in e
     };
     assert.ok(data.actions.guestExport?.title?.trim(), `${locale} export action title`);
     assert.ok(data.actions.guestExport?.summary?.trim(), `${locale} export action summary`);
-    assert.ok(data.details.guestIntro?.trim(), `${locale} export details intro`);
+    assert.equal(data.details.guestIntro, undefined, `${locale} export details sheet has no intro repeating the export row`);
     assert.ok(data.details.guestBody?.trim(), `${locale} export scope`);
     assert.ok(data.state.guest.body?.trim(), `${locale} guest state copy`);
     for (const key of [

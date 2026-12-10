@@ -103,7 +103,7 @@ export function PrivacyRequestsScreen({ navigation }: Props) {
         <Button loading={busy} onPress={() => { void submit(); }} testID="privacy-request-submit">{t("privacyRequests.submit")}</Button>
       </SettingsBottomSheet>
 
-      <SettingsBottomSheet closeLabel={t("close")} intro={selectedResponse ? t("privacyRequests.deadline", { date: new Date(selectedResponse.request.deadlineAt).toLocaleDateString() }) : ""} onClose={() => setSelectedResponse(null)} title={selectedResponse ? t(`privacyRequests.rights.${selectedResponse.request.right}`) : t("privacyRequests.title")} visible={selectedResponse !== null}>
+      <SettingsBottomSheet closeLabel={t("close")} {...(selectedResponse ? { intro: t("privacyRequests.deadline", { date: new Date(selectedResponse.request.deadlineAt).toLocaleDateString() }) } : {})} onClose={() => setSelectedResponse(null)} title={selectedResponse ? t(`privacyRequests.rights.${selectedResponse.request.right}`) : t("privacyRequests.title")} visible={selectedResponse !== null}>
         {selectedResponse?.request.extendedAt ? <InfoBlock body={selectedResponse.extensionReason ? t("privacyRequests.extensionReason", { reason: selectedResponse.extensionReason }) : t("privacyRequests.extensionNotice")} title={t("privacyRequests.extendedTitle")} tone="warning" /> : null}
         {selectedResponse ? <InfoBlock body={selectedResponse.response ?? t("privacyRequests.noResponse")} title={t(`privacyRequests.status.${selectedResponse.request.status}`)} {...(selectedResponse.request.status === "refused" ? { tone: "warning" as const } : {})} /> : null}
       </SettingsBottomSheet>

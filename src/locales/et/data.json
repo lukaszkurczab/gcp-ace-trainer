@@ -45,7 +45,6 @@
     "entryTitle": "Lähtesta kohalik õpiajalugu",
     "entrySummary": "Eemalda sellest seadmest sessioonid, katsed, kordused, mustandid ja taimerid",
     "title": "Kas lähtestada õpiajalugu?",
-    "intro": "Vaata üle, mida kohaliku õpiajaloo eemaldamine hõlmab.",
     "scopeTitle": "Mida lähtestatakse",
     "scopeBody": "See eemaldab sellest seadmest harjutus- ja eksamisessioonid, tulemused, katsed, korduselemendid, aktiivse sessiooni, salvestatud mustandid ja taimerid.",
     "confirmationTitle": "Kinnita kohalik lähtestamine",
@@ -217,9 +216,7 @@
     "action": "Näita üksikasju",
     "title": "Andmete üksikasjad",
     "scopeTitle": "Ulatus",
-    "accountIntro": "Eksport on sisselogitud konto jaoks koostatud JSON-fail.",
     "accountBody": "Eksport sisaldab sinu kontoprofiili; toetatud sünkroonitud õpikirjeid, nagu aktiivne õpitee, eesmärgid ja õppeplaanid, lõpetatud sessioonide kokkuvõtted ja tulemused, katsed ning korduste järjekord; ning seotud sisuteateid. Konto tegevuste ja konteksti hulka kuuluvad õpiteede kasutamine, kasutusõigused, õiguslike tingimustega nõustumine, ostukinnitused, tarbijajuhtumid, seadme metaandmed, sünkroonimise metaandmed ja ekspordiajalugu. Andmetele juurdepääsu teave kirjeldab eesmärke, andmekategooriaid, saajaid, säilitamisaega, allikaid, edastamisi, automatiseeritud otsuseid ja sinu õigusi. Loend nimetab kaasatud ja välja jäetud kategooriad; sisselogimisandmeid, saladusi, teenusepakkuja või seadme töötlemata tunnuseid, teiste inimeste teateid ega anonüümseid teateid ei lisata. Aktiivseid sessioone, mustandeid, seadeid ega muid ainult seadmes olevaid andmeid ei sünkroonita. Kui logid sisse samale kontole, saab tavaline sünkroonimine konto pilvest toetatud kirjed taastada. Külalise andmete kasutuselevõtt on eraldi valik, millega liidetakse selle seadme sobiv edenemine kontoga. JSON-fail jagatakse juurdepääsu ja andmete ülekandmise eesmärgil süsteemi jagamis- või salvestusvaate kaudu ning seda ei saa Patternlysse importida. Turvalisuse huvides võidakse paluda sul oma isik uuesti kinnitada. Eksportidele kehtivad sageduspiirangud.",
-    "guestIntro": "Loo oma õpiandmetest kohalik koopia ilma konto, e-posti ja võrguühenduseta.",
     "guestBody": "JSON-fail sisaldab saadaolevaid õpitulemusi, seansse ja salvestatud mustandeid, vastuseid ja tulemusi, kordamisjärjekorda, eesmärke ja kinnitatud plaane, rakenduse ning meeldetuletuste seadeid ja selles seadmes salvestatud teateid. Manifest loetleb kaasatud ja välja jäetud andmed. Süsteemi jagamisvaates saad faili salvestada või jagada; Patternly ei saa kinnitada, kas teine rakendus selle salvestas."
   },
   "status": {

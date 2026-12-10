@@ -45,7 +45,6 @@
     "entryTitle": "Reset local learning history",
     "entrySummary": "Remove sessions, attempts, reviews, drafts, and timers from this device",
     "title": "Reset learning history?",
-    "intro": "Review the scope before removing local learning history.",
     "scopeTitle": "What will be reset",
     "scopeBody": "This removes practice and exam sessions, results, attempts, review items, the active session, saved drafts, and timers from this device.",
     "confirmationTitle": "Confirm local reset",
@@ -217,9 +216,7 @@
     "action": "Show details",
     "title": "Data details",
     "scopeTitle": "Scope",
-    "accountIntro": "The export is a JSON file prepared for the signed-in account.",
     "accountBody": "The export includes your account profile; supported synced learning records such as the active track, goals and learning plans, completed session summaries and results, attempts, and review queue; and linked content reports. Account activity and context include track access, entitlements, legal acceptances, purchase confirmations, consumer cases, device metadata, sync metadata, and export history. Access information explains purposes, data categories, recipients, retention, sources, transfers, automated decisions, and your rights. The manifest names included and omitted categories; credentials, secrets, raw provider or device identifiers, other people's reports, and anonymous reports are not included. Active sessions, drafts, settings, and other device-only data are not synced. After you sign in to the same account, normal sync can restore supported records from the account cloud. Guest-data adoption is a separate choice that merges eligible progress from this device into the account. The JSON is shared through the system share or save sheet for access and portability and cannot be imported into Patternly. For security, you may need to confirm your identity again. Exports are rate limited.",
-    "guestIntro": "Create a local copy of your Guest learning data without an account, email, or network connection.",
     "guestBody": "The JSON file includes available learning progress, sessions and saved drafts, answers and results, review schedule, goals and accepted plans, app and reminder preferences, and reports you saved on this device. The manifest lists what is included and omitted. The system sheet lets you save or share the file; choosing a destination completes the handoff, but Patternly cannot verify that another app saved it."
   },
   "status": {
