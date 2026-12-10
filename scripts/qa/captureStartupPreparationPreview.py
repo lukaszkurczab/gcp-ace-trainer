@@ -31,7 +31,7 @@ def expected_texts(scene, locale, root):
     if scene=='profile-unavailable': keys=['Profile storage unavailable','Local profile storage could not be prepared.','Try again']
     elif scene=='content-blocking': keys=['Application unavailable','Application bootstrap failed.','Try again']
     elif scene.startswith('active-'):
-        keys=['Active session needs attention','The unavailable session could not be abandoned.' if scene=='active-error' else 'An active session uses content that is no longer available. Abandon it to keep its saved facts and start a new session.','Abandon unavailable session','Cancel' if scene in ['active-confirm','active-pending'] else 'Try again']
+        keys=['We can’t open this session','The unavailable session could not be abandoned.' if scene=='active-error' else 'Some questions in your unfinished session are no longer available. Try again, or abandon it to start a new session.','Try again','Abandon session']
     elif scene.startswith('ready-resume-'):
         return [common['Session in progress'],common['Practice']+' · '+plan['Premium access required' if scene=='ready-resume-denied' else 'Premium access unavailable'],common['Resume session']]
     elif scene=='recovery-success': keys=['Unavailable data removed','The local data that couldn’t be opened has been removed. Account data saved in the cloud was not changed.','Continue']

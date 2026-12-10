@@ -143,8 +143,6 @@ test("unavailable recovery and review selectors remain stable and distinct", () 
   const selectors = [
     runtimeSelectors.content.unavailableActive(),
     runtimeSelectors.content.unavailableActiveAbandon(),
-    runtimeSelectors.content.unavailableActiveConfirm(),
-    runtimeSelectors.content.unavailableActiveCancel(),
     runtimeSelectors.content.unavailableActiveRetry(),
     runtimeSelectors.activity.unavailableRow(sessionId),
     runtimeSelectors.activity.unavailableDetails(sessionId),
@@ -159,7 +157,7 @@ test("unavailable recovery and review selectors remain stable and distinct", () 
 
   assert.equal(new Set(selectors).size, selectors.length);
   assert.ok(selectors.every((selector) => isRuntimeSelectorId(selector)));
-  assert.equal(runtimeSelectors.content.unavailableActiveConfirm(), "patternly:content:unavailable-active:confirm");
+  assert.equal(runtimeSelectors.content.unavailableActiveRetry(), "patternly:content:unavailable-active:retry");
   assert.equal(runtimeSelectors.review.removeUnavailableConfirm(reviewId), "patternly:review:remove-unavailable:review-unavailable:confirm");
 });
 

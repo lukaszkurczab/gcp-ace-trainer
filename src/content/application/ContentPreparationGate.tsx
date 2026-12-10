@@ -93,7 +93,6 @@ export function ContentPreparationGate({ children, completeAccountPreparation, h
   const bootstrapGeneration = useRef(0);
   const [auditResetReady, setAuditResetReady] = useState(false);
   const [developmentResetUnavailable, setDevelopmentResetUnavailable] = useState(false);
-  const [confirmUnavailableActiveAbandon, setConfirmUnavailableActiveAbandon] = useState(false);
   const [abandoningUnavailableActive, setAbandoningUnavailableActive] = useState(false);
   const initialUrlHandled = useRef(false);
   const resetInFlight = useRef(false);
@@ -369,7 +368,6 @@ export function ContentPreparationGate({ children, completeAccountPreparation, h
   const retry = () => {
     bootstrapGeneration.current++;
     exactMissingActorAnchor.current = null;
-    setConfirmUnavailableActiveAbandon(false);
     setState({ kind: "loading", phase: "opening-storage" });
     setBootstrapRevision((revision) => revision + 1);
   };
@@ -429,9 +427,9 @@ export function ContentPreparationGate({ children, completeAccountPreparation, h
       : state.kind === "content_identity_unavailable"
         ? <UnavailableActiveSurface
             error={state.error ? t(startupFailureCopy(state.error, "The unavailable session could not be abandoned.")) : undefined}
-            confirming={confirmUnavailableActiveAbandon} pending={abandoningUnavailableActive}
-            onCancel={() => setConfirmUnavailableActiveAbandon(false)} onConfirm={() => { void abandonUnavailableActive(); }}
-            onAsk={() => setConfirmUnavailableActiveAbandon(true)} onRetry={retry} />
+            pending={abandoningUnavailableActive}
+            onConfirm={() => { void abandonUnavailableActive(); }}
+            onRetry={retry} />
         : <StartupUnavailableSurface testID={developmentResetUnavailable ? "patternly:content:unavailable:development-reset-unavailable" : runtimeSelectors.content.unavailable()} description={t(startupFailureCopy(state.reason))} diagnosticCode={state.diagnosticCode ?? startupFailureDiagnosticCode(state.reason)} onRetry={retry} title={t("Application unavailable")} />;
   return <View style={{ backgroundColor: colors.background, flex: 1 }}>{body}</View>;
 }
