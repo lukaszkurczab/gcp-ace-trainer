@@ -125,7 +125,7 @@ test("runtime selectors keep distinct runtime entities distinct", () => {
     runtimeSelectors.summary.root("coding-interview-dsa-problem-solving:coding-interview-guided-practice:1"),
     runtimeSelectors.summary.backToPractice("coding-interview-dsa-problem-solving:coding-interview-guided-practice:1"),
     runtimeSelectors.summary.configuration("coding-interview-dsa-problem-solving:coding-interview-guided-practice:1", 10, "atSessionEnd"),
-    runtimeSelectors.summary.feedbackItem("coding-interview-dsa-problem-solving:coding-interview-guided-practice:1", "occurrence:1"),
+    runtimeSelectors.answerReview.item("coding-interview-dsa-problem-solving:coding-interview-guided-practice:1", "occurrence:1"),
     runtimeSelectors.progress.root(),
     runtimeSelectors.progress.node("complexity"),
     runtimeSelectors.simulation.root("coding-interview-dsa-problem-solving:coding-interview-simulation:2"),

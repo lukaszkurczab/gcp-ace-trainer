@@ -28,9 +28,10 @@ test("practice summary reloads the immutable result and runner navigation requir
   assert.doesNotMatch(summary, /<View style=\{styles\.result\} testID=\{runtimeSelectors\.summary\.root/);
   assert.match(summary, /runtimeSelectors\.summary\.backToPractice\(result\.sessionId\)/);
   assert.match(summary, /runtimeSelectors\.summary\.configuration\(result\.sessionId, result\.configuration\.actualLength, result\.configuration\.feedbackTiming\)/);
-  assert.match(summary, /result\.feedbackItems\.map/);
+  // UI-23: the result only navigates to the separate answer list; nothing expands inline.
+  assert.doesNotMatch(summary, /result\.feedbackItems\.map|showReview|setShowReview|expanded|ALGORITHMS_PRACTICE_REVIEW/);
   assert.doesNotMatch(summary, /PracticeFeedbackBlock|PracticeResponseControls/);
-  assert.match(summary, /navigation\.navigate\(ROUTES\.ALGORITHMS_PRACTICE_REVIEW, \{ sessionId: result\.sessionId, occurrenceId: item\.occurrenceId \}\)/);
+  assert.match(summary, /review=\{feedbackAvailable \? \{ onPress: \(filter\) => navigation\.navigate\(ROUTES\.ALGORITHMS_PRACTICE_ANSWER_LIST, \{ sessionId: result\.sessionId, filter \}\)/);
   assert.doesNotMatch(summary, /itemId=\{`\$\{result\.sessionId\}:\$\{item\.occurrenceId\}`\}/);
   assert.doesNotMatch(summary, /missedCount|scoreLine|pointsEarned|points\)/);
   const verifiedCompletion = session.slice(session.indexOf("async function applyCompletionResult"), session.indexOf("async function retryOrRecoverCompletion"));
@@ -56,7 +57,7 @@ test("practice summary reloads the immutable result and runner navigation requir
 
 test("practice question review is a readonly session surface with bounded navigation and a return to its result", () => {
   const review = source("src/features/practice/AlgorithmsPracticeReviewScreen.tsx");
-  assert.match(source("src/navigation/types.ts"), /\[ROUTES\.ALGORITHMS_PRACTICE_REVIEW\]: \{ sessionId: string; occurrenceId: string \}/);
+  assert.match(source("src/navigation/types.ts"), /\[ROUTES\.ALGORITHMS_PRACTICE_REVIEW\]: \{ sessionId: string; occurrenceId: string; filter\?: AnswerReviewFilter \}/);
   assert.match(source("src/navigation/RootNavigator.tsx"), /component=\{AlgorithmsPracticeReviewScreen\}/);
   assert.match(review, /getAlgorithmsPracticeReviewProjection\(sessionId, occurrenceId\)/);
   assert.match(review, /key=\{item\.occurrenceId\}/);
@@ -66,6 +67,27 @@ test("practice question review is a readonly session surface with bounded naviga
   assert.match(review, /disabled=\{!previous\}/);
   assert.match(review, /disabled=\{!next\}/);
   assert.match(review, /headerAction=\{headerAction\}/);
-  assert.match(review, /navigation\.popTo\(ROUTES\.ALGORITHMS_PRACTICE_SUMMARY, \{ sessionId \}\)/);
+  assert.match(review, /navigation\.popTo\(ROUTES\.ALGORITHMS_PRACTICE_ANSWER_LIST, \{ sessionId, filter \}\)/);
+  assert.match(review, /reviewNavigationSequence\(result\.feedbackItems, filter,/);
+  assert.match(review, /destinationLabel=\{t\("Answer review"\)\}/);
   assert.doesNotMatch(review, /submitAlgorithms|advanceAlgorithms|startAlgorithms|Foreground|onAbandon|onRequestLeave/);
+});
+
+test("practice answer review is a separate session-keyed list route between the result and the question", () => {
+  const routes = source("src/constants/routes.ts");
+  const navigation = source("src/navigation/types.ts");
+  const rootNavigator = source("src/navigation/RootNavigator.tsx");
+  const list = source("src/features/practice/AlgorithmsPracticeAnswerListScreen.tsx");
+
+  assert.match(routes, /ALGORITHMS_PRACTICE_ANSWER_LIST: "AlgorithmsPracticeAnswerList"/);
+  assert.match(navigation, /\[ROUTES\.ALGORITHMS_PRACTICE_ANSWER_LIST\]: \{ sessionId: string; filter\?: AnswerReviewFilter \}/);
+  assert.match(navigation, /export type AnswerReviewFilter = "all" \| "toRevisit";/);
+  assert.match(rootNavigator, /name=\{ROUTES\.ALGORITHMS_PRACTICE_ANSWER_LIST\}[\s\S]*?component=\{AlgorithmsPracticeAnswerListScreen\}[\s\S]*?options=\{\{ headerShown: false, title: t\("Answer review"\) \}\}/);
+  assert.match(list, /getAlgorithmsPracticeSummaryProjection\(sessionId\)/);
+  assert.match(list, /navigation\.navigate\(ROUTES\.ALGORITHMS_PRACTICE_REVIEW, \{ sessionId, occurrenceId: item\.occurrenceId, filter \}\)/);
+  assert.match(list, /navigation\.popTo\(ROUTES\.ALGORITHMS_PRACTICE_SUMMARY, \{ sessionId \}\)/);
+  assert.match(list, /navigation\.setParams\(\{ filter: next \}\)/);
+  assert.match(list, /normalizeAnswerReviewFilter\(route\.params\.filter\)/);
+  assert.match(list, /runtimeSelectors\.answerReview\.item\(sessionId, item\.occurrenceId\)/);
+  assert.doesNotMatch(list, /submitAlgorithms|advanceAlgorithms|startAlgorithms/);
 });

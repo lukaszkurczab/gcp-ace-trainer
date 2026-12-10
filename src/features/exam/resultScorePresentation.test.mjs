@@ -233,6 +233,23 @@ test("UI-23 D8: a full score gets a short acknowledgement and leads back to prac
   assert.doesNotMatch(rendered.text, /Review mistakes|to review/);
 });
 
+test("UI-23: the review action only navigates and names the list it opens", () => {
+  const opened = [];
+  const review = { onPress: (filter) => opened.push(filter), testID: "review" };
+  const press = (rendered) => rendered.byType("Button").find((button) => button.props.testID === "review").props.onPress();
+  const mistakes = renderSessionResultOverview(reviewProps({ review }));
+  press(mistakes);
+  press(renderSessionResultOverview(reviewProps({ review, score: { correctCount: 10, partialCount: 0, incorrectCount: 0 } })));
+  press(renderSessionResultOverview(reviewProps({ review, variant: "assessment" })));
+  assert.deepEqual(opened, ["toRevisit", "all", "all"], "Review mistakes opens To revisit; Review answers opens All");
+  // Pressing never changes the result: no toggled label and no inline answer list.
+  const afterPress = renderSessionResultOverview(reviewProps({ review }));
+  assert.deepEqual(actions(afterPress).map(({ label }) => label), ["Review mistakes (3)", "Back to practice"]);
+  assert.doesNotMatch(afterPress.text, /Hide answer review|Answer review/);
+  const source = readFileSync(new URL("../../components/SessionResultOverview.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /expanded|content\?: ReactNode|Hide answer review|reviewContent/);
+});
+
 test("UI-23 D8: an exam simulation keeps its score as the headline", () => {
   const rendered = renderSessionResultOverview(reviewProps({ variant: "assessment", score: { correctCount: 32, partialCount: 0, incorrectCount: 18 }, totalOccurrences: 50, answeredCount: 50 }));
   assert.match(rendered.text, /Session complete 64% correct/);

@@ -158,15 +158,34 @@ const actualAnswerOption = loadComponent("../../components/AnswerOption.tsx", {
 });
 const reviewAnswerOption = (props: any) => React.createElement("AnswerOption", props, React.createElement(actualAnswerOption.AnswerOption, props));
 const readOptionsForTest = require("./approachChallengePresentation.ts").readOptions;
+const answerReviewList = loadComponent("./AnswerReviewList.tsx", {
+  react: React, "react-native": native, "react-i18next": { useTranslation: () => ({ t: interpolation }) },
+  "../../components": { ...components, Badge: host("Badge"), SkeletonShape: host("SkeletonShape"), useSkeletonGlassMotion: () => null },
+  "../../preferences": preferencesProvider, "../../theme": require("../../theme/tokens.ts"),
+  "../../testing/runtimeSelectors": require("../../testing/runtimeSelectors.ts"),
+  "./answerReviewModel": require("./answerReviewModel.ts"),
+  "./PracticeSetupControls": setupControls,
+});
+const historyAnswerList = loadComponent("./ApproachChallengeAnswerListScreen.tsx", {
+  react: React, "react-i18next": { useTranslation: () => ({ t: interpolation }) },
+  "../../constants": { ROUTES: { APPROACH_CHALLENGE: "ApproachChallenge", APPROACH_CHALLENGE_REVIEW: "ApproachChallengeReview" } },
+  "../../application/coding-interview/approachChallengeSessionFacade": screenFacade,
+  "../../application/profileReadFence": require("../../application/profileReadFence.ts"),
+  "./AnswerReviewList": answerReviewList,
+  "./answerReviewModel": require("./answerReviewModel.ts"),
+  "./approachChallengePrompt": require("./approachChallengePrompt.ts"),
+  "./approachChallengePresentation": require("./approachChallengePresentation.ts"),
+});
 const historyReview = loadComponent("./ApproachChallengeReviewScreen.tsx", {
   react: React, "react-native": native, "react-i18next": { useTranslation: () => ({ t: interpolation }) },
   "../../preferences": preferencesProvider, "../../theme": require("../../theme/tokens.ts"),
   "../../components": { ...components, AnswerOption: reviewAnswerOption, BackLink: host("BackLink") },
-  "../../constants": { ROUTES: { APPROACH_CHALLENGE: "ApproachChallenge" } },
+  "../../constants": { ROUTES: { APPROACH_CHALLENGE: "ApproachChallenge", APPROACH_CHALLENGE_ANSWER_LIST: "ApproachChallengeAnswerList" } },
   "../../application/coding-interview/approachChallengeSessionFacade": screenFacade,
   "../../application/profileReadFence": require("../../application/profileReadFence.ts"),
   "./ApproachChallengeFeedback": approachFeedback, "./ApproachChallengeQuestion": questionContent,
   "./approachChallengePresentation": require("./approachChallengePresentation.ts"),
+  "./answerReviewModel": require("./answerReviewModel.ts"),
   "../coding-interview/session/SessionShell": { SessionShell: ({ children, headerAction, actionBar, ...props }: any) => React.createElement("SessionShell", props, headerAction, children, actionBar) },
 });
 const approachChallengeScreen = loadComponent("./ApproachChallengeScreen.tsx", {
@@ -177,7 +196,7 @@ const approachChallengeScreen = loadComponent("./ApproachChallengeScreen.tsx", {
   "../../components": components,
   "../../preferences": preferencesProvider,
   "../../theme": { spacing: {}, typography: { body: {}, bodyStrong: {} } },
-  "../../constants": { ROUTES: { PRACTICE_HUB: "PracticeHub", HOME: "Home", ACTIVITY: "Activity", APPROACH_CHALLENGE: "ApproachChallenge", APPROACH_CHALLENGE_REVIEW: "ApproachChallengeReview" } },
+  "../../constants": { ROUTES: { PRACTICE_HUB: "PracticeHub", HOME: "Home", ACTIVITY: "Activity", APPROACH_CHALLENGE: "ApproachChallenge", APPROACH_CHALLENGE_ANSWER_LIST: "ApproachChallengeAnswerList", APPROACH_CHALLENGE_REVIEW: "ApproachChallengeReview" } },
   "../../tracks/coding-interview/generated/algorithmTaxonomyStructure.generated": require("../../tracks/coding-interview/generated/algorithmTaxonomyStructure.generated.ts"),
   "../../domain": require("../../domain/index.ts"),
   "../../domain/learning/trainingAttemptModes": { CODING_INTERVIEW_TRACK_ID: codingArtifact.trackId },
@@ -521,6 +540,7 @@ test("an explicit history route wins over a different active session while real 
     difficulties: ["easy", "medium"],
     selectedFamilyIds: ["arrays_and_strings"],
   });
+  const navigations: unknown[] = [];
   const requested: string[] = [];
   let resolveHistory!: (value: unknown) => void;
   const historyPending = new Promise((resolve) => { resolveHistory = resolve; });
@@ -530,7 +550,7 @@ test("an explicit history route wins over a different active session while real 
     React.createElement(React.Fragment, null,
       React.createElement(PreferenceProbe),
       React.createElement(approachChallengeScreen.ApproachChallengeScreen, {
-        navigation: { navigate() {}, setParams() {} },
+        navigation: { navigate: (name: string, params: unknown) => { navigations.push([name, params]); }, setParams() {} },
         route: { key: "approach-history", name: "ApproachChallenge", params: { sessionId: "saved-session-42" } },
       })));
   const settle = async () => { for (let index = 0; index < 8; index += 1) await Promise.resolve(); };
@@ -549,9 +569,12 @@ test("an explicit history route wins over a different active session while real 
 
     await act(async () => { resolveHistory(historyDetail("saved-session-42")); await settle(); });
     assert.equal(tree!.root.findAllByType(sharedOverview.SessionResultOverview).length, 1);
-    assert.equal(tree!.root.findAllByType("Pressable").length, 0, "history list starts collapsed");
-    await act(async () => { tree!.root.findAllByType("Button").find((button: TestHostNode) => button.props.testID === "acm-summary-review-saved-session-42")!.props.onPress(); });
-    assert.equal(tree!.root.findAllByType("Pressable").length, 1, "expanded history has one row for the paired problem");
+    assert.equal(tree!.root.findAllByType("Pressable").length, 0, "the result never lists answers inline");
+    const reviewButton = tree!.root.findAllByType("Button").find((button: TestHostNode) => button.props.testID === "acm-summary-review-saved-session-42")!;
+    assert.equal(reviewButton.props.children, "result.reviewMistakes", "one incorrect stage answer leads with reviewing mistakes");
+    await act(async () => { reviewButton.props.onPress(); });
+    assert.equal(tree!.root.findAllByType("Pressable").length, 0, "the review action does not expand the result");
+    assert.deepEqual(JSON.parse(JSON.stringify(navigations)), [["ApproachChallengeAnswerList", { sessionId: "saved-session-42", filter: "toRevisit" }]]);
   } finally {
     if (tree) await act(async () => tree!.unmount());
     screenFacade.getApproachChallengeDetailedHistory = async () => ({ kind: "unavailable", reason: "session_unavailable" });
@@ -982,65 +1005,120 @@ test("ordinary quiz wrapper retains source/report behavior around the same share
   }
 });
 
-test("ACM summary uses real quiz result, opens the exact pair and returns through the real StackRouter without active reads", async () => {
+test("ACM result opens the separate answer list, which opens the exact pair and returns through the real StackRouter without active reads", async () => {
   storage.installKeyValueStorageForTests(new storage.MemoryKeyValueStorage());
   const original = screenFacade.getApproachChallengeDetailedHistory;
   activeSessionReads.value = { id: "foreign-active", trackId: "other", modeId: "other", status: "active" };
   activeSessionReads.count = 0;
   const detail = historyDetail("summary-exact");
+  const first = { ...detail.problems[0]!, stages: detail.problems[0]!.stages.map((stage: any, index: number) => ({ ...stage, result: { kind: index === 0 ? "incorrect" : "correct" } })) };
   const second = { ...detail.problems[0]!, stages: detail.problems[0]!.stages.map((stage: any) => ({ ...stage, occurrenceId: `second-${stage.stage}`, prompt: "Second exact problem", response: null, result: null })) };
   // UI identity is occurrence-based even if a modeled projection repeats a display problem ID.
-  const projected = { ...detail, problems: [...detail.problems, second] };
+  const projected = { ...detail, problems: [first, second] };
   screenFacade.getApproachChallengeDetailedHistory = async () => projected;
-  const { StackRouter, StackActions } = require("@react-navigation/routers");
+  const { StackRouter, StackActions, CommonActions } = require("@react-navigation/routers");
   const router = StackRouter({ initialRouteName: "Home" });
-  const options = { routeNames: ["Home", "ApproachChallenge", "ApproachChallengeReview"], routeParamList: {}, routeGetIdList: {} };
+  const options = { routeNames: ["Home", "ApproachChallenge", "ApproachChallengeAnswerList", "ApproachChallengeReview"], routeParamList: {}, routeGetIdList: {} };
   let state = router.getInitialState(options);
   state = router.getStateForAction(state, StackActions.push("ApproachChallenge", { sessionId: detail.sessionId }), options);
   const summaryKey = state.routes[state.index].key;
+  const current = () => state.routes[state.index];
   let tree: ReturnType<typeof create> | undefined;
+  let list: ReturnType<typeof create> | undefined;
   let review: ReturnType<typeof create> | undefined;
   const wrap = (child: any) => React.createElement(preferencesProvider.AppPreferencesProvider, null, child);
+  const push = (name: string, params: unknown) => { state = router.getStateForAction(state, StackActions.push(name, params), options); };
+  const popTo = (name: string, params: unknown) => { state = router.getStateForAction(state, StackActions.popTo(name, params), options); };
+  const settle = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
   try {
     await act(async () => {
       tree = create(wrap(React.createElement(approachChallengeScreen.ApproachChallengeScreen, {
         route: { key: summaryKey, name: "ApproachChallenge", params: { sessionId: detail.sessionId } },
-        navigation: { navigate: (name: string, params: unknown) => { state = router.getStateForAction(state, StackActions.push(name, params), options); }, popTo() {}, setParams() {} },
+        navigation: { navigate: push, popTo() {}, setParams() {} },
       })));
-      storage.notifyProfileStorageReady(); for (let i = 0; i < 12; i++) await Promise.resolve();
+      storage.notifyProfileStorageReady(); await settle();
     });
     const overview = () => tree!.root.findByType(sharedOverview.SessionResultOverview);
     assert.equal(overview().props.totalOccurrences, 2);
-    assert.equal(overview().props.review.expanded, false);
-    await act(async () => overview().props.review.onPress());
-    const rows = tree!.root.findAllByType("Pressable");
-    assert.equal(rows.length, 2);
-    await act(async () => rows[1].props.onPress());
-    assert.equal(state.routes[state.index].name, "ApproachChallengeReview");
-    assert.deepEqual(JSON.parse(JSON.stringify(state.routes[state.index].params)), { sessionId: detail.sessionId, approachOccurrenceId: "second-approach" });
+    assert.equal("expanded" in overview().props.review, false, "the result has no expandable review state");
+    assert.equal(tree!.root.findAllByType("Pressable").length, 0, "the result never lists answers inline");
+    await act(async () => tree!.root.findAllByType("Button").find((button: TestHostNode) => button.props.testID === `acm-summary-review-${detail.sessionId}`)!.props.onPress());
+    assert.equal(current().name, "ApproachChallengeAnswerList");
+    assert.deepEqual(JSON.parse(JSON.stringify(current().params)), { sessionId: detail.sessionId, filter: "toRevisit" });
+    const listKey = current().key;
+    const listNavigation = {
+      navigate: push,
+      popTo,
+      setParams: (params: object) => { state = router.getStateForAction(state, { ...CommonActions.setParams(params), source: listKey }, options); },
+    };
+    const listElement = () => wrap(React.createElement(historyAnswerList.ApproachChallengeAnswerListScreen, { route: state.routes.find((route: { key: string }) => route.key === listKey), navigation: listNavigation }));
+    await act(async () => { list = create(listElement()); await settle(); });
+    const rows = () => list!.root.findAllByType("Pressable").filter((node: TestHostNode) => String(node.props.testID ?? "").startsWith("acm-answer-list-item-"));
+    assert.equal(rows().length, 1, "To revisit lists only the problem with an incorrect stage");
+    assert.equal(rows()[0].props.testID, `acm-answer-list-item-${first.stages[0].occurrenceId}`);
+    assert.deepEqual(list!.root.findAllByType("Badge").map((node: TestHostNode) => [node.props.label, node.props.tone]), [["Approach: Incorrect", "danger"], ["Complexity: Correct", "success"]]);
+    await act(async () => list!.root.findAllByType("Pressable").find((node: TestHostNode) => node.props.testID === "patternly:answer-review:filter:all")!.props.onPress());
+    assert.equal(current().key, listKey, "the filter changes the list in place");
+    await act(async () => { list!.update(listElement()); await settle(); });
+    assert.equal(rows().length, 2);
+    assert.equal(list!.root.findAllByType("Text").filter((node: TestHostNode) => node.props.children === "Second exact problem").length, 1, "rows show the problem title");
+    await act(async () => rows()[1].props.onPress());
+    assert.equal(current().name, "ApproachChallengeReview");
+    assert.deepEqual(JSON.parse(JSON.stringify(current().params)), { sessionId: detail.sessionId, approachOccurrenceId: "second-approach", filter: "all" });
     await act(async () => {
       review = create(wrap(React.createElement(historyReview.ApproachChallengeReviewScreen, {
-        route: state.routes[state.index],
-        navigation: { popTo: (name: string, params: unknown) => { state = router.getStateForAction(state, StackActions.popTo(name, params), options); } },
+        route: current(),
+        navigation: { popTo },
       })));
-      for (let i = 0; i < 12; i++) await Promise.resolve();
+      await settle();
     });
     assert.equal(review!.root.findAllByType("Text").filter((node: TestHostNode) => node.props.children === "Second exact problem").length, 2, "both exact prompts render through the actual memoized question component");
     assert.ok(["Approach", "Complexity"].every(label => review!.root.findAllByType("Text").some((node: TestHostNode) => node.props.children === label)));
     assert.equal(review!.root.findAllByType("AnswerOption").length, 2, "all neutral unanswered options remain visible");
     assert.ok(review!.root.findAllByType("AnswerOption").every((node: TestHostNode) => node.props.state === "default" && node.props.accessibilityState.checked === false), "unanswered stages never acquire fabricated saved answers");
     assert.equal(review!.root.findAllByType("Text").filter((node: TestHostNode) => node.props.children === "Not answered").length, 2);
+    const navigationButtons = review!.root.findByType("SessionShell").findAllByType("Button");
+    assert.deepEqual(navigationButtons.map((button: TestHostNode) => [button.props.children, button.props.disabled]), [["Previous", false], ["Next", true]]);
     await act(async () => review!.root.findByType("BackLink").props.onPress());
-    assert.equal(state.routes[state.index].key, summaryKey);
-    assert.equal(state.routes.length, 2);
-    assert.equal(overview().props.review.expanded, true, "the mounted summary keeps its expanded list");
+    assert.equal(current().key, listKey, "the question review returns to its answer list");
+    assert.deepEqual(JSON.parse(JSON.stringify(current().params)), { sessionId: detail.sessionId, filter: "all" });
+    assert.equal(state.routes.length, 3);
+    assert.equal(state.routes[1].key, summaryKey);
     assert.equal(activeSessionReads.count, 0);
     assert.equal((activeSessionReads.value as { id: string } | null)?.id, "foreign-active");
   } finally {
     if (tree) await act(async () => tree!.unmount());
+    if (list) await act(async () => list!.unmount());
     if (review) await act(async () => review!.unmount());
     screenFacade.getApproachChallengeDetailedHistory = original;
     activeSessionReads.value = null;
+    storage.closeActiveProfileStorage();
+  }
+});
+
+test("ACM answer list shows an explicit empty To revisit state that leads back to every answer", async () => {
+  storage.installKeyValueStorageForTests(new storage.MemoryKeyValueStorage());
+  const original = screenFacade.getApproachChallengeDetailedHistory;
+  const detail = historyDetail("empty-revisit");
+  screenFacade.getApproachChallengeDetailedHistory = async () => detail;
+  const filters: unknown[] = [];
+  let list: ReturnType<typeof create> | undefined;
+  try {
+    await act(async () => {
+      list = create(React.createElement(preferencesProvider.AppPreferencesProvider, null, React.createElement(historyAnswerList.ApproachChallengeAnswerListScreen, {
+        route: { key: "list", name: "ApproachChallengeAnswerList", params: { sessionId: detail.sessionId, filter: "toRevisit" } },
+        navigation: { navigate() {}, popTo() {}, setParams: (params: unknown) => { filters.push(params); } },
+      })));
+      storage.notifyProfileStorageReady(); for (let i = 0; i < 12; i++) await Promise.resolve();
+    });
+    assert.equal(list!.root.findAllByType("Pressable").filter((node: TestHostNode) => String(node.props.testID ?? "").startsWith("acm-answer-list-item-")).length, 0);
+    const empty = list!.root.findByType("EmptyState");
+    assert.equal(empty.props.title, "answerReview.emptyTitle");
+    await act(async () => empty.props.onActionPress());
+    assert.deepEqual(JSON.parse(JSON.stringify(filters)), [{ filter: "all" }]);
+  } finally {
+    if (list) await act(async () => list!.unmount());
+    screenFacade.getApproachChallengeDetailedHistory = original;
     storage.closeActiveProfileStorage();
   }
 });
