@@ -17,6 +17,7 @@ import { PracticeFeedbackBlock } from "./PracticeFeedbackBlock";
 import { PracticeQuestionCard } from "./PracticeQuestionCard";
 import { PracticeResponseControls } from "./PracticeResponseControls";
 import { buildPracticeResponseControl } from "./practiceSessionPresentation";
+import { isToRevisitOutcome, normalizeAnswerReviewFilter, reviewNavigationSequence } from "./answerReviewModel";
 
 type Props = NativeStackScreenProps<RootStackParamList, typeof ROUTES.ALGORITHMS_PRACTICE_REVIEW>;
 type ReadState =
@@ -67,6 +68,7 @@ export function AlgorithmsPracticeReviewScreen({ navigation, route }: Props) {
   const { t } = useTranslation("common");
   const styles = useThemedStyles(createStyles);
   const { sessionId, occurrenceId } = route.params;
+  const filter = normalizeAnswerReviewFilter(route.params.filter);
   const requestKey = JSON.stringify([sessionId, occurrenceId]);
   const [readState, setReadState] = useState<ReadState>({ kind: "pending", requestKey });
   const [currentOccurrenceId, setCurrentOccurrenceId] = useState(occurrenceId);
@@ -83,8 +85,8 @@ export function AlgorithmsPracticeReviewScreen({ navigation, route }: Props) {
     return () => { live = false; };
   }, [sessionId, occurrenceId, requestKey, t]);
 
-  const backToResult = () => navigation.popTo(ROUTES.ALGORITHMS_PRACTICE_SUMMARY, { sessionId });
-  const headerAction = <BackLink destinationLabel={t("Session result")} onPress={backToResult} testID={runtimeSelectors.practiceReview.result()} />;
+  const backToResult = () => navigation.popTo(ROUTES.ALGORITHMS_PRACTICE_ANSWER_LIST, { sessionId, filter });
+  const headerAction = <BackLink destinationLabel={t("Answer review")} onPress={backToResult} testID={runtimeSelectors.practiceReview.result()} />;
   if (readState.requestKey !== requestKey || readState.kind === "pending") {
     return <SessionShell headerAction={headerAction} modeLabel={t("Answer review")}><AlgorithmsPracticeReviewLoadingSkeleton /></SessionShell>;
   }
@@ -93,13 +95,15 @@ export function AlgorithmsPracticeReviewScreen({ navigation, route }: Props) {
   }
 
   const { result } = readState;
-  const index = result.feedbackItems.findIndex((item) => item.occurrenceId === currentOccurrenceId);
-  const item = result.feedbackItems[index];
+  // Previous/Next walk the list the question was opened from ("To revisit" or every answer).
+  const sequence = reviewNavigationSequence(result.feedbackItems, filter, currentOccurrenceId, (entry) => entry.occurrenceId, (entry) => isToRevisitOutcome(entry.correctness));
+  const index = sequence.findIndex((entry) => entry.occurrenceId === currentOccurrenceId);
+  const item = sequence[index];
   if (!item) {
     return <Screen edges={["top", "bottom"]} header={<View style={styles.reviewHeader}>{headerAction}</View>}><EmptyState fill title={t("Session result unavailable")} description={t("We couldn’t load the session result.")} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
   }
-  const previous = result.feedbackItems[index - 1];
-  const next = result.feedbackItems[index + 1];
+  const previous = sequence[index - 1];
+  const next = sequence[index + 1];
   const questionId = item.item.questionId;
 
   return (
@@ -112,7 +116,7 @@ export function AlgorithmsPracticeReviewScreen({ navigation, route }: Props) {
       rootTestID={runtimeSelectors.practiceReview.root(sessionId, item.occurrenceId)}
       actionBar={(
         <View style={styles.actions}>
-          <Button disabled={!previous} onPress={() => { if (previous) setCurrentOccurrenceId(previous.occurrenceId); }} style={styles.action} testID={runtimeSelectors.practiceReview.previous()} variant="secondary">{t("Back")}</Button>
+          <Button disabled={!previous} onPress={() => { if (previous) setCurrentOccurrenceId(previous.occurrenceId); }} style={styles.action} testID={runtimeSelectors.practiceReview.previous()} variant="secondary">{t("Previous")}</Button>
           <Button disabled={!next} onPress={() => { if (next) setCurrentOccurrenceId(next.occurrenceId); }} style={styles.action} testID={runtimeSelectors.practiceReview.next()}>{t("Next")}</Button>
         </View>
       )}

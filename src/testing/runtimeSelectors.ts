@@ -172,7 +172,12 @@ export const runtimeSelectors = Object.freeze({
     weakTopicPractice: (nodeId: string) => selector("summary", "weak-topic-practice", nodeId),
     diagnosticRecommendation: () => selector("summary", "diagnostic-recommendation"),
     configuration: (sessionId: string, length: number, feedbackTiming: AlgorithmFeedbackMode) => selector("summary", "configuration", sessionId, String(length), feedbackTimingSegment(feedbackTiming)),
-    feedbackItem: (sessionId: string, occurrenceId: string) => selector("summary", "feedback-item", sessionId, occurrenceId),
+  }),
+  answerReview: Object.freeze({
+    root: (sessionId: string) => selector("answer-review", "root", sessionId),
+    item: (sessionId: string, occurrenceId: string) => selector("answer-review", "item", sessionId, occurrenceId),
+    filter: (filter: "all" | "toRevisit") => selector("answer-review", "filter", filter === "toRevisit" ? "to-revisit" : "all"),
+    empty: () => selector("answer-review", "empty"),
   }),
   practiceReview: Object.freeze({
     root: (sessionId: string, occurrenceId: string) => selector("practice-review", "root", sessionId, occurrenceId),

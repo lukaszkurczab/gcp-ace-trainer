@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type TextStyle } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 
 import {
   getAlgorithmsPracticeSummaryProjection,
@@ -10,11 +9,11 @@ import {
 } from "../../application/coding-interview";
 import { loadIsFirstCompletedSession } from "../../application/learningReadModels";
 import { describeOperationalFailure } from "../../application/operationalDiagnostics";
-import { EmptyState, Icon, Screen, SessionResultOverview, SkeletonShape, useSkeletonGlassMotion } from "../../components";
+import { EmptyState, Screen, SessionResultOverview, SkeletonShape, useSkeletonGlassMotion } from "../../components";
 import { ROUTES } from "../../constants";
 import type { RootStackParamList } from "../../navigation";
 import { useThemedStyles } from "../../preferences";
-import { radius, spacing, typography, type AppColors } from "../../theme";
+import { radius, spacing, type AppColors } from "../../theme";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 import { getAlgorithmMode } from "../../tracks/coding-interview/domain";
 import { normalizeSessionResultDetails } from "../exam/sessionResultPresentation";
@@ -28,16 +27,13 @@ type SummaryReadState =
 
 /** Renders only the immutable completed-session result addressed by the route. */
 export function AlgorithmsPracticeSummaryScreen({ navigation, route }: Props) {
-  const styles = useThemedStyles(createStyles);
   const { t } = useTranslation("common");
   const requestKey = route.params.sessionId;
   const [readState, setReadState] = useState<SummaryReadState>({ kind: "pending", requestKey });
-  const [showReview, setShowReview] = useState(false);
   useEffect(() => {
     const capturedRequestKey = requestKey;
     let live = true;
     setReadState({ kind: "pending", requestKey: capturedRequestKey });
-    setShowReview(false);
 
     async function loadData() {
       try {
@@ -72,26 +68,6 @@ export function AlgorithmsPracticeSummaryScreen({ navigation, route }: Props) {
   const configurationNote = result.completionKind === "abandoned"
     ? `${result.configuration.actualLength} ${t("items")} · ${t(result.configuration.feedbackTiming === "atSessionEnd" ? "Feedback at session end" : "Feedback after each answer")}`
     : undefined;
-  const reviewContent = feedbackAvailable ? (
-    <View style={styles.feedbackItems}>
-      <ResultText selectable style={styles.feedbackTitle}>{t("Answer review")}</ResultText>
-      {result.feedbackItems.map((item) => (
-        <Pressable
-          accessibilityRole="button"
-          key={item.occurrenceId}
-          onPress={() => navigation.navigate(ROUTES.ALGORITHMS_PRACTICE_REVIEW, { sessionId: result.sessionId, occurrenceId: item.occurrenceId })}
-          style={({ pressed }) => [styles.feedbackItem, pressed ? styles.pressed : null]}
-          testID={runtimeSelectors.summary.feedbackItem(result.sessionId, item.occurrenceId)}
-        >
-          <View style={styles.rowCopy}>
-            <ResultText style={styles.feedbackPrompt}>{item.ordinal}. {item.prompt}</ResultText>
-            <ResultText style={[styles.resultLabel, styles[item.correctness]]}>{t(item.correctness === "unanswered" ? "Unanswered" : item.correctness === "correct" ? "Correct" : item.correctness === "partial" ? "Partial" : "Incorrect")}</ResultText>
-          </View>
-          <Icon color={styles.feedbackPrompt.color} name="chevron-right" size={20} />
-        </Pressable>
-      ))}
-    </View>
-  ) : undefined;
 
   return (
     <Screen edges={["top", "bottom"]}>
@@ -108,7 +84,7 @@ export function AlgorithmsPracticeSummaryScreen({ navigation, route }: Props) {
           ? { earned: result.overallPointsEarned, max: normalizedDetails.points.max }
           : undefined}
         requestedCount={result.configuration.requestedLength}
-        review={feedbackAvailable ? { content: reviewContent, expanded: showReview, onPress: () => setShowReview((current) => !current), testID: runtimeSelectors.summary.reviewAnswers(result.sessionId) } : undefined}
+        review={feedbackAvailable ? { onPress: (filter) => navigation.navigate(ROUTES.ALGORITHMS_PRACTICE_ANSWER_LIST, { sessionId: result.sessionId, filter }), testID: runtimeSelectors.summary.reviewAnswers(result.sessionId) } : undefined}
         rootTestID={runtimeSelectors.summary.root(result.sessionId)}
         score={normalizedDetails.score}
         secondaryNote={configurationNote ? { text: configurationNote } : undefined}
@@ -164,11 +140,6 @@ export function PracticeResultLoadingSkeleton() {
   );
 }
 
-function ResultText({ children, selectable = false, style }: Readonly<{ children: ReactNode; selectable?: boolean; style?: StyleProp<TextStyle> }>) {
-  const { fontScale } = useWindowDimensions();
-  return <Text key={fontScale} maxFontSizeMultiplier={2} selectable={selectable} style={style}>{children}</Text>;
-}
-
 function formatElapsed(milliseconds: number): string {
   const totalSeconds = Math.floor(milliseconds / 1_000);
   const minutes = Math.floor(totalSeconds / 60);
@@ -195,15 +166,4 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   practiceResultLoadingScoreValue: { alignItems: "baseline", flexDirection: "row", gap: spacing.sm },
   practiceResultLoadingScore: { width: "23%" },
   practiceResultLoadingAction: { backgroundColor: palette.progress.loadingTrack, borderRadius: radius.button, width: "100%" },
-  feedbackItem: { alignItems: "center", borderTopColor: palette.border, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: "row", gap: spacing.md, minHeight: 64, paddingVertical: spacing.lg },
-  rowCopy: { flex: 1, gap: spacing.sm },
-  pressed: { opacity: 0.7 },
-  resultLabel: { ...typography.small, fontWeight: "600" },
-  correct: { color: palette.success },
-  partial: { color: palette.warning },
-  incorrect: { color: palette.danger },
-  unanswered: { color: palette.textSecondary },
-  feedbackItems: { gap: spacing.xs },
-  feedbackPrompt: { ...typography.bodyStrong, color: palette.textPrimary },
-  feedbackTitle: { ...typography.bodyStrong, color: palette.textPrimary },
 });

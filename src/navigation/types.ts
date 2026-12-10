@@ -4,6 +4,9 @@ import type { PracticeSessionRouteParams } from "../features/practice/sessionCon
 import type { ShellTab } from "../features/home/types";
 import type { AlgorithmsDeclaredScopeMode } from "../application/coding-interview";
 
+/** Which answers a session's answer review shows: every answer, or only incorrect and partial ones. */
+export type AnswerReviewFilter = "all" | "toRevisit";
+
 export type GoalCadenceReturnTo = "home" | "progress" | "settings";
 
 export type NotificationSettingsRouteParams = { source: "settings" };
@@ -46,8 +49,10 @@ export type RootStackParamList = {
   [ROUTES.PRACTICE_SETUP]: PracticeSetupRouteDraft | undefined;
   [ROUTES.PRACTICE_SESSION]: PracticeSessionRouteParams;
   [ROUTES.APPROACH_CHALLENGE]: { sessionId?: string } | undefined;
-  [ROUTES.APPROACH_CHALLENGE_REVIEW]: { sessionId: string; approachOccurrenceId: string };
-  [ROUTES.ALGORITHMS_PRACTICE_REVIEW]: { sessionId: string; occurrenceId: string };
+  [ROUTES.APPROACH_CHALLENGE_ANSWER_LIST]: { sessionId: string; filter?: AnswerReviewFilter };
+  [ROUTES.APPROACH_CHALLENGE_REVIEW]: { sessionId: string; approachOccurrenceId: string; filter?: AnswerReviewFilter };
+  [ROUTES.ALGORITHMS_PRACTICE_ANSWER_LIST]: { sessionId: string; filter?: AnswerReviewFilter };
+  [ROUTES.ALGORITHMS_PRACTICE_REVIEW]: { sessionId: string; occurrenceId: string; filter?: AnswerReviewFilter };
   [ROUTES.ALGORITHMS_PRACTICE_SUMMARY]: { sessionId: string };
   [ROUTES.ALGORITHMS_INTERVIEW_SIMULATION]: { profileId: string };
   [ROUTES.ALGORITHMS_INTERVIEW_SIMULATION_SUMMARY]: { sessionId: string };

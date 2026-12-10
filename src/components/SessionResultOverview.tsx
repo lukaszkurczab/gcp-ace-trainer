@@ -29,6 +29,8 @@ export type SessionResultHeadline =
   | Readonly<{ kind: "score"; percent: number }>
   | Readonly<{ count: number; kind: "toReview" }>;
 
+export type SessionResultReviewFilter = "all" | "toRevisit";
+
 type OutcomeTone = "danger" | "secondary" | "success" | "warning";
 type OutcomeSegment = Readonly<{ label: string; tone: OutcomeTone; value: number }>;
 
@@ -50,10 +52,12 @@ export type SessionResultOverviewProps = Readonly<{
   onBack: () => void;
   points?: SessionResultWeightedPoints;
   requestedCount?: number;
+  /**
+   * The review action only navigates to a separate answer review (UI-23); it never expands content
+   * here. It receives the list to open: mistakes when the label is "Review mistakes (N)", else all.
+   */
   review?: Readonly<{
-    content?: ReactNode;
-    expanded?: boolean;
-    onPress: () => void;
+    onPress: (filter: SessionResultReviewFilter) => void;
     testID?: string;
   }>;
   rootTestID?: string;
@@ -111,14 +115,10 @@ export function SessionResultOverview({
   ];
   // Review leads only while there is something to fix; a clean result leads back to practice (D8).
   const reviewLeads = review !== undefined && toReviewCount > 0;
-  const reviewLabel = review?.expanded
-    ? t("Hide answer review")
-    : variant === "practice" && toReviewCount > 0 ? t("result.reviewMistakes", { count: toReviewCount }) : t("Review answers");
+  const reviewMistakes = variant === "practice" && toReviewCount > 0;
+  const reviewLabel = reviewMistakes ? t("result.reviewMistakes", { count: toReviewCount }) : t("Review answers");
   const reviewAction = review ? (
-    <View style={styles.reviewSection}>
-      <Button onPress={review.onPress} testID={review.testID} variant={reviewLeads ? "primary" : "secondary"}>{reviewLabel}</Button>
-      {review.expanded && review.content !== undefined ? <View style={styles.reviewContent}>{review.content}</View> : null}
-    </View>
+    <Button onPress={() => review.onPress(reviewMistakes ? "toRevisit" : "all")} testID={review.testID} variant={reviewLeads ? "primary" : "secondary"}>{reviewLabel}</Button>
   ) : null;
   const backAction = <Button onPress={onBack} testID={backTestID} variant={reviewLeads ? "secondary" : "primary"}>{t(backLabel ?? "Back to practice")}</Button>;
 
@@ -230,8 +230,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   legendValue: { ...typography.bodyStrong, color: palette.textPrimary, fontVariant: ["tabular-nums"] },
   mode: { ...typography.bodyStrong, color: palette.textPrimary },
   outcomes: { gap: spacing.md },
-  reviewContent: { gap: spacing.lg },
-  reviewSection: { gap: spacing.md },
   root: { gap: spacing.xxl, width: "100%" },
   scoreCard: { borderRadius: radius.xxl, gap: spacing.lg, padding: spacing.xxl },
   scoreStatus: { ...typography.body, color: palette.textSecondary },
