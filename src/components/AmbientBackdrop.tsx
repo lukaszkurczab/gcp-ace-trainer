@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AccessibilityInfo, Animated, AppState, Easing, StyleSheet, View, useWindowDimensions, type AppStateStatus } from "react-native";
 import Svg, { Polyline } from "react-native-svg";
 
@@ -30,6 +30,9 @@ const ROUTE_VARIANTS = [
   [2, 5, 7, 9],
   [0, 3, 8, 9],
 ] as const;
+
+/** Width of each side margin that may carry decorative lines. */
+const CONTENT_MARGIN = 16; // spacing.xl (20) minus 4 pt; theme is not imported here (lifecycle test loads this file in isolation)
 
 const TRAIL_OFFSETS = [0.018, 0.034, 0.052, 0.072, 0.094] as const;
 
@@ -88,14 +91,34 @@ function AuthAmbientBackdrop({ transparent = false }: Readonly<{ transparent?: b
   }, [opacity, progress, shouldAnimate]);
 
   const activeRoute = routes[routeIndex]!;
-  return (
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={[StyleSheet.absoluteFill, transparent ? styles.routeCanvas : styles.canvas]}>
+  const layer = (
+    <>
       <Svg height={height} style={styles.authRoutes} width={width}>
         {routes.map((route) => (
           <Polyline fill="none" key={route.id} points={route.points.map((point) => `${point.x},${point.y}`).join(" ")} stroke={styles.authRoute.color} strokeLinejoin="round" strokeWidth={1} />
         ))}
       </Svg>
       {shouldAnimate ? <RouteSignal opacity={opacity} progress={progress} route={activeRoute} /> : null}
+    </>
+  );
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={[StyleSheet.absoluteFill, transparent ? styles.routeCanvas : styles.canvas]}>
+      {transparent
+        // UI-50: on content screens the lines live only in the side margins, never behind text or buttons.
+        ? <>
+          <MarginStrip left={0} width={width} height={height}>{layer}</MarginStrip>
+          <MarginStrip left={width - CONTENT_MARGIN} width={width} height={height}>{layer}</MarginStrip>
+        </>
+        : layer}
+    </View>
+  );
+}
+
+/** Clips a full-screen layer to one margin strip (the part left of or right of the content column). */
+function MarginStrip({ children, height, left, width }: Readonly<{ children: ReactNode; height: number; left: number; width: number }>) {
+  return (
+    <View style={{ bottom: 0, left, overflow: "hidden", position: "absolute", top: 0, width: CONTENT_MARGIN }}>
+      <View style={{ height, left: -left, position: "absolute", top: 0, width }}>{children}</View>
     </View>
   );
 }

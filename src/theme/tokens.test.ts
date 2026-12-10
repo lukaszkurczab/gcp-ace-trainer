@@ -106,3 +106,21 @@ test("secondary text keeps normal-text contrast on every base surface in both th
     }
   }
 });
+
+test("UI-40b: controlBorder keeps non-text contrast (3:1) on every surface that hosts inputs, radios and theme thumbnails", () => {
+  for (const mode of ["light", "dark"] as const) {
+    const palette = colors[mode];
+    const surfaces = { background: palette.background, surface: palette.surface, surfaceInput: palette.surfaceInput, elevatedSurface: palette.elevatedSurface, "choice.surface": palette.choice.surface, "appearancePreview.lightCanvas": palette.appearancePreview.lightCanvas };
+    for (const [name, background] of Object.entries(surfaces)) {
+      const ratio = contrastRatio(palette.controlBorder, background);
+      assert.ok(ratio >= 3, `${mode} controlBorder on ${name}: ${ratio.toFixed(2)}`);
+    }
+  }
+});
+
+test("UI-40b: placeholder colour (textSecondary) keeps normal-text contrast on input surfaces", () => {
+  for (const mode of ["light", "dark"] as const) {
+    const palette = colors[mode];
+    for (const surface of ["surface", "surfaceInput"] as const) assert.ok(contrastRatio(palette.textSecondary, palette[surface]) >= 4.5, `${mode} placeholder on ${surface}`);
+  }
+});

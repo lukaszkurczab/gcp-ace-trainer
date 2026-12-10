@@ -14,6 +14,7 @@ public struct FirstScreenPalette: Equatable {
   public let elevatedSurface: FirstScreenRGBA
   public let border: FirstScreenRGBA
   public let borderStrong: FirstScreenRGBA
+  public let controlBorder: FirstScreenRGBA
   public let textPrimary: FirstScreenRGBA
   public let onPrimary: FirstScreenRGBA
   public let onDanger: FirstScreenRGBA
@@ -116,6 +117,7 @@ public enum FirstScreenTokens {
     elevatedSurface: FirstScreenRGBA(r: 249, g: 251, b: 254, a: 1),
     border: FirstScreenRGBA(r: 217, g: 226, b: 236, a: 1),
     borderStrong: FirstScreenRGBA(r: 185, g: 198, b: 212, a: 1),
+    controlBorder: FirstScreenRGBA(r: 124, g: 140, b: 160, a: 1),
     textPrimary: FirstScreenRGBA(r: 19, g: 32, b: 51, a: 1),
     onPrimary: FirstScreenRGBA(r: 255, g: 255, b: 255, a: 1),
     onDanger: FirstScreenRGBA(r: 255, g: 255, b: 255, a: 1),
@@ -210,6 +212,7 @@ public enum FirstScreenTokens {
     elevatedSurface: FirstScreenRGBA(r: 15, g: 23, b: 42, a: 1),
     border: FirstScreenRGBA(r: 30, g: 41, b: 59, a: 1),
     borderStrong: FirstScreenRGBA(r: 51, g: 65, b: 85, a: 1),
+    controlBorder: FirstScreenRGBA(r: 100, g: 116, b: 139, a: 1),
     textPrimary: FirstScreenRGBA(r: 241, g: 245, b: 249, a: 1),
     onPrimary: FirstScreenRGBA(r: 8, g: 19, b: 40, a: 1),
     onDanger: FirstScreenRGBA(r: 8, g: 19, b: 40, a: 1),

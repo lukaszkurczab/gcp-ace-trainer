@@ -84,7 +84,7 @@ export function SessionShell({
       footer={footer}
       footerVariant={layout === "practice" || isExamLayout ? "session" : "simulation"}
       header={(
-        <>
+        <View style={styles.headerBand}>
           {headerAction ? <View style={styles.headerAction}>{headerAction}</View> : null}
           <View key={`session-top-bar:${fontScale}`} style={[styles.topBar, isSimulationLayout ? styles.topBarSimulation : null, isLargeSimulationLayout ? styles.topBarLargeSimulation : null, isExamLayout ? styles.topBarExam : null, isLargeExamLayout ? styles.topBarLargeExam : null]}>
             {isLargeExamLayout ? modeSlot : null}
@@ -95,7 +95,7 @@ export function SessionShell({
           <View accessible={verifiedProgress !== null} accessibilityElementsHidden={verifiedProgress === null} accessibilityLabel={verifiedProgress === null ? undefined : t("Session progress")} accessibilityRole={verifiedProgress === null ? undefined : "progressbar"} accessibilityValue={verifiedProgress === null ? undefined : { max: 100, min: 0, now: Math.round(verifiedProgress * 100) }} importantForAccessibility={verifiedProgress === null ? "no-hide-descendants" : "yes"} style={[styles.progressTrack, isSimulationLayout ? styles.progressTrackSimulation : null, isConfirmationSimulationLayout ? styles.progressTrackConfirmation : null]} testID={progressTestID}>
             {verifiedProgress === null ? null : <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.progressFill, { width: `${verifiedProgress * 100}%` }]} />}
           </View>
-        </>
+        </View>
       )}
       style={[styles.content, isSimulationLayout ? styles.contentSimulation : null, isExamLayout ? styles.contentExam : null]}
     >
@@ -114,6 +114,8 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   modeTextExam: { fontSize: 12, lineHeight: 16 },
   positionButton: { justifyContent: "center", minHeight: 44, minWidth: 44 },
   positionButtonExam: { alignItems: "center", borderColor: palette.border, borderRadius: 12, borderWidth: 1, flexDirection: "row", gap: spacing.xs, paddingHorizontal: spacing.sm },
+  // UI-52: opaque header so scrolled content ends cleanly at the progress bar instead of running under translucent chrome.
+  headerBand: { backgroundColor: palette.background, zIndex: 1 },
   headerAction: { alignItems: "flex-start", paddingHorizontal: spacing.xl, paddingBottom: spacing.sm },
   simulationActionRegion: {
     minHeight: 80,

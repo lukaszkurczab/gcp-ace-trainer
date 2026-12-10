@@ -254,8 +254,8 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   deleteWarning: { gap: spacing.xs },
   deleteWarningTitle: { ...typography.body, color: palette.textPrimary, fontWeight: "700" },
   inlineError: { ...typography.caption, color: palette.danger, borderColor: palette.danger, borderWidth: 1, borderRadius: radius.md, padding: spacing.md },
-  input: { ...typography.body, color: palette.textPrimary, backgroundColor: palette.surface, borderColor: palette.border, borderWidth: 1, borderRadius: radius.md, minHeight: 52, padding: spacing.md },
-  placeholder: { color: palette.textMuted },
+  input: { ...typography.body, color: palette.textPrimary, backgroundColor: palette.surface, borderColor: palette.controlBorder, borderWidth: 1, borderRadius: radius.md, minHeight: 52, padding: spacing.md },
+  placeholder: { color: palette.textSecondary },
   inputError: { borderColor: palette.danger },
   fieldError: { ...typography.caption, color: palette.danger },
 });

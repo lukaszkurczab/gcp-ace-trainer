@@ -48,6 +48,10 @@ export function AnswerOption({
   const tone = state === "correct" || state === "omitted_correct" ? styles.toneCorrect : state === "partial" ? styles.tonePartial : state === "incorrect" ? styles.toneIncorrect : state === "selected" ? styles.toneSelected : null;
   const checkFill = state === "correct" ? styles.fillCorrect : state === "partial" ? styles.fillPartial : state === "incorrect" ? styles.fillIncorrect : styles.fillSelected;
   const reviewBorder = state === "correct" || state === "omitted_correct" || state === "partial" || state === "incorrect";
+  // Result is never colour-only: a drawn icon backs the border colour (decorative; the row label carries the wording).
+  const resultIcon = state === "correct" || state === "omitted_correct" ? { color: (st: ReturnType<typeof createStyles>) => st.letterCorrect.color, name: "check" as const }
+    : state === "incorrect" ? { color: (st: ReturnType<typeof createStyles>) => st.letterIncorrect.color, name: "close" as const }
+    : state === "partial" ? { color: (st: ReturnType<typeof createStyles>) => st.letterPartial.color, name: "alert-triangle" as const } : null;
   const optionText = <OptionTextLayout key={JSON.stringify([textMeasurementKey(text, windowWidth, fontScale, physicalScale), letter, reviewBorder])} physicalScale={physicalScale} style={resultLabel ? [styles.text, styles.labeledOptionText] : styles.text} text={text} />;
 
   return (
@@ -62,8 +66,9 @@ export function AnswerOption({
       testID={testID}
     >
       {marker === "checkbox"
-        ? <View style={[styles.checkBox, selected ? checkFill : tone]}>
+        ? <View style={[styles.checkBox, selected ? checkFill : tone, state === "omitted_correct" ? styles.checkBoxOmitted : null]}>
           {selected ? <Icon color={styles.checkMark.color} name={state === "incorrect" ? "close" : "check"} size={16} /> : null}
+          {state === "omitted_correct" ? <Icon color={styles.omittedMark.color} name="check" size={16} /> : null}
         </View>
         : <View style={[styles.letterBadge, tone]}>
           <Text key={`letter:${fontScale}`} maxFontSizeMultiplier={2} style={[styles.letterText, correctness]}>{letter}</Text>
@@ -72,6 +77,9 @@ export function AnswerOption({
         <Text maxFontSizeMultiplier={2} style={[styles.resultLabel, correctness]}>{resultLabel}</Text>
         {optionText}
       </View> : optionText}
+      {resultIcon && marker === "letter" ? <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.resultIcon}>
+        <Icon color={resultIcon.color(styles)} name={resultIcon.name} size={20} />
+      </View> : null}
     </Pressable>
   );
 }
@@ -107,6 +115,9 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   labeledText: { flex: 1, gap: spacing.xs },
   labeledOptionText: { flex: 0 },
   checkBox: { alignItems: "center", borderColor: palette.borderStrong, borderRadius: radius.sm, borderWidth: 1.5, height: 24, justifyContent: "center", width: 24 },
+  checkBoxOmitted: { borderColor: palette.success, borderStyle: "dashed" },
+  omittedMark: { color: palette.success },
+  resultIcon: { alignItems: "center", justifyContent: "center" },
   checkMark: { color: palette.onPrimary },
   fillCorrect: { backgroundColor: palette.success, borderColor: palette.success },
   fillIncorrect: { backgroundColor: palette.danger, borderColor: palette.danger },

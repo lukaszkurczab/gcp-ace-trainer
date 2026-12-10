@@ -341,25 +341,16 @@ test("language selection owns the typed accessible radio choice flow", () => {
   assert.doesNotMatch(languageSettingsModel, /languageEnglishDetail|languagePolishDetail/);
 });
 
-test("System language detail follows the device locale independently from the selected app locale", () => {
-  const settingsEn = JSON.parse(readFileSync("src/locales/en/settings.json", "utf8")) as Record<string, string>;
-  const settingsPl = JSON.parse(readFileSync("src/locales/pl/settings.json", "utf8")) as Record<string, string>;
-  const settingsByLocale = { en: settingsEn, pl: settingsPl } as const;
-
-  for (const appLocale of ["en", "pl"] as const) {
-    for (const deviceLocale of ["en", "pl"] as const) {
-      const appStrings = settingsByLocale[appLocale];
-      const deviceStrings = settingsByLocale[deviceLocale];
-
-      assert.equal(appStrings.languageSystem, "System");
-      assert.equal(
-        deviceStrings.languageSystemDetail,
-        deviceLocale === "en" ? "Follow your device language when Patternly supports it." : "Użyj języka urządzenia, jeśli jest obsługiwany przez Patternly.",
-        `${appLocale} app/${deviceLocale} device`,
-      );
-      assert.equal(appStrings.languageEnglishDetail, undefined);
-      assert.equal(appStrings.languagePolishDetail, undefined);
-    }
+test("UI-53: System language detail is shown in the interface language, with keys in all 7 locales", () => {
+  const screen = readFileSync("src/features/home/LanguageSettingsScreen.tsx", "utf8");
+  assert.doesNotMatch(screen, /lng:\s*preferences\.deviceLocale/, "detail is not rendered in the device language");
+  for (const locale of ["en", "pl", "de", "fr", "es", "it", "et"]) {
+    const strings = JSON.parse(readFileSync(`src/locales/${locale}/settings.json`, "utf8")) as Record<string, string>;
+    assert.ok(strings.languageSystemDetail?.length, `${locale} languageSystemDetail`);
+    assert.ok(strings.languageSystemUnrecognizedDetail?.length, `${locale} languageSystemUnrecognizedDetail`);
+    assert.ok(strings.languageSystem?.length, `${locale} languageSystem`);
+    assert.equal(strings.languageEnglishDetail, undefined);
+    assert.equal(strings.languagePolishDetail, undefined);
   }
 });
 

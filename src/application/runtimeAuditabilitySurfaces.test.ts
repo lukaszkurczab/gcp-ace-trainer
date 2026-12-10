@@ -81,7 +81,7 @@ test("progress, simulation, and simulation summary selectors use canonical ident
   assert.match(progress, /weekTitle:\s*\{[\s\S]*?fontSize:\s*14[\s\S]*?fontWeight:\s*"500"/);
   assert.match(progress, /focusTitle:\s*\{[\s\S]*?fontSize:\s*16[\s\S]*?fontWeight:\s*"600"/);
   assert.match(progress, /focusStatus:\s*\{[\s\S]*?fontSize:\s*12[\s\S]*?fontWeight:\s*"500"[\s\S]*?lineHeight:\s*18/);
-  assert.match(progress, /sectionLabel:\s*\{\s*color:\s*palette\.primary[\s\S]*?fontSize:\s*12/);
+  assert.match(progress, /sectionLabel:\s*\{\s*color:\s*palette\.textPrimary[\s\S]*?fontSize:\s*12/);
   assert.match(progress, /focusEvidenceDetail:\s*\{\s*color:\s*palette\.primary/);
   assert.match(progress, /attentionActionLabel:\s*\{\s*color:\s*palette\.primary[\s\S]*?fontSize:\s*13/);
   assert.match(progress, /focus \? \([\s\S]*?focus\.statusLabel[\s\S]*?focus\.practicedLabel[\s\S]*?\) : hasFocusEvidence/);

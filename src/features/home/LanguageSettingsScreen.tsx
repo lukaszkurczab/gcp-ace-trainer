@@ -58,8 +58,8 @@ export function LanguageSettingsScreen({ navigation }: LanguageSettingsScreenPro
           <ChoiceRow
             detail={option.detailKey
               ? preferences.systemLocaleResolution.reason === "system_locale_unrecognized"
-                  ? t("languageSystemUnrecognizedDetail", { lng: preferences.deviceLocale })
-                  : t(option.detailKey, { lng: preferences.deviceLocale })
+                  ? t("languageSystemUnrecognizedDetail")
+                  : t(option.detailKey)
               : undefined}
             disabled={savingValue !== null || preferences.settingsUnavailable === true}
             key={option.value}
