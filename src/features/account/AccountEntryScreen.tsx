@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import accountCopy from "../../locales/en/account.json";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
+  Alert,
   AppState,
   Linking,
   Platform,
@@ -62,7 +63,9 @@ import {
 import { useAccountCommand } from "./useAccountCommand";
 import { accountSyncAutomaticRetryAllowed, getAccountSyncConflictPresentation } from "./accountSyncConflictPresentation";
 import { useSettingsRecoveryReturn } from "./useSettingsRecoveryReturn";
-import { readLearningPlanStorageScope } from "../../application/learningReadModels";
+import { loadActiveTrainingSession, loadTrainingAttempts, readLearningPlanStorageScope } from "../../application/learningReadModels";
+import { abandonBlockingGuestSession } from "../../application/account/abandonBlockingGuestSession";
+import { blockedSessionLabel, endBlockingGuestSession, getAdoptionBlockActions, presentEndBlockingSessionDialog, summarizeBlockedSession, type BlockedSessionLookup } from "./activeSessionAdoptionBlock";
 import { markFirstUsableFrame, startupTraceEnabled } from "../../infrastructure/diagnostics/startupTrace";
 import { writeFirstScreenWelcome } from "../../application/bootstrap/firstScreenRecord";
 
@@ -206,7 +209,15 @@ export function AccountEntryScreen({ navigation, route }: AccountEntryProps) {
   dataFailureDescription: t("dataFailureDescription"),
   resumeRequired: t("resumeRequired"),
   resumeRequiredDescription: t("resumeRequiredDescription"),
-  activeSessionBlocked: t("activeSessionBlocked"),
+  adoptionSessionTitle: t("adoptionSessionTitle"),
+  adoptionSessionBody: t("adoptionSessionBody"),
+  adoptionResumeSession: t("adoptionResumeSession"),
+  adoptionEndSession: t("adoptionEndSession"),
+  adoptionEndFailed: t("adoptionEndFailed"),
+  adoptionEndDialogTitle: t("adoptionEndDialogTitle"),
+  adoptionEndDialogMessage: t("adoptionEndDialogMessage"),
+  adoptionKeepSession: t("adoptionKeepSession"),
+  adoptionSessionSummary: t("adoptionSessionSummary"),
   journalBlocked: t("journalBlocked"),
   pendingSyncRequiresNetwork: t("pendingSyncRequiresNetwork"),
   journalRecoveryFailure: t("journalRecoveryFailure"),
@@ -1017,6 +1028,42 @@ function AccountRecoveryScreen({
       setFeedbackAction(null);
     }
   }, [accountData.status, feedbackAction]);
+  const [sessionLookup, setSessionLookup] = useState<BlockedSessionLookup>({ kind: "loading" });
+  const [endFailed, setEndFailed] = useState(false);
+  const blockedByActiveSession = accountData.activeSessionBlocked || accountData.lastFailureCode === "active_session_adoption_blocked";
+  const { t: tAccount } = useTranslation("account");
+  const loadBlockingSession = useCallback(async () => {
+    try {
+      const session = await loadActiveTrainingSession();
+      if (!session) { setSessionLookup({ kind: "none" }); return; }
+      const summary = summarizeBlockedSession(session, (await loadTrainingAttempts()).value);
+      setSessionLookup({ kind: "found", session, answered: summary.answered });
+    } catch { setSessionLookup({ kind: "unavailable" }); }
+  }, []);
+  useEffect(() => {
+    if (blockedByActiveSession) void loadBlockingSession();
+  }, [blockedByActiveSession, loadBlockingSession]);
+  const endSession = () => {
+    if (sessionLookup.kind !== "found") return;
+    const { session } = sessionLookup;
+    setEndFailed(false);
+    setFeedback(null);
+    setFeedbackAction("retry");
+    runCommand("retry", async () => {
+      const outcome = await endBlockingGuestSession({ abandon: () => abandonBlockingGuestSession(session), retrySync: () => account.retryAccountSync() });
+      if (outcome.kind === "failed") { setEndFailed(true); return { kind: "success", next: "guest" } as const; }
+      return outcome.retry;
+    }, (result) => {
+      void loadBlockingSession();
+      if (result.kind === "failure") setFeedback(result);
+      else setFeedbackAction(null);
+    });
+  };
+  const confirmEndSession = () => presentEndBlockingSessionDialog({
+    alert: (title, message, buttons) => Alert.alert(title, message, buttons.map((button) => ({ ...button }))),
+    onEnd: endSession,
+    t: tAccount,
+  });
   const retry = () => {
     onRetryRequested();
     setFeedback(null);
@@ -1063,6 +1110,8 @@ function AccountRecoveryScreen({
   const presentation = actionFailure ?? status;
   const showCloudRecovery = status.cloudRecovery && feedbackAction !== "signOut";
   // UI-03: the blocked-by-active-guest-session state has no cloud icon but is centred like the other recovery states.
+  const isSessionBlock = status.testID === "account-adoption-active-session";
+  const blockActions = isSessionBlock ? getAdoptionBlockActions(sessionLookup, accountSyncAutomaticRetryAllowed(accountData)) : { showRetry: true, showResume: false, showEndSession: false };
   const centerRecoveryBlock = (showCloudRecovery || status.testID === "account-adoption-active-session") && !largeText;
   return (
     <Screen backAction={backAction}
@@ -1084,10 +1133,26 @@ function AccountRecoveryScreen({
       <View style={[styles.accountRecoveryContainer, centerRecoveryBlock ? styles.accountRecoveryCentered : null]} testID={status.testID}>
         <View style={[styles.accountRecoveryStatus, centerRecoveryBlock ? styles.accountRecoveryCenteredContent : null]} testID={actionFailure?.testID}>
           {showCloudRecovery ? <IconTile name="cloud" tone="primary" /> : null}
-          <AuthText accessibilityRole="header" style={[styles.accountHeading, centerRecoveryBlock ? styles.accountRecoveryCenteredText : null]}>{presentation.title}</AuthText>
+          <AuthText accessibilityRole="header" style={[isSessionBlock && !actionFailure ? styles.accountSessionTitle : styles.accountHeading, centerRecoveryBlock ? styles.accountRecoveryCenteredText : null]}>{presentation.title}</AuthText>
+          {isSessionBlock && !actionFailure && sessionLookup.kind === "found" ? (
+            <AuthText style={[styles.accountHeading, centerRecoveryBlock ? styles.accountRecoveryCenteredText : null]} testID="account-adoption-session-summary">
+              {tAccount("adoptionSessionSummary", { answered: sessionLookup.answered, session: blockedSessionLabel(sessionLookup.session, tCommon), total: sessionLookup.session.actualLength })}
+            </AuthText>
+          ) : null}
           <AuthText style={[styles.accountBody, centerRecoveryBlock ? styles.accountRecoveryCenteredText : null]}>{presentation.body}</AuthText>
+          {isSessionBlock && endFailed ? <AuthText accessibilityRole="alert" style={[styles.accountBody, centerRecoveryBlock ? styles.accountRecoveryCenteredText : null]} testID="account-adoption-end-failed">{text.adoptionEndFailed}</AuthText> : null}
         </View>
-        {status.retry && accountSyncAutomaticRetryAllowed(accountData) ? (
+        {isSessionBlock && blockActions.showResume ? (
+          <Button disabled={busyAction !== null} loading={busyAction === "signOut"} onPress={signOut} style={styles.accountRecoveryAction} testID="account-adoption-resume-session" variant="primary">
+            {text.adoptionResumeSession}
+          </Button>
+        ) : null}
+        {isSessionBlock && blockActions.showEndSession ? (
+          <Button disabled={busyAction !== null} labelStyle={styles.accountDangerLabel} loading={busyAction === "retry"} onPress={confirmEndSession} style={styles.accountRecoveryAction} testID="account-adoption-end-session" variant="secondary">
+            {text.adoptionEndSession}
+          </Button>
+        ) : null}
+        {status.retry && accountSyncAutomaticRetryAllowed(accountData) && blockActions.showRetry ? (
           <Button
             disabled={busyAction !== null}
             loading={busyAction === "retry"}
@@ -1151,7 +1216,7 @@ function getAccountRecoveryPresentation(accountData: AccountDataSession, text: A
     return { body: text.journalBlocked, cloudRecovery: false, retry: true, testID: "account-adoption-journal", title: text.accountRecoveryTitle };
   }
   if (accountData.activeSessionBlocked || accountData.lastFailureCode === "active_session_adoption_blocked") {
-    return { body: text.activeSessionBlocked, cloudRecovery: false, retry: true, testID: "account-adoption-active-session", title: text.accountRecoveryTitle };
+    return { body: text.adoptionSessionBody, cloudRecovery: false, retry: true, testID: "account-adoption-active-session", title: text.adoptionSessionTitle };
   }
   if (accountData.lastFailureCode === "account_binding_mismatch") {
     return { body: text.accountBindingMismatchDescription, cloudRecovery: false, retry: false, testID: "account-sync-binding-mismatch", title: text.accountBindingMismatch };
@@ -2093,6 +2158,11 @@ function isAuthFieldFailure(
       ...typography.bodyStrong,
       color: palette.textPrimary,
     },
+    accountSessionTitle: {
+      ...typography.title,
+      color: palette.textPrimary,
+    },
+    accountDangerLabel: { color: palette.danger },
     accountBody: {
       ...typography.small,
       color: palette.textSecondary,
