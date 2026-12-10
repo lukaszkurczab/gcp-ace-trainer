@@ -795,8 +795,8 @@
       "flow": "Start aplikacji i nawigacja"
     },
     "patternly/src/application/bootstrap/trainingLifecycleComposition.ts": {
-      "description": "Składa zegar, repozytoria i runtime rodzin w właściciela lifecycle; zmiana adaptera może wpływać na wznowienie sesji. Przechwytuje lease profilu praktyki jako nieprzezroczysty uchwyt i rozwiązuje go do guardu mutacji, odrzucając nieaktualny lease. Port `reviewExamDate` czyta cel przez `readGoalRecordForGuidance` (bez asercji pary cel/plan w journalu), aby skracać odstępy nowych powtórek przed datą docelową (decyzja 04.12.2026).",
-      "reviewedHash": "82fd44ee406da34e00fb5909efb5416ced3ab3233c04a8f16cb67895e5b5ba79",
+      "description": "Składa zegar, repozytoria i runtime rodzin w właściciela lifecycle; zmiana adaptera może wpływać na wznowienie sesji. Przechwytuje lease profilu praktyki jako nieprzezroczysty uchwyt i rozwiązuje go do guardu mutacji, odrzucając nieaktualny lease. Port `reviewExamDate` czyta cel przez `readGoalRecordForGuidance` (bez asercji pary cel/plan w journalu), aby skracać odstępy nowych powtórek przed datą docelową (decyzja 04.12.2026). Od 10.12.2026 wydziela `liveNow` (zegar urządzenia bez przesunięcia audytowego) i przekazuje go jako `liveClock` do timera foreground.",
+      "reviewedHash": "5ae721876360b16107f42571893fd24d2e2ed49951725ca3475bc30c41175dbb",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/application/account/AccountSessionProvider.tsx": {
@@ -988,13 +988,13 @@
       "flow": "Start aplikacji i nawigacja"
     },
     "patternly-backend/src/api/app.ts": {
-      "description": "Rejestruje endpointy i ich guardy. Dodaje GET /v1/bootstrap jako agregat tras me, entitlements, pierwszej strony progress i tracks, zwracający dokładny status i body każdej trasy samodzielnej. Conditional progress waliduje wykluczające się knownSnapshot lub knownScope+knownRevision; opt-in x-patternly-progress-cache:1 w sync żąda nietrwałego dowodu świeżego ACK. Obie ścieżki używają tych samych odmów konta/autoryzacji. Globalny error handler mapuje błędy klienta parsera ciała (przed guardami) bez szczegółów parsera i z logiem request_rejected: puste/niepoprawne JSON lub niezgodny Content-Length → 400 invalid_request, ciało > 1 MiB → 413 request_too_large, nieobsługiwany content-type → 415 unsupported_media_type; pozostałe nieobsłużone błędy to 500 internal_error. trustProxy ufa tylko łączu frontu Cloud Run (169.254.0.0/16), więc request.ip — klucz limitów Gościa i zgłoszeń treści — to klient dopisany jako ostatni element X-Forwarded-For; podrobione elementy i inne łącza go nie zmieniają (SEC-BE-01).",
-      "reviewedHash": "adb08c5ccd20e26e371fb9fd28731ad16fd8b3314e0a8f49c7e65c81fad0c667",
+      "description": "Rejestruje endpointy i ich guardy. Dodaje GET /v1/bootstrap jako agregat tras me, entitlements, pierwszej strony progress i tracks, zwracający dokładny status i body każdej trasy samodzielnej. Conditional progress waliduje wykluczające się knownSnapshot lub knownScope+knownRevision; opt-in x-patternly-progress-cache:1 w sync żąda nietrwałego dowodu świeżego ACK. Obie ścieżki używają tych samych odmów konta/autoryzacji. Globalny error handler mapuje błędy klienta parsera ciała (przed guardami) bez szczegółów parsera i z logiem request_rejected: puste/niepoprawne JSON lub niezgodny Content-Length → 400 invalid_request, ciało > 1 MiB → 413 request_too_large, nieobsługiwany content-type → 415 unsupported_media_type; pozostałe nieobsłużone błędy to 500 internal_error. trustProxy ufa tylko łączu frontu Cloud Run (169.254.0.0/16), więc request.ip — klucz limitów Gościa i zgłoszeń treści — to klient dopisany jako ostatni element X-Forwarded-For; podrobione elementy i inne łącza go nie zmieniają (SEC-BE-01). Od 10.12.2026 `GET /v1/admin/program-plan` (guard admin): zwraca opublikowany plan prac, 503 `program_plan_unavailable` przy braku lub niepoprawnym dokumencie.",
+      "reviewedHash": "43c2ea3e8cb79f1d132401fa3026a7bc7bd735fbb68fb8ecfa42e3a6a30efa5f",
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly-backend/src/api/openapi.ts": {
-      "description": "Kanoniczny katalog metod, ścieżek, schematów i bezpieczeństwa. Obejmuje /v1/bootstrap (profil app_check_bearer, składniki jako dokładne odpowiedzi tras samodzielnych), snapshotScope/snapshotToken i warunkową kontrolę rewizji progress oraz opcjonalny proof w sync. Nie zmienia trwałych receipts. Kontrakt nie zawiera tras i schematów Recovery Codes. GET /v1/me ma zakres konsumenta backend-only (klient mobilny czyta /me przez /v1/bootstrap); trasa zostaje dla parytetu, testów i narzędzi QA. Każda operacja z JSON requestBody dokumentuje odrzucenia parsera przed guardami: 400 invalid_request (puste/niepoprawne ciało, niezgodny Content-Length), 413 request_too_large i 415 unsupported_media_type.",
-      "reviewedHash": "21604dba05ca7396da2dc46986606d7e345666a09cfeb58d0b509704395874d2",
+      "description": "Kanoniczny katalog metod, ścieżek, schematów i bezpieczeństwa. Obejmuje /v1/bootstrap (profil app_check_bearer, składniki jako dokładne odpowiedzi tras samodzielnych), snapshotScope/snapshotToken i warunkową kontrolę rewizji progress oraz opcjonalny proof w sync. Nie zmienia trwałych receipts. Kontrakt nie zawiera tras i schematów Recovery Codes. GET /v1/me ma zakres konsumenta backend-only (klient mobilny czyta /me przez /v1/bootstrap); trasa zostaje dla parytetu, testów i narzędzi QA. Każda operacja z JSON requestBody dokumentuje odrzucenia parsera przed guardami: 400 invalid_request (puste/niepoprawne ciało, niezgodny Content-Length), 413 request_too_large i 415 unsupported_media_type. Od 10.12.2026 opisuje `/v1/admin/program-plan` i schemat `adminProgramPlanSchema` (etapy, rodziny, pozycje, decyzje, blokady, porcje, dziennik).",
+      "reviewedHash": "2272491e5b4a3513cfaa3d492adf5a1a9941b430fe586f2d240d9e3d6110ec6e",
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly-backend/src/api/openapi-validator.ts": {
@@ -1013,8 +1013,8 @@
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly-backend/src/infrastructure/firestore/stores.ts": {
-      "description": "Składa magazyny modułów i ich zależności. Runtime usuwania klienta RC wiąże walidowany projekt mapy Premium z osobnym kluczem v2; brak klucza przekazuje jawny null client, bez fallbacku do readera. Nie składa już dedykowanego ciphera Recovery Codes.",
-      "reviewedHash": "95d504d45c10c8aad302f040190d77fb6d7ed3574242920c129fa9a869d27a1a",
+      "description": "Składa magazyny modułów i ich zależności. Runtime usuwania klienta RC wiąże walidowany projekt mapy Premium z osobnym kluczem v2; brak klucza przekazuje jawny null client, bez fallbacku do readera. Nie składa już dedykowanego ciphera Recovery Codes. Od 10.12.2026 składa także `programPlan` (`FirestoreProgramPlanStore`).",
+      "reviewedHash": "bbee03c149705359c0fd33a9743abaccae3421a36f87a6043680434575eba72b",
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly-backend/src/infrastructure/logging/logger.ts": {
@@ -1078,13 +1078,13 @@
       "flow": "Dane, prywatność i zgłoszenia"
     },
     "patternly-content/scripts/build.mjs": {
-      "description": "Waliduje aktualne źródła i reguły oraz buduje9artefaktów i lock. Loader CCAR-P przenosi źródłowy profilv2, domeny, wymagane N i metadane do rzeczywistego pakietu; sprawdza rozdzielone pule formatów/umiejętności. Premium i jawne apply-offer zachowują własny kontrakt. Przebudowa v1→v2 sprawdza integralność starej pary lock/artefakt niezależnie od nowych źródeł tylko dla zastępowanych ścieżek. Pozostawione ścieżki i nowy lock pozostają zgodne z bieżącym katalogiem; obsłużone błędy staging/rename wycofują zapis. Dodaje komendę validate-approach-family oraz walidację rodzin/zadań ACM, blueprintu i banku; approach_choice jest zarezerwowane dla sparowanych źródeł ACM poza pulą kanoniczną.",
+      "description": "Waliduje aktualne źródła i reguły oraz buduje9artefaktów i lock. Loader CCAR-P przenosi źródłowy profilv2, domeny, wymagane N i metadane do rzeczywistego pakietu; sprawdza rozdzielone pule formatów/umiejętności. Premium i jawne apply-offer zachowują własny kontrakt. Przebudowa v1→v2 sprawdza integralność starej pary lock/artefakt niezależnie od nowych źródeł tylko dla zastępowanych ścieżek. Pozostawione ścieżki i nowy lock pozostają zgodne z bieżącym katalogiem; obsłużone błędy staging/rename wycofują zapis. Dodaje komendę validate-approach-family oraz walidację rodzin/zadań ACM, blueprintu i banku; approach_choice jest zarezerwowane dla sparowanych źródeł ACM poza pulą kanoniczną. Od 10.12.2026 buduje także słownik banku: `loadBankGlossary`/`validateBankGlossary` z `glossary-contract.mjs`; niepoprawny słownik przerywa budowę ścieżki.",
       "flow": "Treść od producenta do sesji",
-      "reviewedHash": "2a37ca0ac73f4aef194565df82ca17992fbbe7a914e3b037b5aab60f4dfb91cc"
+      "reviewedHash": "cb3415ba4823d34d5ea7f4286aa439a32dbdf1b6f8784cc0b812286f3d97a386"
     },
     "patternly-content/scripts/content/question-contract.mjs": {
-      "description": "Waliduje zamknięty kontrakt pytania i interakcji producenta/runtime. Dla CCAR-P sprawdza wymagane N, zgodność z promptem/liczbą poprawnychID i dozwolone opcjonalne metadane; nie wylicza N z klucza jako danych ucznia.",
-      "reviewedHash": "b7b8905a31cc763cbfd179fd989f9ed4f68880c9d335da078e51c9782ad628cd",
+      "description": "Waliduje zamknięty kontrakt pytania i interakcji producenta/runtime. Dla CCAR-P sprawdza wymagane N, zgodność z promptem/liczbą poprawnychID i dozwolone opcjonalne metadane; nie wylicza N z klucza jako danych ucznia. Od 10.12.2026: opcje bez `explanation`, `difficulty` musi należeć do słownika trudności (`isKnownDifficultyLabel`), opcjonalne `glossaryTermIds` (kebab-case, unikalne; istnienie hasła i alias w treści sprawdza `glossary-contract.mjs`).",
+      "reviewedHash": "b38241d4b763e8b6a14dbe766ece361eb35213f52ccd69be4d7f4b3b302b4ef0",
       "flow": "Treść od producenta do sesji"
     },
     "patternly-content/scripts/content/track-runtime-bindings.mjs": {
@@ -1113,8 +1113,8 @@
       "flow": "Treść od producenta do sesji"
     },
     "patternly-content/schemas/content/question.schema.json": {
-      "description": "Struktura kanonicznego pytania. CCAR-P multiple wymaga autorskiego requiredSelectionCount; opcjonalne examMetadata zawiera jawną umiejętność i opcjonalną rodzinę scenariusza. Schemat nie potwierdza klucza lub merytoryki.",
-      "reviewedHash": "afc31f54ead48ab9115ebc77c25ddb2509bb6e4abc34bafd1ff83f391a042116",
+      "description": "Struktura kanonicznego pytania. CCAR-P multiple wymaga autorskiego requiredSelectionCount; opcjonalne examMetadata zawiera jawną umiejętność i opcjonalną rodzinę scenariusza. Schemat nie potwierdza klucza lub merytoryki. Od 10.12.2026 opcja nie ma pola `explanation`; opcjonalne `glossaryTermIds` (id haseł słownika banku, kebab-case, unikalne) na poziomie pytania i w jednej strukturze zagnieżdżonej.",
+      "reviewedHash": "84c404591451c041bffd241b8b739a33a67d593408252c954b5e5e5472b14bbe",
       "flow": "Treść od producenta do sesji"
     },
     "patternly-web/src/main.jsx": {
@@ -1188,8 +1188,8 @@
       "flow": "Witryna, demo i panel"
     },
     "patternly-web/src/components/AdminWorkspace.jsx": {
-      "description": "Widoki katalogu, użycia aplikacji i zgłoszeń dla lokalnego operatora.",
-      "reviewedHash": "53e6bb22034e83c57c810d24caef36744d975b76303a6b6bcaf33e68a90e71ee",
+      "description": "Widoki katalogu, użycia aplikacji i zgłoszeń dla lokalnego operatora. Od 10.12.2026 dodatkowe widoki „Postęp przeglądu” (dane z `generated/reviewProgress.json`) i „Plan prac” (`ProgramPlan`); odczyty przeniesione do `useAdminRead`.",
+      "reviewedHash": "d64a70f151c7c58bc70ff65809c5c97415e284e1fd5abdc4b4d9ebbd1d98f0b6",
       "flow": "Witryna, demo i panel"
     },
     "patternly-web/src/components/PrivacyRequestsPanel.jsx": {
@@ -1233,23 +1233,23 @@
       "flow": "Start aplikacji i nawigacja"
     },
     "patternly/src/features/home/LegalRequestsScreen.tsx": {
-      "description": "Złożenie i przegląd spraw prawnych użytkownika.",
-      "reviewedHash": "0d66ba9125da6ed171d8dfe518e0e9bea2037fcca03f3b66706f892d382bda30",
+      "description": "Złożenie i przegląd spraw prawnych użytkownika. Od 10.12.2026 formularz zgłoszenia w arkuszu ma `dismissGuard`: przy niezapisanej treści zamknięcie pyta o odrzucenie, a `discardDraft` czyści pola.",
+      "reviewedHash": "968f7be6443dc846f0ca68f6c2aaed932ef24bc535d7e0529dfffc77017faa06",
       "flow": "Dane, prywatność i zgłoszenia"
     },
     "patternly/src/features/home/NotificationSettingsScreen.tsx": {
-      "description": "Konfiguracja lokalnych przypomnień i ich dni/godzin. Stały slot Screen.backAction korzysta ze wspólnego BackLink i nazywa rzeczywisty cel; własne cele akcji/fallbacki oraz powrót z lokalnego kroku konta są przekazywane jawnie. Tytuł i treść zadania pozostają poza wierszem powrotu; zmiana prezentacji nie zmienia callbacków domeny.",
-      "reviewedHash": "5750df8180c57625235725fe656d2111e04220208f86a01815cc4bdd8ba42334",
+      "description": "Konfiguracja lokalnych przypomnień i ich dni/godzin. Stały slot Screen.backAction korzysta ze wspólnego BackLink i nazywa rzeczywisty cel; własne cele akcji/fallbacki oraz powrót z lokalnego kroku konta są przekazywane jawnie. Tytuł i treść zadania pozostają poza wierszem powrotu; zmiana prezentacji nie zmienia callbacków domeny. Akcja uprawnienia ma kolor `primary` (10.12.2026).",
+      "reviewedHash": "a87bd5c2db050e516b5c53b9656f32c09276468b30a0ea466bebbfd28333af55",
       "flow": "Cel, plan i postęp"
     },
     "patternly/src/features/home/PrivacyRequestsScreen.tsx": {
-      "description": "Złożenie i przegląd wniosków dotyczących danych.",
-      "reviewedHash": "d43dd529b9818880fd79add5b38b9eff637fb4b3f041dc269a68a4d541dcd22e",
+      "description": "Złożenie i przegląd wniosków dotyczących danych. Od 10.12.2026 arkusz formularza ma `dismissGuard` przy niezapisanym opisie; `intro` arkusza szczegółów jest przekazywane tylko przy wybranej odpowiedzi.",
+      "reviewedHash": "9f6b8b11054f34f568727e1a1eb0556325af778701845eba78091c62f0714076",
       "flow": "Dane, prywatność i zgłoszenia"
     },
     "patternly/src/features/home/LearningPlanEditorScreen.tsx": {
-      "description": "Edycja zaakceptowanego planu nauki. Nagłówek powrotu korzysta ze wspólnego BackLink i nazywa rzeczywisty cel; własne cele akcji/fallbacki oraz powrót z lokalnego kroku konta są przekazywane jawnie. Tytuł i treść zadania pozostają poza wierszem powrotu; zmiana prezentacji nie zmienia callbacków domeny.",
-      "reviewedHash": "5f569baeb534c2c54a61aa23453f4f3e61ff7f652a12e7dac87ce907bc9e3417",
+      "description": "Edycja zaakceptowanego planu nauki. Nagłówek powrotu korzysta ze wspólnego BackLink i nazywa rzeczywisty cel; własne cele akcji/fallbacki oraz powrót z lokalnego kroku konta są przekazywane jawnie. Tytuł i treść zadania pozostają poza wierszem powrotu; zmiana prezentacji nie zmienia callbacków domeny. Pola godzin mają kolor placeholdera `palette.textMuted` (10.12.2026).",
+      "reviewedHash": "610649ec18b32860f64ac41adbae8cc1c507ae678354d97f8289219a0d0566a0",
       "flow": "Cel, plan i postęp"
     },
     "patternly/src/features/home/SelectTrackScreen.tsx": {
@@ -1268,18 +1268,18 @@
       "flow": "Cel, plan i postęp"
     },
     "patternly/src/features/home/GoalCadenceScreen.tsx": {
-      "description": "Zbiera cel i budżet jako draft do propozycji. Po usunięciu trasy późny wynik create jest zwalniany, a nie otwierany; zapis pary goal/plan pozostaje przy akceptacji. Dni szkicu w kolejności kanonicznej; stabilny focus effect przeładowuje ekran tylko po zmianie zapisanego celu/planu (np. po akceptacji), zachowując niezapisany szkic po zwykłym powrocie. Takie przeładowanie odświeża też status przypomnień, by nie pokazywać statusu sprzed akceptacji (RECHECK 8E.2 R2, 26.11).",
-      "reviewedHash": "a1702b40873bb9c57da0fd53f239b34eb5ba5097a574dda86776e77b315e6aea",
+      "description": "Zbiera cel i budżet jako draft do propozycji. Po usunięciu trasy późny wynik create jest zwalniany, a nie otwierany; zapis pary goal/plan pozostaje przy akceptacji. Dni szkicu w kolejności kanonicznej; stabilny focus effect przeładowuje ekran tylko po zmianie zapisanego celu/planu (np. po akceptacji), zachowując niezapisany szkic po zwykłym powrocie. Takie przeładowanie odświeża też status przypomnień, by nie pokazywać statusu sprzed akceptacji (RECHECK 8E.2 R2, 26.11). Od 10.12.2026 zaznaczenie dnia i minut używa koloru `primary` (nie `success`), cele dotyku ≥44 pt, stan niedostępności `EmptyState fill`; z formularza celu usunięto opis „Choose an optional target date.”.",
+      "reviewedHash": "633a5fa0bcd5cd047c87c0def4f833c444fe27fc5e03daa21389bb3024ec6e3d",
       "flow": "Cel, plan i postęp"
     },
     "patternly/src/features/home/YourDataScreen.tsx": {
-      "description": "Dane użytkownika, eksport i dostęp do operacji resetu/usunięcia.",
-      "reviewedHash": "bdedff243eb0a7f1356f56206e2a707844509026b2a5f95f560c6b2b7b591fdb",
+      "description": "Dane użytkownika, eksport i dostęp do operacji resetu/usunięcia. Arkusze szczegółów i lokalnego resetu bez wstępnego opisu `intro` (10.12.2026).",
+      "reviewedHash": "8cda1ab9efba551db9f2911f16f7083de4e32b602d56d91b0fc342cf95b70db6",
       "flow": "Dane, prywatność i zgłoszenia"
     },
     "patternly/src/features/home/HomeScreen.tsx": {
-      "description": "Prezentuje dzisiejsze wejścia bieżącego tracku/profilu i odrębny powrót do Approach Challenge po zweryfikowaniu identity, track i mode wznowionej sesji. Renderuje się z lokalnego stanu; synchronizacja w tle dodaje tylko wskaźnik i odświeża po udanej synchronizacji. Projekcja Today jest ponownie używana, dopóki magazyn nauki jest niezmieniony, i zasila natywny pierwszy ekran iOS. ERR-01 (02.12.2026): zakładki Dzisiaj i Postęp mają ShellTabErrorBoundary — błąd renderu zakładki zostawia dolną nawigację; Dzisiaj ponownie czyta powłokę (shellReload), Postęp wraca do Dzisiaj. PLAN-STALE-ARTIFACT (03.12.2026): plan schematu v1 bez budżetu dnia (budget_required/goal_paused) prowadzi do ekranu rytmu zamiast alertu. Akcja planu z `session.purpose = exam_rehearsal` otwiera ekran egzaminu próbnego zamiast ustawień praktyki. Akcja planu Mixed Practice (APP #43) otwiera setup trybu `certification-mixed-practice`.",
-      "reviewedHash": "45864d0f49c0456b5b2ee26c25bc9e44babe6e13a15be6566825204cbc3e32e4",
+      "description": "Prezentuje dzisiejsze wejścia bieżącego tracku/profilu i odrębny powrót do Approach Challenge po zweryfikowaniu identity, track i mode wznowionej sesji. Renderuje się z lokalnego stanu; synchronizacja w tle dodaje tylko wskaźnik i odświeża po udanej synchronizacji. Projekcja Today jest ponownie używana, dopóki magazyn nauki jest niezmieniony, i zasila natywny pierwszy ekran iOS. ERR-01 (02.12.2026): zakładki Dzisiaj i Postęp mają ShellTabErrorBoundary — błąd renderu zakładki zostawia dolną nawigację; Dzisiaj ponownie czyta powłokę (shellReload), Postęp wraca do Dzisiaj. PLAN-STALE-ARTIFACT (03.12.2026): plan schematu v1 bez budżetu dnia (budget_required/goal_paused) prowadzi do ekranu rytmu zamiast alertu. Akcja planu z `session.purpose = exam_rehearsal` otwiera ekran egzaminu próbnego zamiast ustawień praktyki. Akcja planu Mixed Practice (APP #43) otwiera setup trybu `certification-mixed-practice`. Stan błędu odczytu powłoki używa `EmptyState fill` (10.12.2026).",
+      "reviewedHash": "93de5f760ba312519567b38ed5e04d2a292301e2f874b1d5ce4cb74a38ff6a28",
       "flow": "Start aplikacji i nawigacja"
     },
     "patternly/src/features/review/MistakesReviewScreen.tsx": {
@@ -1288,43 +1288,43 @@
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/exam/ExamScreen.tsx": {
-      "description": "Prowadzi mieszany egzamin certyfikacyjny przez kanoniczny zapis: trzy kontrolki, zachowane częściowe wybory, licznik otwierający nawigator i flaga w wierszu Question. Dla nowego CCAR-P pozwala wypróbować kontrolki przed utworzeniem sesji i deadline; feedback pozostaje po finalizacji.",
+      "description": "Prowadzi mieszany egzamin certyfikacyjny przez kanoniczny zapis: trzy kontrolki, zachowane częściowe wybory, licznik otwierający nawigator i flaga w wierszu Question. Dla nowego CCAR-P pozwala wypróbować kontrolki przed utworzeniem sesji i deadline; feedback pozostaje po finalizacji. Stany niedostępności i konfliktu sesji używają `EmptyState fill` (10.12.2026).",
       "flow": "Sesja, odpowiedź i trwały wynik",
-      "reviewedHash": "fb8ed39969bfd158471736ec3d79dd05640ea8d36a5faa675dbe86fc055364ff"
+      "reviewedHash": "baf599d0c94aa6cbee3c274f90e6483459ca2e3b4d9616cf3a81ec1d388abe9b"
     },
     "patternly/src/features/exam/ExamReviewScreen.tsx": {
-      "description": "Odczytuje zachowane odpowiedzi i dokładne źródło sesji. Wierszowy review list stwierdzeń oddziela zapisany wybór od klucza i uzasadnienia, również dla partial/blank. Nagłówek/loading/unavailable wracają do tego samego Result przez popTo.",
-      "reviewedHash": "71436d0829464c3b042f6a3a8c476a196f7785827896f45e52b29eca97e64567",
+      "description": "Odczytuje zachowane odpowiedzi i dokładne źródło sesji. Wierszowy review list stwierdzeń oddziela zapisany wybór od klucza i uzasadnienia, również dla partial/blank. Nagłówek/loading/unavailable wracają do tego samego Result przez popTo. Stany niedostępności używają `EmptyState fill` (10.12.2026).",
+      "reviewedHash": "cf3d8ebc60d31cfd793e33a4484b505291ce46a850192e4c8f360eb11556bb49",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/exam/ResultScreen.tsx": {
-      "description": "Przedstawia wynik zakończonej sesji. Wersjonowany CCAR-P pokazuje raw practice score x/63 i procent z jawną zasadą pełnego punktu tylko za kompletną poprawną pozycję; bez wyniku skalowanego lub przewidywania zdania. Istniejący Active time nie stanowi zweryfikowanego pomiaru dla absolutnego egzaminu. Pod wynikiem karty tylko do odczytu: „Wróci do powtórki” (`sessionReviewSchedule`, etapy repair/retention z pierwszym terminem) i „Tematy do powtórzenia” (`sessionWeakTopics`, do 3 tematów sesji wielotematycznej z akcją Focus Practice); błąd odczytu ukrywa kartę, nie wynik.",
-      "reviewedHash": "ce0c5794de61da813de6c596a732f06191ce278149c9cabace71a1d61493a221",
+      "description": "Przedstawia wynik zakończonej sesji. Wersjonowany CCAR-P pokazuje raw practice score x/63 i procent z jawną zasadą pełnego punktu tylko za kompletną poprawną pozycję; bez wyniku skalowanego lub przewidywania zdania. Istniejący Active time nie stanowi zweryfikowanego pomiaru dla absolutnego egzaminu. Pod wynikiem karty tylko do odczytu: „Wróci do powtórki” (`sessionReviewSchedule`, etapy repair/retention z pierwszym terminem) i „Tematy do powtórzenia” (`sessionWeakTopics`, do 3 tematów sesji wielotematycznej z akcją Focus Practice); błąd odczytu ukrywa kartę, nie wynik. Stany niedostępnego podsumowania używają `EmptyState fill` (10.12.2026).",
+      "reviewedHash": "3b9db9fd7007677d33c5c22391ccbeb5014db48fb45dd2857064ffb95cac9931",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/account/AccountEntryScreen.tsx": {
-      "description": "Wejście do konta, kontynuacja Gościa i synchronizacja/adoption. Recovery pokazuje konkretny błąd journalu przed ogólną blokadą aktywnej sesji. Stały BackLink nazywa rzeczywisty cel; reset hasła używa Firebase e-mail/oobCode. Ekran wylogowany przekazuje natywny pierwszy ekran i znaczy pierwszą użyteczną klatkę (tylko przy włączonym śladzie).",
-      "reviewedHash": "619d7969939f0463202ecf7cd3452e5d8b212d39c206f7c69169375cfa02f2f4",
+      "description": "Wejście do konta, kontynuacja Gościa i synchronizacja/adoption. Recovery pokazuje konkretny błąd journalu przed ogólną blokadą aktywnej sesji. Stały BackLink nazywa rzeczywisty cel; reset hasła używa Firebase e-mail/oobCode. Ekran wylogowany przekazuje natywny pierwszy ekran i znaczy pierwszą użyteczną klatkę (tylko przy włączonym śladzie). Od 10.12.2026 blok recovery blokady aktywnej sesji Gościa jest wyśrodkowany tak jak pozostałe stany recovery (UI-03).",
+      "reviewedHash": "097ac82a25f2471c28f6b89002b97ab69254eb7c66669b0c4a02a9d1c07bd8dd",
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly/src/features/account/AccountSecurityScreen.tsx": {
-      "description": "Ekrany e-maila/hasła, ponownego uwierzytelnienia eksportu i prywatności oraz usuwania konta. Stały BackLink poza scrollem zamyka klawiaturę i odwołuje autoryzację usunięcia przed powrotem. Wycofana ścieżka recovery jest jawnie niedostępna.",
-      "reviewedHash": "e34b263b5066775e5aedd5caba0c17e6c2927384da4884a212928c29127a2495",
+      "description": "Ekrany e-maila/hasła, ponownego uwierzytelnienia eksportu i prywatności oraz usuwania konta. Stały BackLink poza scrollem zamyka klawiaturę i odwołuje autoryzację usunięcia przed powrotem. Wycofana ścieżka recovery jest jawnie niedostępna. Pola formularza mają kolor placeholdera `palette.textMuted` (10.12.2026).",
+      "reviewedHash": "33b36a34ecdab361bea5f4b97542ba122597fad8b9808ff1eabe7e9eb74e24ed",
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly/src/features/practice/PracticeSetupScreen.tsx": {
-      "description": "Właściciel draftu ustawień tematu, liczby pytań i feedbacku. TopicRoadmap obsługuje wybór i przygotowanie Premium; Start ponownie sprawdza dokładnie przygotowany pakiet. Powrót jest poza scrollem formularza. Tryb review zależny od dowodów (evidence_conditioned) bez bieżącej powtórki lub ręcznej prośby pokazuje stan niedostępny zamiast aktywnego Start, tak jak hub Practice (obserwacja 8B.R3). Mixed Practice Certification (04.12.2026, APP #43) startuje tylko z długością sesji, bez tematu i ustawień Focus.",
-      "reviewedHash": "3885fff1742f8a1ea43606f34868d6656e5393a040969754d6fca53f60bdd271",
+      "description": "Właściciel draftu ustawień tematu, liczby pytań i feedbacku. TopicRoadmap obsługuje wybór i przygotowanie Premium; Start ponownie sprawdza dokładnie przygotowany pakiet. Powrót jest poza scrollem formularza. Tryb review zależny od dowodów (evidence_conditioned) bez bieżącej powtórki lub ręcznej prośby pokazuje stan niedostępny zamiast aktywnego Start, tak jak hub Practice (obserwacja 8B.R3). Mixed Practice Certification (04.12.2026, APP #43) startuje tylko z długością sesji, bez tematu i ustawień Focus. Stan niedostępności używa `EmptyState fill`; przycisk ma `hitSlop` dla celu dotyku (10.12.2026).",
+      "reviewedHash": "e009699c6ba0d36b23ac9511713359d316a522bc044744f3e920192ae56c7ea1",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/practice/PracticeHubScreen.tsx": {
-      "description": "Prowadzi do trybów praktyki; udostępnia dedykowane wejście Approach Challenge (z oczekiwaniem na admission i błędem wejścia), zachowując oddzielne ścieżki egzaminu i sesji praktyki. Zatwierdzony odczyt huba jest punktem interactive w buildzie ze śladem.",
+      "description": "Prowadzi do trybów praktyki; udostępnia dedykowane wejście Approach Challenge (z oczekiwaniem na admission i błędem wejścia), zachowując oddzielne ścieżki egzaminu i sesji praktyki. Zatwierdzony odczyt huba jest punktem interactive w buildzie ze śladem. Stan niedostępności używa `EmptyState fill`; minimalny cel dotyku 44 pt (10.12.2026).",
       "flow": "Sesja, odpowiedź i trwały wynik",
-      "reviewedHash": "686fed46d78f7b7719f956f152fb7c8c7bfa60b4a3002b253dd5a5ab30fd6f0a"
+      "reviewedHash": "fd499196832f86dee160843c3f94f6ab075406da5064a0bcbae7b78b9225a4ea"
     },
     "patternly/src/features/practice/PracticeSessionScreen.tsx": {
-      "description": "Kieruje do wariantu sesji praktyki i przedstawia interakcję pytania. Stały BackLink zachowuje cel/callback; zapis i ocenianie należą do warstwy application. Odpowiedź ma trwały szkic i podgląd feedbacku przed zatwierdzeniem; znaczniki wizualne działają tylko ze śladem.",
-      "reviewedHash": "5944959231b53c316ad0b7828567446a3bfa1ffc21f732e0d945bb5dc837952a",
+      "description": "Kieruje do wariantu sesji praktyki i przedstawia interakcję pytania. Stały BackLink zachowuje cel/callback; zapis i ocenianie należą do warstwy application. Odpowiedź ma trwały szkic i podgląd feedbacku przed zatwierdzeniem; znaczniki wizualne działają tylko ze śladem. Stany niedostępności sesji używają `EmptyState fill` (10.12.2026).",
+      "reviewedHash": "c733d867df08ee6f345d5066a73eb1b64632bb97e01740db315b3ed68c4f6575",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/premium/PremiumPurchaseScreen.tsx": {
@@ -1343,9 +1343,9 @@
       "reviewedHash": "70eb9d10d0c91e9281ba3971870c77df611bdb5e598affa4f2c9897249695c0c"
     },
     "patternly/src/application/runtime/MemoryForegroundSessionTimer.ts": {
-      "description": "Jawny zegar testów pamięciowych. Produkcyjny magazyn natywny nie może wybrać tej ścieżki; nie jest fallbackiem awarii SDK.",
+      "description": "Jawny zegar testów pamięciowych. Produkcyjny magazyn natywny nie może wybrać tej ścieżki; nie jest fallbackiem awarii SDK. Od 10.12.2026 opcjonalny `liveClock` wykrywa zawieszenie runtime JS (przerwa >5 s między obserwacjami) i wyłącza ją z czasu segmentu foreground.",
       "flow": "Sesja, odpowiedź i trwały wynik",
-      "reviewedHash": "75b4ce22f9dd6467f18ecb7fd120bd24df05056fc29236fc46ddda1db27999a0"
+      "reviewedHash": "1e2868e89fb66f11fad3567332fad2b9e31cc90b1ae72dd5cdecc706e2c70345"
     },
     "patternly/native/foreground-clock/android/PatternlyForegroundClockAndroid.cpp": {
       "description": "Właściciel pojedynczego T na przekazanym HybridMMKVSpec: serializacja mutexem, natywny checkpoint co 1 s, lifecycle cutoff/resume, kontrola bajtów przed zapisem, readback, lease i revoke. Wstrzykiwanie awarii jest dostępne wyłącznie w kompilacji z jawnym UUID dla syntetycznego fixture; cold arm nie odtwarza segmentu, a countdown nie cofa wcześniejszego overrun.",
@@ -1448,9 +1448,9 @@
       "flow": "Treść od producenta do sesji"
     },
     "patternly/app.config.js": {
-      "description": "Build configuration emits ACM fixture markers only for the explicit non-production smoke create/resume operation with a valid run UUID; malformed or partial fixture inputs fail closed. Since the 24.11.2026 performance programme it has no `updates` block (expo-updates removed, no OTA), registers the native iOS plugins (PatternlyCore, PatternlyFirstScreen, deferred native startup, bundled content assets) and accepts the perf-build flag only for local loopback smoke builds, never on EAS or production. Source reading, not build or device evidence.",
+      "description": "Build configuration emits ACM fixture markers only for the explicit non-production smoke create/resume operation with a valid run UUID; malformed or partial fixture inputs fail closed. Since the 24.11.2026 performance programme it has no `updates` block (expo-updates removed, no OTA), registers the native iOS plugins (PatternlyCore, PatternlyFirstScreen, deferred native startup, bundled content assets) and accepts the perf-build flag only for local loopback smoke builds, never on EAS or production. Source reading, not build or device evidence. Od 10.12.2026 Android versionCode 8 (było 6); poza tym bez zmian w kontrakcie konfiguracji.",
       "flow": "Start aplikacji i nawigacja",
-      "reviewedHash": "9f3e94a3175c4b068c446e689af5d332a407a860f30ec2af523900062f46e34f"
+      "reviewedHash": "8f78e2e3ef5e650aca219781af3f0a45c20c77c438492337f0337a0d3de1c5a9"
     },
     "patternly/scripts/prepareLegalReview.mjs": {
       "description": "Tworzy prywatny pakiet porównawczy 14 dokumentów/7 locale, z hashami, widocznymi unresolved markers i statusem UNAPPROVED/testOnly/deployable=false; nie zatwierdza ani nie eksportuje do produkcji.",
@@ -1533,9 +1533,9 @@
       "reviewedHash": "374e1e4c75708872c584f3a3d4b0c284689b8e4a6fe8fde1d669dd2026f6f47c"
     },
     "patternly-backend/package.json": {
-      "description": "Dodaje wąskie polecenia izolowanych emulator suites dla usunięcia, expiry i offline restore; nie uruchamia produkcyjnej operacji. Silnik Node ograniczony do >=22 <23. Dedykowany runner Recovery Codes usunięto także z CI; pozostałe lifecycle/klienckie bramki pozostają.",
+      "description": "Dodaje wąskie polecenia izolowanych emulator suites dla usunięcia, expiry i offline restore; nie uruchamia produkcyjnej operacji. Silnik Node ograniczony do >=22 <23. Dedykowany runner Recovery Codes usunięto także z CI; pozostałe lifecycle/klienckie bramki pozostają. Od 10.12.2026 skrypt `program-plan:publish` (operator, wyłącznie emulator) i test `publishProgramPlan.test.mjs` w `npm test`.",
       "flow": "Dane, prywatność i zgłoszenia",
-      "reviewedHash": "85f1319172db53ca8c2cf0def0f815736221f650877eee2bee8eab9fee3d8ba8"
+      "reviewedHash": "fd15e4d81cdf1789652e3fe3f143ad07e2656dd8fbcf215ae4c687f7ee747ed4"
     },
     "patternly-backend/scripts/run-account-deletion-expiry-emulator-tests.mjs": {
       "description": "Uruchamia lokalny emulator regression dla logicznego expiry/tombstone i wznowienia; fixed demo/loopback only.",
@@ -1633,9 +1633,9 @@
       "reviewedHash": "48d291a35d32ea94912295eeb7c5f417f283a0f612aca531a624432aec1ee9f3"
     },
     "patternly/integration/contracts/content-release/release.lock.json": {
-      "description": "Pochodna tożsamość dziewięciu zwykłych banków APP: fingerprint źródeł, hashe/rozmiary i kategorie kontroli. ACM przechowuje osobny, dokładnie przypięty challenge bank i nie zmienia liczby ani zakresu zwykłych banków w tym locku. Lock przypina czysty CONTENT (sourceTree clean); od 08.12.2026 (APP #44) commit 35862c6b. Semantic approval, publikacja, deployment i device acceptance nie są deklarowane.",
+      "description": "Pochodna tożsamość dziewięciu zwykłych banków APP: fingerprint źródeł, hashe/rozmiary i kategorie kontroli. ACM przechowuje osobny, dokładnie przypięty challenge bank i nie zmienia liczby ani zakresu zwykłych banków w tym locku. Lock przypina czysty CONTENT (sourceTree clean); od 08.12.2026 (APP #44) commit 35862c6b. Semantic approval, publikacja, deployment i device acceptance nie są deklarowane. Od 10.12.2026 lock przypina CONTENT commit b5ce9cfa (poprzednio 35862c6b), odświeżony po usunięciu wyjaśnień opcji i dodaniu słownika trudności.",
       "flow": "Treść od producenta do sesji",
-      "reviewedHash": "37e4430f8bafa75a70c365927e7dae95b2bc941c97831c33cad71d9b88641e3a"
+      "reviewedHash": "46cccea883e825e715c84946797bf32adcc2ae7c64711cd57bdd436af2315dbc"
     },
     "patternly/scripts/fixtures/currentContentProducer.ts": {
       "description": "Wejście aktualnych testów integracyjnych: sprawdza pełną bieżącą tożsamość wybranego CONTENT i niezależnie zweryfikowany pakiet APP, porównując fingerprint oraz dokładny hash i rozmiar ścieżki. Bez odtwarzania historii Git. Od 04.12.2026 (APP #41) katalog CONTENT rozwiązuje `scripts/contentRepositoryRoot.mjs`, także z linked worktree.",
@@ -1898,9 +1898,9 @@
       "reviewedHash": "189c2abd5379aedd9067943f7078ba984c5c0115375ae75b5ed2876792dacf9e"
     },
     "patternly/src/components/AppShellHeader.tsx": {
-      "description": "Wspólny nagłówek pokazuje nazwany BackLink i opcjonalną akcję ekranu; wariant marki występuje bez powrotu. Nagłówek stosu odpowiada za górną safe area. Przy zmianie systemowej skali tekstu odtwarza wyłącznie poddrzewo nagłówka, aby ponowić natywny pomiar BackLink i akcji; stan trasy pozostaje u nawigatora.",
+      "description": "Wspólny nagłówek pokazuje nazwany BackLink i opcjonalną akcję ekranu; wariant marki występuje bez powrotu. Nagłówek stosu odpowiada za górną safe area. Przy zmianie systemowej skali tekstu odtwarza wyłącznie poddrzewo nagłówka, aby ponowić natywny pomiar BackLink i akcji; stan trasy pozostaje u nawigatora. Od 10.12.2026 dolny odstęp nagłówka pochodzi ze stałej `STACK_HEADER_PADDING_BOTTOM`, a preferencje są importowane bezpośrednio z `appPreferencesContext`.",
       "flow": "Start aplikacji i nawigacja",
-      "reviewedHash": "b24c596a5228abcbef39f6f8568e03f1df8916ad144c57aca7bf6a4baa0f3fce"
+      "reviewedHash": "e46a3ebcc4166d7a147e997a29ae5eee4d5c8eaa107dc697e35897b7b1c86189"
     },
     "patternly/src/components/ScreenHeader.tsx": {
       "description": "Przewijany tytuł bieżącego ekranu z potrzebnym opisem i opcjonalnym kontekstem. Nawigację powrotną przejął jawny stały slot Screen.backAction; ScreenHeader nie tworzy drugiego BackLink. Warianty korzystają z istniejących tokenów typografii.",
@@ -1913,23 +1913,23 @@
       "reviewedHash": "66bd6cd1a4cce0acdfd51a83a5acfebf98d8e00c3aef5facb54058ab615b43e1"
     },
     "patternly/src/features/practice/AlgorithmsPracticeReviewScreen.tsx": {
-      "description": "Odczyt odpowiedzi praktyki algorytmów; nagłówek, loading i unavailable wracają do wyniku tej samej sesji.",
-      "reviewedHash": "f96edec359627f8c297f5f17ad037460a4e5fba0fd0054829c5aa1cf1e411c15",
+      "description": "Odczyt odpowiedzi praktyki algorytmów; nagłówek, loading i unavailable wracają do wyniku tej samej sesji. Stany niedostępności używają `EmptyState fill` (10.12.2026).",
+      "reviewedHash": "f773f6b115d5ccb2de371722789107b86400e3b22e3ba69fef37e05e4ec7d5b8",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/simulation/AlgorithmsInterviewSimulationResultScreen.tsx": {
-      "description": "Przedstawia wynik symulacji algorytmów i odczyt odpowiedzi; BackLink review wraca przez popTo do wyniku tej samej symulacji.",
-      "reviewedHash": "a5790b1d99b055bddb2746d1eb759282501837012e655723724fa623846ada74",
+      "description": "Przedstawia wynik symulacji algorytmów i odczyt odpowiedzi; BackLink review wraca przez popTo do wyniku tej samej symulacji. Stany niedostępności używają `EmptyState fill` (10.12.2026).",
+      "reviewedHash": "6a0898cbaec79ea844410db80673cca7966419c49195dd330d17b0f19922716c",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/simulation/DesignInterviewSimulationScreens.tsx": {
-      "description": "Ekrany symulacji Design Interview. Przegląd ma stały powrót przez Screen.backAction do Simulation result z zachowaną akcją navigate. Leave i timer aktywnej sesji są w stałym Screen.header, z zachowanym disabled podczas zaakceptowanej finalizacji i tą samą akcją wyjścia.",
-      "reviewedHash": "7466f6027c88dcd4f4a290616ffda5fa450600e849b88e85793807bbf1e2e8da",
+      "description": "Ekrany symulacji Design Interview. Przegląd ma stały powrót przez Screen.backAction do Simulation result z zachowaną akcją navigate. Leave i timer aktywnej sesji są w stałym Screen.header, z zachowanym disabled podczas zaakceptowanej finalizacji i tą samą akcją wyjścia. Od 10.12.2026 stan niedostępności `EmptyState fill`, teksty pomocnicze mają styl `body`, a pole odpowiedzi kolor placeholdera.",
+      "reviewedHash": "567a47f2fe67999a7a85f0a1e43bdf27c5b0c2ad3325f924f2cd905e21726364",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/practice/TopicRoadmapScreen.tsx": {
-      "description": "Wspólny wybór tematu zachowuje draft setupu: Cancel wraca bez zmian, Continue przekazuje wybór bez startu sesji. Przygotowanie Premium jest jawne i zachowuje dostępną alternatywę Free; wejście Practice prowadzi do huba.",
-      "reviewedHash": "c9e592858c433475e90582d37c8112d44ff3537d273c5cf861ff7101279378a8",
+      "description": "Wspólny wybór tematu zachowuje draft setupu: Cancel wraca bez zmian, Continue przekazuje wybór bez startu sesji. Przygotowanie Premium jest jawne i zachowuje dostępną alternatywę Free; wejście Practice prowadzi do huba. Stan niedostępności używa `EmptyState fill` (10.12.2026).",
+      "reviewedHash": "de05b0dba4fe48d43f4c92821448280744847c3a42599d2c786633efed739abc",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/practice/practiceNavigation.ts": {
@@ -2163,9 +2163,9 @@
       "reviewedHash": "d5bbadbc15d7881ac2863ed76b3ca6437f27ddee322a7f90f7c15f4cc579b99f"
     },
     "patternly-content/tests/dsa-20261024-targeted-corrections.test.mjs": {
-      "description": "Przekazuje bieżący wyemitowany bank Coding Interview DSA przez kontrakt producenta i istniejących konsumentów APP dla 47 wskazanych pytań z ośmiu jednostek complexity_and_constraints: walidację/scoring, runtime interaction registry, option-order, feedback i presentation. P01–P06 obejmują ordering i permutacje, ograniczenia złożoności, najsilniejsze zaoferowane ograniczenia, tightest upper bounds i stabilne ID distractorów; D07–D08 są wyłącznie diagnostyczne. Zadeklarowany zakres nie dowodzi wykonania testu, oceny pełnej jakości banku ani synchronizacji/instalacji APP. Oczekiwania zaktualizowane po przepisaniu słabych distractorów two-pointer i zbyt długich kluczy (CONTENT #16, 04.12.2026).",
+      "description": "Przekazuje bieżący wyemitowany bank Coding Interview DSA przez kontrakt producenta i istniejących konsumentów APP dla 47 wskazanych pytań z ośmiu jednostek complexity_and_constraints: walidację/scoring, runtime interaction registry, option-order, feedback i presentation. P01–P06 obejmują ordering i permutacje, ograniczenia złożoności, najsilniejsze zaoferowane ograniczenia, tightest upper bounds i stabilne ID distractorów; D07–D08 są wyłącznie diagnostyczne. Zadeklarowany zakres nie dowodzi wykonania testu, oceny pełnej jakości banku ani synchronizacji/instalacji APP. Oczekiwania zaktualizowane po przepisaniu słabych distractorów two-pointer i zbyt długich kluczy (CONTENT #16, 04.12.2026). Dane testowe distraktorów zaktualizowane do brzmienia po rundach QA (bez zmiany zakresu testu).",
       "flow": "Treść od producenta do sesji",
-      "reviewedHash": "8ebe0c948f98ccba02bea1b384352d4604f9a411bfc51c8c770bbfbd6cf813a7"
+      "reviewedHash": "da62e502f0c1f9067fde78473ea921c59606a7fd5ecaa6069de7b29ff9f85b77"
     },
     "patternly/scripts/syncBundledContentRelease.mjs": {
       "description": "Synchronizator kanonicznych artefaktów APP. Zwykły sync/check wymaga czystego CONTENT z HEAD=origin/master. Jawny candidate dopuszcza lokalny WIP tylko kanonicznego checkoutu, sprawdza build, świeżość fingerprintu i byte-identical pozostałe 8 banków. Tryb sync-current-approach-challenge wiąże bank ACM z kontraktem 472 zadań/944 pytań (21 rodzin, Free 16/Premium 456) wyprowadzonym z manifestu źródeł, a poprzednie bazy 36/72 i 52/104 rozpoznaje tylko jako historyczne; uwzględnia manifest wyjaśnień Coding. Podmiana i recovery pozostają transakcyjne. Tryb pull-request (04.12.2026): CI PR-a CONTENT buduje bank APP z dokładnego, czystego commita PR, który zawiera origin/master; lock release ma prefiks patternly-local-candidate-pr i bramka wydania go odrzuca.",
@@ -2173,9 +2173,9 @@
       "reviewedHash": "7b18c67610e5ee2a068d91b8a78842bd6567d92691e10ee95095786859f342b8"
     },
     "patternly/scripts/syncBundledContentRelease.test.mjs": {
-      "description": "Regresje synchronizacji na izolowanych fixture Git/FS: czysty główny commit, odmowa WIP/obcego katalogu/origin/ref/SHA, zmiana źródła w trakcie, parity, proweniencja i atomowa podmiana/recovery. Obejmują tryb current-approach-challenge (odmowa bez manifestu wyprowadzonego ze źródeł, kontrakt 472/944 i SHA artefaktu) oraz różnicę wyjaśnień Coding. Lista przypadków nie jest wynikiem wykonania. Testy trybu pull-request: budowa z commita PR, odmowy bez SHA, z WIP, bez master. Od 04.12.2026 (APP #41) domyślny CONTENT jest rozwiązywany również z linked worktree.",
+      "description": "Regresje synchronizacji na izolowanych fixture Git/FS: czysty główny commit, odmowa WIP/obcego katalogu/origin/ref/SHA, zmiana źródła w trakcie, parity, proweniencja i atomowa podmiana/recovery. Obejmują tryb current-approach-challenge (odmowa bez manifestu wyprowadzonego ze źródeł, kontrakt 472/944 i SHA artefaktu) oraz różnicę wyjaśnień Coding. Lista przypadków nie jest wynikiem wykonania. Testy trybu pull-request: budowa z commita PR, odmowy bez SHA, z WIP, bez master. Od 04.12.2026 (APP #41) domyślny CONTENT jest rozwiązywany również z linked worktree. Fixture synchronizacji kopiuje też `difficulty-vocabulary.mjs` i `schemas/vocabulary/difficulty-vocabulary.json` producenta (10.12.2026).",
       "flow": "Treść od producenta do sesji",
-      "reviewedHash": "62689e70fdca11c7d66024c0f44f93c8818ad950895f9171d4bf14fc91107274"
+      "reviewedHash": "7b77ceb7aa0cdb43c52f41cff2b9216ec79fc133a765f903c6489eb09f1a0529"
     },
     "patternly/scripts/releaseManifest.test.mjs": {
       "description": "Regresje integralności manifestu wydania, tożsamości wejść i dowodów. Fixture synchronizacji identyfikuje własny czysty główny commit CONTENT i sprawdza, że tylko pochodne banku APP mogą pozostać niezacommitowane; nie uruchamia prawdziwego wydania. Od 04.12.2026 (APP #41) ścieżkę CONTENT rozwiązuje `contentRepositoryRoot.mjs`.",
@@ -2193,9 +2193,9 @@
       "reviewedHash": "1718ebb0f7a1dae8fffa2a631de253c9621e52bba13448c59200fa6139745606"
     },
     "patternly/src/features/simulation/SimulationSessionSurface.tsx": {
-      "description": "Renderer projekcji Interview Simulation: pytanie i odpowiedzi, zapis/leave, nawigator, recovery, potwierdzenie oraz zweryfikowany wynik. Panel potwierdzenia uwzględnia dolny inset safe area; nie posiada logiki timerów, zapisu, punktacji ani finalizacji. Przy zmianie fontScale odtwarza samą kartę pytania z kontrolowanymi odpowiedziami, aby ponowić natywny pomiar promptu i opcji bez resetu projekcji sesji.",
+      "description": "Renderer projekcji Interview Simulation: pytanie i odpowiedzi, zapis/leave, nawigator, recovery, potwierdzenie oraz zweryfikowany wynik. Panel potwierdzenia uwzględnia dolny inset safe area; nie posiada logiki timerów, zapisu, punktacji ani finalizacji. Przy zmianie fontScale odtwarza samą kartę pytania z kontrolowanymi odpowiedziami, aby ponowić natywny pomiar promptu i opcji bez resetu projekcji sesji. Odpowiedzi wielokrotnego wyboru używają znacznika `marker=\"checkbox\"` (10.12.2026).",
       "flow": "Sesja, odpowiedź i trwały wynik",
-      "reviewedHash": "b1e70c06b6c2a7f15fe09468458fbe519c547e98633b2d4a280aa669a48421bf"
+      "reviewedHash": "3c478837dfc4beebc6f9a0b15e62398eddb49ed8f2fde218befce02682c66728"
     },
     "patternly-content/tests/gcp-ace-20261025-targeted-corrections.test.mjs": {
       "description": "Przegląd z 25.10.2026: test celowany GCP ACE P01–P05 dla 12 pytań Cloud Billing z pięciu jednostek N03. Sprawdza przeniesienie poprawionych pól do artefaktu, kontrakt autora i rzeczywisty scorer, feedback oraz prezentację APP, 24 permutacje opcji, deterministyczną kolejność oraz odrzucenie wycofanych B/C/D w B02-015. Obejmuje granice alerts-only i spend caps, okresowy status Pub/Sub, separację projektów i agregację kosztów, backfill i zmianę datasetu oraz feedback tożsamości. Pięć scenariuszy Pub/Sub jest wyłącznie modelem interpretacji, nie produkcyjnym konsumentem ani dowodem działania usług. Import konsumenta nie synchronizuje danych do APP; wyniki wykonania pozostają w jedynym stanie i karcie GCP.",
@@ -2203,14 +2203,14 @@
       "reviewedHash": "59b75ebfceb6f8e1dc3314ed1612c404f5e48f986de463fe943a3f526f12e1b6"
     },
     "patternly/src/features/home/tabs/ProgressTab.tsx": {
-      "description": "Przedstawia evidence, plan, tygodniową aktywność i historię wybranego tracka. AlgorithmsEvidenceSection posiada lokalny stan rozwinięcia diagnostyki; jego przełączenie nie uruchamia ponownie pełnych projekcji rodzica. Aktualizacja wejść nadal korzysta z bieżącego presentProgressEvidence bez cache. I18N-01 (04.12.2026): etykieta dostępności wykresu trendu jest tłumaczona. Dla ścieżek Certification renderuje `ReadinessChecklistSection` — listę gotowości z faktów bez procentu (decyzja 04.12.2026).",
+      "description": "Przedstawia evidence, plan, tygodniową aktywność i historię wybranego tracka. AlgorithmsEvidenceSection posiada lokalny stan rozwinięcia diagnostyki; jego przełączenie nie uruchamia ponownie pełnych projekcji rodzica. Aktualizacja wejść nadal korzysta z bieżącego presentProgressEvidence bez cache. I18N-01 (04.12.2026): etykieta dostępności wykresu trendu jest tłumaczona. Dla ścieżek Certification renderuje `ReadinessChecklistSection` — listę gotowości z faktów bez procentu (decyzja 04.12.2026). Od 10.12.2026 akcja pustego Postępu i znaczniki używają `primary`/`onPrimary` (nie `success`/`info`), cele dotyku ≥44 pt.",
       "flow": "Start aplikacji i nawigacja",
-      "reviewedHash": "62baf7ca169b4b35e88b2fd9a45765f974e075e7ba6883cb7f2adaeea7f2fe32"
+      "reviewedHash": "60f2a4bf9cb71f6a1e4bec658c5169b2b5b1b522f9c965c52f7f0364f3f31dbc"
     },
     "patternly/src/features/exam/ExamResponseControls.tsx": {
-      "description": "Renderuje neutralne odpowiedzi egzaminu: radio z czyszczeniem, checkboxy z autorskim limitem N i listy osobnych stwierdzeń. Brak wyboru jest null lub brak pola; false/no to stabilne ID. Nie zna klucza ani nie finalizuje odpowiedzi.",
+      "description": "Renderuje neutralne odpowiedzi egzaminu: radio z czyszczeniem, checkboxy z autorskim limitem N i listy osobnych stwierdzeń. Brak wyboru jest null lub brak pola; false/no to stabilne ID. Nie zna klucza ani nie finalizuje odpowiedzi. Od 10.12.2026 kontrolki używają znacznika `marker` (checkbox dla wielokrotnego wyboru, litera dla pojedynczego) zamiast znaków ☑/☐.",
       "flow": "Sesja, odpowiedź i trwały wynik",
-      "reviewedHash": "77f47c36d812e4d443b30b2c5a7155175b7f34b41d01c395e4092808c780d55b"
+      "reviewedHash": "4863397a870bbb025f42fbbabd5183a9bf0a4cf80ec9f0ed4acff0422cf7b62e"
     },
     "patternly/src/features/exam/ExamFormatFamiliarization.tsx": {
       "description": "Pomijalne przykłady trzech kontrolek przed zegarem CCAR-P; stan przykładów jest lokalny, osobny od punktowanej sesji. Parametry zasad czyta z profilu; nie uruchamia lifecycle.",
@@ -2530,12 +2530,12 @@
       "reviewedHash": "30ff901b597f58728b0d7267ef99b1cd6f47014f75075f4a9f8a89a491df9194"
     },
     "patternly/src/application/runtimeAuditabilitySurfaces.test.ts": {
-      "description": "Test kontraktu i regresji UI-STARTUP-REPAIR-01; weryfikuje właściwego ownera lub czystą granicę preview, bez claimu runtime.",
-      "reviewedHash": "53c4c53ac476150f5bed4331ef5efbfd35de6cf9a96716234753cffa384e8f15"
+      "description": "Test kontraktu i regresji UI-STARTUP-REPAIR-01; weryfikuje właściwego ownera lub czystą granicę preview, bez claimu runtime. Asercja przycisku pustego Postępu oczekuje koloru `palette.primary` (reguły ról kolorów, 10.12.2026).",
+      "reviewedHash": "f1068c467d9366f092206208e9202c6f1695f2d2e3e886ff356c25d308503301"
     },
     "patternly/src/components/HoldToConfirmButton.tsx": {
-      "description": "Wspólna prezentacja lub kontrolowany capture F01; zachowuje istniejące kontrakty i nie inicjuje działań domeny.",
-      "reviewedHash": "a82b561c926d38844167c45928c1cf5adf3e75de479e91d7ddaf313d13a09b30"
+      "description": "Wspólna prezentacja lub kontrolowany capture F01; zachowuje istniejące kontrakty i nie inicjuje działań domeny. Od 10.12.2026 wspólna minimalna wysokość 48 pt (`HOLD_TO_CONFIRM_MIN_HEIGHT`), zawartość w rzędzie z odstępem; cel dotyku ≥44 pt.",
+      "reviewedHash": "bef12c09eb9307e8b7c2bc025b4a613d81e77693e12892a3b16ae7770acd3af9"
     },
     "patternly/src/components/LoadingState.tsx": {
       "description": "Wspólna prezentacja lub kontrolowany capture F01; zachowuje istniejące kontrakty i nie inicjuje działań domeny.",
@@ -2566,8 +2566,8 @@
       "reviewedHash": "307f35e5931072133c71c3e6c112f19dcee5e48efa03589009de128672c4d334"
     },
     "patternly/src/content/application/startupPreparationSurfaces.tsx": {
-      "description": "Jedna czysta prezentacja loading/unavailable/profile transition/unavailable active F01. Ekran unavailable może pokazać kod diagnostyczny pod opisem; renderery wybierają secondary opis, produkcyjni ownerzy zachowują realne callbacki, preview podaje inert RAM actions.",
-      "reviewedHash": "d1084f844f1026921d67311ba7c70cb2b5a3c7bf97e7dbd5e4f29fc07398b15e"
+      "description": "Jedna czysta prezentacja loading/unavailable/profile transition/unavailable active F01. Ekran unavailable może pokazać kod diagnostyczny pod opisem; renderery wybierają secondary opis, produkcyjni ownerzy zachowują realne callbacki, preview podaje inert RAM actions. Ekran unavailable używa `EmptyState fill` (10.12.2026).",
+      "reviewedHash": "fa82b8b7a97edb95a1d904062dca8e948b4a0e607acc5970948174484c903e59"
     },
     "patternly/src/features/home/homeTabLargeText.test.ts": {
       "description": "Test kontraktu i regresji UI-STARTUP-REPAIR-01; weryfikuje właściwego ownera lub czystą granicę preview, bez claimu runtime.",
@@ -2582,36 +2582,36 @@
       "reviewedHash": "f0e58e080443cba2715886d8a430b37571923b45f84f5758d04d4f5dd678d0fb"
     },
     "patternly/src/locales/de/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice.",
-      "reviewedHash": "4f90c8de2cc94946aaa12a9f5da31b9164219a15a01fb82b470e93a81125dbdb"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”.",
+      "reviewedHash": "1749a6b3335a5ef2cce831da365fdba8f6331e7f1d6c2178bef905e270540b87"
     },
     "patternly/src/locales/en/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice.",
-      "reviewedHash": "56c13edc5f2803d2227aa39b57931f340263748dab054c0b09077f6efa9e6e0f"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”.",
+      "reviewedHash": "087e0f9bf9971a483cbf6b0c2e2eaab8308b1fa456a20c5edf6a4420b20643dd"
     },
     "patternly/src/locales/es/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice.",
-      "reviewedHash": "4d32a706cd3704ecf7480dfb52acc02dd98a6e2b9017b7125a665fd788dae740"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”.",
+      "reviewedHash": "2003803f41cf5e58cf44e8bb72aa0fb7d592d54630760a1df96cb55d89114102"
     },
     "patternly/src/locales/et/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice.",
-      "reviewedHash": "f12df7fc54f2050b1f14ced5a7a261f017fe35651518688fe126bf37f74cd594"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”.",
+      "reviewedHash": "b3189f7721eb9923d2448feb83a49a6d2934ce776d5180d3824facd665f35a3e"
     },
     "patternly/src/locales/fr/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice.",
-      "reviewedHash": "4f2fd468e1186b8778b1e6f1044b68c2e08f9f304affe6b093c220005b7cc086"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”.",
+      "reviewedHash": "929b468efbc558c5f3ff3ee06fa4ee0751f7549652d7b734a35f7ddf8fa4787c"
     },
     "patternly/src/locales/it/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice.",
-      "reviewedHash": "2ccdc23ee0b56b1232b04cab7919c25e85d29b0bc599eca0838f5331441ee864"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”.",
+      "reviewedHash": "22a94be5b5355983096a1bac767f3dc727b2a2ff6dd2923ee7767db651c347cd"
     },
     "patternly/src/locales/pl/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; historia ACM używa „prawie” dla partial bez zmiany legacy etykiety „Częściowo poprawne”. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice.",
-      "reviewedHash": "0a6c2b68988364cefe5109e4a2250daceb014c4d685ed1a5bd36b6f1b8d4400b"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; historia ACM używa „prawie” dla partial bez zmiany legacy etykiety „Częściowo poprawne”. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”.",
+      "reviewedHash": "965403dda62e3c253295373e8ad8ac5743d325cba49c9c1fe6df4df7c40a30e7"
     },
     "patternly/src/navigation/loadingStateOwnership.test.ts": {
-      "description": "Test kontraktu i regresji UI-STARTUP-REPAIR-01; weryfikuje właściwego ownera lub czystą granicę preview, bez claimu runtime.",
-      "reviewedHash": "26ef4e7fe802a2f27da2290da86930fa51a85cc189f678ebc1ca97a8170db6d0"
+      "description": "Test kontraktu i regresji UI-STARTUP-REPAIR-01; weryfikuje właściwego ownera lub czystą granicę preview, bez claimu runtime. Asercje akceptują wariant `EmptyState fill`.",
+      "reviewedHash": "20fba4da78959bd92ed28af32be0108caefcea32fd0c9ab63a879ff0d4ef01d4"
     },
     "patternly/src/navigation/startupLoadingSurface.test.ts": {
       "description": "Test kontraktu i regresji UI-STARTUP-REPAIR-01; weryfikuje właściwego ownera lub czystą granicę preview, bez claimu runtime.",
@@ -2689,12 +2689,12 @@
       "flow": "Start aplikacji i nawigacja"
     },
     "patternly/src/components/EmptyState.tsx": {
-      "reviewedHash": "9f3e3f29351b314af7f4e1f9efdc0305b82de9a2f298ff2ab5b955c2f56228b3",
-      "description": "Wycentrowany wspólny stan unavailable. Dotychczasowy muted opis jest domyślny; tylko dwa renderery F01 wybierają descriptionTone secondary dla czytelnego tekstu14pt. Bez store i działań domeny."
+      "reviewedHash": "0520a2faf0013f50a40fc3031269eab950ef79ffa0184311c5d37f06eb6cce87",
+      "description": "Wycentrowany wspólny stan unavailable. Dotychczasowy muted opis jest domyślny; tylko dwa renderery F01 wybierają descriptionTone secondary dla czytelnego tekstu14pt. Bez store i działań domeny. Od 10.12.2026 opcja `fill`: jedyna treść ekranu, wyśrodkowana w dostępnej wysokości z akcją na pełną szerokość; centrowanie wyłączone od skali czcionki 1,3 (`EMPTY_STATE_FILL_MAX_FONT_SCALE`)."
     },
     "patternly/src/content/application/startupPreparationSurfaces.test.ts": {
-      "reviewedHash": "2446533438bf23fce66d1ba7f202d757eb8d5f4315dab9b6b9a8f54d40cc9566",
-      "description": "Test lub kontrolowane narzędzie lokalnego RECHECK F01; zakres i dowody w osobnym prompcie, bez runtime/release PASS."
+      "reviewedHash": "a017a99c642cdd241331aff2c76b25c99d23ea1245d15c43999b4df9545e6065",
+      "description": "Test lub kontrolowane narzędzie lokalnego RECHECK F01; zakres i dowody w osobnym prompcie, bez runtime/release PASS. Asercja akceptuje wariant `EmptyState fill` w dwóch rendererach F01."
     },
     "patternly/scripts/qa/captureStartupReady.mjs": {
       "reviewedHash": "2348c659275b306395e3dae3459e8a4cbe34b97cf035778155c310b64f2d828d",
@@ -2846,9 +2846,9 @@
       "reviewedHash": "9087530a14ab4be55f875b0d4f95cee1caa03916ed4599b4cc4accc92f636ea7"
     },
     "patternly/src/features/practice/ApproachChallengeScreen.tsx": {
-      "description": "Dedicated ACM setup, paired-stage session, recovery and history. Explicit session history is read-only and independent of settings hydration; saved-content failures render a safe unavailable state, and filter settings do not alter an open/resumed session. Leaving an active session is guarded with pause/end exits and review opens an independent route. Source mapping does not claim native UI behavior.",
+      "description": "Dedicated ACM setup, paired-stage session, recovery and history. Explicit session history is read-only and independent of settings hydration; saved-content failures render a safe unavailable state, and filter settings do not alter an open/resumed session. Leaving an active session is guarded with pause/end exits and review opens an independent route. Source mapping does not claim native UI behavior. Od 10.12.2026 wybór rodzin używa znacznika `marker=\"checkbox\"`, a stany niedostępności `EmptyState fill`.",
       "flow": "Sesja, odpowiedź i trwały wynik",
-      "reviewedHash": "22da7e6e51ce4daa566e416783abb302342bfae9cd508e9a76a2607ac843deed"
+      "reviewedHash": "5a298ce2054bb48163d5bba2e0dd88b6ec178b761ea36de87444defe9d049559"
     },
     "patternly/src/features/practice/approachChallengeNavigation.test.ts": {
       "description": "Testy przekierowania/wznowienia ACM po sprawdzeniu identity, track i mode sesji oraz odrębnej trasy; ERR-01: trasa renderuje ekran w granicy błędów sesji.",
@@ -2856,9 +2856,9 @@
       "reviewedHash": "f8f3be435f148a98ed98ce5f2c4e4909b65471e34938f20987c5eb90ffd9afcf"
     },
     "patternly-content/config/approach-challenge-registries/coding-interview-dsa-problem-solving.json": {
-      "description": "Rejestr 21 rodzin ACM z regułami dostępności i oczekiwanym pokryciem dla coding-interview-dsa-problem-solving: 472 zadania / 944 pytania (Free 16, Premium 456), wersja rejestru acm-explanations-2026-11-01-v1-qa-2026-12-04-titles (czytelne tytuły metod zamiast wewnętrznych id, CONTENT #31/#42).",
+      "description": "Rejestr 21 rodzin ACM z regułami dostępności i oczekiwanym pokryciem dla coding-interview-dsa-problem-solving: 472 zadania / 944 pytania (Free 16, Premium 456), wersja rejestru acm-explanations-2026-11-01-v1-qa-2026-12-04-titles (czytelne tytuły metod zamiast wewnętrznych id, CONTENT #31/#42). Wersja rejestru od 08.12.2026: acm-explanations-2026-11-01-v1-qa-2026-12-08-no-option-explanation; sourceSha256 pozycji odświeżone po usunięciu wyjaśnień opcji.",
       "flow": "Treść od producenta do sesji",
-      "reviewedHash": "6bb792144ff006a2eeea19fd2756e08e5af849dc0636ce8bc0e37d3453032136"
+      "reviewedHash": "9183cf8062b51a977189b515cdbdf7a3b00fdcb1b8cdd92ef6ae8eee6f7c5e82"
     },
     "patternly-content/schemas/content/approach-challenge-problem.schema.json": {
       "description": "JSON Schema `approach-challenge-problem-v1` dla osobnego rekordu paired-stage ACM.",
@@ -2911,9 +2911,9 @@
       "reviewedHash": "5822f8a8c7c7b0379c285320931b43d2d6a73b3676c5aa49e741dc60f72dfebf"
     },
     "patternly/src/preferences/appPreferences.test.ts": {
-      "description": "Testuje zapis ACM ustawień wraz z legacy preferences; pusty manual family filter jest trwały, unknown family ID odrzuca patch bez naruszenia poprzednich wartości.",
+      "description": "Testuje zapis ACM ustawień wraz z legacy preferences; pusty manual family filter jest trwały, unknown family ID odrzuca patch bez naruszenia poprzednich wartości. Od 10.12.2026 sprawdza też, że przycisk wniosku prywatności to „Send request”/„Wyślij wniosek”, a informacja o bezpłatności wniosków jest w tekście formularza (D5).",
       "flow": "Start aplikacji i nawigacja",
-      "reviewedHash": "dda4fe6c12aa5ef970b22ce5a74d457c6e62102393155a0f1bd385d751a976af"
+      "reviewedHash": "b33b47b54d7b562797aafd51cc3987ab55b95097976bc6ba456631b4a14a6ef8"
     },
     "patternly/src/features/practice/approachChallengeEntry.ts": {
       "description": "Rozstrzyga wejście ACM: jawny history sessionId ma pierwszeństwo jako exact read-only detail; bez ID sprawdza aktywną ACM sesję do wznowienia, obcą sesję jako konflikt lub pusty stan jako setup.",
@@ -3034,6 +3034,46 @@
       "description": "Jedno miejsce przypięcia commitów APP i CONTENT, z których powstał snapshot demo `src/generated/demoQuestions.json`; czyta je workflow verify i check-canonical-demo, zmienia `npm run bump:demo-pins` razem ze snapshotem (02.12.2026).",
       "flow": "Witryna, demo i panel",
       "reviewedHash": "b59fa433a8816392b6c0a339333535ca77e70e0250b301fc261efee5bc36af7e"
+    },
+    "patternly/src/components/SettingsBottomSheet.render.test.mjs": {
+      "description": "Test renderu arkusza ustawień na atrapach hosta (Animated, PanResponder, Alert): sprawdza zachowanie `dismissGuard` — pytanie o odrzucenie niezapisanych zmian i obsługę przeciągania. Kod testu, bez dowodu z urządzenia.",
+      "reviewedHash": "0e041674a09802ca7de0006dc403477b5078d3c977f3e7e05dd17f64f26c4a1b"
+    },
+    "patternly/scripts/qa/diffGuard.mjs": {
+      "description": "Strażnik zmian dla autonomicznej pracy: sprawdza gałąź względem bazy pod kątem reguł ścieżek (teksty prawne, treść banków, konfiguracja wydania, CI, pliki env/poświadczeń, Bruma, `.obsidian`) i wzorców sekretów; FAIL daje kod wyjścia 1, WARN nie. Uruchamia go koordynator przed scaleniem.",
+      "reviewedHash": "5f046ba845db9e164c95657ec2476cd816c08ee7b0ec4eb55eef5381838973bf"
+    },
+    "patternly/scripts/qa/diffGuard.test.mjs": {
+      "description": "Testy strażnika zmian na tymczasowych repozytoriach Git: reguły ścieżek, `--allow`, wzorce sekretów i podsumowanie.",
+      "reviewedHash": "f396792c402ff4df1512d7a3cbedcf592a1a4ba1891d645ac96b7ee22a02c98c"
+    },
+    "patternly/scripts/qa/uiReview/uiReview.mjs": {
+      "description": "Zestaw przeglądu UI na symulatorze iOS: zamek jednej sesji, `reset`, deterministyczne stany (`guest-*`, `track:<id>`, `account-premium`), zrzuty jasny/ciemny do prywatnego katalogu `.agent/private`, start Metro i stosu lokalnego; kody wyjścia 3 (zamek) i 4 (obcy proces na porcie).",
+      "reviewedHash": "d9f2df095b9718ee6838de8dc8429bc89db02a76119ade0742cf85f4430b2cf8"
+    },
+    "patternly/scripts/qa/uiReview/uiReview.test.mjs": {
+      "description": "Testy czystych funkcji zestawu uiReview: parsowanie argumentów, rejestr stanów, ścieżki zrzutów, zamek i motywy. Bez uruchamiania symulatora.",
+      "reviewedHash": "c502531d2d66a7fc9ea4d375d06aa9eaafc9bb8f06d3df745b66932d44a53c7f"
+    },
+    "patternly-content/schemas/vocabulary/difficulty-vocabulary.json": {
+      "description": "Jedyny słownik trudności dla banków pytań: rangi 0–3 (introductory…advanced), alias etykiet na rangę i ranga dla braku etykiety (null). Odzwierciedla `difficultyRank` selektora w APP.",
+      "reviewedHash": "e8bf987661acfbc42f0200a060c5da7d3e1684198831a587647d592f157f737b"
+    },
+    "patternly-content/scripts/content/difficulty-vocabulary.mjs": {
+      "description": "Czyta słownik trudności i udostępnia rangi, aliasy, `difficultyRankOf` i `isKnownDifficultyLabel`; używany przez kontrakt pytania.",
+      "reviewedHash": "de672cf003ac77720601194655ff4a676838d173aa0b93ab925193c5c7b9c032"
+    },
+    "patternly-web/src/generated/reviewProgress.json": {
+      "description": "Wygenerowany migawkowy postęp przeglądu pytań (data, commit, banki i węzły z liczbą defektów, wątpliwych i niesprawdzonych); źródło widoku „Postęp przeglądu” w panelu admina. Nie edytować ręcznie.",
+      "reviewedHash": "9e40765232587c6b0f962a16045c0b3ad4f81d312d29def3406d182926fe9685"
+    },
+    "patternly-web/src/components/useAdminRead.js": {
+      "description": "Hak odczytu danych panelu admina: token Firebase, żądanie GET `/v1/admin/<ścieżka>` z limitem 12 s, walidacja odpowiedzi, komunikaty błędów po polsku i ponowienie.",
+      "reviewedHash": "2a83e06b91ed3e30213927ed2c3288d11f50c60161b5e8d73a934ee2d0b43b41"
+    },
+    "patternly-web/src/components/ProgramPlan.jsx": {
+      "description": "Widok „Plan prac” panelu admina: renderuje opublikowany plan prac z `/v1/admin/program-plan` (etapy, rodziny, pozycje, decyzje, blokady, dziennik).",
+      "reviewedHash": "99d3413bf7a1eb9645dcf08f31df93c552021f6c44d3da7447657d2844fabc09"
     }
   },
   "flows": [
@@ -3046,7 +3086,7 @@
         "patternly/src/application/bootstrap",
         "patternly/src/preferences"
       ],
-      "reviewedDigest": "e9901a8830f967e4559aa129ae95bb83ba7a7bf9e54a55dc4ed9bc9aac6f7d7f"
+      "reviewedDigest": "844e0ad81d9c74ebdf3dcaa43c5ffe71c7c547ad18a9be7724d83b8ab3f9d5a1"
     },
     {
       "name": "Konto, Gość i synchronizacja",
@@ -3058,7 +3098,7 @@
         "patternly-backend/src/modules/users",
         "patternly-backend/src/modules/progress"
       ],
-      "reviewedDigest": "437b23188511612d815fe9876b3ffa98923db5640acee73843dfc0d29670dc3b"
+      "reviewedDigest": "850028d954142f09b8a55d542ebe6d10b1967924821fd217796c75e8ded48980"
     },
     {
       "name": "Treść od producenta do sesji",
@@ -3070,7 +3110,7 @@
         "patternly/scripts/syncBundledContentRelease",
         "patternly/scripts/releaseManifest.test.mjs"
       ],
-      "reviewedDigest": "0544ab6cb6db4f1f564a363c6e2371604ffc86bf2f9a20872d28b57c5602d80b"
+      "reviewedDigest": "43e30d5374259d595bc4aafc34f3a7e6615db61545da704543d3f2ed22591a8a"
     },
     {
       "name": "Sesja, odpowiedź i trwały wynik",
@@ -3120,7 +3160,7 @@
         "patternly/scripts/qa/persist13-start-cutpoint-seed.yaml",
         "patternly/scripts/qa/persist13-start-recovery.yaml"
       ],
-      "reviewedDigest": "29bfc10c24d32923be3274e87ecdd8721a8a82ba109b245ea4f39c6dacb4e99f"
+      "reviewedDigest": "bbc6e020deda301e0730a1a9687e19da81fb73099427995bf1bce743d86b3031"
     },
     {
       "name": "Cel, plan i postęp",
@@ -3131,7 +3171,7 @@
         "patternly/src/preferences",
         "patternly-content/config/curricula"
       ],
-      "reviewedDigest": "3e82ea21d2a3da8d8753e0c1d3a501bc1666b199361321bdfcc052afb5a7785a"
+      "reviewedDigest": "816508dfd843e86cf625cd3d6b5ec57a49e9739228426990ec393a10c0a6a836"
     },
     {
       "name": "Premium i zakup",
@@ -3155,7 +3195,7 @@
         "patternly-backend/src/modules/security-incidents",
         "patternly-backend/src/modules/retention"
       ],
-      "reviewedDigest": "1b3ceb1a5f37dcff4761613470cda69d332ca8c461781b02d1311423922d4090"
+      "reviewedDigest": "a4abe69043f75e5e8cf458f1f7b260fcc92afe3cf3b819d9a187f007f717f3ad"
     },
     {
       "name": "Witryna, demo i panel",
@@ -3164,7 +3204,7 @@
         "patternly-content/scripts/review",
         "patternly-backend/src/modules/admin"
       ],
-      "reviewedDigest": "1d46442041a3ff0b8d002d52b5921d830834cad25b34aa4100022abb29a7910b"
+      "reviewedDigest": "852a87634dcae0ea65c9cbbe4e9199d6682bc4729b91bb7f38a649fb8c064d25"
     }
   ]
 }
