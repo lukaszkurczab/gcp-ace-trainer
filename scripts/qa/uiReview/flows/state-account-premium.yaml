@@ -34,7 +34,7 @@ appId: com.lkurczab.patternly
     id: "account-register-submit"
 - extendedWaitUntil:
     visible:
-      id: "account-entry-continue|account-keep-progress-toggle|main-tab-bar-home|account-open-settings"
+      id: "account-entry-continue|account-start-fresh-hold|main-tab-bar-home|account-open-settings"
     timeout: 60000
 - runFlow: settle.yaml
 # "Keep your guest progress?" screen
