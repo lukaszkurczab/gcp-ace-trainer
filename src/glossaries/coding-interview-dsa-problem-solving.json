@@ -35,9 +35,8 @@
         "amortized",
         "amortised"
       ],
-      "definition": "A way to state the cost of an operation by averaging over a whole sequence of operations instead of judging one call alone. The result is a cost per operation measured over that whole sequence.",
+      "definition": "A way to state the cost of an operation by averaging it over a worst-case sequence of operations instead of judging one call alone. Single calls within the sequence may differ widely in cost.",
       "sourceRef": "https://en.wikipedia.org/wiki/Amortized_analysis",
-      "example": "A tally that occasionally needs a rare, costly clean-up can still have a small average cost per update over many updates.",
       "relatedTermIds": [
         "time-complexity",
         "big-o"
@@ -61,7 +60,7 @@
       "term": "Auxiliary space",
       "aliases": [
         "auxiliary space",
-        "extra space"
+        "auxiliary-space"
       ],
       "definition": "The memory an algorithm uses in addition to the space taken by its input and, usually, its required output.",
       "sourceRef": "https://en.wikipedia.org/wiki/Space_complexity",
@@ -104,7 +103,7 @@
         "breadth-first search",
         "breadth-first"
       ],
-      "definition": "A traversal that visits nodes in order of their distance from the start, finishing all nodes at one distance before moving to the next. It is usually written with a queue.",
+      "definition": "A traversal that visits nodes in order of their distance from the start (counted in edges, in an unweighted graph), finishing all nodes at one distance before moving to the next. It is usually written with a queue.",
       "sourceRef": "https://en.wikipedia.org/wiki/Breadth-first_search",
       "relatedTermIds": [
         "dfs",
@@ -142,9 +141,7 @@
       "aliases": [
         "bitmask",
         "bitmasks",
-        "bit mask",
-        "mask",
-        "masks"
+        "bit mask"
       ],
       "definition": "A number whose individual bits are used as a set of on/off flags or as a selector. Bitwise operators combine it with another value.",
       "sourceRef": "https://en.wikipedia.org/wiki/Mask_(computing)",
@@ -202,7 +199,7 @@
         "comparator",
         "comparators"
       ],
-      "definition": "A function that takes two items and reports which should come first, or that they are equivalent. Sorting and heap routines use it to decide ordering.",
+      "definition": "A function that takes two items and reports which should come first, or that they are equivalent.",
       "sourceRef": "https://en.wikipedia.org/wiki/Comparison_function",
       "relatedTermIds": [
         "stable-sort"
@@ -321,7 +318,9 @@
       "termId": "floyd-cycle-detection",
       "term": "Floyd's cycle detection",
       "aliases": [
-        "Floyd",
+        "Floyd's cycle detection",
+        "Floyd cycle detection",
+        "Floyd's algorithm",
         "tortoise and hare"
       ],
       "definition": "A method that moves two references through a linked sequence at different speeds to examine whether the sequence loops back on itself.",
@@ -354,7 +353,7 @@
         "greedy algorithm",
         "greedy algorithms"
       ],
-      "definition": "An approach that builds a solution step by step, taking the choice that looks best at the moment and never reconsidering it.",
+      "definition": "An approach that builds a solution step by step, taking the choice that looks best at the moment.",
       "sourceRef": "https://en.wikipedia.org/wiki/Greedy_algorithm",
       "relatedTermIds": [
         "exchange-argument",
@@ -426,10 +425,9 @@
       "term": "Height-balanced tree",
       "aliases": [
         "height-balanced",
-        "balanced binary tree",
-        "balanced tree"
+        "balanced binary tree"
       ],
-      "definition": "A tree in which, at every node, the heights of the left and right subtrees differ by no more than a fixed small amount, commonly one.",
+      "definition": "A tree in which, at every node, the heights of the left and right subtrees differ by at most one, as in AVL trees.",
       "sourceRef": "https://en.wikipedia.org/wiki/Self-balancing_binary_search_tree",
       "relatedTermIds": [
         "bst"
@@ -442,7 +440,7 @@
         "in-place",
         "in place"
       ],
-      "definition": "Describes an algorithm that rearranges its input within the storage the input already uses, needing only a small amount of extra memory beyond it.",
+      "definition": "Describes an algorithm that works directly on the storage its input already occupies instead of copying the data into a new structure.",
       "sourceRef": "https://en.wikipedia.org/wiki/In-place_algorithm",
       "relatedTermIds": [
         "stable-sort"
@@ -507,8 +505,8 @@
       "termId": "level-order-traversal",
       "term": "Level-order traversal",
       "aliases": [
-        "level-order",
-        "level order"
+        "level-order traversal",
+        "level order traversal"
       ],
       "definition": "A tree traversal that visits all nodes at depth 0, then all nodes at depth 1, and so on, left to right within each depth. It is a breadth-first search applied to a tree.",
       "sourceRef": "https://en.wikipedia.org/wiki/Tree_traversal",
@@ -522,10 +520,9 @@
       "aliases": [
         "loop invariant",
         "loop invariants",
-        "invariant",
-        "invariants"
+        "loop-invariant"
       ],
-      "definition": "A condition that holds before a loop starts and again after every iteration. Together with the loop's exit condition it explains why the final state is correct. Stating the invariant lets you reason about correctness instead of tracing examples.",
+      "definition": "A condition that holds before a loop starts and again after every iteration. Together with the loop's exit condition it explains why the final state is correct.",
       "sourceRef": "https://en.wikipedia.org/wiki/Loop_invariant",
       "example": "A scan can keep the claim that everything to the left of an index has already been processed correctly.",
       "relatedTermIds": [
@@ -586,7 +583,7 @@
         "modulo",
         "modular arithmetic"
       ],
-      "definition": "The operation that gives the remainder after dividing one integer by another. Results wrap around once they reach the divisor.",
+      "definition": "The operation that gives the remainder after dividing one integer by another. Results wrap around once they reach the divisor, and the sign of the result for negative operands depends on the language.",
       "sourceRef": "https://en.wikipedia.org/wiki/Modulo"
     },
     {
@@ -640,9 +637,10 @@
         "mutation",
         "mutations",
         "mutate",
-        "mutates"
+        "mutates",
+        "mutable"
       ],
-      "definition": "Changing the contents of the input or of a shared structure directly, instead of building a new one. Other code that holds a reference to the same data will see the change.",
+      "definition": "Changing the contents of an existing object or input directly instead of building a new one.",
       "sourceRef": "https://en.wikipedia.org/wiki/Immutable_object",
       "relatedTermIds": [
         "in-place"
@@ -693,7 +691,7 @@
         "permutation",
         "permutations"
       ],
-      "definition": "An arrangement of a set of distinct items in some order. The same items in a different order count as a different permutation.",
+      "definition": "An arrangement of items in some order. The same items in a different order count as a different permutation, and a problem may allow or exclude repeated items.",
       "sourceRef": "https://en.wikipedia.org/wiki/Permutation",
       "relatedTermIds": [
         "combination"
@@ -703,8 +701,9 @@
       "termId": "pivot",
       "term": "Pivot",
       "aliases": [
-        "pivot",
-        "pivots"
+        "pivot value",
+        "pivot element",
+        "partition pivot"
       ],
       "definition": "The value chosen in a partitioning step; the other values are rearranged according to how they compare with it.",
       "sourceRef": "https://en.wikipedia.org/wiki/Quicksort"
@@ -731,7 +730,7 @@
         "predicate",
         "predicates"
       ],
-      "definition": "A condition or function that returns true or false for a given input. It is used to decide whether an element qualifies, should be kept, or should be moved.",
+      "definition": "A condition or function that returns true or false for a given input.",
       "sourceRef": "https://en.wikipedia.org/wiki/Predicate_(mathematical_logic)",
       "relatedTermIds": [
         "monotonic-predicate"
@@ -873,13 +872,12 @@
     },
     {
       "termId": "stable-sort",
-      "term": "Stable ordering",
+      "term": "Stable sort",
       "aliases": [
         "stable sort",
-        "stable sorting",
-        "stable"
+        "stable sorting"
       ],
-      "definition": "An ordering method is stable when items that compare as equal keep the same relative order they had in the input.",
+      "definition": "A sort is stable when items that compare as equal keep the same relative order they had in the input.",
       "sourceRef": "https://en.wikipedia.org/wiki/Sorting_algorithm#Stability",
       "relatedTermIds": [
         "in-place",
