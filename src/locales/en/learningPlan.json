@@ -184,6 +184,7 @@
   "homePlan.unavailable.calculation_error": "The learning guidance could not be calculated. Try again.",
   "homePlan.unavailable.unsupported_action": "This learning action is not available yet. Try again later.",
   "homePlan.day.scheduled": "Scheduled for today",
+  "homePlan.day.scheduledPassed": "Scheduled for {{time}} — still possible today",
   "homePlan.day.completed": "Completed today",
   "homePlan.day.skipped": "Skipped today",
   "homePlan.day.rest": "Rest day",

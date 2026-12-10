@@ -87,7 +87,7 @@ function ready(completion: HomePlanReady["completion"] = completionInProgress())
     plan: acceptedPlan,
     planSnapshot: { plan: acceptedPlan, revision: 2 },
     today: "2026-09-09",
-    day: { date: "2026-09-09", day: "wed", status: "rest", slot: null, terminalSessionId: null },
+    day: { date: "2026-09-09", day: "wed", status: "rest", slot: null, slotTimePassed: false, terminalSessionId: null },
     activeSession: null,
     dueReviewCount: 0,
     dueReviewIds: [],

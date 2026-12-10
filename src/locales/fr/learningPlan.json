@@ -184,6 +184,7 @@
   "homePlan.unavailable.calculation_error": "Impossible de calculer les conseils d’apprentissage. Réessayez.",
   "homePlan.unavailable.unsupported_action": "Cette action d’apprentissage n’est pas encore disponible. Réessayez plus tard.",
   "homePlan.day.scheduled": "Prévu aujourd’hui",
+  "homePlan.day.scheduledPassed": "Prévu à {{time}} — toujours possible aujourd’hui",
   "homePlan.day.completed": "Terminé aujourd’hui",
   "homePlan.day.skipped": "Ignoré aujourd’hui",
   "homePlan.day.rest": "Jour de repos",

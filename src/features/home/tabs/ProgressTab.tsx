@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { homePlanDayStatusCopy } from "../homePlanDayStatus";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Polyline } from "react-native-svg";
@@ -376,7 +377,7 @@ function ProgressPlanSection({ model, onAction, onRetry }: Readonly<{
             </View>
             <View style={styles.planDay} testID={runtimeSelectors.progressPlan.day(model.day.status)}>
               <Text maxFontSizeMultiplier={2} style={styles.planFactLabel}>{t("Today's plan")}</Text>
-              <Text maxFontSizeMultiplier={2} style={styles.planFactValue}>{t(`homePlan.day.${model.day.status}`)}</Text>
+              <Text maxFontSizeMultiplier={2} style={styles.planFactValue}>{homePlanDayStatusCopy(model.day, t)}</Text>
             </View>
             {model.activeSession ? (
               <InfoBlock

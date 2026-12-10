@@ -184,6 +184,7 @@
   "homePlan.unavailable.calculation_error": "No se pudo calcular la orientación de aprendizaje. Inténtalo de nuevo.",
   "homePlan.unavailable.unsupported_action": "Esta acción de aprendizaje aún no está disponible. Inténtalo más tarde.",
   "homePlan.day.scheduled": "Programado para hoy",
+  "homePlan.day.scheduledPassed": "Programado para las {{time}} — aún posible hoy",
   "homePlan.day.completed": "Completado hoy",
   "homePlan.day.skipped": "Omitido hoy",
   "homePlan.day.rest": "Día de descanso",

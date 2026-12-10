@@ -184,6 +184,7 @@
   "homePlan.unavailable.calculation_error": "Õppimisjuhiseid ei õnnestunud arvutada. Proovi uuesti.",
   "homePlan.unavailable.unsupported_action": "See õppimistoiming pole veel saadaval. Proovi hiljem uuesti.",
   "homePlan.day.scheduled": "Tänaseks kavandatud",
+  "homePlan.day.scheduledPassed": "Kavandatud kell {{time}} — täna veel võimalik",
   "homePlan.day.completed": "Täna lõpetatud",
   "homePlan.day.skipped": "Täna vahele jäetud",
   "homePlan.day.rest": "Puhkepäev",

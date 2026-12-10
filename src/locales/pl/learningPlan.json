@@ -184,6 +184,7 @@
   "homePlan.unavailable.calculation_error": "Nie udało się obliczyć wskazówki nauki. Spróbuj ponownie.",
   "homePlan.unavailable.unsupported_action": "Ta akcja nauki nie jest jeszcze dostępna. Spróbuj później.",
   "homePlan.day.scheduled": "Zaplanowano na dziś",
+  "homePlan.day.scheduledPassed": "Zaplanowano na {{time}} — nadal możliwe dziś",
   "homePlan.day.completed": "Ukończono dziś",
   "homePlan.day.skipped": "Pominięto dziś",
   "homePlan.day.rest": "Dzień odpoczynku",

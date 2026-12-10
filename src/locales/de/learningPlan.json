@@ -184,6 +184,7 @@
   "homePlan.unavailable.calculation_error": "Die Lernempfehlung konnte nicht berechnet werden. Versuche es erneut.",
   "homePlan.unavailable.unsupported_action": "Diese Lernaktion ist noch nicht verfügbar. Versuche es später erneut.",
   "homePlan.day.scheduled": "Für heute geplant",
+  "homePlan.day.scheduledPassed": "Für {{time}} geplant — heute weiterhin möglich",
   "homePlan.day.completed": "Heute abgeschlossen",
   "homePlan.day.skipped": "Heute ausgelassen",
   "homePlan.day.rest": "Ruhetag",
