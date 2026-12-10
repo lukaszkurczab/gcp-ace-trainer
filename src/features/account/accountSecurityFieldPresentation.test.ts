@@ -20,3 +20,34 @@ test("password-change field errors use the localized field-specific copy", () =>
   assert.ok(settingsLocales.every((locale) => !/already|exists|account|zaję|istnie/u.test(locale.emailChangeAddressUnavailable ?? "")));
   assert.deepEqual(settingsLocales.map((locale) => locale.emailChangePasswordError), ["We couldn't verify your password. Check it and try again.", "Nie udało się potwierdzić hasła. Sprawdź je i spróbuj ponownie."]);
 });
+
+test("security forms follow the account entry conventions: current password first, visibility toggle, named actions, sticky footer (UI-47)", () => {
+  const screen = readFileSync("src/features/account/AccountSecurityScreen.tsx", "utf8");
+  const locales = ["en", "pl", "de", "fr", "es", "it", "et"].map((locale) => JSON.parse(readFileSync(`src/locales/${locale}/settings.json`, "utf8")) as Record<string, string>);
+
+  // Change password: the current password is rendered before the new password and its confirmation.
+  const currentAt = screen.indexOf('field(t("currentPassword"), password, setPassword, "security-password", true)');
+  const newAt = screen.indexOf('field(t("newPassword")');
+  const confirmAt = screen.indexOf('field(t("confirmNewPassword")');
+  assert.ok(currentAt > 0 && newAt > currentAt && confirmAt > newAt);
+  // Every password field carries the shared visibility toggle.
+  assert.match(screen, /secureTextEntry=\{secret && !visible\}/u);
+  assert.match(screen, /<PasswordVisibilityButton[^\n]*testID=\{`\$\{id\}-visibility`\}/u);
+  // The primary action is in the sticky footer and named after the action; deletion is destructive.
+  assert.match(screen, /footer=\{footer\} footerVariant="sticky"/u);
+  assert.match(screen, /mode === "email" \? "changeEmail" : "changePassword"/u);
+  assert.match(screen, /"deleteMyAccount"/u);
+  assert.match(screen, /const actionVariant = mode === "delete" \? "destructive" : "primary"/u);
+  assert.match(screen, /<Button dimmedWhenDisabled disabled=\{blocked \|\| \(usesPassword && password\.length === 0\)\}/u);
+  assert.match(screen, /placeholderTextColor=\{styles\.placeholder\.color as string\}/u);
+  assert.doesNotMatch(screen, /<ScrollView/u);
+  // One-sentence intros.
+  for (const locale of locales) {
+    for (const key of ["emailChangeIntro", "passwordChangeIntro"]) {
+      const sentence = locale[key] ?? "";
+      assert.ok(sentence.length > 0 && sentence.length < 120, `${key} stays one short sentence`);
+      assert.equal((sentence.match(/[.!?](\s|$)/gu) ?? []).length, 1, `${key} is a single sentence`);
+    }
+    assert.ok(locale.deleteMyAccount);
+  }
+});

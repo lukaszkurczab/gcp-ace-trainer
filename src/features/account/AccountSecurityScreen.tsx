@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AppState, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { AppState, Keyboard, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
@@ -17,6 +17,7 @@ import { useThemedStyles } from "../../preferences";
 import { radius, spacing, typography, type AppColors } from "../../theme";
 import { getAccountSecurityErrorAfterEdit, getAccountSecurityErrorField } from "./accountSecurityFieldErrors";
 import { readAccountSecurityRouteScreen } from "./accountSecurityRoute";
+import { PasswordVisibilityButton } from "./PasswordVisibilityButton";
 
 type Props = NativeStackScreenProps<RootStackParamList, typeof ROUTES.ACCOUNT_SECURITY>;
 
@@ -163,43 +164,77 @@ function SecurityForm({ route, navigation }: Props) {
       ? ta("weakPassword")
       : t("emailChangePasswordError");
   const field = (label: string, value: string, setter: (value: string) => void, id: string, secret: boolean) => (
-    <View style={styles.field}>
-      <Text maxFontSizeMultiplier={2} style={styles.label}>{label}</Text>
-      <TextInput accessibilityHint={errorField === id ? fieldErrorMessage : undefined} accessibilityLabel={label} autoCapitalize="none" autoCorrect={false} editable={!blocked} keyboardType={secret ? "default" : "email-address"} maxFontSizeMultiplier={2} onChangeText={(value) => edit(setter, value, id)} onFocus={revoke} onSubmitEditing={Keyboard.dismiss} placeholderTextColor={styles.placeholder.color as string} returnKeyType="done" secureTextEntry={secret} style={[styles.input, errorField === id && styles.inputError]} testID={id} textContentType={secret ? id === "security-password" ? "password" : "newPassword" : "emailAddress"} value={value} />
-      {errorField === id ? <Text selectable accessibilityLabel={`${label}. ${fieldErrorMessage}`} accessibilityLiveRegion="polite" accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.fieldError} testID={`${id}-error`}>{fieldErrorMessage}</Text> : null}
-    </View>
+    <SecurityField
+      blocked={blocked}
+      errorField={errorField}
+      errorMessage={fieldErrorMessage}
+      hideLabel={ta("hidePassword")}
+      id={id}
+      label={label}
+      onChange={(next) => edit(setter, next, id)}
+      onFocus={revoke}
+      placeholder={secret ? id === "security-password" ? ta("enterPassword") : undefined : ta("enterEmail")}
+      secret={secret}
+      showLabel={ta("showPassword")}
+      value={value}
+    />
   );
+  const showForm = authenticated && !pendingDeletion && !(mode === "password" && !usesPassword);
+  const actionLabel = usesApple ? t("verifyApple") : t(mode === "delete" ? "deleteMyAccount" : mode === "export" || mode === "privacy" ? "verifyIdentity" : mode === "email" ? "changeEmail" : "changePassword");
+  const actionVariant = mode === "delete" ? "destructive" : "primary";
+  const googleVerification = !isLocalAndroidApp && usesGoogle && configuration.kind === "configured" && getFirebaseGoogleClientId(configuration.value, Platform.OS) ? configuration.value : null;
+  // UI-47 / UI-30: one primary action, short content -> the action sits in the sticky footer.
+  const footer = authenticated && pendingDeletion
+    ? <Button disabled={busy} loading={busy} onPress={() => { void run(() => account.retryPendingDeletion(), () => {}); }} testID="security-delete-retry">{t("retryDeletion")}</Button>
+    : !showForm ? null
+    : prepared ? mode === "delete" ? <HoldToConfirmButton accessibilityLabel={t("holdDelete")} disabled={blocked} hint={t("holdDeleteHint")} loading={busy} onConfirm={() => { setPrepared(false); void run(() => account.deleteAccount(), () => {}); }} testID="security-delete-hold">{t("holdDelete")}</HoldToConfirmButton> : null
+    : googleVerification ? <GoogleVerification configuration={googleVerification} disabled={blocked} holdAccountIdentityRefresh={account.holdAccountIdentityRefresh} onCredential={submit} onFailure={() => { if (focused.current) setFailure("providerUnavailable"); }} variant={actionVariant} />
+    : usesPassword || usesApple ? <Button dimmedWhenDisabled disabled={blocked || (usesPassword && password.length === 0)} loading={busy} onPress={() => submit(usesPassword ? { kind: "password", password } : { kind: "apple" })} testID="security-submit" variant={actionVariant}>{actionLabel}</Button>
+    : null;
 
   return (
-    <Screen backAction={{ onPress: () => { Keyboard.dismiss(); revoke(); navigation.goBack(); } }} edges={["top", "bottom"]} scroll={false} style={styles.screen}>
-      <View style={styles.header}><ScreenHeader title={title} /></View>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.flex}>
-        <ScrollView automaticallyAdjustKeyboardInsets keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-          {failure && errorField === null && mode !== "delete" ? <InfoBlock accessibilityAlert body={mode === "export" || mode === "privacy" ? t("exportAuthenticationFailed") : ta(failure === "invalidEmail" ? "emailFormatError" : failure)} title={title} tone="warning" testID={`security-error-${failure}`} /> : null}
-          {mode === "email" && account.refreshAccountIdentityFailure ? <InfoBlock accessibilityAlert body={ta(account.refreshAccountIdentityFailure)} title={t("changeEmail")} tone="warning" testID="security-refresh-error" /> : null}
-          {success ? <InfoBlock accessibilityAlert body={t(success)} title={title} testID="security-success" /> : null}
-          {mode === "delete" ? !prepared ? <View style={styles.deleteWarning} testID="security-delete-warning">
-            <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.deleteWarningTitle}>{t("deletePermanent")}</Text>
-            <Text maxFontSizeMultiplier={2} style={styles.body}>{t("deleteConsequences")}</Text>
-          </View> : null : <Text maxFontSizeMultiplier={2} style={styles.body}>{t(mode === "email" ? "emailChangeIntro" : mode === "export" ? "exportAuthenticationIntro" : mode === "privacy" ? "privacyAuthenticationIntro" : "passwordChangeIntro")}</Text>}
-          {!authenticated ? <InfoBlock body={account.state.kind === "deleting" ? ta("deletionPendingDescription") : ta("providerUnavailable")} title={title} testID="security-unavailable" /> : pendingDeletion ? <>
-            <InfoBlock body={ta("deletionPendingDescription")} title={ta("deleting")} />
-            <Button disabled={busy} loading={busy} onPress={() => { void run(() => account.retryPendingDeletion(), () => {}); }} testID="security-delete-retry">{t("retryDeletion")}</Button>
-          </> : mode === "password" && !usesPassword ? <InfoBlock body={t("providerPassword")} title={title} testID="security-provider-password" /> : <>
-            {mode === "email" ? field(t("newEmail"), nextValue, setNextValue, "security-new-email", false) : null}
-            {mode === "password" ? <>{field(t("newPassword"), nextValue, setNextValue, "security-new-password", true)}{field(t("confirmNewPassword"), confirmation, setConfirmation, "security-confirm-password", true)}</> : null}
-            {usesPassword && !prepared ? field(t(mode === "delete" ? "password" : "currentPassword"), password, setPassword, "security-password", true) : null}
-            {!prepared ? !isLocalAndroidApp && usesGoogle && configuration.kind === "configured" && getFirebaseGoogleClientId(configuration.value, Platform.OS) ? <GoogleVerification configuration={configuration.value} disabled={blocked} holdAccountIdentityRefresh={account.holdAccountIdentityRefresh} onCredential={submit} onFailure={() => { if (focused.current) setFailure("providerUnavailable"); }} /> : usesPassword || usesApple ? <Button disabled={blocked || (usesPassword && password.length === 0)} loading={busy} onPress={() => submit(usesPassword ? { kind: "password", password } : { kind: "apple" })} testID="security-submit" variant="secondary">{usesApple ? t("verifyApple") : t(mode === "delete" ? "deleteConfirm" : mode === "export" || mode === "privacy" ? "verifyIdentity" : "saveChange")}</Button> : <InfoBlock body={ta("providerUnavailable")} title={title} /> : null}
-              {mode === "delete" && failure && errorField === null ? <Text accessibilityLiveRegion="polite" accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.inlineError} testID={`security-error-${failure}`}>{failure === "pendingSyncRequiresNetwork" ? t("deletePendingSync") : ta(failure)}</Text> : null}
-              {mode === "delete" && prepared ? <HoldToConfirmButton accessibilityLabel={t("holdDelete")} disabled={blocked} hint={t("holdDeleteHint")} loading={busy} onConfirm={() => { setPrepared(false); void run(() => account.deleteAccount(), () => {}); }} testID="security-delete-hold">{t("holdDelete")}</HoldToConfirmButton> : null}
-          </>}
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </Screen>
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.flex}>
+      <Screen backAction={{ onPress: () => { Keyboard.dismiss(); revoke(); navigation.goBack(); } }} edges={["top", "bottom"]} footer={footer} footerVariant="sticky">
+        <ScreenHeader title={title} />
+        {failure && errorField === null && mode !== "delete" ? <InfoBlock accessibilityAlert body={mode === "export" || mode === "privacy" ? t("exportAuthenticationFailed") : ta(failure === "invalidEmail" ? "emailFormatError" : failure)} title={title} tone="warning" testID={`security-error-${failure}`} /> : null}
+        {mode === "email" && account.refreshAccountIdentityFailure ? <InfoBlock accessibilityAlert body={ta(account.refreshAccountIdentityFailure)} title={t("changeEmail")} tone="warning" testID="security-refresh-error" /> : null}
+        {success ? <InfoBlock accessibilityAlert body={t(success)} title={title} testID="security-success" /> : null}
+        {mode === "delete" ? !prepared ? <View style={styles.deleteWarning} testID="security-delete-warning">
+          <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.deleteWarningTitle}>{t("deletePermanent")}</Text>
+          <Text maxFontSizeMultiplier={2} style={styles.body}>{t("deleteConsequences")}</Text>
+        </View> : null : <Text maxFontSizeMultiplier={2} style={styles.body}>{t(mode === "email" ? "emailChangeIntro" : mode === "export" ? "exportAuthenticationIntro" : mode === "privacy" ? "privacyAuthenticationIntro" : "passwordChangeIntro")}</Text>}
+        {!authenticated ? <InfoBlock body={account.state.kind === "deleting" ? ta("deletionPendingDescription") : ta("providerUnavailable")} title={title} testID="security-unavailable" /> : pendingDeletion ? <InfoBlock body={ta("deletionPendingDescription")} title={ta("deleting")} /> : mode === "password" && !usesPassword ? <InfoBlock body={t("providerPassword")} title={title} testID="security-provider-password" /> : <>
+          {mode === "email" ? field(t("newEmail"), nextValue, setNextValue, "security-new-email", false) : null}
+          {mode === "password" && usesPassword && !prepared ? field(t("currentPassword"), password, setPassword, "security-password", true) : null}
+          {mode === "password" ? <>{field(t("newPassword"), nextValue, setNextValue, "security-new-password", true)}{field(t("confirmNewPassword"), confirmation, setConfirmation, "security-confirm-password", true)}</> : null}
+          {mode !== "password" && usesPassword && !prepared ? field(t(mode === "delete" ? "password" : "currentPassword"), password, setPassword, "security-password", true) : null}
+          {!prepared && !googleVerification && !usesPassword && !usesApple ? <InfoBlock body={ta("providerUnavailable")} title={title} /> : null}
+          {mode === "delete" && failure && errorField === null ? <Text accessibilityLiveRegion="polite" accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.inlineError} testID={`security-error-${failure}`}>{failure === "pendingSyncRequiresNetwork" ? t("deletePendingSync") : ta(failure)}</Text> : null}
+        </>}
+      </Screen>
+    </KeyboardAvoidingView>
   );
 }
 
-function GoogleVerification({ configuration, disabled, holdAccountIdentityRefresh, onCredential, onFailure }: Readonly<{ configuration: FirebaseClientConfiguration; disabled: boolean; holdAccountIdentityRefresh: () => () => void; onCredential: (credentials: FirebaseAuthCredentials) => void; onFailure: () => void }>) {
+function SecurityField({ blocked, errorField, errorMessage, hideLabel, id, label, onChange, onFocus, placeholder, secret, showLabel, value }: Readonly<{ blocked: boolean; errorField: string | null; errorMessage: string; hideLabel: string; id: string; label: string; onChange: (value: string) => void; onFocus: () => void; placeholder?: string; secret: boolean; showLabel: string; value: string }>) {
+  const styles = useThemedStyles(createStyles);
+  const [visible, setVisible] = useState(false);
+  const input = (
+    <TextInput accessibilityHint={errorField === id ? errorMessage : undefined} accessibilityLabel={label} autoCapitalize="none" autoCorrect={false} editable={!blocked} keyboardType={secret ? "default" : "email-address"} maxFontSizeMultiplier={2} onChangeText={onChange} onFocus={onFocus} onSubmitEditing={Keyboard.dismiss} placeholder={placeholder} placeholderTextColor={styles.placeholder.color as string} returnKeyType="done" secureTextEntry={secret && !visible} style={[styles.input, secret ? styles.passwordInput : null, errorField === id && styles.inputError]} testID={id} textContentType={secret ? id === "security-password" ? "password" : "newPassword" : "emailAddress"} value={value} />
+  );
+  return (
+    <View style={styles.field}>
+      <Text maxFontSizeMultiplier={2} style={styles.label}>{label}</Text>
+      {secret ? <View style={styles.passwordField}>
+        {input}
+        <PasswordVisibilityButton hideLabel={hideLabel} onToggle={() => setVisible((current) => !current)} showLabel={showLabel} testID={`${id}-visibility`} visible={visible} />
+      </View> : input}
+      {errorField === id ? <Text selectable accessibilityLabel={`${label}. ${errorMessage}`} accessibilityLiveRegion="polite" accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.fieldError} testID={`${id}-error`}>{errorMessage}</Text> : null}
+    </View>
+  );
+}
+
+function GoogleVerification({ configuration, disabled, holdAccountIdentityRefresh, onCredential, onFailure, variant }: Readonly<{ configuration: FirebaseClientConfiguration; disabled: boolean; variant: "primary" | "destructive"; holdAccountIdentityRefresh: () => () => void; onCredential: (credentials: FirebaseAuthCredentials) => void; onFailure: () => void }>) {
   const { t } = useTranslation("settings");
   const [request, , prompt] = Google.useIdTokenAuthRequest({ androidClientId: configuration.googleAndroidClientId, iosClientId: configuration.googleIosClientId, webClientId: configuration.googleWebClientId, selectAccount: true }, { scheme: "com.lkurczab.patternly" });
   const [prompting, setPrompting] = useState(false);
@@ -240,14 +275,11 @@ function GoogleVerification({ configuration, disabled, holdAccountIdentityRefres
       promptRef.current = false;
       if (mounted.current) setPrompting(false);
     });
-  }} testID="security-google-verify" variant="secondary">{t("verifyGoogle")}</Button>;
+  }} testID="security-google-verify" variant={variant}>{t("verifyGoogle")}</Button>;
 }
 
 const createStyles = (palette: AppColors) => StyleSheet.create({
-  screen: { paddingHorizontal: 0, paddingTop: spacing.lg, paddingBottom: 0, gap: spacing.lg },
-  header: { paddingHorizontal: spacing.xl },
   flex: { flex: 1 },
-  content: { gap: spacing.lg, paddingHorizontal: spacing.xl, paddingBottom: spacing.xxxl },
   field: { gap: spacing.sm },
   label: { ...typography.caption, color: palette.textPrimary },
   body: { ...typography.body, color: palette.textMuted },
@@ -255,7 +287,9 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   deleteWarningTitle: { ...typography.body, color: palette.textPrimary, fontWeight: "700" },
   inlineError: { ...typography.caption, color: palette.danger, borderColor: palette.danger, borderWidth: 1, borderRadius: radius.md, padding: spacing.md },
   input: { ...typography.body, color: palette.textPrimary, backgroundColor: palette.surface, borderColor: palette.controlBorder, borderWidth: 1, borderRadius: radius.md, minHeight: 52, padding: spacing.md },
-  placeholder: { color: palette.textSecondary },
+  passwordField: { minWidth: 0, position: "relative" },
+  passwordInput: { paddingRight: 56 },
+  placeholder: { color: palette.textMuted },
   inputError: { borderColor: palette.danger },
   fieldError: { ...typography.caption, color: palette.danger },
 });

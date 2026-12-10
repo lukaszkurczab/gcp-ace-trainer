@@ -686,7 +686,7 @@ test("unconfigured account entry never composes Google OAuth without typed provi
   assert.match(accountEntry, /isLocalAndroidApp \? \([\s\S]*?<InfoBlock[\s\S]*?text\.providerUnavailable[\s\S]*?account-google-provider-unavailable[\s\S]*?\) : firebaseConfig\.kind === "configured" && getFirebaseGoogleClientId\(firebaseConfig\.value, Platform\.OS\) \? \([\s\S]*?<GoogleProviderButton[\s\S]*?configuration=\{firebaseConfig\.value\}/u);
   assert.match(securityScreen, /const isLocalAndroidApp = Platform\.OS === "android"[\s\S]*?Constants\.expoConfig\?\.android\?\.package === "com\.lkurczab\.patternly\.local"[\s\S]*?Constants\.expoConfig\?\.extra\?\.patternlyRuntime === "smoke"/u);
   assert.match(securityScreen, /!isLocalAndroidApp && usesGoogle && configuration\.kind === "configured" && getFirebaseGoogleClientId\(configuration\.value, Platform\.OS\)[\s\S]*?<GoogleVerification/u);
-  assert.match(securityScreen, /: <InfoBlock body=\{ta\("providerUnavailable"\)\} title=\{title\} \/>/u);
+  assert.match(securityScreen, /<InfoBlock body=\{ta\("providerUnavailable"\)\} title=\{title\} \/>/u);
   assert.match(provider, /configuration: FirebaseClientConfiguration/);
   assert.match(provider, /Google\.useIdTokenAuthRequest\([\s\S]*?androidClientId: configuration\.googleAndroidClientId[\s\S]*?iosClientId: configuration\.googleIosClientId[\s\S]*?webClientId: configuration\.googleWebClientId/);
   assert.match(provider, /googleResponse\.type !== "success"[\s\S]*?googleResponse\.type === "error"/);

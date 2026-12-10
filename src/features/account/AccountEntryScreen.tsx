@@ -63,6 +63,7 @@ import {
 } from "../../theme";
 import { useAccountCommand } from "./useAccountCommand";
 import { shouldOfferContinueWithoutAccount } from "./accountEntryGuestLink";
+import { PasswordVisibilityButton } from "./PasswordVisibilityButton";
 import { accountSyncAutomaticRetryAllowed, getAccountSyncConflictPresentation } from "./accountSyncConflictPresentation";
 import { useSettingsRecoveryReturn } from "./useSettingsRecoveryReturn";
 import { loadActiveTrainingSession, loadTrainingAttempts, readLearningPlanStorageScope } from "../../application/learningReadModels";
@@ -1544,20 +1545,7 @@ function SignInForm({
             testID="account-password"
             value={password}
           />
-          <Pressable
-            accessibilityLabel={visible ? text.hidePassword : text.showPassword}
-            accessibilityRole="button"
-            hitSlop={8}
-            onPress={() => setVisible((current) => !current)}
-            style={styles.visibilityButton}
-            testID="account-password-visibility"
-          >
-            <Icon
-              color={styles.icon.color as string}
-              name={visible ? "eye-off" : "eye"}
-              size={24}
-            />
-          </Pressable>
+          <PasswordVisibilityButton hideLabel={text.hidePassword} onToggle={() => setVisible((current) => !current)} showLabel={text.showPassword} testID="account-password-visibility" visible={visible} />
         </View>
         {credentialsError ? <AuthText accessibilityLabel={`${text.password}. ${text.signInCredentialsError}`} accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.fieldError} testID="account-password-error">{text.signInCredentialsError}</AuthText> : null}
       </View>
@@ -2037,9 +2025,7 @@ function AuthPasswordInput({
     <FormField error={error} errorTestID={errorTestID} label={label ?? text.password}>
       <View style={styles.passwordField}>
         <TextInput accessibilityLabel={accessibilityLabel} autoCapitalize="none" autoComplete={autoComplete} maxFontSizeMultiplier={2} onBlur={enableFocusHighlight || onBlur ? handleBlur : undefined} onChangeText={onChangeText} onFocus={enableFocusHighlight || onFocus ? handleFocus : undefined} placeholder={placeholder} placeholderTextColor={placeholderTextColor} returnKeyType={returnKeyType} secureTextEntry={!visible} style={[inputStyle, styles.centeredInput, styles.passwordInput, enableFocusHighlight && focused ? styles.authInputFocused : null, error ? styles.authInputError : null]} testID={testID} textContentType={textContentType} value={value} />
-        <Pressable accessibilityLabel={visible ? text.hidePassword : text.showPassword} accessibilityRole="button" hitSlop={8} onPress={() => setVisible((current) => !current)} style={styles.visibilityButton} testID={`${testID}-visibility`}>
-          <Icon color={styles.icon.color as string} name={visible ? "eye-off" : "eye"} size={24} />
-        </Pressable>
+        <PasswordVisibilityButton hideLabel={text.hidePassword} onToggle={() => setVisible((current) => !current)} showLabel={text.showPassword} testID={`${testID}-visibility`} visible={visible} />
       </View>
     </FormField>
   );
@@ -2274,16 +2260,6 @@ function isAuthFieldFailure(
     authPrimaryLabel: { color: palette.onPrimary },
     passwordInput: { paddingRight: 56 },
     passwordField: { minWidth: 0, position: "relative" },
-    visibilityButton: {
-      alignItems: "center",
-      bottom: 0,
-      justifyContent: "center",
-      position: "absolute",
-      right: spacing.sm,
-      top: 0,
-      width: 44,
-    },
-    icon: { color: palette.textPrimary },
     authLinks: { alignItems: "center", gap: spacing.xs },
     authLinkLabel: {
       color: palette.primary,

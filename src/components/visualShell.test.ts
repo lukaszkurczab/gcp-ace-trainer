@@ -251,7 +251,6 @@ test("Screen and SessionShell remain the only general and active-session page ow
 
   assert.deepEqual(safeAreaOwners, []);
   assert.deepEqual(scrollViewOwners, [
-    "src/features/account/AccountSecurityScreen.tsx",
     "src/features/exam/ExamResponseControls.tsx",
     "src/features/glossary/GlossarySheet.tsx",
     "src/features/practice/PracticeSessionSurface.tsx",
