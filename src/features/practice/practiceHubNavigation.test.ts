@@ -16,6 +16,7 @@ import { requiresPremiumProductMode } from "../../application/trainingLifecycle/
 import { isDesignInterviewModeId } from "../../tracks/design-interview";
 import { resolveCertificationExamAccess, type PremiumSessionAdmission } from "./certificationExamAccess";
 import { buildPracticeModes, getCanonicalFreePracticeNodeId } from "./practiceFlowModel";
+import { navigateToConflictResumeTarget, openPracticeSessionOrAskAboutConflict } from "./activeSessionConflict";
 import { buildPracticeSessionConfig, getGeneralPracticeReviewSource } from "./sessionConfig";
 
 // Execute the production command and its actual wired callbacks, following the
@@ -24,6 +25,7 @@ const source = readFileSync(new URL("./PracticeHubScreen.tsx", import.meta.url),
 const ast = ts.createSourceFile("PracticeHubScreen.tsx", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 let command: ts.FunctionDeclaration | undefined;
 let approachCommand: ts.FunctionDeclaration | undefined;
+let openCommand: ts.FunctionDeclaration | undefined;
 let approach: ts.Expression | undefined;
 let start: ts.Expression | undefined;
 let settings: ts.Expression | undefined;
@@ -31,6 +33,7 @@ let retry: ts.ArrowFunction | undefined;
 function inspect(node: ts.Node) {
   if (ts.isFunctionDeclaration(node) && node.name?.text === "startSession") command = node;
   if (ts.isFunctionDeclaration(node) && node.name?.text === "openApproachChallenge") approachCommand = node;
+  if (ts.isFunctionDeclaration(node) && node.name?.text === "openPracticeSession") openCommand = node;
   if (ts.isArrowFunction(node) && node.getText(ast).includes("designAdmissionRequest && startSession")) retry = node;
   if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
     const attr = (name: string) => node.attributes.properties.find((property): property is ts.JsxAttribute => ts.isJsxAttribute(property) && property.name.getText(ast) === name)?.initializer;
@@ -45,8 +48,8 @@ function inspect(node: ts.Node) {
   ts.forEachChild(node, inspect);
 }
 inspect(ast);
-assert.ok(command && start && settings && retry && approachCommand && approach, "production entry points must remain wired");
-const compiled = ts.transpileModule(`${command.getText(ast)}\n${approachCommand.getText(ast)}\nconst approachAction = ${approach.getText(ast)};\nconst startAction = ${start.getText(ast)};\nconst settingsAction = ${settings.getText(ast)};\nconst retryAction = ${retry.getText(ast)};`, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
+assert.ok(command && openCommand && start && settings && retry && approachCommand && approach, "production entry points must remain wired");
+const compiled = ts.transpileModule(`${command.getText(ast)}\n${openCommand.getText(ast)}\n${approachCommand.getText(ast)}\nconst approachAction = ${approach.getText(ast)};\nconst startAction = ${start.getText(ast)};\nconst settingsAction = ${settings.getText(ast)};\nconst retryAction = ${retry.getText(ast)};`, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
 
 before(async () => { await contentPackageRuntimeOwner.verifyBundledPackages(); });
 const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
@@ -74,6 +77,7 @@ function harness(trackId: TrackId, admit: () => Promise<PremiumSessionAdmission>
     setDesignAdmissionRequest: (value: unknown) => { context.designAdmissionRequest = value; },
     setExamAdmissionPending: () => {}, setExamAccessUnavailable: () => {},
     setCodingAdmissionPending: () => {}, setCodingAccessUnavailable: () => {},
+    openPracticeSessionOrAskAboutConflict, navigateToConflictResumeTarget, abandonAlgorithmsSession: async () => undefined, Alert: { alert: () => undefined }, t: (key: string) => key,
     ROUTES, ALGORITHM_MODE_IDS, buildPracticeSessionConfig, getGeneralPracticeReviewSource,
     isDesignInterviewModeId, requiresPremiumProductMode, resolveCertificationExamAccess, contentPackageRuntimeOwner,
     getProductSimulationModeConfig, getAlgorithmsInterviewSimulationEntry,

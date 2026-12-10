@@ -68,12 +68,12 @@ tags:
     duration: 600
 - assertVisible:
     id: "patternly:simulation:flag:coding-interview-dsa-problem-solving:coding-interview-simulation:1"
-    text: "Flag question for review"
+    text: "Flag question"
 - tapOn:
     id: "patternly:simulation:flag:coding-interview-dsa-problem-solving:coding-interview-simulation:1"
 - assertVisible:
     id: "patternly:simulation:flag:coding-interview-dsa-problem-solving:coding-interview-simulation:1"
-    text: "Remove flag from question"
+    text: "Remove flag"
 - tapOn:
     id: "patternly:simulation:position:coding-interview-dsa-problem-solving:coding-interview-simulation:1"
 - assertVisible: "Question 1, current, answered and saved, flagged"

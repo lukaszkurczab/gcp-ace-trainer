@@ -251,17 +251,13 @@ test("Practice Question Shell keeps the Figma prompt-to-answer rhythm", () => {
 test("compact certification exam keeps flag, navigator and guarded footer actions accessible", () => {
   const exam = source("src/features/exam/ExamScreen.tsx");
   // 475b1e5b moved the flag from the navigation header into the question card label action.
-  const headerStart = exam.indexOf("const flagAction = headerProjection ? <Pressable");
-  assert.ok(headerStart >= 0);
-  const header = exam.slice(headerStart, exam.indexOf("</Pressable> : null;", headerStart));
+  assert.match(exam, /const flagAction = headerProjection \? <FlagToggle disabled=\{headerFlagDisabled\} flagged=\{headerFlagged\} onPress=\{\(\) => void toggleFlag\(\)\}/);
   assert.match(exam, /<PracticeQuestionCard [^\n]*questionLabelAction=\{flagAction\}/);
-  assert.match(header, /accessibilityLabel=\{t\(headerFlagged \? "Remove flag" : "Flag question"\)\}/);
-  assert.match(header, /accessibilityRole="button"/);
-  assert.match(header, /accessibilityState=\{\{ selected: headerFlagged, disabled: headerFlagDisabled \}\}/);
-  assert.match(header, /disabled=\{headerFlagDisabled\}/);
-  assert.match(header, /onPress=\{\(\) => void toggleFlag\(\)\}/);
   assert.match(exam, /const headerFlagDisabled = actionPending \|\| !headerProjection \|\| isExamResolutionRequired\(headerProjection\)/);
-  assert.match(exam, /flagAction:\s*\{[^}]*minHeight:\s*44[^}]*minWidth:\s*44/);
+  const toggle = source("src/components/FlagToggle.tsx");
+  assert.match(toggle, /accessibilityLabel=\{t\(flagged \? "Remove flag" : "Flag question"\)\}/);
+  assert.match(toggle, /accessibilityRole="button"/);
+  assert.match(toggle, /accessibilityState=\{\{ selected: flagged, disabled \}\}/);
   const shell = jsxOpenings(exam, "SessionShell").find((opening) => /layout="exam"/.test(opening));
   assert.ok(shell);
   assert.match(shell, /onPositionPress=\{\(\) => setNavigatorVisible\(true\)\}/);

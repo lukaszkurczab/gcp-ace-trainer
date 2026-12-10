@@ -1,10 +1,12 @@
 import { captureProfileReadFence } from "../../application/profileReadFence";
 import { loadActiveTrainingSession } from "../../application/learningReadModels";
+import { abandonAlgorithmsSession } from "../../application/coding-interview";
+import { navigateToConflictResumeTarget, openPracticeSessionOrAskAboutConflict } from "./activeSessionConflict";
 import { getTrackIconName } from "../../components/trackIcon";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import {
   Badge,
@@ -252,6 +254,29 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
       setApproachAdmissionPending(false);
     }
   }
+  /**
+   * Algorithms Practice: a conflicting active session is surfaced as a dialog before the session route opens
+   * (the route keeps its own conflict screen for deep links). Other tracks navigate directly.
+   */
+  function openPracticeSession(params: ReturnType<typeof buildPracticeSessionConfig>) {
+    const open = () => navigation.navigate(ROUTES.PRACTICE_SESSION, params);
+    if (!isCodingInterviewTrack) { open(); return; }
+    void openPracticeSessionOrAskAboutConflict({
+      abandonActiveSession: abandonAlgorithmsSession,
+      alert: (title, message, buttons) => Alert.alert(title, message, buttons.map((button) => ({ ...button }))),
+      loadActiveSession: async () => {
+        const assertProfile = captureProfileReadFence();
+        const active = await loadActiveTrainingSession();
+        assertProfile();
+        return active;
+      },
+      open,
+      params,
+      resume: (target) => navigateToConflictResumeTarget(navigation, target),
+      t,
+    });
+  }
+
   function startSession(mode?: CanonicalPracticeModeId | CertificationModeId, source: "practiceHub" | "modeShortcut" = mode === undefined ? "practiceHub" : "modeShortcut", target: "session" | "setup" = mode === undefined ? "session" : "setup") {
     const resolvedMode = mode ?? primaryMode.mode;
     if (isCodingInterviewTrack && resolvedMode === ALGORITHM_MODE_IDS.customPractice) {
@@ -303,7 +328,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
       return;
     }
     if (target === "session" && resolvedMode === primaryMode.mode) {
-      navigation.navigate(ROUTES.PRACTICE_SESSION, buildPracticeSessionConfig({ mode: resolvedMode as CanonicalPracticeModeId, source, topicId: topic.id, trackId: activeTrack.id }));
+      openPracticeSession(buildPracticeSessionConfig({ mode: resolvedMode as CanonicalPracticeModeId, source, topicId: topic.id, trackId: activeTrack.id }));
       return;
     }
     if (activeTrack.familyId === "certification" && resolvedMode === "certification-diagnostic-baseline") {
@@ -381,16 +406,13 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
       return;
     }
     const practiceMode = resolvedMode as CanonicalPracticeModeId;
-    navigation.navigate(
-      ROUTES.PRACTICE_SESSION,
-      buildPracticeSessionConfig({
-        mode: practiceMode,
-        reviewSource: (readState.kind === "ready" ? readState.reviewSource : undefined) ?? getGeneralPracticeReviewSource(practiceMode),
-        source,
-        topicId: topic.id,
-        trackId: activeTrack.id,
-      }),
-    );
+    openPracticeSession(buildPracticeSessionConfig({
+      mode: practiceMode,
+      reviewSource: (readState.kind === "ready" ? readState.reviewSource : undefined) ?? getGeneralPracticeReviewSource(practiceMode),
+      source,
+      topicId: topic.id,
+      trackId: activeTrack.id,
+    }));
   }
 
   return (
