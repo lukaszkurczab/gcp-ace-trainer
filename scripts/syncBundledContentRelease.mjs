@@ -17,6 +17,7 @@ export const EXPECTED_TRACK_IDS = Object.freeze([
   "microsoft-azure-ai-fundamentals-ai-901",
   "object-oriented-design-interview",
 ]);
+export const AI901_TRACK_ID = "microsoft-azure-ai-fundamentals-ai-901";
 export const CLAUDE_TRACK_ID = "claude-certified-architect-professional-certification";
 export const GENERATED_DIRECTORY = "src/content/generated/canonical-content";
 export const LOCK_FILE_NAME = "content-lock.json";
@@ -157,6 +158,37 @@ function validateCertificationSimulationConfig(config, { questions, nodeIds, all
       || !Number.isSafeInteger(evidence.ambiguousNodeCount)) fail(`${path}.nodeDomainMapEvidence is malformed`);
   }
 }
+function validateAi901SimulationConfig(config, { questions, nodeIds }) {
+  const label = "simulationProfiles.ai901.familyConfig";
+  requireExactKeys(config, ["schemaVersion", "source", "durationMinutes", "questionCount", "blueprint", "interactionPolicy", "nodeDomainMap"], label);
+  if (config.schemaVersion !== "patternly-certification-simulation-config-v1") fail(`${label}.schemaVersion is unsupported`);
+  requireExactKeys(config.source, ["url", "checkedDate", "guideVersion"], `${label}.source`);
+  if ([config.source.url, config.source.checkedDate, config.source.guideVersion].some((value) => typeof value !== "string" || !value.trim())) fail(`${label}.source is invalid`);
+  if (config.durationMinutes !== 45) fail(`${label}.durationMinutes is invalid`);
+  requireExactKeys(config.questionCount, ["kind", "minimum", "maximum"], `${label}.questionCount`);
+  if (config.questionCount.kind !== "range" || config.questionCount.minimum !== 40 || config.questionCount.maximum !== 40) fail(`${label}.questionCount is unsupported`);
+  requireExactKeys(config.blueprint, ["kind", "sections"], `${label}.blueprint`);
+  const expectedWeights = new Map([["ai-901-2026-04-15-domain-1", 42.5], ["ai-901-2026-04-15-domain-2", 57.5]]);
+  if (config.blueprint.kind !== "weighted_sections" || !Array.isArray(config.blueprint.sections) || config.blueprint.sections.length !== expectedWeights.size) fail(`${label}.blueprint is invalid`);
+  const sections = new Set(); const ids = new Set();
+  config.blueprint.sections.forEach((section, index) => {
+    requireExactKeys(section, ["id", "contentDomainId", "weightPercent"], `${label}.blueprint.sections[${index}]`);
+    if (typeof section.id !== "string" || !section.id.trim() || ids.has(section.id) || !expectedWeights.has(section.contentDomainId) || sections.has(section.contentDomainId) || section.weightPercent !== expectedWeights.get(section.contentDomainId)) fail(`${label}.blueprint.sections[${index}] has an unknown or invalid domain weight`);
+    ids.add(section.id); sections.add(section.contentDomainId);
+  });
+  if (sections.size !== expectedWeights.size) fail(`${label}.blueprint does not cover all AI-901 domains`);
+  const policy = config.interactionPolicy;
+  const policyKeys = ["schemaVersion", "policyId", "policyVersion", "owner", "navigation", "answerChanges", "flagging", "navigator", "sections", "timeout", "feedbackTiming"];
+  requireExactKeys(policy, policyKeys, `${label}.interactionPolicy`);
+  if (policy.schemaVersion !== "patternly-certification-simulation-policy-v1" || typeof policy.policyId !== "string" || !policy.policyId.trim() || policy.policyVersion !== "1" || policy.owner !== "patternly_product" || policy.navigation !== "free" || policy.answerChanges !== "until_final_submission" || policy.flagging !== "available" || policy.navigator !== "available" || policy.sections !== "blueprint_visible" || policy.timeout !== "absolute_deadline" || policy.feedbackTiming !== "after_verified_finalization") fail(`${label}.interactionPolicy is unsupported`);
+  requireExactKeys(config.nodeDomainMap, nodeIds, `${label}.nodeDomainMap`);
+  const sourceDomains = new Map();
+  for (const question of questions) {
+    if (!expectedWeights.has(question.contentDomainId) || config.nodeDomainMap[question.nodeId] !== question.contentDomainId) fail(`${label}: question ${question.questionId} has missing or conflicting domain attribution`);
+    const domains = sourceDomains.get(question.nodeId) ?? new Set(); domains.add(question.contentDomainId); sourceDomains.set(question.nodeId, domains);
+  }
+  if (sourceDomains.size !== nodeIds.length || [...sourceDomains.values()].some((domains) => domains.size !== 1)) fail(`${label}.nodeDomainMap is ambiguous or incomplete`);
+}
 function validateClaudeSimulationConfig(config, { questions, nodeIds }) {
   const label = "simulationProfiles.claude_ccarp.familyConfig";
   const keys = ["schemaVersion", "source", "durationMinutes", "questionCount", "blueprint", "interactionPolicy", "nodeDomainMap", "examCoverage", "scoringPolicy"];
@@ -274,13 +306,20 @@ function validateDesignSimulationConfig(config, { trackId }) {
 }
 function validateSimulationProfiles(profiles, { trackId, questions, allowLegacyEvidence = false }) {
   if (!Array.isArray(profiles) || profiles.length === 0) fail(`Simulation profile metadata is malformed for ${trackId}`);
-  if (!["google-cloud-associate-cloud-engineer", CLAUDE_TRACK_ID, CODING_TRACK_ID, ...DESIGN_TRACK_IDS].includes(trackId) || profiles.length !== 1) fail(`Simulation profile family is unsupported for ${trackId}`);
+  if (!["google-cloud-associate-cloud-engineer", AI901_TRACK_ID, CLAUDE_TRACK_ID, CODING_TRACK_ID, ...DESIGN_TRACK_IDS].includes(trackId) || profiles.length !== 1) fail(`Simulation profile family is unsupported for ${trackId}`);
   const profile = profiles[0];
   requireExactKeys(profile, ["schemaVersion", "profileId", "profileVersion", "familyId", "modeId", "familyConfig"], "simulationProfiles[0]");
   if (DESIGN_TRACK_IDS.includes(trackId)) {
     if (profile.schemaVersion !== "patternly-simulation-profile-envelope-v1" || profile.profileId !== `${trackId}-simulation-v1` || profile.profileVersion !== "1") fail("Design Interview simulation profile envelope or profile version is unsupported");
     if (profile.familyId !== "design_interview" || profile.modeId !== "design-interview-simulation") fail("Design Interview simulation profile is not bound to Design Simulation");
     validateDesignSimulationConfig(profile.familyConfig, { trackId });
+    return;
+  }
+  if (trackId === AI901_TRACK_ID) {
+    if (profile.schemaVersion !== "patternly-simulation-profile-envelope-v1" || profile.profileId !== "microsoft-azure-ai-fundamentals-ai-901-certification-exam-v1" || profile.profileVersion !== "1") fail("AI-901 simulation profile envelope or profile version is unsupported");
+    if (profile.familyId !== "certification" || profile.modeId !== "certification-exam-simulation") fail("AI-901 simulation profile is not bound to Certification Exam");
+    const nodeIds = [...new Set(questions.map((question) => question.nodeId))].sort();
+    validateAi901SimulationConfig(profile.familyConfig, { questions, nodeIds });
     return;
   }
   if (trackId === CLAUDE_TRACK_ID) {
@@ -426,12 +465,14 @@ export async function validateBuiltContent(directory, { expectedInventory = null
     const hasSimulationProfiles = Object.hasOwn(artifact, "simulationProfiles");
     const knownGcpDomains = new Set(["gcp-ace-standard-domain-1", "gcp-ace-standard-domain-2", "gcp-ace-standard-domain-3", "gcp-ace-standard-domain-4"]);
     const knownClaudeDomains = new Set(Array.from({ length: 7 }, (_, index) => `ccarp-domain-${index + 1}`));
+    const knownAi901Domains = new Set(["ai-901-2026-04-15-domain-1", "ai-901-2026-04-15-domain-2"]);
     for (const question of artifact.questions) {
       if (!isRecord(question) || question.trackId !== entry.trackId) fail(`Foreign or malformed question in ${entry.trackId}`);
       for (const key of ["questionId", "nodeId", "mentalUnitId"]) if (typeof question[key] !== "string" || !question[key]) fail(`Question in ${entry.trackId} has invalid ${key}`);
       if (allQuestionIds.has(question.questionId)) fail(`Duplicate questionId: ${question.questionId}`);
-      if (question.contentDomainId !== undefined && !((entry.trackId === "google-cloud-associate-cloud-engineer" && knownGcpDomains.has(question.contentDomainId)) || (entry.trackId === CLAUDE_TRACK_ID && knownClaudeDomains.has(question.contentDomainId)))) fail(`Unexpected contentDomainId on question ${question.questionId}`);
+      if (question.contentDomainId !== undefined && !((entry.trackId === "google-cloud-associate-cloud-engineer" && knownGcpDomains.has(question.contentDomainId)) || (entry.trackId === AI901_TRACK_ID && knownAi901Domains.has(question.contentDomainId)) || (entry.trackId === CLAUDE_TRACK_ID && knownClaudeDomains.has(question.contentDomainId)))) fail(`Unexpected contentDomainId on question ${question.questionId}`);
       if (hasSimulationProfiles && entry.trackId === "google-cloud-associate-cloud-engineer" && !knownGcpDomains.has(question.contentDomainId)) fail(`Missing source-derived contentDomainId on question ${question.questionId}`);
+      if (hasSimulationProfiles && entry.trackId === AI901_TRACK_ID && !knownAi901Domains.has(question.contentDomainId)) fail(`Missing source-derived AI-901 domain attribution on question ${question.questionId}`);
       if (hasSimulationProfiles && entry.trackId === CLAUDE_TRACK_ID && !knownClaudeDomains.has(question.contentDomainId)) fail(`Missing source-derived CCAR-P domain attribution on question ${question.questionId}`);
       questionIds.add(question.questionId);
       allQuestionIds.add(question.questionId);

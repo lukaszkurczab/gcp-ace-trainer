@@ -1,7 +1,7 @@
 {
   "schemaVersion": "patternly-content-trust-manifest-v1",
-  "lockSha": "3e217e4b3a5fd8bede95fa464b0ee3cd92f3c5169904395ae314979b506179c9",
-  "ledgerSha": "49186b2867916ccd2d2217a934c3c682a1b4f41ae98bbce5505f79043e681de4",
+  "lockSha": "7f2b073266ec44272ed2f3695c3bdeb1c1ab62047dfee341b79da43a88c7aed2",
+  "ledgerSha": "26b91826635c09173890849d50f06809b43882b2436ad8b66c1e17762371c30f",
   "artifacts": [
     {
       "trackId": "aws-certified-solutions-architect-associate",
@@ -33,7 +33,7 @@
     },
     {
       "trackId": "microsoft-azure-ai-fundamentals-ai-901",
-      "sha": "8c9dd1602bb5d327682992b676e1143bc6f80138f62af76c89fc4c1c591a4786"
+      "sha": "001b7208884ebd2462338870f1b7eb49684d66922f1aab5b13ac0bfc7bf0bd34"
     },
     {
       "trackId": "object-oriented-design-interview",
