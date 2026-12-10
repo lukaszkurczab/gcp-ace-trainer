@@ -550,7 +550,7 @@ test("an explicit history route wins over a different active session while real 
     await act(async () => { resolveHistory(historyDetail("saved-session-42")); await settle(); });
     assert.equal(tree!.root.findAllByType(sharedOverview.SessionResultOverview).length, 1);
     assert.equal(tree!.root.findAllByType("Pressable").length, 0, "history list starts collapsed");
-    await act(async () => { tree!.root.findAllByType("Button").find((button: TestHostNode) => button.props.children === "Review answers")!.props.onPress(); });
+    await act(async () => { tree!.root.findAllByType("Button").find((button: TestHostNode) => button.props.testID === "acm-summary-review-saved-session-42")!.props.onPress(); });
     assert.equal(tree!.root.findAllByType("Pressable").length, 1, "expanded history has one row for the paired problem");
   } finally {
     if (tree) await act(async () => tree!.unmount());

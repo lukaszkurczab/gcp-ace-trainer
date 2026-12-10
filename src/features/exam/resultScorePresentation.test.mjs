@@ -7,7 +7,9 @@ test("actual Certification Practice result presents derived overall points and e
   const rendered = await runActualResultScreen();
   assert.match(rendered.text, /11\s+\/\s+22/);
   assert.doesNotMatch(rendered.text, /15\s+\/\s+22/);
-  assert.match(rendered.text, /7\s+\/\s+10/);
+  assert.match(rendered.text, /Points 11 \/ 22/);
+  assert.match(rendered.text, /7 of 10 correct/);
+  assert.match(rendered.text, /3 questions to review/);
   assert.match(rendered.text, /Correct 7/);
   assert.match(rendered.text, /Partly correct 0/);
   assert.match(rendered.text, /Incorrect 3/);
@@ -33,7 +35,7 @@ test("a profile-read fence failure is not swallowed as an optional diagnostic pr
 
 test("generic history without compatible verified points does not render its raw weighted aggregate", async () => {
   const rendered = await runActualResultScreen({ genericMode: true });
-  assert.match(rendered.text, /1\s+\/\s+2/);
+  assert.match(rendered.text, /1 of 2 correct/);
   assert.match(rendered.text, /Partly correct/);
   assert.doesNotMatch(rendered.text, /Weighted points/);
 });

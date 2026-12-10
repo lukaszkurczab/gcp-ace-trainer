@@ -8,6 +8,7 @@ import {
   getAlgorithmsPracticeSummaryProjection,
   type AlgorithmsSessionResultProjection,
 } from "../../application/coding-interview";
+import { loadIsFirstCompletedSession } from "../../application/learningReadModels";
 import { describeOperationalFailure } from "../../application/operationalDiagnostics";
 import { EmptyState, Icon, Screen, SessionResultOverview, SkeletonShape, useSkeletonGlassMotion } from "../../components";
 import { ROUTES } from "../../constants";
@@ -22,7 +23,7 @@ import { markStartup } from "../../infrastructure/diagnostics/startupTrace";
 type Props = NativeStackScreenProps<RootStackParamList, typeof ROUTES.ALGORITHMS_PRACTICE_SUMMARY>;
 type SummaryReadState =
   | Readonly<{ kind: "pending"; requestKey: string }>
-  | Readonly<{ kind: "ready"; requestKey: string; result: AlgorithmsSessionResultProjection }>
+  | Readonly<{ kind: "ready"; requestKey: string; result: AlgorithmsSessionResultProjection; firstSession: boolean }>
   | Readonly<{ kind: "unavailable"; reason: string; requestKey: string }>;
 
 /** Renders only the immutable completed-session result addressed by the route. */
@@ -40,8 +41,11 @@ export function AlgorithmsPracticeSummaryScreen({ navigation, route }: Props) {
 
     async function loadData() {
       try {
+        // The welcome line is optional guidance; a failed history read only hides it.
+        const firstSessionRead = loadIsFirstCompletedSession(capturedRequestKey).catch(() => false);
         const result = await getAlgorithmsPracticeSummaryProjection(capturedRequestKey);
-        if (live) setReadState({ kind: "ready", requestKey: capturedRequestKey, result });
+        const firstSession = await firstSessionRead;
+        if (live) setReadState({ kind: "ready", requestKey: capturedRequestKey, result, firstSession });
       } catch (error) {
         if (live) setReadState({ kind: "unavailable", requestKey: capturedRequestKey, reason: describeOperationalFailure(error, t("We couldn’t load the session result.")) });
       }
@@ -98,6 +102,7 @@ export function AlgorithmsPracticeSummaryScreen({ navigation, route }: Props) {
         completion={result.completionKind === "completed" ? "completed" : "endedEarly"}
         configurationTestID={runtimeSelectors.summary.configuration(result.sessionId, result.configuration.actualLength, result.configuration.feedbackTiming)}
         context={{ modeLabel: t(getAlgorithmMode(result.modeId).title), trackLabel: t("Coding Interview") }}
+        firstSession={readState.firstSession && result.completionKind === "completed"}
         onBack={() => { markStartup("summary_exit_press"); navigation.navigate(ROUTES.PRACTICE_HUB); }}
         points={result.completionKind === "completed" && result.overallPointsEarned !== null && normalizedDetails.points
           ? { earned: result.overallPointsEarned, max: normalizedDetails.points.max }
@@ -119,7 +124,6 @@ export function PracticeResultLoadingSkeleton() {
   const { t } = useTranslation("common");
   const { fontScale } = useWindowDimensions();
   const textScale = Math.min(fontScale, 2);
-  const largeLayout = fontScale >= 1.8;
   const motion = useSkeletonGlassMotion();
 
   return (
@@ -137,36 +141,24 @@ export function PracticeResultLoadingSkeleton() {
           <SkeletonShape motion={motion} style={[styles.practiceResultLoadingLine, styles.practiceResultLoadingContextSecondary, { height: 12 * textScale }]} />
         </View>
         <View style={styles.practiceResultLoadingHeading}>
-          <SkeletonShape motion={motion} style={[styles.practiceResultLoadingLine, styles.practiceResultLoadingHeadingLine, { height: 24 * textScale }]} />
+          <SkeletonShape motion={motion} style={[styles.practiceResultLoadingLine, styles.practiceResultLoadingStatusLine, { height: 14 * textScale }]} />
+          <SkeletonShape motion={motion} style={[styles.practiceResultLoadingLine, styles.practiceResultLoadingHeadingLine, { height: 28 * textScale }]} />
         </View>
         <View style={styles.practiceResultLoadingScoreCard}>
           <View style={styles.practiceResultLoadingScoreValue}>
             <SkeletonShape motion={motion} style={[styles.practiceResultLoadingLine, styles.practiceResultLoadingScore, { height: 48 * textScale }]} />
-            <SkeletonShape motion={motion} style={[styles.practiceResultLoadingLine, styles.practiceResultLoadingTotal, { height: 24 * textScale }]} />
+            <SkeletonShape motion={motion} style={[styles.practiceResultLoadingLine, styles.practiceResultLoadingTotal, { height: 16 * textScale }]} />
           </View>
-          <SkeletonShape motion={motion} style={[styles.practiceResultLoadingLine, styles.practiceResultLoadingScoreLabel, { height: 16 * textScale }]} />
-        </View>
-        <View style={styles.practiceResultLoadingOutcomeSection}>
-          <SkeletonShape motion={motion} style={[styles.practiceResultLoadingLine, styles.practiceResultLoadingSectionLabel, { height: 12 * textScale }]} />
-          <View style={[styles.practiceResultLoadingOutcomeGrid, largeLayout ? styles.practiceResultLoadingOutcomeGridLarge : null]}>
-            {[0, 1, 2, 3].map((outcome) => (
-              <View key={outcome} style={[styles.practiceResultLoadingOutcome, largeLayout ? styles.practiceResultLoadingOutcomeLarge : null, { minHeight: 50 * textScale }]}>
-                <SkeletonShape motion={motion} style={styles.practiceResultLoadingDot} />
-                <SkeletonShape motion={motion} style={[styles.practiceResultLoadingLine, styles.practiceResultLoadingOutcomeLabel, { height: 14 * textScale }]} />
-                <SkeletonShape motion={motion} style={[styles.practiceResultLoadingLine, styles.practiceResultLoadingOutcomeValue, { height: 16 * textScale }]} />
-              </View>
-            ))}
+          <SkeletonShape motion={motion} style={[styles.practiceResultLoadingLine, styles.practiceResultLoadingOutcome]} />
+          <SkeletonShape motion={motion} style={[styles.practiceResultLoadingLine, styles.practiceResultLoadingLegend, { height: 14 * textScale }]} />
+          <View style={styles.practiceResultLoadingMetrics}>
+            <SkeletonShape motion={motion} style={[styles.practiceResultLoadingLine, styles.practiceResultLoadingMetric, { height: 12 * textScale }]} />
           </View>
         </View>
-        <View style={styles.practiceResultLoadingMetrics}>
-          {[0, 1].map((metric) => (
-            <View key={metric} style={styles.practiceResultLoadingMetric}>
-              <SkeletonShape motion={motion} style={[styles.practiceResultLoadingLine, styles.practiceResultLoadingMetricLabel, { height: 16 * textScale }]} />
-              <SkeletonShape motion={motion} style={[styles.practiceResultLoadingLine, styles.practiceResultLoadingMetricValue, { height: 16 * textScale }]} />
-            </View>
-          ))}
+        <View style={styles.practiceResultLoadingActions}>
+          <SkeletonShape motion={motion} style={[styles.practiceResultLoadingAction, { minHeight: 48 * textScale }]} />
+          <SkeletonShape motion={motion} style={[styles.practiceResultLoadingAction, { minHeight: 48 * textScale }]} />
         </View>
-        <SkeletonShape motion={motion} style={[styles.practiceResultLoadingAction, { minHeight: 48 * textScale }]} />
       </View>
     </View>
   );
@@ -190,26 +182,18 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   practiceResultLoadingContext: { gap: spacing.xs },
   practiceResultLoadingContextPrimary: { width: "44%" },
   practiceResultLoadingContextSecondary: { width: "59%" },
-  practiceResultLoadingHeading: { gap: spacing.sm },
+  practiceResultLoadingHeading: { gap: spacing.xs },
+  practiceResultLoadingStatusLine: { width: "38%" },
+  practiceResultLoadingScoreCard: { backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.xxl, borderWidth: 1, gap: spacing.lg, padding: spacing.xxl },
+  practiceResultLoadingTotal: { width: "32%" },
+  practiceResultLoadingOutcome: { height: 10, width: "100%" },
+  practiceResultLoadingLegend: { width: "72%" },
+  practiceResultLoadingMetrics: { gap: spacing.xs },
+  practiceResultLoadingMetric: { width: "40%" },
+  practiceResultLoadingActions: { gap: spacing.md },
   practiceResultLoadingHeadingLine: { width: "63%" },
-  practiceResultLoadingScoreCard: { backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.xxl, borderWidth: 1, gap: spacing.sm, padding: spacing.xxl },
   practiceResultLoadingScoreValue: { alignItems: "baseline", flexDirection: "row", gap: spacing.sm },
   practiceResultLoadingScore: { width: "23%" },
-  practiceResultLoadingTotal: { width: "18%" },
-  practiceResultLoadingScoreLabel: { width: "43%" },
-  practiceResultLoadingOutcomeSection: { gap: spacing.md },
-  practiceResultLoadingSectionLabel: { width: "52%" },
-  practiceResultLoadingOutcomeGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  practiceResultLoadingOutcomeGridLarge: { flexDirection: "column" },
-  practiceResultLoadingOutcome: { alignItems: "center", backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.lg, borderWidth: 1, flexBasis: "45%", flexDirection: "row", flexGrow: 1, gap: spacing.sm, minWidth: 140, padding: spacing.md },
-  practiceResultLoadingOutcomeLarge: { flexBasis: "auto", width: "100%" },
-  practiceResultLoadingDot: { backgroundColor: palette.progress.loadingTrack, borderRadius: radius.xs, height: 8, width: 8 },
-  practiceResultLoadingOutcomeLabel: { flex: 1, minWidth: 0 },
-  practiceResultLoadingOutcomeValue: { width: "16%" },
-  practiceResultLoadingMetrics: { gap: spacing.xs },
-  practiceResultLoadingMetric: { alignItems: "center", flexDirection: "row", gap: spacing.md, justifyContent: "space-between", minHeight: 44 },
-  practiceResultLoadingMetricLabel: { width: "32%" },
-  practiceResultLoadingMetricValue: { width: "24%" },
   practiceResultLoadingAction: { backgroundColor: palette.progress.loadingTrack, borderRadius: radius.button, width: "100%" },
   feedbackItem: { alignItems: "center", borderTopColor: palette.border, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: "row", gap: spacing.md, minHeight: 64, paddingVertical: spacing.lg },
   rowCopy: { flex: 1, gap: spacing.sm },

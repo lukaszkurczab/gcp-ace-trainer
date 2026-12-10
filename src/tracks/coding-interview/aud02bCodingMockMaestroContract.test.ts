@@ -157,7 +157,7 @@ test("AUD-02B Premium evidence restores the same 40-question draft before manual
   assert.match(premiumFlow, /assertVisible: "Open question navigator, 2 of 40"[\s\S]*?Question 1, answered and saved, flagged/);
   assert.match(premiumFlow, /patternly:simulation:option:alg-backtracking-base-contract-001:path_length_n/);
   assert.match(premiumFlow, /:finish-simulation"[\s\S]*?Action required[\s\S]*?:confirm:finish"[\s\S]*?patternly:summary:root:/);
-  assert.match(premiumFlow, /Session complete[\s\S]*?Coding Mock Interview[\s\S]*?assertVisible: "1 \/ 40"/);
+  assert.match(premiumFlow, /Session complete[\s\S]*?Coding Mock Interview[\s\S]*?assertVisible: "of 40 correct"/);
   assert.match(premiumFlow, /Question 1 \/ 40/);
   assert.match(premiumFlow, /times: 39[\s\S]*?Question 40 \/ 40/);
   assert.doesNotMatch(premiumFlow, /clearState: true/);
@@ -171,7 +171,7 @@ test("AUD-02B expiry invokes only the exact Coding Mock command and captures fin
   assert.doesNotMatch(expiryFlow, /assertVisible: "1 \/ 40"/);
   assert.match(expiryResultFlow, /patternly:summary:root:coding-interview-dsa-problem-solving:coding-interview-simulation:1/);
   assert.match(expiryResultFlow, /Session ended without answers/);
-  assert.match(expiryResultFlow, /0 \/ 40/);
+  assert.match(expiryResultFlow, /assertVisible: "Unanswered"\n- assertVisible: "40"/);
   assert.match(expiryResultFlow, /patternly:summary:review-answers:coding-interview-dsa-problem-solving:coding-interview-simulation:1/);
   assert.match(expiryResultFlow, /Question 1 \/ 40[\s\S]*?Unanswered/);
   assert.match(expiryResultFlow, /times: 39[\s\S]*?Question 40 \/ 40/);
