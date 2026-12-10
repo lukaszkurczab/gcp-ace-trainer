@@ -95,5 +95,6 @@ test('layout keys exist in all locales and the removed label is gone', () => {
     const settings = JSON.parse(readFileSync(`src/locales/${locale}/settings.json`, 'utf8'));
     for (const key of ['premiumSubscriptionTerms', 'premiumAlreadySubscribed', 'premiumAgeRequirement', 'premiumServiceScopeSummary']) assert.ok(settings[key], `${locale}:${key}`);
     assert.equal('premiumCancellation' in settings, false, locale);
+    assert.doesNotMatch(settings.premiumServiceScopeSummary, /node|węzł|Knoten|nœud|nodo|sõlm/iu, locale);
   }
 });
