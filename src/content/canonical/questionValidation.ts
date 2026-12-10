@@ -287,10 +287,10 @@ function validateCertificationSimulationConfig(value: unknown, questions: readon
         if (domains.has(section.contentDomainId)) errors.push(`${sectionPath}.contentDomainId: duplicate domain`);
         domains.add(section.contentDomainId);
       }
-      if (!Number.isInteger(section.weightPercent) || typeof section.weightPercent !== "number" || section.weightPercent <= 0) errors.push(`${sectionPath}.weightPercent: must be a positive integer`);
+      if (typeof section.weightPercent !== "number" || !Number.isFinite(section.weightPercent) || section.weightPercent <= 0) errors.push(`${sectionPath}.weightPercent: must be a positive finite number`);
       else sum += section.weightPercent;
     });
-    if (sum !== 100) errors.push(`${configPath}.blueprint.sections: weights must total 100`);
+    if (Math.abs(sum - 100) > 1e-6) errors.push(`${configPath}.blueprint.sections: weights must total 100`);
   }
   const policy = value.interactionPolicy;
   const policyKeys = ["schemaVersion", "policyId", "policyVersion", "owner", "navigation", "answerChanges", "flagging", "navigator", "sections", "timeout", "feedbackTiming"];

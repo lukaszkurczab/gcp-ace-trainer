@@ -137,7 +137,7 @@ test("all real 34 practice modes and canonical simulation profiles prepare valid
       simulations += 1;
     }
   }
-  assert.deepEqual({ modes, simulations }, { modes: 34, simulations: 6 });
+  assert.deepEqual({ modes, simulations }, { modes: 34, simulations: 7 });
 });
 
 // GCP Diagnostic: a plan without reinsertion slots (Focus reinserts missed questions since 04.12.2026).

@@ -284,9 +284,19 @@ test("simulation mode is bound to the exact GCP profile, family, and mode", () =
     modeId: "certification-exam-simulation",
   });
   assert.equal(resolved.profile, profile);
-  assert.throws(() => getProductSimulationModeConfig("aws-certified-solutions-architect-associate", [profile]), /unavailable/);
+  assert.throws(() => getProductSimulationModeConfig("aws-certified-solutions-architect-associate", undefined), /unavailable/);
   assert.throws(() => getProductSimulationModeConfig(gcp, []), /unavailable/);
   assert.throws(() => getProductSimulationModeConfig(gcp, [{ ...profile, familyId: "coding_interview" as "certification" }]), /does not match/);
+});
+
+test("simulation mode is enabled by a valid certification profile in the artifact, and only for its own track", () => {
+  const ai901 = "microsoft-azure-ai-fundamentals-ai-901";
+  const profile = (ai901Artifact as typeof ai901Artifact & { simulationProfiles: readonly unknown[] }).simulationProfiles[0] as CanonicalSimulationProfile;
+  const resolved = getProductSimulationModeConfig(ai901, [profile]);
+  assert.deepEqual(resolved.config, { kind: "certification_exam_simulation", trackId: ai901, profileId: profile.profileId, familyId: "certification", modeId: "certification-exam-simulation" });
+  assert.throws(() => getProductSimulationModeConfig("microsoft-azure-administrator-associate-az-104", undefined), /unavailable/);
+  assert.throws(() => getProductSimulationModeConfig("microsoft-azure-administrator-associate-az-104", []), /unavailable/);
+  assert.throws(() => getProductSimulationModeConfig(ai901, [profile, profile]), /unavailable/);
 });
 
 test("Coding Mock product mode binds only its declared Coding Interview profile", () => {

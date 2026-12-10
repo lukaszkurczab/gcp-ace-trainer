@@ -63,6 +63,16 @@ test("canonical runtime catalog exposes all locked tracks, modes, pools, and exa
   }
   assert.equal(Object.isFrozen(gcp.simulationProfiles?.[0]?.familyConfig.nodeDomainMap), true);
   assert.equal(catalog.getTrack("aws-certified-solutions-architect-associate").simulationProfiles, undefined);
+  assert.equal(catalog.getTrack("microsoft-azure-administrator-associate-az-104").simulationProfiles, undefined);
+  const ai901Profile = catalog.getTrack("microsoft-azure-ai-fundamentals-ai-901").simulationProfiles?.[0];
+  assert.equal(ai901Profile?.profileId, "microsoft-azure-ai-fundamentals-ai-901-certification-exam-v1");
+  assert.equal(ai901Profile?.familyId, "certification");
+  assert.equal(ai901Profile?.modeId, "certification-exam-simulation");
+  if (ai901Profile?.familyId === "certification") {
+    assert.equal(ai901Profile.familyConfig.durationMinutes, 45);
+    assert.deepEqual(ai901Profile.familyConfig.questionCount, { kind: "range", minimum: 40, maximum: 40 });
+    assert.deepEqual(ai901Profile.familyConfig.blueprint.sections.map((section) => section.weightPercent), [42.5, 57.5]);
+  }
 });
 
 test("bank-only wording mutation changes the raw artifact pin and preserves ordinary training identity", () => {

@@ -8,6 +8,9 @@ export type WeightedBlueprintAllocation = Readonly<WeightedBlueprintSection & {
   questionCount: number;
 }>;
 
+const WEIGHT_SCALE = 1_000_000;
+const SCALED_TOTAL = 100 * WEIGHT_SCALE;
+
 /** Allocates an exact item total by weighted largest remainders. */
 export function allocateWeightedBlueprintQuotas(
   total: number,
@@ -28,16 +31,17 @@ export function allocateWeightedBlueprintQuotas(
     }
     if (sectionIds.has(section.id)) throw new Error("Weighted blueprint section IDs must be unique.");
     if (domainIds.has(section.contentDomainId)) throw new Error("Weighted blueprint content domain IDs must be unique.");
-    if (!Number.isSafeInteger(section.weightPercent) || section.weightPercent <= 0) throw new Error("Weighted blueprint weights must be positive integers.");
+    if (typeof section.weightPercent !== "number" || !Number.isFinite(section.weightPercent) || section.weightPercent <= 0) throw new Error("Weighted blueprint weights must be positive finite numbers.");
+    const scaledWeight = Math.round(section.weightPercent * WEIGHT_SCALE);
     sectionIds.add(section.id);
     domainIds.add(section.contentDomainId);
-    weightTotal += section.weightPercent;
-    const product = total * section.weightPercent;
+    weightTotal += scaledWeight;
+    const product = total * scaledWeight;
     if (!Number.isSafeInteger(product)) throw new Error("Weighted blueprint quota product exceeds the safe integer range.");
-    const count = Math.floor(product / 100);
-    return { section, count, remainder: product % 100 };
+    const count = Math.floor(product / SCALED_TOTAL);
+    return { section, count, remainder: product % SCALED_TOTAL };
   });
-  if (weightTotal !== 100) throw new Error("Weighted blueprint weights must sum to 100.");
+  if (weightTotal !== SCALED_TOTAL) throw new Error("Weighted blueprint weights must sum to 100.");
 
   const remaining = total - shares.reduce((sum, share) => sum + share.count, 0);
   const byRemainder = [...shares].sort((left, right) =>
