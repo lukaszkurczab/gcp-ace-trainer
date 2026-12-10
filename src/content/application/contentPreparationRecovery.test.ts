@@ -134,9 +134,9 @@ test("unavailable active content is a typed gate with explicit abandon and retry
   assert.match(source, /kind: "content_identity_unavailable"/);
   assert.match(source, /abandonUnavailableActiveTrainingSession\(sessionId\)/);
   assert.match(presentation, /runtimeSelectors\.content\.unavailableActive\(\)/);
-  assert.match(presentation, /runtimeSelectors\.content\.unavailableActiveConfirm\(\)/);
+  assert.match(presentation, /runtimeSelectors\.content\.unavailableActiveAbandon\(\)/);
   assert.match(presentation, /runtimeSelectors\.content\.unavailableActiveRetry\(\)/);
-  assert.match(presentation, /An active session uses content that is no longer available/);
+  assert.match(presentation, /Some questions in your unfinished session are no longer available/);
   assert.match(source, /setBootstrapRevision\(\(revision\) => revision \+ 1\)/);
   assert.doesNotMatch(source, /contentIdentityUnavailableRepository/);
 });
