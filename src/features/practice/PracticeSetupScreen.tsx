@@ -2,13 +2,16 @@ import { useTranslation } from "react-i18next";
 import { useIsFocused } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import { Button, Card, ChoiceRow, EmptyState, Icon, Screen, ScreenHeader, SectionHeader, SkeletonShape, useSkeletonGlassMotion } from "../../components";
 import { ROUTES } from "../../constants/routes";
 import { CODING_INTERVIEW_TRACK_ID, getTrackDisplay } from "../../domain";
 import { goBackOrHome } from "../../navigation/goBackOrHome";
 import type { RootStackParamList } from "../../navigation/types";
+import { abandonAlgorithmsSession } from "../../application/coding-interview";
+import { loadActiveTrainingSession } from "../../application/learningReadModels";
+import { navigateToConflictResumeTarget, openPracticeSessionOrAskAboutConflict } from "./activeSessionConflict";
 import { contentPackageRuntimeOwner } from "../../application/contentPackageRuntimeOwner";
 import { usePatternlyAccount } from "../../application/account/AccountSessionProvider";
 import { listAvailablePremiumNodeOffers } from "../../content/application/premiumNodeOfferAccess";
@@ -425,9 +428,7 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
       });
       return;
     }
-    navigation.navigate(
-      ROUTES.PRACTICE_SESSION,
-      buildPracticeSessionConfig({
+    const params = buildPracticeSessionConfig({
         ...(activeTrack.id === CODING_INTERVIEW_TRACK_ID
           ? {
               feedbackMode,
@@ -440,8 +441,18 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
         source: "practiceSetup",
         topicId: diagnosticBaseline ? canonicalNodeId : focusPractice ? selectedFocusTopicId! : weakAreaReview || quickReview || mixedPractice ? "" : topic.id,
         trackId: activeTrack.id,
-      }),
-    );
+      });
+    const open = () => navigation.navigate(ROUTES.PRACTICE_SESSION, params);
+    if (activeTrack.id !== CODING_INTERVIEW_TRACK_ID) { open(); return; }
+    void openPracticeSessionOrAskAboutConflict({
+      abandonActiveSession: abandonAlgorithmsSession,
+      alert: (title, message, buttons) => Alert.alert(title, message, buttons.map((button) => ({ ...button }))),
+      loadActiveSession: loadActiveTrainingSession,
+      open,
+      params,
+      resume: (target) => navigateToConflictResumeTarget(navigation, target),
+      t,
+    });
   }
   return (
     <View style={styles.shell} testID={runtimeSelectors.practice.setupRoot()}>

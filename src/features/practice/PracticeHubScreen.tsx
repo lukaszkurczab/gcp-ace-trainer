@@ -1,7 +1,7 @@
 import { captureProfileReadFence } from "../../application/profileReadFence";
 import { loadActiveTrainingSession } from "../../application/learningReadModels";
 import { abandonAlgorithmsSession } from "../../application/coding-interview";
-import { isAlgorithmsSessionConflict, presentActiveSessionConflictDialog, resolveConflictResumeTarget } from "./activeSessionConflict";
+import { navigateToConflictResumeTarget, openPracticeSessionOrAskAboutConflict } from "./activeSessionConflict";
 import { getTrackIconName } from "../../components/trackIcon";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -29,7 +29,6 @@ import { getAlgorithmsInterviewSimulationEntry } from "../../application/coding-
 import { colorWithOpacity, radius, spacing, typography } from "../../theme";
 import {
   ALGORITHM_MODE_IDS,
-  getAlgorithmMode,
 } from "../../tracks/coding-interview";
 import { type CertificationModeId } from "../../tracks/certification";
 import { AppBottomNavigation } from "../navigation/AppBottomNavigation";
@@ -262,29 +261,20 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
   function openPracticeSession(params: ReturnType<typeof buildPracticeSessionConfig>) {
     const open = () => navigation.navigate(ROUTES.PRACTICE_SESSION, params);
     if (!isCodingInterviewTrack) { open(); return; }
-    void (async () => {
-      let active;
-      try {
+    void openPracticeSessionOrAskAboutConflict({
+      abandonActiveSession: abandonAlgorithmsSession,
+      alert: (title, message, buttons) => Alert.alert(title, message, buttons.map((button) => ({ ...button }))),
+      loadActiveSession: async () => {
         const assertProfile = captureProfileReadFence();
-        active = await loadActiveTrainingSession();
+        const active = await loadActiveTrainingSession();
         assertProfile();
-      } catch { open(); return; }
-      if (!isAlgorithmsSessionConflict(active, params.mode)) { open(); return; }
-      const conflicting = active;
-      presentActiveSessionConflictDialog({
-        active: conflicting,
-        alert: (title, message, buttons) => Alert.alert(title, message, buttons.map((button) => ({ ...button }))),
-        onEndAndStart: () => { void abandonAlgorithmsSession().catch(() => undefined).finally(open); },
-        onResume: () => {
-          const target = resolveConflictResumeTarget(conflicting, params);
-          if (target.kind === "practice") navigation.navigate(ROUTES.PRACTICE_SESSION, target.params);
-          else if (target.kind === "interview_simulation") navigation.navigate(ROUTES.ALGORITHMS_INTERVIEW_SIMULATION, { profileId: target.profileId });
-          else navigation.navigate(ROUTES.HOME);
-        },
-        requestedModeTitle: getAlgorithmMode(params.mode as CanonicalPracticeModeId).title,
-        t,
-      });
-    })();
+        return active;
+      },
+      open,
+      params,
+      resume: (target) => navigateToConflictResumeTarget(navigation, target),
+      t,
+    });
   }
 
   function startSession(mode?: CanonicalPracticeModeId | CertificationModeId, source: "practiceHub" | "modeShortcut" = mode === undefined ? "practiceHub" : "modeShortcut", target: "session" | "setup" = mode === undefined ? "session" : "setup") {
