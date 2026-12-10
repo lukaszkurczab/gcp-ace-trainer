@@ -1,7 +1,7 @@
 {
   "schemaVersion": "patternly-content-trust-manifest-v1",
-  "lockSha": "b388a1fe32db4c6c1dbf93c780cda1b46f6215fd7be1d687b8414fb87cb581b8",
-  "ledgerSha": "1b31dd0bf073b14552c3b8f5384d451b3ae577730dcb069090994205605dc77f",
+  "lockSha": "3e217e4b3a5fd8bede95fa464b0ee3cd92f3c5169904395ae314979b506179c9",
+  "ledgerSha": "49186b2867916ccd2d2217a934c3c682a1b4f41ae98bbce5505f79043e681de4",
   "artifacts": [
     {
       "trackId": "aws-certified-solutions-architect-associate",
@@ -17,7 +17,7 @@
     },
     {
       "trackId": "coding-interview-dsa-problem-solving",
-      "sha": "2b338eb7baaadead02fd4da36ad2b863270f7cde38c72d1c9901e179a8f5a198"
+      "sha": "bc5deb7a2cfc634aff85bf62878cac4aec7c4ab0aabccaf1b5656c35e947c3e8"
     },
     {
       "trackId": "frontend-system-design-interview",
