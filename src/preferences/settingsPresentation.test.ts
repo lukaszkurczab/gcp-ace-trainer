@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 const settingsTab = readFileSync("src/features/home/tabs/SettingsTab.tsx", "utf8");
+const settingsNavigationRow = readFileSync("src/components/SettingsNavigationRow.tsx", "utf8");
 const listRow = readFileSync("src/components/ListRow.tsx", "utf8");
 const settingsGroup = readFileSync("src/components/SettingsGroup.tsx", "utf8");
 const infoBlock = readFileSync("src/components/InfoBlock.tsx", "utf8");
@@ -38,7 +39,7 @@ test("Settings exposes account and participant navigation actions plus condition
   }
   assert.match(settingsTab, /onOpenGoal/);
   assert.match(settingsTab, /testID="settings-goal"/);
-  assert.match(settingsTab, /remindersDetail: t\("remindersDetail"\)/);
+  assert.match(settingsTab, /reminders: t\("reminders"\)/);
   assert.match(settingsTab, /title=\{text\.reminders\}/);
   assert.doesNotMatch(settingsTab, /notificationsDetail|text\.notifications/);
   const settingsEn = JSON.parse(readFileSync("src/locales/en/settings.json", "utf8")) as Record<string, string>;
@@ -148,8 +149,8 @@ test("Settings account presentation names guest, authenticated, and unavailable 
 
 test("Settings keeps the backend verification group explicitly development-only", () => {
   const groups = settingsTab.match(/<SettingsGroup\b/g) ?? [];
-  assert.equal(groups.length, 4, "three participant groups and one conditional developer group");
-  assert.equal((settingsTab.match(/titleGap=\{spacing\.md\}/g) ?? []).length, 4);
+  assert.equal(groups.length, 5, "four participant groups and one conditional developer group");
+  assert.equal((settingsTab.match(/titleGap=\{spacing\.md\}/g) ?? []).length, 5);
   assert.match(settingsTab, /title=\{text\.developerVerification\}/);
   assert.match(settingsTab, /backendDiagnosticsConfigured \? \([\s\S]*?\) : null/);
 });
@@ -160,11 +161,12 @@ test("grouped settings rows follow the Figma 200% text geometry", () => {
   assert.match(listRow, /listRowDetail/);
   assert.match(settingsGroup, /rows:\s*\{[\s\S]*?gap:\s*spacing\.sm,/);
   assert.match(settingsGroup, /titleGap\?: number/);
-  assert.match(settingsTab, /<SettingsGroup dividers title=\{t\("preferencesSecurity"\)\} titleGap=\{spacing\.md\}>/);
+  assert.match(settingsTab, /<SettingsGroup dividers title=\{t\("preferences"\)\} titleGap=\{spacing\.md\}>/);
+  assert.match(settingsTab, /<SettingsGroup dividers title=\{t\("accountSubscription"\)\} titleGap=\{spacing\.md\}>/);
   assert.match(settingsTab, /<SettingsGroup dividers title=\{text\.learning\} titleGap=\{spacing\.md\}>/);
   assert.match(settingsTab, /<SettingsGroup dividers title=\{text\.dataPrivacy\} titleGap=\{spacing\.md\}>/);
-  assert.match(settingsTab, /IconTile iconSize=\{24\} name=\{icon\} size=\{32\} tone="settings"/);
-  assert.match(settingsTab, /name="chevron-right" size=\{20\}/);
+  assert.match(settingsNavigationRow, /IconTile iconSize=\{24\} name=\{icon\} size=\{32\} tone=\{tone === "destructive" \? "danger" : "settings"\}/);
+  assert.match(settingsNavigationRow, /name="chevron-right" size=\{20\}/);
   assert.match(settingsTab, /<ScreenHeader title=\{text\.appSettings\} \/>/);
   assert.match(settingsTab, /<SettingsGroup dividers title=\{text\.learning\} titleGap=\{spacing\.md\}>/);
   assert.match(settingsGroup, /dividedRows:[\s\S]*?gap:\s*0/);
@@ -195,9 +197,11 @@ test("Settings heading has no redundant description and locale keeps goal copy",
   assert.doesNotMatch(settingsEn, /"settingsDescription"/);
   assert.doesNotMatch(settingsPl, /"settingsDescription"/);
   assert.match(settingsEn, /"goal": "Goal"/);
-  assert.match(settingsEn, /"goalDetail": "Set your learning goal and preferred practice days\."/);
   assert.match(settingsPl, /"goal": "Cel"/);
-  assert.match(settingsPl, /"goalDetail": "Ustaw cel nauki i dni ćwiczeń\."/);
+  for (const key of ["appearanceDetail", "languageDetail", "goalDetail", "remindersDetail", "dataDetail", "legalDetail", "premiumEntryDetail", "emailDetail", "passwordDetail"]) {
+    assert.doesNotMatch(settingsEn, new RegExp(`"${key}"`), key);
+    assert.doesNotMatch(settingsPl, new RegExp(`"${key}"`), key);
+  }
 });
 
 test("Premium keeps sticky Screen-owned back navigation and a title-only header", () => {
@@ -284,9 +288,9 @@ test("Settings app identity follows the Figma footer geometry", () => {
 });
 
 test("Settings keeps appearance values readable at large text", () => {
-  assert.match(settingsTab, /const largeText = fontScale >= 1\.3/);
-  assert.match(settingsTab, /const rowDetail = largeText && value \? `\$\{detail\}\\n\$\{value\}` : detail/);
-  assert.match(settingsTab, /!largeText && value/);
+  assert.match(settingsNavigationRow, /const largeText = fontScale >= 1\.3/);
+  assert.match(settingsNavigationRow, /const rowDetail = largeText && value \? \(detail \? `\$\{detail\}\\n\$\{value\}` : value\) : detail/);
+  assert.match(settingsNavigationRow, /!largeText && value/);
 });
 
 test("shared supporting list-row text uses the Figma fractional line height", () => {
@@ -325,8 +329,8 @@ test("language selection owns the typed accessible radio choice flow", () => {
     assert.match(languageSettingsModel, new RegExp(`value: "${locale}"`));
   }
   assert.match(languageSettings, /<View accessibilityLabel=\{t\("languageOptions"\)\} accessibilityRole="radiogroup"/);
-  assert.match(languageSettings, /<ChoiceRow[\s\S]*selected=\{preferences\.language === option\.value\}[\s\S]*testID=\{`language-option-\$\{option\.value\}`\}/);
-  assert.match(languageSettings, /loading=\{savingValue === option\.value\}/);
+  assert.match(languageSettings, /accessibilityRole="radio"[\s\S]*accessibilityState=\{\{ busy: savingValue === option\.value, disabled, selected \}\}[\s\S]*testID=\{`language-option-\$\{option\.value\}`\}/);
+  assert.doesNotMatch(languageSettings, /<ChoiceRow|description=|languageIntro/);
   assert.match(languageSettings, /<InfoBlock accessibilityAlert[\s\S]*testID="language-save-error"/);
   assert.match(languageSettings, /const savingRef = useRef<LanguagePreference \| null>\(null\)/);
   assert.match(languageSettings, /if \(value === preferences\.language \|\| savingRef\.current !== null\) return/);
@@ -336,8 +340,8 @@ test("language selection owns the typed accessible radio choice flow", () => {
   assert.match(appPreferencesContext, /const localeResolution = language === "system"/);
   assert.match(appPreferencesProvider, /deriveAppPreferencesPresentation\(settings\.appearance, settings\.language, systemColorScheme, systemLocale\)/);
   assert.doesNotMatch(languageSettings, /translation_unavailable|languageSystemUnavailableDetail/);
-  assert.match(languageSettingsModel, /detailKey\?: string/);
-  assert.match(languageSettingsModel, /\{ detailKey: "languageSystemDetail", labelKey: "languageSystem", value: "system" \}/);
+  assert.match(languageSettingsModel, /\{ labelKey: "languageSystem", value: "system" \}/);
+  assert.doesNotMatch(languageSettingsModel, /detailKey/);
   assert.doesNotMatch(languageSettingsModel, /languageEnglishDetail|languagePolishDetail/);
 });
 
@@ -346,9 +350,11 @@ test("UI-53: System language detail is shown in the interface language, with key
   assert.doesNotMatch(screen, /lng:\s*preferences\.deviceLocale/, "detail is not rendered in the device language");
   for (const locale of ["en", "pl", "de", "fr", "es", "it", "et"]) {
     const strings = JSON.parse(readFileSync(`src/locales/${locale}/settings.json`, "utf8")) as Record<string, string>;
-    assert.ok(strings.languageSystemDetail?.length, `${locale} languageSystemDetail`);
+    assert.equal(strings.languageSystemDetail, undefined, `${locale} languageSystemDetail`);
+    assert.equal(strings.languageIntro, undefined, `${locale} languageIntro`);
     assert.ok(strings.languageSystemUnrecognizedDetail?.length, `${locale} languageSystemUnrecognizedDetail`);
     assert.ok(strings.languageSystem?.length, `${locale} languageSystem`);
+    for (const key of ["languageEnglish", "languagePolish", "languageGerman", "languageFrench", "languageSpanish", "languageItalian", "languageEstonian"]) assert.equal(strings[key], undefined, `${locale} ${key}`);
     assert.equal(strings.languageEnglishDetail, undefined);
     assert.equal(strings.languagePolishDetail, undefined);
   }
@@ -397,8 +403,8 @@ test("information topics keep a stable locale-independent selection and explicit
 
   const dataEn = readFileSync("src/locales/en/data.json", "utf8");
   const dataPl = readFileSync("src/locales/pl/data.json", "utf8");
-  assert.match(dataEn, /Supported account records can also sync to your account cloud and return through normal sync after you sign in/);
-  assert.match(dataPl, /Obsługiwane rekordy konta mogą być także synchronizowane z chmurą konta i wrócić przez zwykłą synchronizację po zalogowaniu/);
+  assert.match(dataEn, /Learning data is stored on this device and can sync to your account\./);
+  assert.match(dataPl, /Dane nauki są zapisane na tym urządzeniu i mogą być synchronizowane z Twoim kontem\./);
   assert.match(dataEn, /normal sync can restore supported records from the account cloud/);
   assert.match(dataPl, /zwykła synchronizacja może przywrócić obsługiwane rekordy z chmury konta/);
   assert.match(dataEn, /completed session summaries and results/);
@@ -411,4 +417,63 @@ test("information topics keep a stable locale-independent selection and explicit
   assert.doesNotMatch(dataPl, /przywrócić wyłącznie przez jawny przepływ adopcji/);
   assert.doesNotMatch(dataEn, /It offers no backup or restore path/);
   assert.doesNotMatch(dataPl, /Nie oferuje backupu ani przywracania/);
+});
+
+test("UI-46: Sign out is a confirmed secondary action and Delete account is a separated destructive entry", () => {
+  const signOutAt = settingsTab.indexOf('testID="settings-sign-out"');
+  const deleteAt = settingsTab.indexOf('testID="settings-delete-account"');
+  assert.ok(signOutAt > 0 && deleteAt > signOutAt, "Delete account sits below Sign out");
+  assert.match(settingsTab, /onPress=\{confirmSignOut\} testID="settings-sign-out" variant="secondary"/);
+  assert.doesNotMatch(settingsTab, /testID="settings-sign-out" variant="destructive"/);
+  assert.match(settingsTab, /Alert\.alert\(text\.signOutConfirmTitle, text\.signOutConfirmBody/);
+  assert.match(settingsTab, /labelStyle=\{\{ color: colors\.danger \}\}[\s\S]*?style=\{\{ borderColor: colors\.danger \}\} testID="settings-delete-account" variant="secondary"/);
+  assert.match(settingsTab, /deleteAccount: \{[^}]*borderTopWidth/);
+  for (const locale of ["en", "pl", "de", "fr", "es", "it", "et"]) {
+    const strings = JSON.parse(readFileSync(`src/locales/${locale}/settings.json`, "utf8")) as Record<string, string>;
+    assert.ok(strings.signOutConfirmTitle?.length, `${locale} signOutConfirmTitle`);
+    assert.ok(strings.signOutConfirmBody?.length, `${locale} signOutConfirmBody`);
+    assert.ok(strings.preferences?.length, `${locale} preferences`);
+    assert.ok(strings.accountSubscription?.length, `${locale} accountSubscription`);
+    assert.equal(strings.preferencesSecurity, undefined, `${locale} preferencesSecurity`);
+  }
+});
+
+test("UI-45: Reset local learning history is a separate destructive group built from SettingsNavigationRow", () => {
+  assert.match(yourDataScreen, /<SettingsNavigationRow[\s\S]*?testID="data-local-reset"[\s\S]*?tone="destructive"/);
+  assert.doesNotMatch(yourDataScreen, /<ListRow[\s\S]{0,400}data-local-reset/);
+  const rightsAt = yourDataScreen.indexOf('title={t("rights.title")}');
+  const resetGroupAt = yourDataScreen.indexOf('title={t("localReset.groupTitle")}');
+  assert.ok(rightsAt > 0 && resetGroupAt > rightsAt, "reset group follows the rights group");
+  assert.match(listRow, /titleTone === "destructive" \? styles\.destructiveTitle/);
+  assert.match(listRow, /destructiveTitle: \{\s*color: palette\.danger/);
+  for (const locale of ["en", "pl", "de", "fr", "es", "it", "et"]) {
+    const data = JSON.parse(readFileSync(`src/locales/${locale}/data.json`, "utf8")) as { localReset: Record<string, string>; state: Record<string, { body: string }> };
+    assert.ok(data.localReset.groupTitle?.length, `${locale} localReset.groupTitle`);
+    for (const state of ["authenticated", "guest", "localOffline"]) {
+      assert.equal((data.state[state]?.body.match(/[.!?](\s|$)/g) ?? []).length, 1, `${locale} ${state} header card is one sentence`);
+    }
+  }
+});
+
+test("UI-27: Language list uses endonyms, a compact card and no description", () => {
+  assert.match(languageSettingsModel, /de: "Deutsch"[\s\S]*en: "English"[\s\S]*es: "Español"[\s\S]*et: "Eesti"[\s\S]*fr: "Français"[\s\S]*it: "Italiano"[\s\S]*pl: "Polski"/);
+  assert.match(languageSettings, /minHeight: 52/);
+  assert.match(languageSettings, /<ScreenHeader title=\{t\("language"\)\} \/>/);
+  assert.match(languageSettings, /name="check"/);
+  assert.match(settingsTab, /languageOption\?\.endonym \?\? t\(/);
+});
+
+test("UI-41: duplicated row and screen descriptions are gone from Appearance, Practice settings, track picker and Legal", () => {
+  assert.doesNotMatch(appearanceSettings, /description=|detail=|detailKey/);
+  const appearanceEn = JSON.parse(readFileSync("src/locales/en/appearance.json", "utf8")) as Record<string, string>;
+  for (const key of ["intro", "systemDetail", "lightDetail", "darkDetail"]) assert.equal(appearanceEn[key], undefined, key);
+  assert.match(choiceRow, /mode === "system"[\s\S]*?mode="light"[\s\S]*?mode="dark"/);
+  const practice = readFileSync("src/features/practice/PracticeSetupScreen.tsx", "utf8");
+  assert.doesNotMatch(practice, /Choose the length and feedback timing|Number of questions in this session|Choose when to see feedback on your answers/);
+  assert.match(practice, /meta=\{focusPractice \|\| compactCodingPractice \? undefined : t\("Questions"\)\}/);
+  assert.doesNotMatch(readFileSync("src/features/home/SelectTrackScreen.tsx", "utf8"), /Available tracks/);
+  assert.doesNotMatch(legalScreen, /(?:privacyLink|termsLink|supportLink|complaint|withdrawal|privacyRequests|dataRecovery|suspensionAppeal)Detail/);
+  const premiumAt = settingsTab.indexOf('testID="settings-premium"');
+  const learningAt = settingsTab.indexOf("title={text.learning}");
+  assert.ok(premiumAt > learningAt, "Premium is no longer in the Learning group");
 });

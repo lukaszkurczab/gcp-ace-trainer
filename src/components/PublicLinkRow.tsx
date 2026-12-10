@@ -4,7 +4,7 @@ import { ListRow } from "./ListRow";
 
 type PublicLinkRowProps = Readonly<{
   available: boolean;
-  detail: string;
+  detail?: string | undefined;
   icon: IconName;
   onPress: () => void;
   testID: string;

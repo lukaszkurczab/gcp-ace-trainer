@@ -140,12 +140,14 @@ test("Legal hub keeps full rules in local documents and presents only proven req
   assert.match(plLegal.infoBody, /krótki przewodnik.+lokalnej Polityce prywatności i Warunkach.+Pomoc.+zewnętrzny/u);
 
   for (const legal of [enLegal, plLegal]) {
-    assert.match(legal.complaintDetail, /14 dni|14 days/u);
-    assert.match(legal.complaintDetail, /not a filing deadline|nie jest to termin na złożenie/u);
-    assert.match(legal.withdrawalDetail, /14 dni|14 days/u);
-    assert.match(legal.withdrawalDetail, /Terms|Warunkach/u);
-    assert.match(legal.privacyRequestsDetail, /one month|miesiąca/u);
-    assert.match(legal.privacyRequestsDetail, /two months|dwóch miesięcy/u);
+    // The hub rows carry no description (UI-41); the proven timeframes live in each request screen's intro.
+    assert.equal((legal as Record<string, unknown>).complaintDetail, undefined);
+    assert.equal((legal as Record<string, unknown>).withdrawalDetail, undefined);
+    assert.equal((legal as Record<string, unknown>).privacyRequestsDetail, undefined);
+    assert.match(legal.legalRequests.kinds.complaint.intro, /14 dni|14 days/u);
+    assert.match(legal.legalRequests.kinds.complaint.intro, /not a deadline|nie jest terminem/u);
+    assert.match(legal.legalRequests.kinds.withdrawal.intro, /14 dni|14 days/u);
+    assert.match(legal.legalRequests.kinds.withdrawal.intro, /Terms|Warunki/u);
     assert.match(legal.legalRequests.kinds.data_recovery.intro, /reasonable time|rozsądnym czasie/u);
     assert.match(legal.legalRequests.kinds.data_recovery.intro, /No fixed response time|Nie obiecujemy stałego terminu/u);
     assert.match(legal.legalRequests.kinds.suspension_appeal.intro, /No fixed response time|Nie obiecujemy stałego terminu/u);
