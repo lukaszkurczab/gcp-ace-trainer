@@ -52,6 +52,14 @@ export function LegalRequestsScreen({ navigation, route }: Props) {
     setFormVisible(true);
   }
 
+  function discardDraft() {
+    setNarrative("");
+    setEmail("");
+    setTransactionId("");
+    setEmailError(null);
+    setNarrativeError(null);
+  }
+
   async function submit() {
     if (operationActive.current) return;
     const submission = await submitLegalRequest({
@@ -118,7 +126,7 @@ export function LegalRequestsScreen({ navigation, route }: Props) {
       </SettingsGroup> : null}
       {failure ? <InfoBlock accessibilityAlert body={failure} title={t("legalRequests.failureTitle")} tone="warning" /> : null}
 
-      <SettingsBottomSheet closeLabel={t("close")} intro={t(`legalRequests.kinds.${kind}.formIntro`)} onClose={() => setFormVisible(false)} title={title} visible={formVisible}>
+      <SettingsBottomSheet closeLabel={t("close")} dismissGuard={{ hasUnsavedChanges: [narrative, email, transactionId].some((value) => value.trim().length > 0), onDiscard: discardDraft }} intro={t(`legalRequests.kinds.${kind}.formIntro`)} onClose={() => setFormVisible(false)} title={title} visible={formVisible}>
         {isAuthenticated ? null : <View style={styles.field}><Text maxFontSizeMultiplier={2} style={styles.label}>{emailLabel}</Text><TextInput accessibilityHint={emailErrorMessage} accessibilityLabel={emailLabel} autoCapitalize="none" autoComplete="email" editable={!busy} keyboardType="email-address" onChangeText={(value) => { setEmail(value); setEmailError(null); }} placeholder={t("legalRequests.emailPlaceholder")} placeholderTextColor={styles.placeholder.color as string} style={[styles.singleLineInput, emailError ? styles.inputError : null]} testID="legal-request-email" value={email} />{emailErrorMessage ? <Text selectable accessibilityLabel={`${emailLabel}. ${emailErrorMessage}`} accessibilityLiveRegion="polite" accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.fieldError} testID="legal-request-email-error">{emailErrorMessage}</Text> : null}</View>}
         <View style={styles.field}><Text maxFontSizeMultiplier={2} style={styles.label}>{narrativeLabel}</Text><TextInput accessibilityHint={narrativeErrorMessage} accessibilityLabel={narrativeLabel} editable={!busy} maxLength={2000} multiline onChangeText={(value) => { setNarrative(value); setNarrativeError(null); }} placeholder={t("legalRequests.narrativePlaceholder")} placeholderTextColor={styles.placeholder.color as string} style={[styles.input, narrativeError ? styles.inputError : null]} testID="legal-request-narrative" value={narrative} />{narrativeErrorMessage ? <Text selectable accessibilityLabel={`${narrativeLabel}. ${narrativeErrorMessage}`} accessibilityLiveRegion="polite" accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.fieldError} testID="legal-request-narrative-error">{narrativeErrorMessage}</Text> : null}</View>
         {kind === "withdrawal" ? <View style={styles.field}><Text maxFontSizeMultiplier={2} style={styles.label}>{t("legalRequests.transactionIdLabel")}</Text><TextInput accessibilityLabel={t("legalRequests.transactionIdLabel")} editable={!busy} maxLength={160} onChangeText={setTransactionId} placeholder={t("legalRequests.transactionIdPlaceholder")} placeholderTextColor={styles.placeholder.color as string} style={styles.singleLineInput} testID="legal-request-transaction-id" value={transactionId} /></View> : null}

@@ -96,14 +96,14 @@ export function PrivacyRequestsScreen({ navigation }: Props) {
       </SettingsGroup>
       {failure ? <InfoBlock accessibilityAlert body={failure} title={t("privacyRequests.failureTitle")} tone="warning" /> : null}
 
-      <SettingsBottomSheet closeLabel={t("close")} intro={t("privacyRequests.formIntro")} onClose={() => setFormVisible(false)} title={t("privacyRequests.create")} visible={formVisible}>
+      <SettingsBottomSheet closeLabel={t("close")} dismissGuard={{ hasUnsavedChanges: narrative.trim().length > 0, onDiscard: () => setNarrative("") }} intro={t("privacyRequests.formIntro")} onClose={() => setFormVisible(false)} title={t("privacyRequests.create")} visible={formVisible}>
         <View accessibilityRole="radiogroup" style={styles.choices}>{RIGHTS.map((right) => <ChoiceRow detail={t(`privacyRequests.rightDetails.${right}`)} key={right} onPress={() => setSelectedRight(right)} selected={selectedRight === right} title={t(`privacyRequests.rights.${right}`)} />)}</View>
         <Text maxFontSizeMultiplier={2} style={styles.label}>{t("privacyRequests.narrativeLabel")}</Text>
         <TextInput accessibilityLabel={t("privacyRequests.narrativeLabel")} editable={!busy} maxLength={2000} multiline onChangeText={setNarrative} placeholder={t("privacyRequests.narrativePlaceholder")} placeholderTextColor={styles.placeholder.color as string} style={styles.input} testID="privacy-request-narrative" value={narrative} />
         <Button loading={busy} onPress={() => { void submit(); }} testID="privacy-request-submit">{t("privacyRequests.submit")}</Button>
       </SettingsBottomSheet>
 
-      <SettingsBottomSheet closeLabel={t("close")} intro={selectedResponse ? t("privacyRequests.deadline", { date: new Date(selectedResponse.request.deadlineAt).toLocaleDateString() }) : ""} onClose={() => setSelectedResponse(null)} title={selectedResponse ? t(`privacyRequests.rights.${selectedResponse.request.right}`) : t("privacyRequests.title")} visible={selectedResponse !== null}>
+      <SettingsBottomSheet closeLabel={t("close")} {...(selectedResponse ? { intro: t("privacyRequests.deadline", { date: new Date(selectedResponse.request.deadlineAt).toLocaleDateString() }) } : {})} onClose={() => setSelectedResponse(null)} title={selectedResponse ? t(`privacyRequests.rights.${selectedResponse.request.right}`) : t("privacyRequests.title")} visible={selectedResponse !== null}>
         {selectedResponse?.request.extendedAt ? <InfoBlock body={selectedResponse.extensionReason ? t("privacyRequests.extensionReason", { reason: selectedResponse.extensionReason }) : t("privacyRequests.extensionNotice")} title={t("privacyRequests.extendedTitle")} tone="warning" /> : null}
         {selectedResponse ? <InfoBlock body={selectedResponse.response ?? t("privacyRequests.noResponse")} title={t(`privacyRequests.status.${selectedResponse.request.status}`)} {...(selectedResponse.request.status === "refused" ? { tone: "warning" as const } : {})} /> : null}
       </SettingsBottomSheet>

@@ -45,7 +45,6 @@
     "entryTitle": "Reimposta la cronologia di apprendimento locale",
     "entrySummary": "Rimuovi da questo dispositivo sessioni, tentativi, ripassi, bozze e timer",
     "title": "Reimpostare la cronologia di apprendimento?",
-    "intro": "Controlla cosa comporta la rimozione della cronologia di apprendimento locale.",
     "scopeTitle": "Cosa verrà reimpostato",
     "scopeBody": "Verranno rimosse da questo dispositivo le sessioni di pratica e d’esame, i risultati, i tentativi, gli elementi di ripasso, la sessione attiva, le bozze salvate e i timer.",
     "confirmationTitle": "Conferma la reimpostazione locale",
@@ -217,9 +216,7 @@
     "action": "Mostra dettagli",
     "title": "Dettagli dei dati",
     "scopeTitle": "Ambito",
-    "accountIntro": "L’esportazione è un file JSON preparato per l’account connesso.",
     "accountBody": "L’esportazione include il profilo dell’account; i record di apprendimento supportati e sincronizzati, come il percorso attivo, gli obiettivi e i piani di apprendimento, i riepiloghi e i risultati delle sessioni completate, i tentativi e la coda dei ripassi; nonché le segnalazioni di contenuti collegate. L’attività e il contesto dell’account comprendono l’accesso ai percorsi, le autorizzazioni, le accettazioni legali, le conferme di acquisto, le pratiche dei consumatori, i metadati del dispositivo e della sincronizzazione e la cronologia delle esportazioni. Le informazioni sull’accesso descrivono finalità, categorie di dati, destinatari, conservazione, fonti, trasferimenti, decisioni automatizzate e i tuoi diritti. Il manifesto indica le categorie incluse e omesse; non include credenziali, segreti, identificativi grezzi del provider o del dispositivo, segnalazioni di altre persone o segnalazioni anonime. Le sessioni attive, le bozze, le impostazioni e gli altri dati disponibili solo sul dispositivo non vengono sincronizzati. Dopo aver effettuato l’accesso allo stesso account, la normale sincronizzazione può ripristinare dal cloud dell’account i record supportati. L’adozione dei dati ospite è una scelta separata che unisce all’account i progressi idonei di questo dispositivo. Il file JSON viene condiviso tramite il pannello di sistema per condividere o salvare i dati ai fini dell’accesso e della portabilità e non può essere importato in Patternly. Per sicurezza, potrebbe essere necessario confermare di nuovo la tua identità. Le esportazioni sono soggette a limiti di frequenza.",
-    "guestIntro": "Crea una copia locale dei tuoi dati di apprendimento senza account, e-mail o connessione di rete.",
     "guestBody": "Il file JSON include i progressi disponibili, le sessioni e le bozze salvate, le risposte e i risultati, il calendario dei ripassi, gli obiettivi e i piani accettati, le preferenze dell’app e dei promemoria e le segnalazioni salvate su questo dispositivo. Il manifesto elenca i dati inclusi ed esclusi. Il pannello di sistema consente di salvare o condividere il file; Patternly non può confermare che un’altra app lo abbia salvato."
   },
   "status": {

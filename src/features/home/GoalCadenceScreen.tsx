@@ -546,7 +546,6 @@ function CreateGoalForm({ dateInput, locale, onChangeDate, onSelectGoalType, onS
           </View>
           <SettingsBottomSheet
             closeLabel={t("Cancel")}
-            intro={t("Choose an optional target date.")}
             onClose={cancelTargetDate}
             title={t("Target date")}
             visible={datePickerVisible}

@@ -66,7 +66,6 @@ export function SettingsInformationScreen({ closeLabel, infoBody, infoTitle, scr
       {supplementalContent}
       <SettingsBottomSheet
         closeLabel={closeLabel}
-        intro={activeTopic?.summary ?? ""}
         onClose={() => setActiveTopicSelection(null)}
         title={activeTopic?.detailTitle ?? ""}
         visible={activeTopic !== null}

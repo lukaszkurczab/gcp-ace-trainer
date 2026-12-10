@@ -224,6 +224,7 @@ test("target dates use the shared localized calendar with cancellable drafts and
   assert.match(form, /function openDatePicker\(\): void \{\s*setPendingDate\(targetDatePickerValue\(dateInput, new Date\(\)\)\);\s*setDatePickerVisible\(true\);/);
   assert.match(form, /function cancelTargetDate\(\): void \{\s*setDatePickerVisible\(false\);\s*\}/);
   assert.match(form, /<SettingsBottomSheet[\s\S]*?closeLabel=\{t\("Cancel"\)\}[\s\S]*?onClose=\{cancelTargetDate\}[\s\S]*?visible=\{datePickerVisible\}/);
+  assert.doesNotMatch(form, /<SettingsBottomSheet[^>]*\bintro=/, "the target date sheet title and calendar need no intro");
   assert.match(form, /<GoalTargetDateCalendar\s+locale=\{locale\}\s+onChange=\{setPendingDate\}\s+value=\{pendingDate\}\s+\/>/);
   assert.match(calendar, /formatGoalCalendarMonth\(visibleMonth, locale\)/);
   assert.match(calendar, /formatGoalCalendarWeekdayLabels\(locale\)/);
@@ -240,7 +241,7 @@ test("target dates use the shared localized calendar with cancellable drafts and
   assert.match(save, /await createAndOpenPlan\(track\.id, nextGoal, minutesPerStudyDay\)/);
   assert.doesNotMatch(save, /persistGoal|reconcileDeviceReminder/);
   assert.match(screen, /selectedGoalType === "learn_at_own_pace"[\s\S]*?This goal type does not use a target date\./);
-  for (const key of ["Add target date", "Change target date", "Clear date", "Choose an optional target date.", "Previous month", "Next month", "Set date"]) {
+  for (const key of ["Add target date", "Change target date", "Clear date", "Previous month", "Next month", "Set date"]) {
     const translations = targetDateLocaleCopy.map((copy) => copy[key]);
     assert.ok(translations.every((value) => value?.trim()), `${key} must be translated in all locales`);
     assert.equal(new Set(translations).size, targetDateLocaleCopy.length, `${key} must be translated, not copied from EN`);
