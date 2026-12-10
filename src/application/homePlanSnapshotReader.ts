@@ -58,6 +58,8 @@ export type HomePlanDay = Readonly<{
   day: GoalDay;
   status: HomePlanDayStatus;
   slot: LearningPlan["slots"][number] | null;
+  /** True when today is scheduled, the slot start time has passed in the plan timezone and nothing was finished yet; the session stays possible until midnight. */
+  slotTimePassed: boolean;
   terminalSessionId: string | null;
 }>;
 
@@ -408,7 +410,7 @@ export class HomePlanSnapshotReader {
     const focusMode = choice.kind === "coverage" ? resolved.track.getMode("certification-focus-practice") : null;
 
     let day: HomePlanDay;
-    try { day = buildHomeDay(plan, today, matchingSessions); }
+    try { day = buildHomeDay(plan, today, matchingSessions, instant); }
     catch { return unavailable(trackId, "calculation_error"); }
     if (plan.schemaVersion === 1 && day.slot && nextMode.requestedLengths.includes(day.slot.sessionLength)) nextSessionLength = day.slot.sessionLength;
     try {
@@ -573,7 +575,7 @@ function optionalEqual(value: Record<string, unknown>, nested: Record<string, un
   return (direct === undefined || direct === expected) && (nestedValue === undefined || nestedValue === expected);
 }
 
-function buildHomeDay(plan: LearningPlan, today: string, sessions: readonly TrainingSession[]): HomePlanDay {
+function buildHomeDay(plan: LearningPlan, today: string, sessions: readonly TrainingSession[], instant: string): HomePlanDay {
   const day = dayForDate(today);
   const slot = plan.slots.find((candidate) => candidate.day === day) ?? null;
   const terminal = sessions
@@ -582,7 +584,8 @@ function buildHomeDay(plan: LearningPlan, today: string, sessions: readonly Trai
   const completed = terminal.find((session) => session.status === "completed");
   const skipped = terminal.find((session) => session.status === "abandoned");
   const status: HomePlanDayStatus = completed ? "completed" : skipped ? "skipped" : slot ? "scheduled" : "rest";
-  return Object.freeze({ date: today, day, status, slot, terminalSessionId: completed?.id ?? skipped?.id ?? null });
+  const slotTimePassed = status === "scheduled" && slot !== null && localDateForInstant(instant, plan.timezone) === today && localTimeForInstant(instant, plan.timezone) >= slot.localTime;
+  return Object.freeze({ date: today, day, status, slot, slotTimePassed, terminalSessionId: completed?.id ?? skipped?.id ?? null });
 }
 
 function deduplicateById<T extends { id: string }>(values: readonly T[], source: string): readonly T[] | null {
@@ -631,6 +634,14 @@ function localDateForInstant(value: string, timezone: string): string {
   const day = parts.find((part) => part.type === "day")?.value;
   if (!year || !month || !day) throw new Error("Local date is unavailable.");
   return `${year}-${month}-${day}`;
+}
+
+function localTimeForInstant(value: string, timezone: string): string {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(value));
+  const hour = parts.find((part) => part.type === "hour")?.value;
+  const minute = parts.find((part) => part.type === "minute")?.value;
+  if (!hour || !minute) throw new Error("Local time is unavailable.");
+  return `${hour}:${minute}`;
 }
 
 function dayForDate(value: string): GoalDay {

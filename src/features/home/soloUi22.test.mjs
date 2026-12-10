@@ -53,7 +53,7 @@ for (const locale of TARGET_LOCALES) for (const panel of ['primary', 'secondary'
       ...common, ...hooks.bindings, useAppPreferences: () => ({ colors: {}, locale }),
       // Deliberately leave i18n language at en: preferences is the canonical presenter input.
       presentTargetDateGuidance: input => { calls.push(input); return presentTargetDateGuidance(input); },
-      homePlanPlacement, buildHomeTabModel: () => ({ recommendations: [], heroTitle: 'Focus', heroSubtitle: 'Practice', primaryLabel: 'Start', topicId: 'topic' }),
+      homePlanPlacement, homePlanDayStatusCopy: (day, t) => t(`homePlan.day.${day.status}`), buildHomeTabModel: () => ({ recommendations: [], heroTitle: 'Focus', heroSubtitle: 'Practice', primaryLabel: 'Start', topicId: 'topic' }),
       contentPackageRuntimeOwner: { getPreparedDiscovery: () => ({ track: { trackId } }) },
       selectSingleCase: () => panel === 'secondary' ? { recipe: { caseId: 'case', title: 'Case', steps: [1], initialEstimatedSeconds: 60 }, nodeId: 'node' } : null,
       getApplicationCurrentTime: () => '2026-10-15T10:00:00Z',

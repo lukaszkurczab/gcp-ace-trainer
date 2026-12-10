@@ -85,7 +85,15 @@ test("EmptyState is the centered retained-content/unavailable status primitive",
 });
 
 test("generic pending and profile-transition surfaces use their owned LoadingState", () => {
-  assert.match(source("src/application/account/AccountProfileTransitionLoadingState.tsx"), /<LoadingState showLogo[^>]*testID="account-profile-transition-loading"/);
+  assert.match(source("src/application/account/AccountProfileTransitionLoadingState.tsx"), /<LoadingState showLogo=\{showLogo\}[^>]*testID="account-profile-transition-loading"/);
+  // D-T3 (variant B): the post-sign-in profile transition has no logo; application start keeps it.
+  assert.match(source("src/application/account/AccountProfileTransitionLoadingState.tsx"), /showLogo = false/);
+  const surfaces = source("src/content/application/startupPreparationSurfaces.tsx");
+  assert.match(surfaces, /<AccountProfileTransitionLoadingState showLogo=\{!transition\} \/>/);
+  assert.match(surfaces, /<ContentBootstrapLoadingSkeleton \/>/);
+  assert.match(surfaces, /ContentBootstrapLoadingSkeleton\(\)[\s\S]*?<AccountProfileTransitionLoadingState showLogo \/>/);
+  assert.doesNotMatch(surfaces.slice(surfaces.indexOf("export function ProfileTransitionSurface")), /showLogo/);
+  assert.match(source("src/content/application/ContentPreparationGate.tsx"), /transition=\{account\.isMaterializedAccountTransition\}/);
   const shared = source("src/content/application/startupPreparationSurfaces.tsx");
   assert.match(shared, /<AccountProfileTransitionLoadingState\s*\/>/);
   for (const path of genericPendingPaths) assert.match(source(path), /startupPreparationSurfaces/, path);

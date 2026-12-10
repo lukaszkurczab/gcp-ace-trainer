@@ -7,10 +7,10 @@ import { AccountProfileTransitionLoadingState } from "../../application/account/
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 
 export function ContentBootstrapLoadingSkeleton() {
-  return <View style={{ flex: 1 }} testID="content-bootstrap-loading-skeleton"><AccountProfileTransitionLoadingState /></View>;
+  return <View style={{ flex: 1 }} testID="content-bootstrap-loading-skeleton"><AccountProfileTransitionLoadingState showLogo /></View>;
 }
-export function StartupLoadingSurface({ testID, contentSkeleton = false, center = false }: Readonly<{ testID?: string; contentSkeleton?: boolean; center?: boolean }>) {
-  return <Screen edges={["top", "bottom"]} style={center ? { justifyContent: "center" } : undefined}><View style={{ flex: 1 }} testID={testID}>{contentSkeleton ? <ContentBootstrapLoadingSkeleton /> : <AccountProfileTransitionLoadingState />}</View></Screen>;
+export function StartupLoadingSurface({ testID, contentSkeleton = false, center = false, transition = false }: Readonly<{ testID?: string; contentSkeleton?: boolean; center?: boolean; transition?: boolean }>) {
+  return <Screen edges={["top", "bottom"]} style={center ? { justifyContent: "center" } : undefined}><View style={{ flex: 1 }} testID={testID}>{contentSkeleton ? <ContentBootstrapLoadingSkeleton /> : <AccountProfileTransitionLoadingState showLogo={!transition} />}</View></Screen>;
 }
 export function StartupUnavailableSurface({ title, description, diagnosticCode, onRetry, testID }: Readonly<{ title: string; description: string; diagnosticCode?: string | null; onRetry: () => void; testID?: string }>) {
   const { t } = useTranslation("common");

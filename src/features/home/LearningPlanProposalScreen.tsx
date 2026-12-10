@@ -12,6 +12,7 @@ import {
 import { productionLearningPlanProposalRuntime, type LearningPlanProposalScreenRuntime } from "./learningPlanProposalRuntime";
 import { AppShellHeader, Button, Card, EmptyState, Icon, Screen, SkeletonShape, useSkeletonGlassMotion } from "../../components";
 import { ROUTES } from "../../constants/routes";
+import { scheduleDaysOf } from "./learningPlanScheduleDays";
 import { type GoalDay, type LearningPlan, type PlanningWorkEstimateResult, type ProposalOutcome } from "../../domain";
 import { getTrackDisplay, type TrackId } from "../../domain";
 import type { RootStackParamList } from "../../navigation";
@@ -302,7 +303,7 @@ const GOAL_LABELS: Readonly<Record<ProposalOutcome["goal"]["goalType"], string>>
 function GoalContext({ outcome, t, tCommon }: Readonly<{ outcome: ProposalOutcome; t: Translate; tCommon: Translate }>) {
   const styles = useThemedStyles(createStyles);
   const target = outcome.goal.targetDate ?? tCommon("No target date");
-  const days = outcome.goal.preferredDays.map((day) => t(DAY_KEYS[day])).join(", ");
+  const days = scheduleDaysOf(outcome.slots).map((day) => t(DAY_KEYS[day])).join(", ");
   return <Card><Text maxFontSizeMultiplier={2} style={styles.cardTitle}>{tCommon(GOAL_LABELS[outcome.goal.goalType])}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{t("Target: {{target}}", { target })}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{t("Days: {{days}}", { days })}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{tCommon("Time available for this track")}: {tCommon("{{count}} min", { count: outcome.minutesPerStudyDay })}</Text></Card>;
 }
 
@@ -436,7 +437,7 @@ function FullGoalWorkloadSummary({ trackId, workload, calendar, capacity, locale
         {chapter.requiredResponses > 0 ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("Responses remaining: {{count}} ({{due}} eligible due reviews and {{new}} new practice responses).", { count: chapter.requiredResponses, due: chapter.dueReviewResponses, new: chapter.newResponses })}</Text> : null}
         {chapter.minMinutes !== null && chapter.typicalMinutes !== null ? <Text maxFontSizeMultiplier={2} style={styles.body}>{chapter.maxMinutes === null
           ? t("Chapter time estimate: at least {{min}} min; typical {{typical}} min; future work has no finite upper estimate.", { min: chapter.minMinutes, typical: chapter.typicalMinutes })
-          : t("Chapter time estimate: at least {{min}} min; typical {{typical}} min; upper estimate {{max}} min.", { min: chapter.minMinutes, typical: chapter.typicalMinutes, max: chapter.maxMinutes })}</Text> : null}
+          : t("Chapter time estimate: at least {{min}} min; typical {{typical}} min; estimate without repairs {{max}} min.", { min: chapter.minMinutes, typical: chapter.typicalMinutes, max: chapter.maxMinutes })}</Text> : null}
         {chapter.reason ? <Text maxFontSizeMultiplier={2} style={styles.body}>{chapterReason(chapter.reason, chapter.premiumRequired)}</Text> : null}
         {chapter.qualityRepair ? <Text maxFontSizeMultiplier={2} style={styles.body}>{chapter.qualityRepair.nextLegalBlockResponses === null || chapter.qualityRepair.minMinutes === null || chapter.qualityRepair.maxMinutes === null
           ? t("The next legal quality-repair block has no verified time estimate.")
@@ -450,7 +451,7 @@ function FullGoalWorkloadSummary({ trackId, workload, calendar, capacity, locale
       </View>)}
       {view.kind !== "complete" ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("Full-work estimate source: {{source}} ({{count}} observations).", { source, count: view.observationCount })}</Text> : null}
       {view.dueReviewCount > 0 && calendar.kind === "available" ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("Calendar horizon: {{from}} through {{through}}.", { from: calendar.calendar.localToday, through: calendar.calendar.previewThrough })}</Text> : null}
-      {view.nextPractice?.kind === "estimated" ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("Next practice stage: {{responses}} responses; at least {{min}} min, typical {{typical}} min, upper estimate {{max}} min.", { responses: view.nextPractice.responseCount, min: view.nextPractice.minMinutes, typical: view.nextPractice.typicalMinutes, max: view.nextPractice.maxMinutes })}</Text> : null}
+      {view.nextPractice?.kind === "estimated" ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("Next practice stage: {{responses}} responses; at least {{min}} min, typical {{typical}} min, estimate without repairs {{max}} min.", { responses: view.nextPractice.responseCount, min: view.nextPractice.minMinutes, typical: view.nextPractice.typicalMinutes, max: view.nextPractice.maxMinutes })}</Text> : null}
       {view.nextPractice?.kind === "unavailable" ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t(view.nextPractice.reason === "no_canonical_request" ? "No legal practice request is available for the next stage." : "The next legal practice request has no verified time estimate.")}</Text> : null}
       {capacity.kind === "range_within_available_time" ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("The estimate range fits within {{available}} available clock minutes; this does not guarantee completion.", { available: capacity.availableMinutes })}</Text> : null}
       {capacity.kind === "range_crosses_available_time" ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("The time estimate range crosses the {{available}}-minute study budget; the result is uncertain.", { available: capacity.availableMinutes })}</Text> : null}

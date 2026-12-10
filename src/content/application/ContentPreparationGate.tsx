@@ -425,7 +425,7 @@ export function ContentPreparationGate({ children, completeAccountPreparation, h
   const body = state.kind === "ready" || state.kind === "home_ready_resume_unavailable"
     ? readyShell
     : state.kind === "loading"
-      ? <StartupLoadingSurface testID={runtimeSelectors.content.preparing(state.phase)} contentSkeleton={!account.isMaterializedAccountTransition} />
+      ? <StartupLoadingSurface testID={runtimeSelectors.content.preparing(state.phase)} contentSkeleton={!account.isMaterializedAccountTransition} transition={account.isMaterializedAccountTransition} />
       : state.kind === "content_identity_unavailable"
         ? <UnavailableActiveSurface
             error={state.error ? t(startupFailureCopy(state.error, "The unavailable session could not be abandoned.")) : undefined}

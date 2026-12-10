@@ -1,4 +1,5 @@
 import { HomeDecisionCard, createHomeDecisionStyles } from "./HomeDecisionCard";
+import { homePlanDayStatusCopy } from "../homePlanDayStatus";
 import type { HomePracticeProjection } from "../../../application/homePracticeProjection";
 import { markStartup } from "../../../infrastructure/diagnostics/startupTrace";
 import { getTrackIconName } from "../../../components/trackIcon";
@@ -228,7 +229,7 @@ export function HomeTab({
           readyHomePlan.chapterAccess.some((chapter) => chapter.access === "unavailable") ? tPlan("Premium chapter access could not be verified. The chapter remains required.") : null,
         ].filter(Boolean).join(" "),
         reviews: readyHomePlan.dueReviewCount,
-        status: tPlan(`homePlan.day.${readyHomePlan.day.status}`),
+        status: homePlanDayStatusCopy(readyHomePlan.day, tPlan),
         })
       : homePlanPresentation && reviewHomePlan
         ? homePlanPresentation.message
@@ -277,7 +278,7 @@ export function HomeTab({
       },
       secondaryPlan: secondaryPlan && secondaryPlanPresentation ? {
         title: secondaryPlanPresentation.stateLabel,
-        detail: tPlan("homePlan.todayDetail", { area: localizeHomePlanArea(secondaryPlan, t), count: secondaryPlan.session.sessionLength, message: secondaryPlanPresentation.message, reviews: secondaryPlan.dueReviewCount, status: tPlan(`homePlan.day.${secondaryPlan.day.status}`) }),
+        detail: tPlan("homePlan.todayDetail", { area: localizeHomePlanArea(secondaryPlan, t), count: secondaryPlan.session.sessionLength, message: secondaryPlanPresentation.message, reviews: secondaryPlan.dueReviewCount, status: homePlanDayStatusCopy(secondaryPlan.day, tPlan) }),
         button: { label: secondaryPlanPresentation.primaryLabel, action: "secondary_plan" },
       } : null,
       goalInvitation: showGoalInvitation ? {
@@ -451,7 +452,7 @@ export function HomeTab({
       />
       {secondaryPlan && secondaryPlanPresentation ? <Card style={styles.decisionCard}>
         <Text maxFontSizeMultiplier={2} style={styles.decisionTitle}>{secondaryPlanPresentation.stateLabel}</Text>
-        <Text maxFontSizeMultiplier={2} style={styles.decisionDetail}>{tPlan("homePlan.todayDetail", { area: localizeHomePlanArea(secondaryPlan, t), count: secondaryPlan.session.sessionLength, message: secondaryPlanPresentation.message, reviews: secondaryPlan.dueReviewCount, status: tPlan(`homePlan.day.${secondaryPlan.day.status}`) })}</Text>
+        <Text maxFontSizeMultiplier={2} style={styles.decisionDetail}>{tPlan("homePlan.todayDetail", { area: localizeHomePlanArea(secondaryPlan, t), count: secondaryPlan.session.sessionLength, message: secondaryPlanPresentation.message, reviews: secondaryPlan.dueReviewCount, status: homePlanDayStatusCopy(secondaryPlan.day, tPlan) })}</Text>
         <Button variant="secondary" onPress={() => onHomePlanAction(secondaryPlan.guidance.home.primary)}>{secondaryPlanPresentation.primaryLabel}</Button>
       </Card> : null}
       {planPlacement === "secondary" && homePlan?.kind === "unavailable" ? <Card><Text style={styles.decisionTitle}>{tPlan("Home plan unavailable")}</Text><Text style={styles.decisionDetail}>{tPlan(`homePlan.unavailable.${homePlan.reason}`)}</Text><Button variant="secondary" onPress={onRetryHomePlan}>{tPlan("Try again")}</Button></Card> : null}
