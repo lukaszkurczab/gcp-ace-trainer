@@ -108,7 +108,8 @@
   "premiumMonthlyPrice": "{{price}} al mes",
   "premiumRenewalSummary": "Sin periodo de prueba. Se renueva automáticamente cada mes al precio de la tienda hasta que canceles.",
   "premiumAccountRequired": "Se necesita una cuenta",
-  "premiumAccountRequiredDetail": "Premium está disponible para personas de 18 años o más con una cuenta de Patternly. El aprendizaje como invitado sigue disponible.",
+  "premiumAccountRequiredDetail": "El aprendizaje como invitado sigue disponible.",
+  "premiumAgeRequirement": "Premium está disponible para personas de 18 años o más con una cuenta de Patternly.",
   "premiumOfflineAccountRequired": "Comprueba tu cuenta en línea",
   "premiumOfflineAccountRequiredDetail": "Tu cuenta está disponible para aprender en este dispositivo. Vuelve a conectarte y actualiza la cuenta para comprobar Premium antes de comprar, restaurar o gestionar una suscripción.",
   "premiumLoading": "Cargando la oferta del App Store",
@@ -122,7 +123,6 @@
   "premiumSeller": "Vendedor y responsable de la venta",
   "premiumPayment": "Pago",
   "premiumPaymentDetail": "Apple cobrará el importe a tu cuenta del App Store cuando confirmes la compra.",
-  "premiumCancellation": "Cancelación",
   "premiumCancellationDetail": "Cancela la suscripción en los ajustes del App Store antes de la renovación. Eliminar tu cuenta de Patternly no cancela la suscripción.",
   "premiumWithdrawal": "Desistimiento",
   "premiumWithdrawalDetail": "En el caso de un servicio digital en curso, el desistimiento puede conllevar un cargo proporcional por el servicio prestado a petición tuya antes del desistimiento.",
@@ -162,7 +162,9 @@
   "premiumNotStartedDetail": "La compra del App Store no se inició. La solicitud guardada debe resolverse antes de otra compra. Actualiza su estado o contacta con soporte.",
   "premiumScopeUnavailableDetail": "La descripción del servicio aún no está confirmada. No se permiten nuevas compras; puedes restaurar compras y gestionar una suscripción existente.",
   "premiumRestoreCancelled": "Restauración cancelada",
-  "premiumServiceScopeSummary": "Los primeros nodos de cada itinerario de aprendizaje son gratuitos. Premium desbloquea los demás nodos.",
+  "premiumServiceScopeSummary": "Los primeros temas de cada itinerario de aprendizaje son gratuitos. Premium desbloquea el resto.",
+  "premiumSubscriptionTerms": "Condiciones de la suscripción",
+  "premiumAlreadySubscribed": "¿Ya estás suscrito?",
   "preferencesUnavailableTitle": "Preferencias guardadas no disponibles",
   "preferencesUnavailableDetail": "No se pudieron leer las preferencias guardadas. Las opciones están desactivadas hasta que el almacenamiento local vuelva a estar disponible."
 }

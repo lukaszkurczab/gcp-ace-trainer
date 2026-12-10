@@ -108,7 +108,8 @@
   "premiumMonthlyPrice": "{{price}} al mese",
   "premiumRenewalSummary": "Nessun periodo di prova. Si rinnova automaticamente ogni mese al prezzo dello store finché non lo annulli.",
   "premiumAccountRequired": "È necessario un account",
-  "premiumAccountRequiredDetail": "Premium è disponibile per chi ha almeno 18 anni e un account Patternly. L’apprendimento come ospite resta disponibile.",
+  "premiumAccountRequiredDetail": "L’apprendimento come ospite resta disponibile.",
+  "premiumAgeRequirement": "Premium è disponibile per chi ha almeno 18 anni e un account Patternly.",
   "premiumOfflineAccountRequired": "Verifica il tuo account online",
   "premiumOfflineAccountRequiredDetail": "Il tuo account è disponibile per imparare su questo dispositivo. Riconnettiti e aggiorna l’account per verificare Premium prima di acquistare, ripristinare o gestire un abbonamento.",
   "premiumLoading": "Caricamento dell’offerta dell’App Store",
@@ -122,7 +123,6 @@
   "premiumSeller": "Venditore e responsabile della transazione",
   "premiumPayment": "Pagamento",
   "premiumPaymentDetail": "Quando confermi l’acquisto, Apple addebita l’importo sul tuo account App Store.",
-  "premiumCancellation": "Annullamento",
   "premiumCancellationDetail": "Annulla l’abbonamento nelle impostazioni dell’App Store prima del rinnovo. Eliminare l’account Patternly non annulla l’abbonamento.",
   "premiumWithdrawal": "Diritto di recesso",
   "premiumWithdrawalDetail": "Per un servizio digitale in corso, il recesso può comportare un addebito proporzionale per il servizio fornito su tua richiesta prima del recesso.",
@@ -162,7 +162,9 @@
   "premiumNotStartedDetail": "L’acquisto App Store non è stato avviato. La richiesta salvata deve essere risolta prima di un altro acquisto. Aggiorna lo stato o contatta l’assistenza.",
   "premiumScopeUnavailableDetail": "La descrizione del servizio non è ancora confermata. I nuovi acquisti non sono disponibili; puoi ripristinare gli acquisti e gestire un abbonamento esistente.",
   "premiumRestoreCancelled": "Ripristino annullato",
-  "premiumServiceScopeSummary": "I primi nodi di ogni percorso di apprendimento sono gratuiti. Premium sblocca i nodi rimanenti.",
+  "premiumServiceScopeSummary": "I primi argomenti di ogni percorso di apprendimento sono gratuiti. Premium sblocca il resto.",
+  "premiumSubscriptionTerms": "Condizioni dell’abbonamento",
+  "premiumAlreadySubscribed": "Sei già abbonato?",
   "preferencesUnavailableTitle": "Preferenze salvate non disponibili",
   "preferencesUnavailableDetail": "Impossibile leggere le preferenze salvate. Le scelte sono disattivate finché lo spazio locale non sarà disponibile."
 }

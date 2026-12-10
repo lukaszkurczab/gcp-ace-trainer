@@ -1,12 +1,6 @@
 appId: com.lkurczab.patternly.sec03
 ---
-- scrollUntilVisible:
-    element: { id: "premium-purchase" }
-    direction: DOWN
-    timeout: 10000
-    centerElement: false
-    visibilityPercentage: 50
-- assertVisible: { id: "premium-purchase", enabled: false }
+- assertNotVisible: { id: "premium-purchase" }
 - assertNotVisible: { id: "premium-active" }
 - scrollUntilVisible:
     element: { id: "premium-manage" }

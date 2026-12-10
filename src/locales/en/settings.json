@@ -108,7 +108,8 @@
   "premiumMonthlyPrice": "{{price}} per month",
   "premiumRenewalSummary": "No trial. Renews automatically each month at the storefront price until cancelled.",
   "premiumAccountRequired": "An account is required",
-  "premiumAccountRequiredDetail": "Premium is available to users aged 18 or over with a Patternly account. Guest learning remains available.",
+  "premiumAccountRequiredDetail": "Guest learning remains available.",
+  "premiumAgeRequirement": "Premium is available to users aged 18 or over with a Patternly account.",
   "premiumOfflineAccountRequired": "Check your account online",
   "premiumOfflineAccountRequiredDetail": "Your account is available for local learning on this device. Reconnect and refresh your account to check Premium access before buying, restoring, or managing a subscription.",
   "premiumLoading": "Loading the App Store offer",
@@ -122,7 +123,6 @@
   "premiumSeller": "Seller and merchant of record",
   "premiumPayment": "Payment",
   "premiumPaymentDetail": "Apple charges your App Store account when you confirm the purchase.",
-  "premiumCancellation": "Cancellation",
   "premiumCancellationDetail": "Cancel in your App Store subscription settings before renewal. Deleting your Patternly account does not cancel the subscription.",
   "premiumWithdrawal": "Withdrawal",
   "premiumWithdrawalDetail": "For the ongoing digital service, withdrawal may involve a proportional charge for service supplied at your request before withdrawal.",
@@ -162,7 +162,9 @@
   "premiumNotStartedDetail": "The store purchase was not launched. The saved request needs resolution before another purchase. Refresh its status or contact support.",
   "premiumScopeUnavailableDetail": "The service description is not confirmed yet. New purchases are unavailable; you can still restore purchases and manage an existing subscription.",
   "premiumRestoreCancelled": "Restore cancelled",
-  "premiumServiceScopeSummary": "The first nodes in each learning track are free. Premium unlocks the remaining nodes.",
+  "premiumServiceScopeSummary": "The first topics in each learning track are free. Premium unlocks the rest.",
+  "premiumSubscriptionTerms": "Subscription terms",
+  "premiumAlreadySubscribed": "Already subscribed?",
   "preferencesUnavailableTitle": "Saved preferences unavailable",
   "preferencesUnavailableDetail": "Saved preferences could not be read. Choices are disabled until local storage is available."
 }
