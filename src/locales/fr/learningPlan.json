@@ -187,6 +187,7 @@
   "homePlan.day.scheduledPassed": "Prévu à {{time}} — toujours possible aujourd’hui",
   "homePlan.day.completed": "Terminé aujourd’hui",
   "homePlan.day.skipped": "Ignoré aujourd’hui",
+  "homePlan.day.endedEarly": "Session terminée plus tôt",
   "homePlan.day.rest": "Jour de repos",
   "homePlan.todayDetail": "{{status}} · {{count}} questions · {{area}} · {{reviews}} révisions à effectuer. {{message}}",
   "homePlan.purpose.interleaved": "Entraînement mixte : des questions sur des thèmes déjà travaillés, mélangées pour apprendre à les distinguer.",

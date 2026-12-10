@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
+import { buildHomeDay } from "../../application/homePlanSnapshotReader";
 import { homePlanDayStatusCopy } from "./homePlanDayStatus";
 
 const slot = { slotId: "s1", day: "wed", localTime: "18:00", sessionLength: 10 } as never;
@@ -25,5 +26,26 @@ test("scheduledPassed copy exists in all seven locales with the {{time}} placeho
   for (const locale of ["de", "en", "es", "et", "fr", "it", "pl"]) {
     const copy = JSON.parse(readFileSync(`src/locales/${locale}/learningPlan.json`, "utf8")) as Record<string, string>;
     assert.match(copy["homePlan.day.scheduledPassed"] ?? "", /\{\{time\}\}/, locale);
+  }
+});
+
+test("an abandoned session with answers labels the day as ended early; without answers it stays skipped", () => {
+  const plan = { timezone: "UTC", slots: [{ slotId: "s1", day: "wed", localTime: "18:00", sessionLength: 10 }] } as never;
+  const today = "2026-12-09"; // Wednesday
+  const abandoned = [{ id: "a1", status: "abandoned", completedAt: "2026-12-09T10:00:00.000Z" }] as never;
+  const withAnswers = buildHomeDay(plan, today, abandoned, "2026-12-09T12:00:00.000Z", [{ sessionId: "a1" }]);
+  assert.equal(withAnswers.status, "skipped");
+  assert.equal(withAnswers.endedEarly, true);
+  assert.equal(homePlanDayStatusCopy(withAnswers, t), "homePlan.day.endedEarly");
+  const withoutAnswers = buildHomeDay(plan, today, abandoned, "2026-12-09T12:00:00.000Z", [{ sessionId: "other" }]);
+  assert.equal(withoutAnswers.status, "skipped");
+  assert.equal(withoutAnswers.endedEarly, undefined);
+  assert.equal(homePlanDayStatusCopy(withoutAnswers, t), "homePlan.day.skipped");
+});
+
+test("endedEarly copy exists in all seven locales", () => {
+  for (const locale of ["de", "en", "es", "et", "fr", "it", "pl"]) {
+    const copy = JSON.parse(readFileSync(`src/locales/${locale}/learningPlan.json`, "utf8")) as Record<string, string>;
+    assert.ok((copy["homePlan.day.endedEarly"] ?? "").length > 0, locale);
   }
 });

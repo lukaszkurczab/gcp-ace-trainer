@@ -187,6 +187,7 @@
   "homePlan.day.scheduledPassed": "Pianificata per le {{time}} — ancora possibile oggi",
   "homePlan.day.completed": "Completata oggi",
   "homePlan.day.skipped": "Saltata oggi",
+  "homePlan.day.endedEarly": "Sessione terminata in anticipo",
   "homePlan.day.rest": "Giorno di riposo",
   "homePlan.todayDetail": "{{status}} · {{count}} domande · {{area}} · {{reviews}} ripassi in scadenza. {{message}}",
   "homePlan.purpose.interleaved": "Pratica mista: domande su argomenti già esercitati, mescolate per imparare a distinguerli.",

@@ -187,6 +187,7 @@
   "homePlan.day.scheduledPassed": "Für {{time}} geplant — heute weiterhin möglich",
   "homePlan.day.completed": "Heute abgeschlossen",
   "homePlan.day.skipped": "Heute ausgelassen",
+  "homePlan.day.endedEarly": "Sitzung vorzeitig beendet",
   "homePlan.day.rest": "Ruhetag",
   "homePlan.todayDetail": "{{status}} · {{count}} Fragen · {{area}} · {{reviews}} Wiederholungen fällig. {{message}}",
   "homePlan.purpose.interleaved": "Gemischtes Üben: Fragen aus bereits geübten Themen, gemischt, damit du sie unterscheiden lernst.",
