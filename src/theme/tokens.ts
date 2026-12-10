@@ -23,6 +23,7 @@ export const colors = {
     elevatedSurface: "#F9FBFE",
     border: "#D9E2EC",
     borderStrong: "#B9C6D4",
+    controlBorder: "#7C8CA0", // non-text boundary of inputs, unselected radios and theme thumbnails (>= 3:1 on surfaces)
     textPrimary: "#132033",
     onPrimary: "#FFFFFF",
     onDanger: "#FFFFFF",
@@ -141,6 +142,7 @@ export const colors = {
     elevatedSurface: "#0F172A",
     border: "#1E293B",
     borderStrong: "#334155",
+    controlBorder: "#64748B", // non-text boundary of inputs, unselected radios and theme thumbnails (>= 3:1 on surfaces)
     textPrimary: "#F1F5F9",
     onPrimary: "#081328",
     onDanger: "#081328",

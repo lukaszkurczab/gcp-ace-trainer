@@ -84,7 +84,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     paddingTop: spacing.sm,
   },
   stackSafeArea: {
-    backgroundColor: palette.surface,
+    backgroundColor: palette.background,
     paddingTop: Platform.OS === "android" ? spacing.sm : 0,
   },
 });

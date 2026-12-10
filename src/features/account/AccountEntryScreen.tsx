@@ -2353,7 +2353,7 @@ function isAuthFieldFailure(
     entryButtonGuestLabel: { color: palette.primary },
     input: {
       backgroundColor: palette.surfaceInput,
-      borderColor: palette.border,
+      borderColor: palette.controlBorder,
       borderRadius: 10,
       borderWidth: 1,
       color: palette.textPrimary,
@@ -2362,5 +2362,5 @@ function isAuthFieldFailure(
       paddingVertical: 0,
       textAlignVertical: "center",
     },
-    placeholder: { color: palette.textMuted },
+    placeholder: { color: palette.textSecondary },
   });
