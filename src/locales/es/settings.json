@@ -162,7 +162,7 @@
   "premiumNotStartedDetail": "La compra del App Store no se inició. La solicitud guardada debe resolverse antes de otra compra. Actualiza su estado o contacta con soporte.",
   "premiumScopeUnavailableDetail": "La descripción del servicio aún no está confirmada. No se permiten nuevas compras; puedes restaurar compras y gestionar una suscripción existente.",
   "premiumRestoreCancelled": "Restauración cancelada",
-  "premiumServiceScopeSummary": "Los primeros temas de cada itinerario de aprendizaje son gratuitos. Premium desbloquea el resto.",
+  "premiumServiceScopeSummary": "Los primeros nodos de cada itinerario de aprendizaje son gratuitos. Premium desbloquea los demás nodos.",
   "premiumSubscriptionTerms": "Condiciones de la suscripción",
   "premiumAlreadySubscribed": "¿Ya estás suscrito?",
   "preferencesUnavailableTitle": "Preferencias guardadas no disponibles",
