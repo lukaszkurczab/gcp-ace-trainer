@@ -13,7 +13,7 @@ vm.runInNewContext(code, { module, exports: module.exports, require: name => {
   if (name === 'react-native') return { Modal: 'Modal', Pressable: 'Pressable', ScrollView: 'ScrollView', Text: 'Text', View: 'View', StyleSheet: { create: value => value } };
   if (name === 'react-i18next') return { useTranslation: () => ({ t: (key, data) => key.replace('{{count}}', String(data?.count)) }) };
   if (name.endsWith('/components')) return { AnswerOption: 'AnswerOption', Button: 'Button' };
-  if (name.endsWith('/preferences')) return { useThemedStyles: () => ({}) };
+  if (name.endsWith('/preferences')) return { useThemedStyles: () => new Proxy({}, { get: () => ({}) }) };
   if (name.endsWith('/theme')) return {};
   if (name.endsWith('/runtimeSelectors')) return { runtimeSelectors: { simulation: { option: (item, option) => `${item}:${option}` } } };
   if (name === './examResponseSelection') return { toggleExamOption: (selected, id, count) => selected.includes(id) ? selected.filter(value => value !== id) : selected.length >= count ? selected : [...selected, id] };
@@ -71,7 +71,7 @@ test('completed review shows every row explanation, including correct rows, besi
   vm.runInNewContext(source, { module: exported, exports: exported.exports, require: name => {
     if (name === 'react-native') return { Text: 'Text', View: 'View', StyleSheet: { create: value => value } };
     if (name === 'react-i18next') return { useTranslation: () => ({ t: key => key }) };
-    if (name.endsWith('/preferences')) return { useThemedStyles: () => ({}) };
+    if (name.endsWith('/preferences')) return { useThemedStyles: () => new Proxy({}, { get: () => ({}) }) };
     if (name.endsWith('/theme')) return {};
     return require(name);
   } });
