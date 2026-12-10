@@ -259,9 +259,9 @@ test("account recovery back action follows live navigator history", () => {
   assert.match(screen, /usePreventRemove\(mode === "register", \(\) => \{[\s\S]*?setMode\("signIn"\)/u);
   assert.doesNotMatch(screen, /navigation\.addListener\("beforeRemove"/u);
   assert.match(screen, /initialMode === "entry"[\s\S]*?initialMode === "register"[\s\S]*?: "entry"/u);
-  assert.match(screen, /backAction=\{mode === "register" \? undefined : \{\s*destinationLabel: text\.signIn,\s*onPress: \(\) => \{ setFeedback\(null\); setMode\("signIn"\); \},\s*testID: "account-back-to-sign-in"/u);
-  assert.match(screen, /mode === "register" \? \([\s\S]*?<CredentialsForm[\s\S]*?account-register-submit/u);
-  assert.match(screen, /accessibilityRole="link" onPress=\{onSignIn\} style=\{styles.registrationSignInLink\} testID="account-register-back-to-sign-in"/u);
+  assert.match(screen, /const authBackAction = mode === "register" \? undefined : \{\s*destinationLabel: text\.signIn,\s*onPress: \(\) => \{ setFeedback\(null\); setMode\("signIn"\); \},\s*testID: "account-back-to-sign-in"/u);
+  assert.match(screen, /account-register-submit[\s\S]*?<CredentialsForm/u);
+  assert.match(screen, /<AuthLink onPress=\{onSignIn\} role="link" testID="account-register-back-to-sign-in">/u);
   assert.doesNotMatch(screen, /const backAction = navigation\.canGoBack\(\)/u);
 });
 
@@ -596,7 +596,7 @@ test("registration keeps consent presentation separate from the boolean domain c
   assert.match(screen, /setTermsPresentationState\("pristine"\)/u);
   assert.match(screen, /setTermsPresentationState\(accepted \? "checked" : "uncheckedAfterInteraction"\)/u);
   assert.match(screen, /presentationState === "uncheckedAfterInteraction" && !accepted/u);
-  assert.match(screen, /<Button disabled=\{acceptedTerms === false\}/u);
+  assert.match(screen, /<Button\s+dimmedWhenDisabled\s+disabled=\{acceptedTerms === false\}/u);
   assert.ok(registrationStart >= 0 && termsStart > registrationStart && termsEnd > termsStart && passwordStart > termsEnd);
 
   const registration = screen.slice(registrationStart, termsStart);

@@ -49,7 +49,7 @@ test("ambient keeps randomized routes and signals without rectangular glow layer
   const account = source("src/features/account/AccountEntryScreen.tsx");
 
   const authScreens = jsxOpenings(account, "Screen").filter((opening) => /\bambientVariant="auth"/.test(opening));
-  assert.equal(authScreens.length, 3, "auth form, registration and status keep the auth backdrop");
+  assert.equal(authScreens.length, 2, "the shared auth layout (sign-in, registration, recovery, reset) and status keep the auth backdrop");
   for (const opening of authScreens) {
     assert.ok(!/\sambient=/.test(opening) || /\sambient=\{true\}/.test(opening), "ambient is explicitly true or uses the shared true default");
   }
