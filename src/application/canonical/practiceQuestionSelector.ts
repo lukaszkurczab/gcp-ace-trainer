@@ -38,18 +38,26 @@ const WEIGHTS = Object.freeze({
   seededJitter: 1.25,
 });
 
+// Mirrors the aliases of CONTENT `schemas/vocabulary/difficulty-vocabulary.json` (nullRank 1).
+// Every label must be listed explicitly; no prefix matching.
 const DIFFICULTY_RANKS: Readonly<Record<string, number>> = Object.freeze({
   intro: 0, introductory: 0, easy: 0,
-  foundational: 1, foundational_boundary: 1, standard: 1,
+  foundational: 1, foundational_boundary: 1, "foundational-boundary": 1, "foundational-transfer": 1, standard: 1,
   intermediate: 2, intermediate_transfer: 2, medium: 2, transfer: 2,
-  advanced: 3, hard: 3, challenging: 3,
+  advanced: 3, advanced_evolution: 3, advanced_failure: 3, advanced_operations: 3,
+  advanced_security: 3, advanced_tradeoff: 3, advanced_transfer: 3, hard: 3, challenging: 3,
 });
 
-/** Maps bank difficulty labels to a 0–3 rank; unknown or missing labels sit at the foundational rank. */
+/**
+ * Maps a bank difficulty label to a 0–3 rank. Missing labels (null) sit at the
+ * foundational rank 1. An unknown label also returns 1 to keep runtime behavior,
+ * but it is not recognized here: label validation belongs to CONTENT
+ * (`validateQuestion`), which rejects labels outside the vocabulary.
+ */
 export function difficultyRank(difficulty: string | null | undefined): number {
   if (!difficulty) return 1;
-  if (difficulty in DIFFICULTY_RANKS) return DIFFICULTY_RANKS[difficulty]!;
-  return difficulty.startsWith("advanced") ? 3 : 1;
+  if (Object.hasOwn(DIFFICULTY_RANKS, difficulty)) return DIFFICULTY_RANKS[difficulty]!;
+  return 1;
 }
 
 /** Order-independent value in [0, 1) derived only from the seed and the question identity. */

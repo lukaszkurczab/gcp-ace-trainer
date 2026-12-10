@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import { createCanonicalTrainingFamilyRuntime } from "../canonicalTrainingFamilyComposition";
 import { difficultyRank, selectPracticeQuestions, seededUnitInterval } from "./practiceQuestionSelector";
@@ -34,6 +36,26 @@ test("seeded jitter is order-independent, bounded and seed-sensitive", () => {
   assert.equal(difficultyRank("intermediate_transfer"), 2);
   assert.equal(difficultyRank("advanced_failure"), 3);
   assert.equal(difficultyRank(null), 1);
+});
+
+test("every CONTENT difficulty alias maps to its vocabulary rank without a silent default", (t) => {
+  const vocabularyPath = path.resolve(process.cwd(), "../patternly-content/schemas/vocabulary/difficulty-vocabulary.json");
+  let vocabulary: { nullRank: number; aliases: Record<string, number> };
+  try {
+    vocabulary = JSON.parse(readFileSync(vocabularyPath, "utf8"));
+  } catch {
+    t.skip("CONTENT difficulty vocabulary is not available next to the app checkout");
+    return;
+  }
+  assert.equal(difficultyRank(null), vocabulary.nullRank);
+  for (const [alias, rank] of Object.entries(vocabulary.aliases)) {
+    assert.equal(difficultyRank(alias), rank, `alias "${alias}" must map to rank ${rank}`);
+    if (rank !== vocabulary.nullRank) {
+      assert.notEqual(difficultyRank(alias), vocabulary.nullRank, `alias "${alias}" must not fall back to the default rank`);
+    }
+  }
+  assert.equal(difficultyRank("constructor"), vocabulary.nullRank, "prototype keys are not difficulty labels");
+  assert.equal(difficultyRank("advanced_unknown"), vocabulary.nullRank, "prefix matching is gone");
 });
 
 test("first sessions mix interaction types instead of following the bank file order", async () => {
