@@ -20,7 +20,7 @@ export function PracticeQuestionCard({ question, presentation = DEFAULT_TRACK_QU
   return (
     <View style={styles.questionCard} testID={runtimeSelectors.session.question(question.itemId)}>
       <View style={styles.labelRow}><Text key={`label:${fontScale}`} maxFontSizeMultiplier={2} style={styles.questionLabel}>{t("Question")}</Text>{questionLabelAction}</View>
-      <GlossaryPromptText key={`prompt:${fontScale}`} glossary={question.glossary} text={question.prompt} textStyle={[styles.prompt, variant === "structuredCertificationPrompt" ? styles.structuredPrompt : null]} />
+      <GlossaryPromptText key={`prompt:${fontScale}`} glossary={question.glossary} style={[styles.prompt, variant === "structuredCertificationPrompt" ? styles.structuredPrompt : null]}>{question.prompt}</GlossaryPromptText>
     </View>
   );
 }

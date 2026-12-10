@@ -13,7 +13,7 @@ import { buildGlossaryPresentation, type PracticeGlossaryInput } from "./glossar
  * inline span is smaller than 44 pt, the same terms are also offered as a row of 44 pt buttons below.
  * Renders plain text when there is nothing to underline.
  */
-export function GlossaryPromptText({ text, glossary, textStyle }: Readonly<{ text: string; glossary?: PracticeGlossaryInput; textStyle: StyleProp<TextStyle> }>) {
+export function GlossaryPromptText({ children: text, glossary, style: textStyle }: Readonly<{ children: string; glossary?: PracticeGlossaryInput; style: StyleProp<TextStyle> }>) {
   const { t } = useTranslation("common");
   const styles = useThemedStyles(createStyles);
   const [openTermId, setOpenTermId] = useState<string | null>(null);

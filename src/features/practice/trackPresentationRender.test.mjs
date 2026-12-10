@@ -10,7 +10,7 @@ const common = {
   View: 'View', Text: 'Text', createStyles: () => ({}),
   useThemedStyles: () => ({ prompt: 'defaultPrompt', structuredPrompt: 'structuredPrompt' }),
   useTranslation: () => ({ t: value => value }), useWindowDimensions: () => ({ fontScale: 1 }),
-  runtimeSelectors, DEFAULT_TRACK_QUESTION_PRESENTATION, isSupportedTrackQuestionPresentation,
+  runtimeSelectors, GlossaryPromptText: 'Text', DEFAULT_TRACK_QUESTION_PRESENTATION, isSupportedTrackQuestionPresentation,
 };
 const Card = subject('src/features/practice/PracticeQuestionCard.tsx', 'PracticeQuestionCard', common);
 const Surface = subject('src/features/practice/PracticeSessionSurface.tsx', 'PracticeSessionSurface', {
