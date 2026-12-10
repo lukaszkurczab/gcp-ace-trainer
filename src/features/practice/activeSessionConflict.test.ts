@@ -18,17 +18,18 @@ test("no active session or the same mode is not a conflict; another mode or trac
 
 test("the dialog offers a preferred Resume, a destructive End and start, and Cancel; each button runs its own action", () => {
   const calls: string[] = [];
-  let shown: { title: string; message: string; buttons: readonly { text: string; style?: string; isPreferred?: boolean; onPress?: () => void }[] } | null = null;
+  type Shown = { title: string; message: string; buttons: readonly { text: string; style?: string; isPreferred?: boolean; onPress?: () => void }[] };
+  const captured: Shown[] = [];
   presentActiveSessionConflictDialog({
     active: session(ALGORITHM_MODE_IDS.learnApproach),
-    alert: (title, message, buttons) => { shown = { title, message, buttons }; },
+    alert: (title, message, buttons) => { captured.push({ title, message, buttons }); },
     onEndAndStart: () => calls.push("end"),
     onResume: () => calls.push("resume"),
     requestedModeTitle: "Guided Practice",
     t,
   });
-  assert.ok(shown);
-  const { buttons } = shown!;
+  assert.equal(captured.length, 1);
+  const { buttons } = captured[0]!;
   assert.equal(buttons.length, 3);
   assert.equal(buttons[0]!.isPreferred, true);
   assert.match(buttons[0]!.text, /^Resume /);

@@ -9,6 +9,7 @@ export * from "./Card";
 export * from "./ChoiceRow";
 export * from "./DetailsDisclosure";
 export * from "./EmptyState";
+export * from "./FlagToggle";
 export * from "./Icon";
 export * from "./IconButton";
 export * from "./IconTile";

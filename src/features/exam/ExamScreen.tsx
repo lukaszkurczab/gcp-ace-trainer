@@ -1,7 +1,7 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AppState, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { AppState, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 
 import {
   CertificationExamExpiredError,
@@ -19,7 +19,7 @@ import {
 } from "../../application/certification";
 import { describeOperationalFailure } from "../../application/operationalDiagnostics";
 import { certificationQuestionPresentation } from "../../application/certification/certificationQuestionPresentation";
-import { Button, EmptyState, Icon, Screen, SettingsDialog, SkeletonShape, useSkeletonGlassMotion } from "../../components";
+import { Button, EmptyState, FlagToggle, Screen, SettingsDialog, SkeletonShape, useSkeletonGlassMotion } from "../../components";
 import { ROUTES } from "../../constants";
 import type { CanonicalQuestionResponse } from "../../content/canonical";
 import { ExamFormatFamiliarization } from "./ExamFormatFamiliarization";
@@ -379,15 +379,7 @@ export function ExamScreen({ navigation, route }: Props) {
   const headerFlagged = headerProjection ? (pendingExamWrite?.kind === "flag" && pendingExamWrite.occurrenceId === headerProjection.occurrenceId ? pendingExamWrite.flagged : headerProjection.flaggedOccurrenceIds.includes(headerProjection.occurrenceId)) : false;
   const headerFlagDisabled = actionPending || !headerProjection || isExamResolutionRequired(headerProjection);
   useLayoutEffect(() => { navigation.setOptions({ title: "", headerRight: undefined }); }, [navigation]);
-  const flagAction = headerProjection ? <Pressable
-    accessibilityLabel={t(headerFlagged ? "Remove flag" : "Flag question")}
-    accessibilityRole="button"
-    accessibilityState={{ selected: headerFlagged, disabled: headerFlagDisabled }}
-    disabled={headerFlagDisabled}
-    onPress={() => void toggleFlag()}
-    style={({ pressed }) => [styles.flagAction, pressed && !headerFlagDisabled ? styles.pressed : null]}
-    testID={runtimeSelectors.simulation.action(headerProjection.session.id, "flag")}
-  ><Icon color={headerFlagDisabled ? styles.flagDisabled.color : headerFlagged ? styles.flagSelected.color : styles.flagDefault.color} name="flag" size={18} /></Pressable> : null;
+  const flagAction = headerProjection ? <FlagToggle disabled={headerFlagDisabled} flagged={headerFlagged} onPress={() => void toggleFlag()} testID={runtimeSelectors.simulation.action(headerProjection.session.id, "flag")} /> : null;
 
   if (!formatsReady) return <ExamFormatFamiliarization key={route.params.trackId} onStart={() => setFormatsAcknowledgedFor(route.params.trackId)} trackId={route.params.trackId} />;
   if (readState.requestKey !== requestKey || readState.kind === "pending") return <ExamLoadingSkeleton />;
@@ -507,11 +499,6 @@ function isExamResolutionRequired(projection: CertificationExamProjection): bool
 }
 
 const createStyles = (palette: AppColors) => StyleSheet.create({
-  flagAction: { alignItems: "center", justifyContent: "center", minHeight: 44, minWidth: 44 },
-  flagDefault: { color: palette.textSecondary },
-  flagSelected: { color: palette.danger },
-  flagDisabled: { color: palette.textMuted },
-  pressed: { opacity: 0.65 },
   errorNotice: { backgroundColor: palette.elevatedSurface, borderColor: palette.warning, borderRadius: radius.lg, borderWidth: 1, padding: spacing.md },
   errorText: { ...typography.small, color: palette.warning },
   loadingAction: { backgroundColor: palette.progress.loadingTrack, borderColor: palette.border, borderRadius: radius.md, borderWidth: 1, flex: 1 },

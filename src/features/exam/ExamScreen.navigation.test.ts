@@ -72,7 +72,7 @@ test("a durable navigator move closes the navigator while a failed projection re
 
 test("exam actions describe navigation and finish confirmation, including unanswered questions", () => {
   assert.match(screen, /Question navigator/);
-  assert.match(screen, /Flag question/);
+  assert.match(screen, /<FlagToggle /);
   assert.match(screen, /Previous/);
   assert.match(screen, /Next/);
   assert.match(screen, /Finish with unanswered questions\?/);
@@ -93,7 +93,7 @@ test("exam keeps finish reachable through the navigator and the final-question a
   assert.doesNotMatch(screen, /modeLabel=\{t\("Certification Exam Simulation"\)\}/);
   const shell = readFileSync("src/features/coding-interview/session/SessionShell.tsx", "utf8");
   assert.doesNotMatch(shell, /name="grid"/);
-  assert.match(screen, /accessibilityState=\{\{ selected: headerFlagged, disabled: headerFlagDisabled \}\}/);
+  assert.match(screen, /<FlagToggle disabled=\{headerFlagDisabled\} flagged=\{headerFlagged\}/);
   assert.match(screen, /onPress=\{\(\) => void toggleFlag\(\)\}/);
   const header = readFileSync("src/navigation/RootNavigator.tsx", "utf8");
   assert.match(header, /trailingAction=\{options\.headerRight\?\./);

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { AnswerOption, Button, Card, Icon, Screen, SkeletonShape, useSkeletonGlassMotion } from "../../components";
+import { AnswerOption, Button, Card, FlagToggle, Icon, Screen, SkeletonShape, useSkeletonGlassMotion } from "../../components";
 import { radius, spacing, typography } from "../../theme";
 import { complexityValueAccessibilityLabel, orderingMoveAccessibilityLabel } from "../coding-interview/session/sessionAccessibility";
 import { SessionShell } from "../coding-interview/session/SessionShell";
@@ -58,8 +58,7 @@ export function SimulationSessionSurface({ projection }: SimulationSessionSurfac
             {savedResponse ? <SavedQuestionContext onNavigator={() => setNavigatorVisible(true)} /> : null}
             {savedResponse ? <SavedStatus /> : null}
             {projection.notice && projection.state !== "editable" ? <Notice notice={projection.notice} /> : null}
-            {projection.question ? <Question itemId={runtimeIdentity?.itemId} question={projection.question} locked={interactionLocked} onChange={projection.onResponseChange} sessionId={runtimeIdentity?.sessionId} variant={savedResponse ? "simulationSaved" : "simulation"} /> : null}
-            {projection.state === "editable" && projection.onToggleFlag && runtimeIdentity ? <Button accessibilityLabel={projection.flagged ? t("Remove flag from question") : t("Flag question for review")} accessibilityState={{ selected: Boolean(projection.flagged) }} leadingIcon="flag" onPress={projection.onToggleFlag} testID={runtimeSelectors.simulation.flag(runtimeIdentity.sessionId)} variant="secondary">{t(projection.flagged ? "Remove flag" : "Flag question")}</Button> : null}
+            {projection.question ? <Question flagAction={projection.state === "editable" && projection.onToggleFlag && runtimeIdentity ? <FlagToggle flagged={Boolean(projection.flagged)} onPress={projection.onToggleFlag} testID={runtimeSelectors.simulation.flag(runtimeIdentity.sessionId)} /> : null} itemId={runtimeIdentity?.itemId} question={projection.question} locked={interactionLocked} onChange={projection.onResponseChange} sessionId={runtimeIdentity?.sessionId} variant={savedResponse ? "simulationSaved" : "simulation"} /> : null}
             {projection.operation && !isSimulationOperationNotice(projection.operation) ? <SimulationOperationPanel operation={projection.operation} /> : null}
           </>
         )}
@@ -156,13 +155,13 @@ function SavedStatus() {
   return <View accessible accessibilityLabel={t("Saved")} style={styles.savedStatus}><View accessibilityElementsHidden style={styles.savedStatusDot} /><Text maxFontSizeMultiplier={2} style={styles.savedStatusLabel}>{t("Saved")}</Text></View>;
 }
 
-function Question({ itemId, locked, onChange, question, sessionId, variant }: Readonly<{ itemId?: string; locked: boolean; onChange?: (change: SimulationResponseChange) => void; question: NonNullable<SimulationSurfaceProjection["question"]>; sessionId?: string; variant?: "simulation" | "simulationSaved" }>) {
+function Question({ flagAction, itemId, locked, onChange, question, sessionId, variant }: Readonly<{ flagAction?: ReactNode; itemId?: string; locked: boolean; onChange?: (change: SimulationResponseChange) => void; question: NonNullable<SimulationSurfaceProjection["question"]>; sessionId?: string; variant?: "simulation" | "simulationSaved" }>) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation("common");
   const { fontScale } = useWindowDimensions();
   return (
     <Card style={styles.questionCard} key={`simulation-question:${fontScale}`} testID={itemId ? runtimeSelectors.simulation.question(itemId) : undefined}>
-      {variant ? <Text maxFontSizeMultiplier={2} style={[styles.questionLabel, variant === "simulationSaved" ? styles.savedQuestionLabel : null]}>{t("QUESTION")}</Text> : null}
+      {variant ? <View style={styles.labelRow}><Text maxFontSizeMultiplier={2} style={[styles.questionLabel, variant === "simulationSaved" ? styles.savedQuestionLabel : null]}>{t("QUESTION")}</Text>{flagAction}</View> : null}
       <Text maxFontSizeMultiplier={2} style={[styles.prompt, variant === "simulation" ? styles.simulationPrompt : null, variant === "simulationSaved" ? styles.savedPrompt : null]}>{question.prompt}</Text>
       {question.code ? <Text maxFontSizeMultiplier={2} accessibilityLabel={t("Code sample")} style={styles.code}>{question.code}</Text> : null}
       <ResponseControl control={question.control} disabled={locked || !onChange} itemId={itemId} onChange={onChange} sessionId={sessionId} variant={variant} />
@@ -296,6 +295,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   questionCard: { backgroundColor: "transparent", borderWidth: 0, padding: 0 },
   recoveryActions: { gap: spacing.md, width: "100%" },
   recoveryRegion: { gap: spacing.lg, paddingBottom: spacing.lg, paddingHorizontal: spacing.xl, paddingTop: spacing.xl },
+  labelRow: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
   questionLabel: { color: palette.primary, fontSize: 12, fontWeight: "600", letterSpacing: 0.5, lineHeight: 16 },
   root: { flex: 1 },
   simulationLoading: { gap: spacing.lg, width: "100%" },
