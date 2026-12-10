@@ -38,6 +38,8 @@ export type QuestionBase<T extends string = string> = Readonly<{
   mentalUnitId: string;
   prompt: string;
   constraints?: readonly string[];
+  /** Glossary terms (bank glossary `termId`s) underlined in `prompt` and `constraints`; never in options. */
+  glossaryTermIds?: readonly string[];
   difficulty: string | null;
   sourceRefs?: readonly string[];
   contentDomainId?: string;

@@ -1,0 +1,983 @@
+{
+  "schemaVersion": "patternly-glossary-v1",
+  "trackId": "coding-interview-dsa-problem-solving",
+  "terms": [
+    {
+      "termId": "adjacency-list",
+      "term": "Adjacency list",
+      "aliases": [
+        "adjacency list",
+        "adjacency lists"
+      ],
+      "definition": "A graph representation that stores, for every node, the list of nodes it has an edge to.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Adjacency_list",
+      "relatedTermIds": [
+        "adjacency-matrix"
+      ]
+    },
+    {
+      "termId": "adjacency-matrix",
+      "term": "Adjacency matrix",
+      "aliases": [
+        "adjacency matrix",
+        "adjacency matrices"
+      ],
+      "definition": "A graph representation that uses a square table with one row and one column per node, where each cell records whether an edge exists between that pair of nodes.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Adjacency_matrix",
+      "relatedTermIds": [
+        "adjacency-list"
+      ]
+    },
+    {
+      "termId": "amortized-analysis",
+      "term": "Amortized analysis",
+      "aliases": [
+        "amortized",
+        "amortised"
+      ],
+      "definition": "A way to state the cost of an operation by averaging over a whole sequence of operations instead of judging one call alone. The result is a cost per operation measured over that whole sequence.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Amortized_analysis",
+      "example": "A tally that occasionally needs a rare, costly clean-up can still have a small average cost per update over many updates.",
+      "relatedTermIds": [
+        "time-complexity",
+        "big-o"
+      ]
+    },
+    {
+      "termId": "anagram",
+      "term": "Anagram",
+      "aliases": [
+        "anagram",
+        "anagrams"
+      ],
+      "definition": "A word or string made by rearranging the characters of another one, using each character the same number of times.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Anagram",
+      "relatedTermIds": [
+        "frequency-map"
+      ]
+    },
+    {
+      "termId": "auxiliary-space",
+      "term": "Auxiliary space",
+      "aliases": [
+        "auxiliary space",
+        "extra space"
+      ],
+      "definition": "The memory an algorithm uses in addition to the space taken by its input and, usually, its required output.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Space_complexity",
+      "relatedTermIds": [
+        "space-complexity"
+      ]
+    },
+    {
+      "termId": "backtracking",
+      "term": "Backtracking",
+      "aliases": [
+        "backtracking",
+        "backtrack"
+      ],
+      "definition": "A way to search for solutions by building a candidate step by step and abandoning a partial candidate when it cannot lead to a valid result.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Backtracking",
+      "relatedTermIds": [
+        "pruning"
+      ]
+    },
+    {
+      "termId": "base-case",
+      "term": "Base case",
+      "aliases": [
+        "base case",
+        "base cases"
+      ],
+      "definition": "The smallest input of a recursive definition, which is answered directly without making another recursive call.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Recursion_(computer_science)#Base_case",
+      "relatedTermIds": [
+        "recurrence-relation",
+        "call-stack"
+      ]
+    },
+    {
+      "termId": "bfs",
+      "term": "Breadth-first search (BFS)",
+      "aliases": [
+        "BFS",
+        "breadth-first search",
+        "breadth-first"
+      ],
+      "definition": "A traversal that visits nodes in order of their distance from the start, finishing all nodes at one distance before moving to the next. It is usually written with a queue.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Breadth-first_search",
+      "relatedTermIds": [
+        "dfs",
+        "level-order-traversal"
+      ]
+    },
+    {
+      "termId": "big-o",
+      "term": "Big-O notation",
+      "aliases": [
+        "Big-O",
+        "Big O"
+      ],
+      "definition": "A notation that describes an upper limit on how fast a cost grows with input size, ignoring constant factors and smaller terms.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Big_O_notation",
+      "relatedTermIds": [
+        "time-complexity"
+      ]
+    },
+    {
+      "termId": "binary-search",
+      "term": "Binary search",
+      "aliases": [
+        "binary search"
+      ],
+      "definition": "A search method that narrows a range by repeatedly examining its middle position and discarding one side of it.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Binary_search_algorithm",
+      "relatedTermIds": [
+        "monotonic-predicate"
+      ]
+    },
+    {
+      "termId": "bitmask",
+      "term": "Bitmask",
+      "aliases": [
+        "bitmask",
+        "bitmasks",
+        "bit mask",
+        "mask",
+        "masks"
+      ],
+      "definition": "A number whose individual bits are used as a set of on/off flags or as a selector. Bitwise operators combine it with another value.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Mask_(computing)",
+      "relatedTermIds": [
+        "xor"
+      ]
+    },
+    {
+      "termId": "bst",
+      "term": "Binary search tree (BST)",
+      "aliases": [
+        "BST",
+        "BSTs",
+        "binary search tree",
+        "binary search trees"
+      ],
+      "definition": "A binary tree in which, for every node, all values in its left subtree are smaller and all values in its right subtree are larger. This ordering is what makes searching by comparison possible.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Binary_search_tree",
+      "relatedTermIds": [
+        "inorder-traversal",
+        "height-balanced"
+      ]
+    },
+    {
+      "termId": "call-stack",
+      "term": "Call stack",
+      "aliases": [
+        "call stack",
+        "recursion stack"
+      ],
+      "definition": "The area of memory where the program records each active function call, with its local variables and where to return.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Call_stack",
+      "relatedTermIds": [
+        "recursion-depth",
+        "base-case"
+      ]
+    },
+    {
+      "termId": "combination",
+      "term": "Combination",
+      "aliases": [
+        "combination",
+        "combinations"
+      ],
+      "definition": "A selection of items from a set in which the order of the chosen items does not matter.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Combination",
+      "relatedTermIds": [
+        "permutation"
+      ]
+    },
+    {
+      "termId": "comparator",
+      "term": "Comparator",
+      "aliases": [
+        "comparator",
+        "comparators"
+      ],
+      "definition": "A function that takes two items and reports which should come first, or that they are equivalent. Sorting and heap routines use it to decide ordering.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Comparison_function",
+      "relatedTermIds": [
+        "stable-sort"
+      ]
+    },
+    {
+      "termId": "dag",
+      "term": "Directed acyclic graph (DAG)",
+      "aliases": [
+        "DAG",
+        "DAGs",
+        "directed acyclic graph"
+      ],
+      "definition": "A graph whose edges have a direction and that contains no path leading from a node back to itself.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Directed_acyclic_graph",
+      "relatedTermIds": [
+        "topological-order"
+      ]
+    },
+    {
+      "termId": "deque",
+      "term": "Deque",
+      "aliases": [
+        "deque",
+        "deques",
+        "double-ended queue"
+      ],
+      "definition": "A double-ended queue: a sequence where items can be added or removed at either end.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Double-ended_queue",
+      "relatedTermIds": [
+        "monotonic-deque"
+      ]
+    },
+    {
+      "termId": "dfs",
+      "term": "Depth-first search (DFS)",
+      "aliases": [
+        "DFS",
+        "depth-first search",
+        "depth-first"
+      ],
+      "definition": "A traversal that follows one path as far as it can before backing up to try the next option. It is commonly written with recursion.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Depth-first_search",
+      "relatedTermIds": [
+        "bfs",
+        "call-stack"
+      ]
+    },
+    {
+      "termId": "difference-array",
+      "term": "Difference array",
+      "aliases": [
+        "difference array",
+        "difference arrays"
+      ],
+      "definition": "An array that stores the change between each pair of neighbouring items of another array. Adding up its entries from the front rebuilds the original values.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Prefix_sum",
+      "relatedTermIds": [
+        "prefix-sum"
+      ]
+    },
+    {
+      "termId": "dummy-node",
+      "term": "Dummy node",
+      "aliases": [
+        "dummy node",
+        "dummy head"
+      ],
+      "definition": "A placeholder node placed before the first real node of a linked list.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Sentinel_node",
+      "relatedTermIds": [
+        "sentinel"
+      ]
+    },
+    {
+      "termId": "dutch-national-flag",
+      "term": "Dutch national flag partition",
+      "aliases": [
+        "Dutch national flag",
+        "three-way partition"
+      ],
+      "definition": "A partitioning scheme that splits a sequence into three consecutive groups, for example items below a value, items equal to it, and items above it, in a single pass.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Dutch_national_flag_problem",
+      "relatedTermIds": [
+        "pivot"
+      ]
+    },
+    {
+      "termId": "dynamic-programming",
+      "term": "Dynamic programming",
+      "aliases": [
+        "dynamic programming"
+      ],
+      "definition": "A method for problems that break into smaller subproblems of the same kind. Each subproblem is solved once, its answer is stored, and later steps reuse it.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Dynamic_programming",
+      "relatedTermIds": [
+        "memoization",
+        "tabulation",
+        "overlapping-subproblems"
+      ]
+    },
+    {
+      "termId": "exchange-argument",
+      "term": "Exchange argument",
+      "aliases": [
+        "exchange argument",
+        "exchange arguments"
+      ],
+      "definition": "A proof technique that starts from an arbitrary solution and replaces part of it with the choice a rule would make, then compares the two. Repeating this step turns the solution into one that follows the rule.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Greedy_algorithm",
+      "relatedTermIds": [
+        "greedy-algorithm"
+      ]
+    },
+    {
+      "termId": "floyd-cycle-detection",
+      "term": "Floyd's cycle detection",
+      "aliases": [
+        "Floyd",
+        "tortoise and hare"
+      ],
+      "definition": "A method that moves two references through a linked sequence at different speeds to examine whether the sequence loops back on itself.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Cycle_detection#Floyd's_tortoise_and_hare",
+      "relatedTermIds": [
+        "two-pointers"
+      ]
+    },
+    {
+      "termId": "frequency-map",
+      "term": "Frequency map",
+      "aliases": [
+        "frequency map",
+        "frequency maps",
+        "frequency table",
+        "frequency count",
+        "frequency counts"
+      ],
+      "definition": "A map from each distinct value to the number of times it occurs in the input.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Frequency_(statistics)",
+      "relatedTermIds": [
+        "hash-map"
+      ]
+    },
+    {
+      "termId": "greedy-algorithm",
+      "term": "Greedy algorithm",
+      "aliases": [
+        "greedy",
+        "greedy algorithm",
+        "greedy algorithms"
+      ],
+      "definition": "An approach that builds a solution step by step, taking the choice that looks best at the moment and never reconsidering it.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Greedy_algorithm",
+      "relatedTermIds": [
+        "exchange-argument",
+        "dynamic-programming"
+      ]
+    },
+    {
+      "termId": "hash-map",
+      "term": "Hash map",
+      "aliases": [
+        "hash map",
+        "hash maps",
+        "hash table",
+        "hash tables"
+      ],
+      "definition": "A structure that stores key-value pairs and uses a hash function to turn a key into a position, so a key can be looked up without scanning all entries.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Hash_table",
+      "relatedTermIds": [
+        "hash-set",
+        "frequency-map"
+      ]
+    },
+    {
+      "termId": "hash-set",
+      "term": "Hash set",
+      "aliases": [
+        "hash set",
+        "hash sets"
+      ],
+      "definition": "A collection of distinct values built on a hash table that is used to ask whether a given value is present.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Hash_table",
+      "relatedTermIds": [
+        "hash-map"
+      ]
+    },
+    {
+      "termId": "heap",
+      "term": "Heap",
+      "aliases": [
+        "heap",
+        "heaps",
+        "binary heap"
+      ],
+      "definition": "A tree-shaped structure, usually stored in an array, in which every parent is ordered relative to its children. The item that comes first in that order sits at the top, but the remaining items are only partly ordered.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Heap_(data_structure)",
+      "relatedTermIds": [
+        "min-heap",
+        "max-heap",
+        "priority-queue",
+        "heapify"
+      ]
+    },
+    {
+      "termId": "heapify",
+      "term": "Heapify",
+      "aliases": [
+        "heapify",
+        "heapifies",
+        "heapified"
+      ],
+      "definition": "The step of restoring the heap ordering around a position by moving an item toward the root or toward the leaves. Applying it across an existing array turns that array into a heap.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Heapsort",
+      "relatedTermIds": [
+        "heap"
+      ]
+    },
+    {
+      "termId": "height-balanced",
+      "term": "Height-balanced tree",
+      "aliases": [
+        "height-balanced",
+        "balanced binary tree",
+        "balanced tree"
+      ],
+      "definition": "A tree in which, at every node, the heights of the left and right subtrees differ by no more than a fixed small amount, commonly one.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Self-balancing_binary_search_tree",
+      "relatedTermIds": [
+        "bst"
+      ]
+    },
+    {
+      "termId": "in-place",
+      "term": "In-place",
+      "aliases": [
+        "in-place",
+        "in place"
+      ],
+      "definition": "Describes an algorithm that rearranges its input within the storage the input already uses, needing only a small amount of extra memory beyond it.",
+      "sourceRef": "https://en.wikipedia.org/wiki/In-place_algorithm",
+      "relatedTermIds": [
+        "stable-sort"
+      ]
+    },
+    {
+      "termId": "indegree",
+      "term": "In-degree",
+      "aliases": [
+        "indegree",
+        "in-degree"
+      ],
+      "definition": "The number of edges that point into a node of a directed graph.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Directed_graph",
+      "relatedTermIds": [
+        "kahns-algorithm"
+      ]
+    },
+    {
+      "termId": "inorder-traversal",
+      "term": "Inorder traversal",
+      "aliases": [
+        "inorder",
+        "in-order"
+      ],
+      "definition": "A depth-first tree traversal that handles the left subtree first, then the node itself, then the right subtree.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Tree_traversal",
+      "relatedTermIds": [
+        "preorder-traversal",
+        "postorder-traversal",
+        "bst"
+      ]
+    },
+    {
+      "termId": "kahns-algorithm",
+      "term": "Kahn's algorithm",
+      "aliases": [
+        "Kahn",
+        "Kahn's algorithm"
+      ],
+      "definition": "A method that builds a topological order by repeatedly taking a node with no remaining incoming edges and removing its outgoing edges.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Topological_sorting",
+      "relatedTermIds": [
+        "topological-order",
+        "indegree"
+      ]
+    },
+    {
+      "termId": "knapsack",
+      "term": "Knapsack problem",
+      "aliases": [
+        "knapsack",
+        "0/1 knapsack"
+      ],
+      "definition": "A family of optimization problems in which items with a size and a value are selected to get the most value without going over a fixed capacity.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Knapsack_problem",
+      "relatedTermIds": [
+        "dynamic-programming"
+      ]
+    },
+    {
+      "termId": "level-order-traversal",
+      "term": "Level-order traversal",
+      "aliases": [
+        "level-order",
+        "level order"
+      ],
+      "definition": "A tree traversal that visits all nodes at depth 0, then all nodes at depth 1, and so on, left to right within each depth. It is a breadth-first search applied to a tree.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Tree_traversal",
+      "relatedTermIds": [
+        "bfs"
+      ]
+    },
+    {
+      "termId": "loop-invariant",
+      "term": "Loop invariant",
+      "aliases": [
+        "loop invariant",
+        "loop invariants",
+        "invariant",
+        "invariants"
+      ],
+      "definition": "A condition that holds before a loop starts and again after every iteration. Together with the loop's exit condition it explains why the final state is correct. Stating the invariant lets you reason about correctness instead of tracing examples.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Loop_invariant",
+      "example": "A scan can keep the claim that everything to the left of an index has already been processed correctly.",
+      "relatedTermIds": [
+        "base-case"
+      ]
+    },
+    {
+      "termId": "max-heap",
+      "term": "Max-heap",
+      "aliases": [
+        "max-heap",
+        "max heap",
+        "max-heaps"
+      ],
+      "definition": "A heap in which every parent is no smaller than its children, so the largest item is at the root.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Min-max_heap",
+      "relatedTermIds": [
+        "heap",
+        "min-heap"
+      ]
+    },
+    {
+      "termId": "memoization",
+      "term": "Memoization",
+      "aliases": [
+        "memoization",
+        "memoized",
+        "memoised",
+        "memoize"
+      ],
+      "definition": "Saving the result of a function for the inputs it has already been called with, so a repeated call returns the saved result instead of computing it again.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Memoization",
+      "relatedTermIds": [
+        "tabulation",
+        "overlapping-subproblems",
+        "dynamic-programming"
+      ]
+    },
+    {
+      "termId": "min-heap",
+      "term": "Min-heap",
+      "aliases": [
+        "min-heap",
+        "min heap",
+        "min-heaps"
+      ],
+      "definition": "A heap in which every parent is no larger than its children, so the smallest item is at the root.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Min-max_heap",
+      "relatedTermIds": [
+        "heap",
+        "max-heap"
+      ]
+    },
+    {
+      "termId": "modulo",
+      "term": "Modulo",
+      "aliases": [
+        "modulo",
+        "modular arithmetic"
+      ],
+      "definition": "The operation that gives the remainder after dividing one integer by another. Results wrap around once they reach the divisor.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Modulo"
+    },
+    {
+      "termId": "monotonic-deque",
+      "term": "Monotonic deque",
+      "aliases": [
+        "monotonic deque",
+        "monotonic queue"
+      ],
+      "definition": "A double-ended queue whose entries are kept in sorted order. New entries are added at one end after removing entries that would break the order, and entries that fall out of range are removed from the other end.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Double-ended_queue",
+      "relatedTermIds": [
+        "monotonic-stack",
+        "deque",
+        "sliding-window"
+      ]
+    },
+    {
+      "termId": "monotonic-predicate",
+      "term": "Monotonic predicate",
+      "aliases": [
+        "monotonic predicate",
+        "monotone predicate"
+      ],
+      "definition": "A yes-or-no test over an ordered range whose result changes at most once as you move along the range. It is false up to some point and true from there on, or the other way round.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Monotonic_function",
+      "relatedTermIds": [
+        "predicate",
+        "binary-search"
+      ]
+    },
+    {
+      "termId": "monotonic-stack",
+      "term": "Monotonic stack",
+      "aliases": [
+        "monotonic stack",
+        "monotone stack",
+        "monotonic stacks"
+      ],
+      "definition": "A stack whose entries are kept in sorted order, always non-increasing or always non-decreasing from bottom to top. Before a new entry is pushed, the entries that would break the order are popped.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)",
+      "example": "A stack of values that only ever gets smaller toward the top, because larger ones on top are removed first.",
+      "relatedTermIds": [
+        "monotonic-deque"
+      ]
+    },
+    {
+      "termId": "mutation",
+      "term": "Mutation",
+      "aliases": [
+        "mutation",
+        "mutations",
+        "mutate",
+        "mutates"
+      ],
+      "definition": "Changing the contents of the input or of a shared structure directly, instead of building a new one. Other code that holds a reference to the same data will see the change.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Immutable_object",
+      "relatedTermIds": [
+        "in-place"
+      ]
+    },
+    {
+      "termId": "optimal-substructure",
+      "term": "Optimal substructure",
+      "aliases": [
+        "optimal substructure"
+      ],
+      "definition": "A property of a problem where an optimal solution can be built from optimal solutions to its smaller subproblems.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Optimal_substructure",
+      "relatedTermIds": [
+        "dynamic-programming",
+        "greedy-algorithm"
+      ]
+    },
+    {
+      "termId": "overlapping-subproblems",
+      "term": "Overlapping subproblems",
+      "aliases": [
+        "overlapping subproblems",
+        "overlapping subproblem"
+      ],
+      "definition": "A property of a problem where the same smaller problem is needed again and again while solving the larger one.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Overlapping_subproblems",
+      "relatedTermIds": [
+        "memoization",
+        "dynamic-programming"
+      ]
+    },
+    {
+      "termId": "palindrome",
+      "term": "Palindrome",
+      "aliases": [
+        "palindrome",
+        "palindromes",
+        "palindromic"
+      ],
+      "definition": "A sequence that reads the same from the front and from the back.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Palindrome"
+    },
+    {
+      "termId": "permutation",
+      "term": "Permutation",
+      "aliases": [
+        "permutation",
+        "permutations"
+      ],
+      "definition": "An arrangement of a set of distinct items in some order. The same items in a different order count as a different permutation.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Permutation",
+      "relatedTermIds": [
+        "combination"
+      ]
+    },
+    {
+      "termId": "pivot",
+      "term": "Pivot",
+      "aliases": [
+        "pivot",
+        "pivots"
+      ],
+      "definition": "The value chosen in a partitioning step; the other values are rearranged according to how they compare with it.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Quicksort"
+    },
+    {
+      "termId": "postorder-traversal",
+      "term": "Postorder traversal",
+      "aliases": [
+        "postorder",
+        "post-order"
+      ],
+      "definition": "A depth-first tree traversal that handles the left subtree, then the right subtree, and the node itself last. A node is therefore handled only after everything below it.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Tree_traversal",
+      "relatedTermIds": [
+        "preorder-traversal",
+        "inorder-traversal",
+        "dfs"
+      ]
+    },
+    {
+      "termId": "predicate",
+      "term": "Predicate",
+      "aliases": [
+        "predicate",
+        "predicates"
+      ],
+      "definition": "A condition or function that returns true or false for a given input. It is used to decide whether an element qualifies, should be kept, or should be moved.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Predicate_(mathematical_logic)",
+      "relatedTermIds": [
+        "monotonic-predicate"
+      ]
+    },
+    {
+      "termId": "prefix-sum",
+      "term": "Prefix sum",
+      "aliases": [
+        "prefix sum",
+        "prefix sums"
+      ],
+      "definition": "An array in which each entry holds the total of all input items up to that position.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Prefix_sum",
+      "relatedTermIds": [
+        "difference-array"
+      ]
+    },
+    {
+      "termId": "preorder-traversal",
+      "term": "Preorder traversal",
+      "aliases": [
+        "preorder",
+        "pre-order"
+      ],
+      "definition": "A depth-first tree traversal that handles a node before the nodes in its left subtree and then its right subtree.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Tree_traversal",
+      "relatedTermIds": [
+        "inorder-traversal",
+        "postorder-traversal",
+        "dfs"
+      ]
+    },
+    {
+      "termId": "priority-queue",
+      "term": "Priority queue",
+      "aliases": [
+        "priority queue",
+        "priority queues"
+      ],
+      "definition": "An abstract collection from which you always remove the item with the highest priority next, whatever the order in which items were added. A heap is a common way to implement it.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Priority_queue",
+      "relatedTermIds": [
+        "heap"
+      ]
+    },
+    {
+      "termId": "pruning",
+      "term": "Pruning",
+      "aliases": [
+        "pruning",
+        "prune",
+        "pruned"
+      ],
+      "definition": "Cutting off a part of a search as soon as it is known that it cannot contain a valid or better answer, so that part is never explored.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Branch_and_bound",
+      "relatedTermIds": [
+        "backtracking"
+      ]
+    },
+    {
+      "termId": "recurrence-relation",
+      "term": "Recurrence relation",
+      "aliases": [
+        "recurrence",
+        "recurrence relation",
+        "recurrences"
+      ],
+      "definition": "An equation that defines the value for a given input in terms of the values for smaller inputs, together with one or more starting values. In algorithms it is used both to define a recursive solution and to count its cost.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Recurrence_relation",
+      "relatedTermIds": [
+        "base-case",
+        "dynamic-programming"
+      ]
+    },
+    {
+      "termId": "recursion-depth",
+      "term": "Recursion depth",
+      "aliases": [
+        "recursion depth"
+      ],
+      "definition": "The number of function calls that are active at the same time on one chain of recursive calls.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Recursion_(computer_science)",
+      "relatedTermIds": [
+        "call-stack"
+      ]
+    },
+    {
+      "termId": "sentinel",
+      "term": "Sentinel",
+      "aliases": [
+        "sentinel",
+        "sentinels"
+      ],
+      "definition": "A special placeholder value or node that is added or returned to mark a boundary or a failure.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Sentinel_value",
+      "relatedTermIds": [
+        "dummy-node"
+      ]
+    },
+    {
+      "termId": "sieve-of-eratosthenes",
+      "term": "Sieve of Eratosthenes",
+      "aliases": [
+        "sieve of Eratosthenes",
+        "sieve"
+      ],
+      "definition": "A method for finding all prime numbers up to a limit by listing the numbers and crossing out the multiples of each prime found.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Sieve_of_Eratosthenes"
+    },
+    {
+      "termId": "sliding-window",
+      "term": "Sliding window",
+      "aliases": [
+        "sliding window",
+        "sliding-window",
+        "fixed-size window",
+        "variable-size window"
+      ],
+      "definition": "A technique that works on a contiguous range of a sequence and moves the two ends of that range forward.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Sliding_window_protocol",
+      "relatedTermIds": [
+        "two-pointers",
+        "prefix-sum"
+      ]
+    },
+    {
+      "termId": "space-complexity",
+      "term": "Space complexity",
+      "aliases": [
+        "space complexity"
+      ],
+      "definition": "A description of how the amount of memory an algorithm uses grows as the size of its input grows. It can count the input itself or only the extra memory beyond it.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Space_complexity",
+      "relatedTermIds": [
+        "time-complexity",
+        "auxiliary-space"
+      ]
+    },
+    {
+      "termId": "stable-sort",
+      "term": "Stable ordering",
+      "aliases": [
+        "stable sort",
+        "stable sorting",
+        "stable"
+      ],
+      "definition": "An ordering method is stable when items that compare as equal keep the same relative order they had in the input.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Sorting_algorithm#Stability",
+      "relatedTermIds": [
+        "in-place",
+        "comparator"
+      ]
+    },
+    {
+      "termId": "subarray",
+      "term": "Subarray",
+      "aliases": [
+        "subarray",
+        "subarrays"
+      ],
+      "definition": "A contiguous block of items taken from an array, keeping their original order and with no gaps.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Subsequence#Substring_vs._subsequence"
+    },
+    {
+      "termId": "tabulation",
+      "term": "Tabulation",
+      "aliases": [
+        "tabulation",
+        "tabulated"
+      ],
+      "definition": "A bottom-up way to do dynamic programming: compute the results of small subproblems first and store them for the larger ones that depend on them.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Dynamic_programming",
+      "relatedTermIds": [
+        "memoization",
+        "dynamic-programming"
+      ]
+    },
+    {
+      "termId": "time-complexity",
+      "term": "Time complexity",
+      "aliases": [
+        "time complexity"
+      ],
+      "definition": "A description of how the amount of work an algorithm does grows as the size of its input grows, usually written in asymptotic notation.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Time_complexity",
+      "relatedTermIds": [
+        "big-o",
+        "space-complexity"
+      ]
+    },
+    {
+      "termId": "topological-order",
+      "term": "Topological order",
+      "aliases": [
+        "topological order",
+        "topological sort",
+        "topological ordering",
+        "topological"
+      ],
+      "definition": "An ordering of the nodes of a directed graph in which every edge points from an earlier node to a later one.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Topological_sorting",
+      "relatedTermIds": [
+        "dag",
+        "kahns-algorithm",
+        "indegree"
+      ]
+    },
+    {
+      "termId": "two-pointers",
+      "term": "Two pointers",
+      "aliases": [
+        "two pointers",
+        "two-pointer",
+        "opposite-ends"
+      ],
+      "definition": "A technique that walks through a sequence with two indexes, either from the two ends toward each other or both from the start at different speeds.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Two-pointer_technique",
+      "relatedTermIds": [
+        "sliding-window"
+      ]
+    },
+    {
+      "termId": "twos-complement",
+      "term": "Two's complement",
+      "aliases": [
+        "two's complement"
+      ],
+      "definition": "The usual way computers store signed integers in a fixed number of bits. The highest bit is set for negative values.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Two%27s_complement",
+      "relatedTermIds": [
+        "bitmask"
+      ]
+    },
+    {
+      "termId": "xor",
+      "term": "Exclusive or (XOR)",
+      "aliases": [
+        "XOR",
+        "exclusive or"
+      ],
+      "definition": "A bitwise operation that gives 1 for a bit position when exactly one of the two inputs has a 1 there, and 0 otherwise.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Exclusive_or",
+      "relatedTermIds": [
+        "bitmask"
+      ]
+    }
+  ]
+}

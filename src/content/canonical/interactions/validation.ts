@@ -39,7 +39,7 @@ export function json(value: unknown, path: string, errors: string[]): void {
 }
 
 export function validateQuestionBase(value: unknown, type: string, errors: string[]): Record<string, unknown> | null {
-  const common = ["questionId", "trackId", "nodeId", "mentalUnitId", "prompt", "constraints", "interaction", "answer", "feedback", "difficulty", "sourceRefs", "contentDomainId", "questionRelation", "caseRecipe", "examMetadata"];
+  const common = ["questionId", "trackId", "nodeId", "mentalUnitId", "prompt", "constraints", "glossaryTermIds", "interaction", "answer", "feedback", "difficulty", "sourceRefs", "contentDomainId", "questionRelation", "caseRecipe", "examMetadata"];
   if (!exact(value, common, ["questionId", "trackId", "nodeId", "mentalUnitId", "prompt", "interaction", "answer", "feedback", "difficulty"], "question", errors)) return null;
   for (const key of ["questionId", "trackId", "nodeId", "mentalUnitId"]) safeIdentity(value[key], `question.${key}`, errors);
   if (Object.hasOwn(value, "contentDomainId")) safeIdentity(value.contentDomainId, "question.contentDomainId", errors);
@@ -55,6 +55,10 @@ export function validateQuestionBase(value: unknown, type: string, errors: strin
   text(value.prompt, "question.prompt", errors);
   if (value.difficulty !== null) id(value.difficulty, "question.difficulty", errors);
   if (Object.hasOwn(value, "constraints")) { if (!Array.isArray(value.constraints)) errors.push("question.constraints: must be an array"); else value.constraints.forEach((entry, i) => text(entry, `question.constraints[${i}]`, errors)); }
+  if (Object.hasOwn(value, "glossaryTermIds")) {
+    const termIds = uniqueIds(value.glossaryTermIds, "question.glossaryTermIds", errors, 1);
+    termIds.forEach((termId, i) => { if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(termId)) errors.push(`question.glossaryTermIds[${i}]: must be a lowercase kebab-case term ID`); });
+  }
   if (Object.hasOwn(value, "sourceRefs")) { if (!Array.isArray(value.sourceRefs)) errors.push("question.sourceRefs: must be an array"); else value.sourceRefs.forEach((entry, i) => id(entry, `question.sourceRefs[${i}]`, errors)); }
   if (!record(value.interaction) || value.interaction.type !== type) { errors.push(`question.interaction.type: expected ${type}`); return null; }
   return value;
