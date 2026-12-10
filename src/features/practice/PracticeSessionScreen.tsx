@@ -3,7 +3,7 @@ import { usePreventRemove, type NavigationAction } from "@react-navigation/nativ
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Alert, AppState, StyleSheet } from "react-native";
+import { Alert, AppState, StyleSheet, Text } from "react-native";
 
 import {
   abandonAlgorithmsSession,
@@ -39,7 +39,7 @@ import { CODING_INTERVIEW_TRACK_ID, type TrainingSession } from "../../domain";
 import type { RootStackParamList } from "../../navigation";
 import { getAlgorithmMode, isAlgorithmModeId, type AlgorithmResponse } from "../../tracks/coding-interview";
 import { ALGORITHM_MODE_IDS } from "../../tracks/coding-interview/domain";
-import { spacing } from "../../theme";
+import { spacing, typography } from "../../theme";
 import { PracticeSessionSurface } from "./PracticeSessionSurface";
 import { buildPracticeGlossaryInput } from "../glossary/glossaryPolicy";
 import { builtinPracticeResponseRenderers } from "./PracticeResponseControls";
@@ -68,6 +68,7 @@ import { DesignInterviewPracticeScreen } from "./DesignInterviewPracticeScreen";
 import { canonicalResponseToPracticeLocalResponse } from "./canonicalQuestionViewModel";
 import { markStartup, markVisible, startupTraceEnabled } from "../../infrastructure/diagnostics/startupTrace";
 import { afterFeedbackFrame } from "./optimisticFeedbackFrame";
+import { resolveConflictResumeTarget } from "./activeSessionConflict";
 
 // SLA markers (Plan §1 S2/S3a/S3b) are recorded only where the startup trace is on.
 const SLA_TRACE = startupTraceEnabled();
@@ -268,14 +269,9 @@ export function PracticeSessionScreen({ navigation, route, additionalResponseRen
     return (
       <Screen backAction={{ destinationLabel: t("Practice"), onPress: () => navigation.navigate(ROUTES.PRACTICE_HUB) }} edges={["top", "bottom"]} style={styles.conflictScreen}>
 
-        <EmptyState
-          title={t("Finish or leave the active session first")}
-          description={t("{{activeMode}} is active. Resume it or end it before starting {{requestedMode}}.", { activeMode: t(activeModeLabel), requestedMode: t(getAlgorithmMode(algorithmsMode).title) })}
-          actionLabel={t("Resume {{mode}}", { mode: t(activeModeLabel) })}
-          onActionPress={() => { void resumeConflictingSession(state.session); }}
-        />
-        <Button onPress={() => confirmReplacement(state.session)} variant="destructive">{t("End and start {{mode}}", { mode: t(getAlgorithmMode(algorithmsMode).title) })}</Button>
-        <Button onPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} variant="secondary">{t("Back to practice")}</Button>
+        <Text maxFontSizeMultiplier={2} style={styles.conflictTitle}>{t("{{mode}} is in progress", { mode: t(activeModeLabel) })}</Text>
+        <Button onPress={() => { void resumeConflictingSession(state.session); }}>{t("Resume {{mode}}", { mode: t(activeModeLabel) })}</Button>
+        <Button labelStyle={styles.conflictDangerLabel} onPress={() => confirmReplacement(state.session)} variant="secondary">{t("End and start {{mode}}", { mode: t(getAlgorithmMode(algorithmsMode).title) })}</Button>
       </Screen>
     );
   }
@@ -510,20 +506,20 @@ export function PracticeSessionScreen({ navigation, route, additionalResponseRen
   }
 
   async function resumeConflictingSession(session: TrainingSession) {
-    if (!isAlgorithmModeId(session.modeId)) {
+    const target = resolveConflictResumeTarget(session, route.params);
+    if (target.kind === "home") {
       navigation.navigate(ROUTES.HOME);
       return;
     }
-    if (session.modeId === ALGORITHM_MODE_IDS.interviewSimulation) {
-      const profileId = session.configurationSnapshot.simulationProfileId;
-      if (typeof profileId !== "string") {
-        setState({ kind: "unavailable", reason: t("This session cannot be opened as Interview Simulation.") });
-        return;
-      }
-      navigation.replace(ROUTES.ALGORITHMS_INTERVIEW_SIMULATION, { profileId });
+    if (target.kind === "interview_simulation_unavailable") {
+      setState({ kind: "unavailable", reason: t("This session cannot be opened as Interview Simulation.") });
       return;
     }
-    navigation.replace(ROUTES.PRACTICE_SESSION, { ...route.params, mode: session.modeId });
+    if (target.kind === "interview_simulation") {
+      navigation.replace(ROUTES.ALGORITHMS_INTERVIEW_SIMULATION, { profileId: target.profileId });
+      return;
+    }
+    navigation.replace(ROUTES.PRACTICE_SESSION, target.params);
   }
 
   function leave() {
@@ -686,4 +682,6 @@ function noop() {}
 
 const createStyles = (palette: AppColors) => StyleSheet.create({
   conflictScreen: { gap: spacing.md },
+  conflictTitle: { ...typography.statusTitle, color: palette.textPrimary, paddingVertical: spacing.lg, textAlign: "center" },
+  conflictDangerLabel: { color: palette.danger },
 });
