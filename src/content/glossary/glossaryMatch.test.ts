@@ -24,7 +24,7 @@ test("parity with the CONTENT contract on every bundled DSA alias, when the CONT
   const candidates = [process.env.PATTERNLY_CONTENT_ROOT, path.resolve("../patternly-content")].filter((value): value is string => Boolean(value));
   const file = candidates.map((root) => path.join(root, "scripts/content/glossary-contract.mjs")).find((candidate) => { try { readFileSync(candidate); return true; } catch { return false; } });
   if (!file) return; // G1 is not merged into CONTENT master yet; run with PATTERNLY_CONTENT_ROOT pointing at a checkout that has it.
-  const glossary = JSON.parse(readFileSync(path.resolve("src/content/generated/glossaries/coding-interview-dsa-problem-solving.json"), "utf8")) as { terms: GlossaryTerm[] };
+  const glossary = JSON.parse(readFileSync(path.resolve("src/glossaries/coding-interview-dsa-problem-solving.json"), "utf8")) as { terms: GlossaryTerm[] };
   return import(file).then((contract: { aliasPattern: (alias: string) => RegExp }) => {
     const samples = ["Use a Hash map; the SLI of a stack-based approach.", "amortized and Amortised, BFS/DFS (dfs) and DP.", "", "x".repeat(20)];
     for (const entry of glossary.terms) for (const alias of entry.aliases) for (const sample of [...samples, `before ${alias} after`, `${alias.toUpperCase()}`, alias.toLowerCase()]) {

@@ -1,5 +1,5 @@
 // Copies bank glossaries from CONTENT (`content/glossaries/<trackId>.json`) into the APP bundle
-// (`src/content/generated/glossaries/`). Glossaries travel beside the question artifacts, not inside
+// (`src/glossaries/`). Glossaries travel beside the question artifacts, not inside
 // them, so they do not change artifact hashes or the content lock.
 //
 //   node --import tsx scripts/syncGlossaries.mjs sync  [--ref <git-ref>]   copy (and validate) every glossary
@@ -17,7 +17,7 @@ const { validateGlossaryShape } = validationModule.validateGlossaryShape ? valid
 
 const APP_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE_DIR = "content/glossaries";
-export const TARGET_DIR = path.join(APP_ROOT, "src/content/generated/glossaries");
+export const TARGET_DIR = path.join(APP_ROOT, "src/glossaries");
 
 export function readSourceGlossaries({ contentRoot = resolveContentRepositoryRoot(APP_ROOT), ref = null } = {}) {
   if (ref) {

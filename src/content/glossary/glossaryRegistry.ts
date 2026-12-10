@@ -1,4 +1,4 @@
-import codingInterviewDsa from "../generated/glossaries/coding-interview-dsa-problem-solving.json";
+import codingInterviewDsa from "../../glossaries/coding-interview-dsa-problem-solving.json";
 import { assertTrackGlossary } from "./glossaryValidation";
 import type { GlossaryTerm, TrackGlossary } from "./glossaryTypes";
 
