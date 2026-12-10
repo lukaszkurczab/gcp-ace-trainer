@@ -17,6 +17,9 @@ appId: com.lkurczab.patternly
           centerElement: true
       - tapOn:
           id: "settings-sign-out"
+      # UI-46: signing out asks first; confirm in the system alert.
+      - waitForAnimationToEnd
+      - tapOn: "Sign out"
       - extendedWaitUntil:
           visible:
             id: "account-guest|account-sign-in-guest|patternly:home:select-track:continue|main-tab-bar-home"
