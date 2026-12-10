@@ -164,5 +164,8 @@
   "premiumRestoreCancelled": "Restauración cancelada",
   "premiumServiceScopeSummary": "Los primeros nodos de cada itinerario de aprendizaje son gratuitos. Premium desbloquea los demás nodos.",
   "preferencesUnavailableTitle": "Preferencias guardadas no disponibles",
-  "preferencesUnavailableDetail": "No se pudieron leer las preferencias guardadas. Las opciones están desactivadas hasta que el almacenamiento local vuelva a estar disponible."
+  "preferencesUnavailableDetail": "No se pudieron leer las preferencias guardadas. Las opciones están desactivadas hasta que el almacenamiento local vuelva a estar disponible.",
+  "guestPrivacyHaveRequestId": "Ya tengo un ID de solicitud",
+  "guestPrivacyHaveCode": "Ya tengo un código",
+  "guestPrivacyRightLabel": "Derecho en cuestión"
 }

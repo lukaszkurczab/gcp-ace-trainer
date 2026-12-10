@@ -164,5 +164,8 @@
   "premiumRestoreCancelled": "Przywracanie anulowane",
   "premiumServiceScopeSummary": "Początkowe węzły każdej ścieżki są dostępne bezpłatnie. Premium odblokowuje pozostałe węzły.",
   "preferencesUnavailableTitle": "Zapisane preferencje niedostępne",
-  "preferencesUnavailableDetail": "Nie udało się odczytać zapisanych preferencji. Wybory są wyłączone do czasu przywrócenia lokalnego zapisu."
+  "preferencesUnavailableDetail": "Nie udało się odczytać zapisanych preferencji. Wybory są wyłączone do czasu przywrócenia lokalnego zapisu.",
+  "guestPrivacyHaveRequestId": "Mam już identyfikator wniosku",
+  "guestPrivacyHaveCode": "Mam już kod",
+  "guestPrivacyRightLabel": "Którego prawa dotyczy wniosek"
 }

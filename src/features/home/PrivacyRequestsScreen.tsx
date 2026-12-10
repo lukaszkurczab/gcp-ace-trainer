@@ -78,7 +78,7 @@ export function PrivacyRequestsScreen({ navigation }: Props) {
     setSelectedResponse(result.value);
   }
 
-  if (account.state.kind === "guest") return <GuestPrivacyRequestsScreen onBack={() => navigation.goBack()} />;
+  if (account.state.kind === "guest") return <GuestPrivacyRequestsScreen onBack={() => navigation.goBack()} onOpenRequest={(justSubmitted) => navigation.navigate(ROUTES.PRIVACY_REQUEST_OPEN, justSubmitted ? { justSubmitted: true } : undefined)} />;
 
   if (account.state.kind !== "authenticated") {
     return <Screen backAction={{ onPress: () => navigation.goBack() }} edges={["top", "bottom"]}><ScreenHeader title={t("privacyRequests.title")} /><Text maxFontSizeMultiplier={2} selectable style={styles.intro}>{t("privacyRequests.accountRequired")}</Text></Screen>;

@@ -164,5 +164,8 @@
   "premiumRestoreCancelled": "Restauration annulée",
   "premiumServiceScopeSummary": "Les premiers nœuds de chaque parcours sont gratuits. Premium débloque les autres nœuds.",
   "preferencesUnavailableTitle": "Préférences enregistrées indisponibles",
-  "preferencesUnavailableDetail": "Les préférences enregistrées n’ont pas pu être lues. Les choix sont désactivés jusqu’au rétablissement du stockage local."
+  "preferencesUnavailableDetail": "Les préférences enregistrées n’ont pas pu être lues. Les choix sont désactivés jusqu’au rétablissement du stockage local.",
+  "guestPrivacyHaveRequestId": "J’ai déjà un identifiant de demande",
+  "guestPrivacyHaveCode": "J’ai déjà un code",
+  "guestPrivacyRightLabel": "Droit concerné"
 }
