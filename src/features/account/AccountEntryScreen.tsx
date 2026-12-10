@@ -1103,6 +1103,8 @@ function AccountRecoveryScreen({
     setConflictBusy(false);
   };
   const status = getAccountRecoveryPresentation(accountData, text);
+  const isSessionBlock = status.testID === "account-adoption-active-session";
+  const blockActions = isSessionBlock ? getAdoptionBlockActions(sessionLookup, accountSyncAutomaticRetryAllowed(accountData)) : { showRetry: true, showResume: false, showEndSession: false };
   const conflictAction = getAccountSyncConflictPresentation(accountData, conflictPreview);
   const actionFailure = feedback?.kind === "failure" && !(feedbackAction === "retry" && isRetryFailureCoveredByStatus(accountData, feedback.failure))
     ? { body: text[feedback.failure], testID: `account-feedback-${feedback.failure}`, title: text.accountRecoveryTitle }
@@ -1110,8 +1112,6 @@ function AccountRecoveryScreen({
   const presentation = actionFailure ?? status;
   const showCloudRecovery = status.cloudRecovery && feedbackAction !== "signOut";
   // UI-03: the blocked-by-active-guest-session state has no cloud icon but is centred like the other recovery states.
-  const isSessionBlock = status.testID === "account-adoption-active-session";
-  const blockActions = isSessionBlock ? getAdoptionBlockActions(sessionLookup, accountSyncAutomaticRetryAllowed(accountData)) : { showRetry: true, showResume: false, showEndSession: false };
   const centerRecoveryBlock = (showCloudRecovery || status.testID === "account-adoption-active-session") && !largeText;
   return (
     <Screen backAction={backAction}
@@ -1133,7 +1133,7 @@ function AccountRecoveryScreen({
       <View style={[styles.accountRecoveryContainer, centerRecoveryBlock ? styles.accountRecoveryCentered : null]} testID={status.testID}>
         <View style={[styles.accountRecoveryStatus, centerRecoveryBlock ? styles.accountRecoveryCenteredContent : null]} testID={actionFailure?.testID}>
           {showCloudRecovery ? <IconTile name="cloud" tone="primary" /> : null}
-          <AuthText accessibilityRole="header" style={[isSessionBlock && !actionFailure ? styles.accountSessionTitle : styles.accountHeading, centerRecoveryBlock ? styles.accountRecoveryCenteredText : null]}>{presentation.title}</AuthText>
+          <AuthText accessibilityRole="header" style={[styles.accountHeading, isSessionBlock && !actionFailure ? styles.accountSessionTitle : null, centerRecoveryBlock ? styles.accountRecoveryCenteredText : null]}>{presentation.title}</AuthText>
           {isSessionBlock && !actionFailure && sessionLookup.kind === "found" ? (
             <AuthText style={[styles.accountHeading, centerRecoveryBlock ? styles.accountRecoveryCenteredText : null]} testID="account-adoption-session-summary">
               {tAccount("adoptionSessionSummary", { answered: sessionLookup.answered, session: blockedSessionLabel(sessionLookup.session, tCommon), total: sessionLookup.session.actualLength })}
