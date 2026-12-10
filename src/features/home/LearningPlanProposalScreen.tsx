@@ -12,6 +12,7 @@ import {
 import { productionLearningPlanProposalRuntime, type LearningPlanProposalScreenRuntime } from "./learningPlanProposalRuntime";
 import { AppShellHeader, Button, Card, EmptyState, Icon, Screen, SkeletonShape, useSkeletonGlassMotion } from "../../components";
 import { ROUTES } from "../../constants/routes";
+import { scheduleDaysOf } from "./learningPlanScheduleDays";
 import { type GoalDay, type LearningPlan, type PlanningWorkEstimateResult, type ProposalOutcome } from "../../domain";
 import { getTrackDisplay, type TrackId } from "../../domain";
 import type { RootStackParamList } from "../../navigation";
@@ -302,7 +303,7 @@ const GOAL_LABELS: Readonly<Record<ProposalOutcome["goal"]["goalType"], string>>
 function GoalContext({ outcome, t, tCommon }: Readonly<{ outcome: ProposalOutcome; t: Translate; tCommon: Translate }>) {
   const styles = useThemedStyles(createStyles);
   const target = outcome.goal.targetDate ?? tCommon("No target date");
-  const days = outcome.goal.preferredDays.map((day) => t(DAY_KEYS[day])).join(", ");
+  const days = scheduleDaysOf(outcome.slots).map((day) => t(DAY_KEYS[day])).join(", ");
   return <Card><Text maxFontSizeMultiplier={2} style={styles.cardTitle}>{tCommon(GOAL_LABELS[outcome.goal.goalType])}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{t("Target: {{target}}", { target })}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{t("Days: {{days}}", { days })}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{tCommon("Time available for this track")}: {tCommon("{{count}} min", { count: outcome.minutesPerStudyDay })}</Text></Card>;
 }
 
