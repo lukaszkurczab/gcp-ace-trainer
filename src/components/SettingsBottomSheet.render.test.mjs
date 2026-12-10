@@ -10,8 +10,18 @@ const ts = require('typescript');
 const { act, create } = require('react-test-renderer');
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
+// Minimal host doubles: Animated values record their last value; PanResponder hands back its config so
+// the test can drive drag callbacks directly; Alert records its buttons.
+const alerts = [];
+let reduceMotionEnabled = false;
+class AnimatedValue { constructor(value) { this.value = value; } setValue(value) { this.value = value; } }
+const animation = (value, config) => ({ start: done => { value.setValue(config.toValue); done?.(); } });
 const native = {
+  AccessibilityInfo: { addEventListener: () => ({ remove: () => {} }), isReduceMotionEnabled: () => Promise.resolve(reduceMotionEnabled) },
+  Alert: { alert: (title, message, buttons) => { alerts.push({ buttons, message, title }); } },
+  Animated: { spring: animation, timing: animation, Value: AnimatedValue, View: 'AnimatedView' },
   KeyboardAvoidingView: 'KeyboardAvoidingView', Modal: 'Modal', Pressable: 'Pressable', ScrollView: 'ScrollView', Text: 'Text', View: 'View',
+  PanResponder: { create: config => ({ panHandlers: { panConfig: config } }) },
   Platform: { OS: 'ios' }, StyleSheet: { create: value => value, absoluteFill: {}, hairlineWidth: 1 },
 };
 const code = ts.transpileModule(readFileSync('src/components/SettingsBottomSheet.tsx', 'utf8'), {
@@ -20,12 +30,13 @@ const code = ts.transpileModule(readFileSync('src/components/SettingsBottomSheet
 const module = { exports: {} };
 vm.runInNewContext(code, { module, exports: module.exports, require: name => {
   if (name === 'react-native') return native;
+  if (name === 'react-i18next') return { useTranslation: () => ({ t: key => key }) };
   if (name === 'react-native-safe-area-context') return { useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }) };
   if (name.includes('preferences')) return { useThemedStyles: () => ({}) };
   if (name.endsWith('/theme')) return { radius: {}, spacing: { lg: 24 }, typography: {} };
   return require(name);
 } });
-const { SettingsBottomSheet } = module.exports;
+const { SettingsBottomSheet, shouldDismissSheetDrag, shouldStartSheetDrag } = module.exports;
 
 async function render(props) {
   let tree;
@@ -36,6 +47,17 @@ async function render(props) {
 }
 
 const texts = node => node.findAllByType('Text').map(text => text.props.children);
+const sheetOf = tree => tree.root.findByProps({ accessibilityViewIsModal: true });
+const dragRegionOf = tree => tree.root.findByProps({ testID: 'settings-bottom-sheet-drag-region' });
+function layout(tree, height) { sheetOf(tree).props.onLayout({ nativeEvent: { layout: { height } } }); }
+function drag(tree, dy, vy = 0) {
+  const config = dragRegionOf(tree).props.panConfig;
+  assert.equal(config.onStartShouldSetPanResponder(), true, 'touches starting on the region are claimed (iOS delivers no move offer otherwise)');
+  assert.equal(config.onMoveShouldSetPanResponder({}, { dx: 0, dy }), dy > 6);
+  config.onPanResponderMove({}, { dx: 0, dy });
+  config.onPanResponderRelease({}, { dx: 0, dy, vy });
+}
+const translateYOf = tree => sheetOf(tree).props.style[1].transform[0].translateY;
 
 test('the sheet has no visible close button; backdrop, Android back and VoiceOver escape all dismiss it', async () => {
   let closed = 0;
@@ -46,25 +68,25 @@ test('the sheet has no visible close button; backdrop, Android back and VoiceOve
     const backdrop = tree.root.findByProps({ testID: 'settings-bottom-sheet-backdrop' });
     assert.equal(backdrop.props.accessibilityLabel, 'Close');
     assert.equal(backdrop.props.accessibilityRole, 'button');
-    const sheet = tree.root.findByProps({ accessibilityViewIsModal: true });
     backdrop.props.onPress();
     tree.root.findByType('Modal').props.onRequestClose();
-    sheet.props.onAccessibilityEscape();
+    sheetOf(tree).props.onAccessibilityEscape();
     assert.equal(closed, 3);
   } finally {
     await act(async () => { tree.unmount(); });
   }
 });
 
-test('grabber and title stay in one fixed region outside the scrolling content, which does not bounce', async () => {
+test('grabber and title stay in one fixed drag region outside the scrolling content, which does not bounce', async () => {
   const tree = await render({ onClose: () => {} });
   try {
-    const sheet = tree.root.findByProps({ accessibilityViewIsModal: true });
-    const region = tree.root.findByProps({ testID: 'settings-bottom-sheet-drag-region' });
+    const sheet = sheetOf(tree);
+    const region = dragRegionOf(tree);
     const scroll = tree.root.findByType('ScrollView');
-    const sheetChildren = sheet.children;
-    assert.equal(sheetChildren[0], region, 'the drag region is the first direct child of the sheet');
-    assert.equal(sheetChildren[1], scroll, 'only the content below the region scrolls');
+    assert.equal(sheet.children[0], region, 'the drag region is the first direct child of the sheet');
+    assert.equal(sheet.children[1], scroll, 'only the content below the region scrolls');
+    assert.ok(region.props.panConfig, 'the drag responder is attached to the grabber and title region');
+    assert.equal(scroll.props.panConfig, undefined, 'scrolling content never carries the dismiss gesture');
     assert.deepEqual(texts(region), ['Data details']);
     assert.equal(region.findByType('Text').props.accessibilityRole, 'header');
     assert.deepEqual(texts(scroll), []);
@@ -81,5 +103,101 @@ test('intro is optional and, when given, scrolls with the content', async () => 
     assert.deepEqual(texts(tree.root.findByType('ScrollView')), ['Deadline: 1/2/2027']);
   } finally {
     await act(async () => { tree.unmount(); });
+  }
+});
+
+test('drag thresholds: a quarter of the sheet height or a fast downward flick dismisses; upward or sideways never does', () => {
+  assert.equal(shouldDismissSheetDrag(101, 0, 400), true);
+  assert.equal(shouldDismissSheetDrag(99, 0, 400), false);
+  assert.equal(shouldDismissSheetDrag(20, 1.2, 400), true);
+  assert.equal(shouldDismissSheetDrag(-50, 2, 400), false);
+  assert.equal(shouldStartSheetDrag(0, 10), true);
+  assert.equal(shouldStartSheetDrag(30, 10), false, 'horizontal moves stay with the content');
+  assert.equal(shouldStartSheetDrag(0, -10), false);
+});
+
+test('dragging the region past the threshold closes the sheet; a short drag springs back', async () => {
+  let closed = 0;
+  const tree = await render({ onClose: () => { closed += 1; } });
+  try {
+    layout(tree, 400);
+    drag(tree, 60);
+    assert.equal(closed, 0);
+    assert.equal(translateYOf(tree).value, 0, 'a short drag returns to rest');
+    drag(tree, 160);
+    assert.equal(closed, 1);
+    assert.equal(translateYOf(tree).value, 400, 'a dismissing drag animates the sheet out');
+  } finally {
+    await act(async () => { tree.unmount(); });
+  }
+});
+
+test('a dismiss guard with unsaved changes asks before backdrop, back, escape or drag drop the draft', async () => {
+  let closed = 0;
+  let discarded = 0;
+  alerts.length = 0;
+  const tree = await render({ dismissGuard: { hasUnsavedChanges: true, onDiscard: () => { discarded += 1; } }, onClose: () => { closed += 1; } });
+  try {
+    layout(tree, 400);
+    tree.root.findByProps({ testID: 'settings-bottom-sheet-backdrop' }).props.onPress();
+    tree.root.findByType('Modal').props.onRequestClose();
+    sheetOf(tree).props.onAccessibilityEscape();
+    drag(tree, 200);
+    assert.equal(closed, 0, 'nothing closes silently');
+    assert.equal(alerts.length, 4);
+    assert.equal(translateYOf(tree).value, 0, 'the dragged sheet returns while the user decides');
+    const { buttons, title } = alerts[0];
+    assert.equal(title, 'Discard changes?');
+    assert.equal(JSON.stringify(buttons.map(button => [button.text, button.style])), JSON.stringify([['Keep editing', 'cancel'], ['Discard', 'destructive']]));
+    buttons[1].onPress();
+    assert.equal(discarded, 1);
+    assert.equal(closed, 1);
+  } finally {
+    await act(async () => { tree.unmount(); });
+  }
+});
+
+test('a dismiss guard without changes lets the sheet close directly', async () => {
+  let closed = 0;
+  alerts.length = 0;
+  const tree = await render({ dismissGuard: { hasUnsavedChanges: false, onDiscard: () => assert.fail('nothing to discard') }, onClose: () => { closed += 1; } });
+  try {
+    tree.root.findByProps({ testID: 'settings-bottom-sheet-backdrop' }).props.onPress();
+    assert.equal(closed, 1);
+    assert.equal(alerts.length, 0);
+  } finally {
+    await act(async () => { tree.unmount(); });
+  }
+});
+
+test('Reduce Motion: the sheet fades and a released drag snaps without spring or slide', async () => {
+  reduceMotionEnabled = true;
+  let closed = 0;
+  const tree = await render({ onClose: () => { closed += 1; } });
+  try {
+    await act(async () => { await Promise.resolve(); });
+    assert.equal(tree.root.findByType('Modal').props.animationType, 'fade');
+    layout(tree, 400);
+    drag(tree, 60);
+    assert.equal(translateYOf(tree).value, 0);
+    drag(tree, 160);
+    assert.equal(closed, 1);
+  } finally {
+    reduceMotionEnabled = false;
+    await act(async () => { tree.unmount(); });
+  }
+});
+
+test('request forms guard typed text; every guard text exists in all 7 locales', () => {
+  const privacy = readFileSync('src/features/home/PrivacyRequestsScreen.tsx', 'utf8');
+  const legal = readFileSync('src/features/home/LegalRequestsScreen.tsx', 'utf8');
+  assert.match(privacy, /dismissGuard=\{\{ hasUnsavedChanges: narrative\.trim\(\)\.length > 0, onDiscard: \(\) => setNarrative\(""\) \}\}/);
+  assert.match(legal, /dismissGuard=\{\{ hasUnsavedChanges: \[narrative, email, transactionId\]\.some\(\(value\) => value\.trim\(\)\.length > 0\), onDiscard: discardDraft \}\}/);
+  for (const locale of ['en', 'pl', 'de', 'fr', 'es', 'it', 'et']) {
+    const common = JSON.parse(readFileSync(`src/locales/${locale}/common.json`, 'utf8'));
+    for (const key of ['Discard changes?', 'Discard', 'Keep editing', 'What you entered in this form will be lost.']) {
+      assert.ok(common[key]?.trim(), `${locale} ${key}`);
+      if (locale !== 'en') assert.notEqual(common[key], key, `${locale} ${key} is translated`);
+    }
   }
 });

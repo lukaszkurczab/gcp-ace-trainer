@@ -1,15 +1,24 @@
-import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { AccessibilityInfo, Alert, Animated, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { radius, spacing, typography } from "../theme";
 import { useThemedStyles } from "../preferences/appPreferencesContext";
 import type { AppColors } from "../theme";
 
+/** A sheet that collects input asks before any dismissal (backdrop, drag, back, VoiceOver escape) drops it. */
+export type SettingsBottomSheetDismissGuard = Readonly<{
+  hasUnsavedChanges: boolean;
+  /** Clears the draft; called before `onClose` when the user confirms "Discard". */
+  onDiscard: () => void;
+}>;
+
 type SettingsBottomSheetProps = {
   children: ReactNode;
   /** Accessible name of the backdrop that dismisses the sheet; there is no visible close button. */
   closeLabel: string;
+  dismissGuard?: SettingsBottomSheetDismissGuard;
   /** Optional context line; omit it when the title and controls already say what to do. */
   intro?: string;
   onClose: () => void;
@@ -17,20 +26,87 @@ type SettingsBottomSheetProps = {
   visible: boolean;
 };
 
+/** Share of the sheet height a downward drag must pass to dismiss it. */
+export const SHEET_DRAG_DISMISS_RATIO = 0.25;
+/** Downward release velocity (px/ms) that dismisses the sheet regardless of distance. */
+export const SHEET_DRAG_DISMISS_VELOCITY = 0.8;
+const SHEET_DRAG_ACTIVATION = 6;
+
+/** Drag starts only for a mostly vertical downward move, so taps on the title stay taps. */
+export function shouldStartSheetDrag(dx: number, dy: number): boolean {
+  return dy > SHEET_DRAG_ACTIVATION && Math.abs(dy) > Math.abs(dx);
+}
+
+export function shouldDismissSheetDrag(dy: number, vy: number, sheetHeight: number): boolean {
+  if (dy <= 0) return false;
+  return vy > SHEET_DRAG_DISMISS_VELOCITY || (sheetHeight > 0 && dy > sheetHeight * SHEET_DRAG_DISMISS_RATIO);
+}
+
+function useReduceMotion(): boolean {
+  const [reduceMotion, setReduceMotion] = useState(false);
+  useEffect(() => {
+    let subscribed = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then((enabled) => { if (subscribed) setReduceMotion(enabled); });
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduceMotion);
+    return () => { subscribed = false; subscription.remove(); };
+  }, []);
+  return reduceMotion;
+}
+
 /**
- * Shared bottom sheet. The grabber and title form one fixed region above the scrolling content
- * (the future drag-to-dismiss area), so they never scroll away. Dismissal without a gesture:
- * backdrop tap, Android back (`onRequestClose`) and the VoiceOver escape gesture.
+ * Shared bottom sheet. The grabber and title form one fixed region above the scrolling content; a
+ * downward drag that starts there dismisses the sheet, while scrolling the content never does.
+ * Dismissal without a gesture: backdrop tap, Android back (`onRequestClose`) and VoiceOver escape.
  */
-export function SettingsBottomSheet({ children, closeLabel, intro, onClose, title, visible }: SettingsBottomSheetProps) {
+export function SettingsBottomSheet({ children, closeLabel, dismissGuard, intro, onClose, title, visible }: SettingsBottomSheetProps) {
   const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation("common");
+  const reduceMotion = useReduceMotion();
+  const translateY = useRef(new Animated.Value(0)).current;
+  const sheetHeight = useRef(0);
+  const latest = useRef({ dismissGuard, onClose, reduceMotion, t });
+  latest.current = { dismissGuard, onClose, reduceMotion, t };
+
+  useEffect(() => { if (visible) translateY.setValue(0); }, [translateY, visible]);
+
+  const { requestDismiss, panHandlers } = useMemo(() => {
+    function settle(): void {
+      if (latest.current.reduceMotion) translateY.setValue(0);
+      else Animated.spring(translateY, { bounciness: 0, toValue: 0, useNativeDriver: true }).start();
+    }
+    function dismiss(): void {
+      const { dismissGuard: guard, onClose: close, t: translate } = latest.current;
+      if (!guard?.hasUnsavedChanges) { close(); return; }
+      settle();
+      Alert.alert(translate("Discard changes?"), translate("What you entered in this form will be lost."), [
+        { style: "cancel", text: translate("Keep editing") },
+        { onPress: () => { guard.onDiscard(); close(); }, style: "destructive", text: translate("Discard") },
+      ], { cancelable: true });
+    }
+    function release(dy: number, vy: number): void {
+      if (!shouldDismissSheetDrag(dy, vy, sheetHeight.current)) { settle(); return; }
+      if (latest.current.dismissGuard?.hasUnsavedChanges || latest.current.reduceMotion) { dismiss(); return; }
+      Animated.timing(translateY, { duration: 180, toValue: sheetHeight.current, useNativeDriver: true }).start(() => latest.current.onClose());
+    }
+    const responder = PanResponder.create({
+      // Claim touches that start on the grabber/title region; the region has no tappable children.
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: (_event, gesture) => shouldStartSheetDrag(gesture.dx, gesture.dy),
+      onPanResponderMove: (_event, gesture) => { translateY.setValue(Math.max(0, gesture.dy)); },
+      onPanResponderRelease: (_event, gesture) => release(gesture.dy, gesture.vy),
+      onPanResponderTerminate: () => settle(),
+      onPanResponderTerminationRequest: () => false,
+    });
+    return { requestDismiss: dismiss, panHandlers: responder.panHandlers };
+  }, [translateY]);
+
   return (
-    <Modal animationType="slide" onRequestClose={onClose} statusBarTranslucent transparent visible={visible}>
+    <Modal animationType={reduceMotion ? "fade" : "slide"} onRequestClose={requestDismiss} statusBarTranslucent transparent visible={visible}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.root}>
-        <Pressable accessibilityLabel={closeLabel} accessibilityRole="button" onPress={onClose} style={styles.backdrop} testID="settings-bottom-sheet-backdrop" />
-        <View accessibilityViewIsModal onAccessibilityEscape={onClose} style={styles.sheet}>
-          <View style={styles.dragRegion} testID="settings-bottom-sheet-drag-region">
+        <Pressable accessibilityLabel={closeLabel} accessibilityRole="button" onPress={requestDismiss} style={styles.backdrop} testID="settings-bottom-sheet-backdrop" />
+        <Animated.View accessibilityViewIsModal onAccessibilityEscape={requestDismiss} onLayout={(event) => { sheetHeight.current = event.nativeEvent.layout.height; }} style={[styles.sheet, { transform: [{ translateY }] }]}>
+          <View {...panHandlers} style={styles.dragRegion} testID="settings-bottom-sheet-drag-region">
             <View style={styles.handle} />
             <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.title}>{title}</Text>
           </View>
@@ -38,7 +114,7 @@ export function SettingsBottomSheet({ children, closeLabel, intro, onClose, titl
             {intro ? <Text maxFontSizeMultiplier={2} style={styles.intro}>{intro}</Text> : null}
             {children}
           </ScrollView>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );
