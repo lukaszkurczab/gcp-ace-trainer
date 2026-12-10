@@ -43,6 +43,7 @@
   },
   "localReset": {
     "entryTitle": "Restablecer el historial de aprendizaje local",
+    "groupTitle": "En este dispositivo",
     "entrySummary": "Eliminar de este dispositivo las sesiones, los intentos, los repasos, los borradores y los temporizadores",
     "title": "¿Restablecer el historial de aprendizaje?",
     "scopeTitle": "Qué se restablecerá",
@@ -61,15 +62,15 @@
   "state": {
     "authenticated": {
       "title": "Datos de tu cuenta",
-      "body": "Los datos de aprendizaje se guardan en este dispositivo. Los registros de cuenta compatibles también pueden sincronizarse con la nube de tu cuenta y volver mediante la sincronización habitual cuando inicies sesión. Usa las opciones de exportación, detalles y privacidad de abajo para esta cuenta."
+      "body": "Los datos de aprendizaje se guardan en este dispositivo y pueden sincronizarse con tu cuenta."
     },
     "localOffline": {
       "title": "Datos de la cuenta en este dispositivo",
-      "body": "Tu aprendizaje guardado permanece en este dispositivo. Vuelve a conectarte para comprobar la cuenta antes de sincronizar cambios o usar las opciones de datos de la cuenta."
+      "body": "Tu aprendizaje guardado permanece en este dispositivo hasta que vuelvas a conectarte para sincronizarlo."
     },
     "guest": {
       "title": "Datos de invitado",
-      "body": "Tus datos de aprendizaje se guardan localmente en este dispositivo. Exporta una copia JSON sin iniciar sesión. Usa el formulario de privacidad independiente para los datos de servicios en línea."
+      "body": "Tus datos de aprendizaje se guardan en este dispositivo; puedes exportar una copia sin iniciar sesión."
     },
     "signedOut": {
       "title": "Inicia sesión para gestionar los datos de la cuenta",

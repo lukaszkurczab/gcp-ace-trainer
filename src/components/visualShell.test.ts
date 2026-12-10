@@ -83,9 +83,9 @@ test("route coverage has one native or inline shell owner and preserves active-s
     .filter((match) => /headerShown:\s*false/.test(match[2] ?? ""))
     .map((match) => match[1]);
 
-  // 4357860d added APPROACH_CHALLENGE and APPROACH_CHALLENGE_REVIEW; UI-23 added the two answer lists.
-  assert.equal(routeIds.length, 42);
-  assert.equal(new Set(routeIds).size, 41);
+  // 4357860d added APPROACH_CHALLENGE and APPROACH_CHALLENGE_REVIEW; UI-23 added the two answer lists; UI-29 added PRIVACY_REQUEST_OPEN.
+  assert.equal(routeIds.length, 43);
+  assert.equal(new Set(routeIds).size, 42);
   assert.deepEqual(headerlessRouteIds, [
     "LANGUAGE_SETTINGS",
     "HOME",
@@ -96,6 +96,7 @@ test("route coverage has one native or inline shell owner and preserves active-s
     "LANGUAGE_SETTINGS",
     "YOUR_DATA",
     "PRIVACY_REQUESTS",
+    "PRIVACY_REQUEST_OPEN",
     "LEGAL_REQUESTS",
     "LEGAL_INFORMATION",
     "PREMIUM_PURCHASE",
@@ -250,7 +251,6 @@ test("Screen and SessionShell remain the only general and active-session page ow
 
   assert.deepEqual(safeAreaOwners, []);
   assert.deepEqual(scrollViewOwners, [
-    "src/features/account/AccountSecurityScreen.tsx",
     "src/features/exam/ExamResponseControls.tsx",
     "src/features/glossary/GlossarySheet.tsx",
     "src/features/practice/PracticeSessionSurface.tsx",

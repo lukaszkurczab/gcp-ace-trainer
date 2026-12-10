@@ -7,6 +7,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
   Alert,
   AppState,
+  KeyboardAvoidingView,
   Linking,
   Platform,
   Pressable,
@@ -61,6 +62,8 @@ import {
   type AppColors,
 } from "../../theme";
 import { useAccountCommand } from "./useAccountCommand";
+import { shouldOfferContinueWithoutAccount } from "./accountEntryGuestLink";
+import { PasswordVisibilityButton } from "./PasswordVisibilityButton";
 import { accountSyncAutomaticRetryAllowed, getAccountSyncConflictPresentation } from "./accountSyncConflictPresentation";
 import { useSettingsRecoveryReturn } from "./useSettingsRecoveryReturn";
 import { loadActiveTrainingSession, loadTrainingAttempts, readLearningPlanStorageScope } from "../../application/learningReadModels";
@@ -617,35 +620,29 @@ export function AccountEntryScreen({ navigation, route }: AccountEntryProps) {
   }
 
   if (mode === "signIn") {
+    const offerGuestLink = shouldOfferContinueWithoutAccount({ accountKind: account.state.kind, returnToSettings });
     const retainedDataNotice = account.state.kind === "guestAccessBlocked" ? (
       <AuthText style={styles.authDescription} testID="account-binding-sign-in-notice">
         {text.accountBindingMismatchGuestDescription}
       </AuthText>
     ) : null;
     return (
-      <Screen
-        ambient
-        ambientVariant="auth"
-        edges={screenEdges}
+      <AuthLayout
+        backAction={undefined}
         footer={
-          account.state.kind === "guestAccessBlocked" ? undefined : (
-            <Button
-              labelStyle={styles.guestActionLabel}
-              onPress={continueWithoutAccount}
-              testID="account-sign-in-guest"
-              variant="ghost"
-            >
-              {text.continueWithoutAccount}
-            </Button>
-          )
-        }
-        footerVariant="sticky"
-        style={[styles.authScreen, largeText ? styles.authScreenLargeText : null]}
-      >
-        <View style={[styles.authPanel, largeText ? styles.authPanelLargeText : null]}>
-          <AuthText style={styles.authTitle}>
+          <Button
+            labelStyle={styles.authPrimaryLabel}
+            onPress={() => void account.signIn(email, password).then(setResult(setFeedback))}
+            style={styles.authPrimaryButton}
+            testID="account-sign-in-submit"
+            variant="primary"
+          >
             {text.signIn}
-          </AuthText>
+          </Button>
+        }
+        largeText={largeText}
+        title={text.signIn}
+      >
           {providerAuthFixture ? (
             <AuthText style={styles.authDescription} testID="provider-auth-fixture-active">
               LOCAL AUTH FIXTURE · {providerAuthFixture.provider} · {providerAuthFixture.scenario} · {providerAuthFixture.runId}
@@ -670,30 +667,11 @@ export function AccountEntryScreen({ navigation, route }: AccountEntryProps) {
               setFeedback(null);
               setPassword(value);
             }}
-            onSubmit={() =>
-              void account.signIn(email, password).then(setResult(setFeedback))
-            }
             password={password}
             placeholderTextColor={styles.authPlaceholder.color as string}
             text={text}
           />
-          <View style={[styles.authLinks, largeText ? styles.authLinksLargeText : null]}>
-            <Button
-              labelStyle={styles.textActionLabel}
-              onPress={() => { setPasswordResetCompleted(false); setMode("recovery"); }}
-              variant="ghost"
-            >
-              {text.forgotPassword}
-            </Button>
-            <Button
-              labelStyle={styles.textActionLabel}
-              onPress={beginRegistration}
-              testID="account-entry-register"
-              variant="ghost"
-            >
-              {text.register}
-            </Button>
-          </View>
+          <AuthLink onPress={() => { setPasswordResetCompleted(false); setMode("recovery"); }} testID="account-forgot-password">{text.forgotPassword}</AuthLink>
           <Divider label={text.or} />
           {Platform.OS === "ios" ? (
             <ProviderButton
@@ -737,8 +715,11 @@ export function AccountEntryScreen({ navigation, route }: AccountEntryProps) {
               text={text.continueWithGoogle}
             />
           ) : null}
-        </View>
-      </Screen>
+          <View style={styles.authLinks}>
+            <AuthLink onPress={beginRegistration} testID="account-entry-register">{text.register}</AuthLink>
+            {offerGuestLink ? <AuthLink onPress={continueWithoutAccount} testID="account-sign-in-guest">{text.continueWithoutAccount}</AuthLink> : null}
+          </View>
+      </AuthLayout>
     );
   }
 
@@ -755,36 +736,71 @@ export function AccountEntryScreen({ navigation, route }: AccountEntryProps) {
       ? text.resetPasswordDescription
       : null;
 
-  return (
-    <Screen
-      backAction={mode === "register" ? undefined : {
-        destinationLabel: text.signIn,
-        onPress: () => { setFeedback(null); setMode("signIn"); },
-        testID: "account-back-to-sign-in",
+  const authBackAction = mode === "register" ? undefined : {
+    destinationLabel: text.signIn,
+    onPress: () => { setFeedback(null); setMode("signIn"); },
+    testID: "account-back-to-sign-in",
+  };
+  const authFooter = mode === "register" ? (
+    <Button
+      dimmedWhenDisabled
+      disabled={acceptedTerms === false}
+      labelStyle={styles.authPrimaryLabel}
+      onPress={() => {
+        if (password !== confirmation) {
+          setFeedback({ kind: "failure", failure: "passwordMismatch" });
+          return;
+        }
+        void account.register(email, password, acceptedTerms, legalLocale).then(setResult(setFeedback));
       }}
-      automaticallyAdjustKeyboardInsets={mode === "register"}
-      ambient
-      ambientVariant="auth"
-      edges={screenEdges}
-      style={[styles.authScreen, largeText ? styles.authScreenLargeText : null, mode === "register" ? styles.registrationScreen : null]}
+      style={styles.authPrimaryButton}
+      testID="account-register-submit"
+      variant="primary"
     >
-      <View style={[styles.authPanel, largeText ? styles.authPanelLargeText : null, mode === "register" ? styles.registrationPanel : null]}>
-        <AuthText
-          style={[
-            styles.authTitle,
-          ]}
-        >
-          {modeTitle}
-        </AuthText>
-        {modeDescription ? (
-          <AuthText style={styles.authDescription}>{modeDescription}</AuthText>
-        ) : null}
+      {text.create}
+    </Button>
+  ) : mode === "recovery" ? (
+    <Button labelStyle={styles.authPrimaryLabel} onPress={() => void account.requestPasswordRecovery(email).then(setResult(setFeedback))} style={styles.authPrimaryButton} testID="account-recovery-submit" variant="primary">{text.sendRecovery}</Button>
+  ) : (
+    <Button
+      labelStyle={styles.authPrimaryLabel}
+      onPress={() => {
+        if (password !== confirmation) {
+          setFeedback({ kind: "failure", failure: "passwordMismatch" });
+          return;
+        }
+        void account
+          .confirmPasswordReset(resetCode, password)
+          .then((result) => {
+            if (result.kind === "success") {
+              setFeedback(null);
+              setPasswordResetCompleted(true);
+              setMode("signIn");
+              return;
+            }
+            setFeedback(result);
+          });
+      }}
+      style={styles.authPrimaryButton}
+      testID="account-reset-submit"
+      variant="primary"
+    >
+      {text.reset}
+    </Button>
+  );
+
+  return (
+    <AuthLayout
+      backAction={authBackAction}
+      description={modeDescription}
+      footer={authFooter}
+      largeText={largeText}
+      title={modeTitle}
+    >
       {mode === "register" && isRegisterFieldFailure(feedback) ? null : isAuthFieldFailure(mode, feedback) ? null : renderFeedback(feedback, text)}
       {mode === "register" ? (
-        <>
         <CredentialsForm
           acceptedTerms={acceptedTerms}
-          buttonLabel={text.create}
           confirmation={confirmation}
           email={email}
           feedback={feedback}
@@ -796,20 +812,11 @@ export function AccountEntryScreen({ navigation, route }: AccountEntryProps) {
           onEmailChange={(value) => { setPasswordResetCompleted(false); setFeedback(null); setEmail(value); }}
           onPasswordChange={(value) => { setFeedback(null); setPassword(value); }}
           onSignIn={() => { setFeedback(null); setMode("signIn"); }}
-          onSubmit={() => {
-            if (password !== confirmation) {
-              setFeedback({ kind: "failure", failure: "passwordMismatch" });
-              return;
-            }
-            void account.register(email, password, acceptedTerms, legalLocale).then(setResult(setFeedback));
-          }}
           password={password}
           placeholderTextColor={styles.authPlaceholder.color as string}
           termsPresentationState={termsPresentationState}
           text={text}
-          testID="account-register-submit"
         />
-        </>
       ) : null}
       {mode === "recovery" ? (
         <View style={styles.authForm}>
@@ -817,7 +824,6 @@ export function AccountEntryScreen({ navigation, route }: AccountEntryProps) {
           <FormField error={feedback?.kind === "failure" && feedback.failure === "invalidEmail" ? text.invalidEmail : undefined} errorTestID="account-recovery-email-error" label={text.email}>
             <TextInput accessibilityLabel={text.email} autoCapitalize="none" autoComplete="email" keyboardType="email-address" maxFontSizeMultiplier={2} onChangeText={(value) => { setPasswordResetCompleted(false); setFeedback(null); setEmail(value); }} placeholder={text.enterEmail} placeholderTextColor={styles.authPlaceholder.color} style={[styles.authInput, styles.centeredInput, feedback?.kind === "failure" && feedback.failure === "invalidEmail" ? styles.authInputError : null]} testID="account-recovery-email" value={email} />
           </FormField>
-          <Button labelStyle={styles.authPrimaryLabel} onPress={() => void account.requestPasswordRecovery(email).then(setResult(setFeedback))} style={styles.authPrimaryButton} testID="account-recovery-submit" variant="primary">{text.sendRecovery}</Button>
         </View>
       ) : null}
       {mode === "resetPassword" ? (
@@ -827,34 +833,46 @@ export function AccountEntryScreen({ navigation, route }: AccountEntryProps) {
           inputStyle={styles.authInput}
           onConfirmationChange={(value) => { setFeedback(null); setConfirmation(value); }}
           onPasswordChange={(value) => { setFeedback(null); setPassword(value); }}
-          onSubmit={() => {
-            if (password !== confirmation) {
-              setFeedback({ kind: "failure", failure: "passwordMismatch" });
-              return;
-            }
-            void account
-              .confirmPasswordReset(resetCode, password)
-              .then((result) => {
-                if (result.kind === "success") {
-                  setFeedback(null);
-                  setPasswordResetCompleted(true);
-                  setMode("signIn");
-                  return;
-                }
-                setFeedback(result);
-              });
-          }}
           password={password}
           placeholderTextColor={styles.authPlaceholder.color as string}
           text={text}
         />
       ) : null}
-      </View>
-    </Screen>
+    </AuthLayout>
   );
 }
 
 type BackAction = Readonly<{ destinationLabel?: string; onPress: () => void }> | undefined;
+function AuthLayout({ backAction, children, description, footer, largeText, title }: Readonly<{ backAction: BackAction; children: ReactNode; description?: string | null; footer: ReactNode; largeText: boolean; title: string }>) {
+  const styles = useThemedStyles(createStyles);
+  // UI-43: sign-in, register, recovery and reset share one layout: title on top, fields, one primary action in the sticky footer.
+  return (
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.authKeyboardAvoiding}>
+      <Screen
+        ambient
+        ambientVariant="auth"
+        backAction={backAction}
+        edges={["top", "bottom"]}
+        footer={footer}
+        footerVariant="sticky"
+        style={[styles.authScreen, largeText ? styles.authScreenLargeText : null]}
+      >
+        <View style={[styles.authPanel, largeText ? styles.authPanelLargeText : null]}>
+          <AuthText style={styles.authTitle}>{title}</AuthText>
+          {description ? <AuthText style={styles.authDescription}>{description}</AuthText> : null}
+          {children}
+        </View>
+      </Screen>
+    </KeyboardAvoidingView>
+  );
+}
+
+/** UI-43: the one style of every secondary link on the account screens. */
+function AuthLink({ children, onPress, role = "button", testID }: Readonly<{ children: string; onPress: () => void; role?: "button" | "link"; testID: string }>) {
+  const styles = useThemedStyles(createStyles);
+  return <Button accessibilityRole={role} labelStyle={styles.authLinkLabel} onPress={onPress} testID={testID} variant="ghost">{children}</Button>;
+}
+
 function DeletionContinuationScreen({ account, backAction, text, retryLabel }: Readonly<{ account: AccountContext; backAction: BackAction; text: AccountCopy; retryLabel: string }>) {
   const { busyAction, runCommand } = useAccountCommand();
   const [feedback, setFeedback] = useState<Feedback | null>(null);
@@ -1469,7 +1487,6 @@ function SignInForm({
   inputStyle,
   onEmailChange,
   onPasswordChange,
-  onSubmit,
   password,
   placeholderTextColor,
   text,
@@ -1479,7 +1496,6 @@ function SignInForm({
   inputStyle: StyleProp<TextStyle>;
   onEmailChange: (value: string) => void;
   onPasswordChange: (value: string) => void;
-  onSubmit: () => void;
   password: string;
   placeholderTextColor: string;
   text: AccountCopy;
@@ -1529,31 +1545,10 @@ function SignInForm({
             testID="account-password"
             value={password}
           />
-          <Pressable
-            accessibilityLabel={visible ? text.hidePassword : text.showPassword}
-            accessibilityRole="button"
-            hitSlop={8}
-            onPress={() => setVisible((current) => !current)}
-            style={styles.visibilityButton}
-          >
-            <Icon
-              color={styles.icon.color as string}
-              name={visible ? "eye-off" : "eye"}
-              size={24}
-            />
-          </Pressable>
+          <PasswordVisibilityButton hideLabel={text.hidePassword} onToggle={() => setVisible((current) => !current)} showLabel={text.showPassword} testID="account-password-visibility" visible={visible} />
         </View>
         {credentialsError ? <AuthText accessibilityLabel={`${text.password}. ${text.signInCredentialsError}`} accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.fieldError} testID="account-password-error">{text.signInCredentialsError}</AuthText> : null}
       </View>
-      <Button
-        labelStyle={styles.authPrimaryLabel}
-        onPress={onSubmit}
-        style={styles.authPrimaryButton}
-        testID="account-sign-in-submit"
-        variant="primary"
-      >
-        {text.signIn}
-      </Button>
     </View>
   );
 }
@@ -1832,7 +1827,6 @@ function GoogleProviderButton({
 
 function CredentialsForm({
   acceptedTerms,
-  buttonLabel,
   confirmation,
   email,
   feedback,
@@ -1844,15 +1838,12 @@ function CredentialsForm({
   onOpenPrivacy,
   onOpenTerms,
   onSignIn,
-  onSubmit,
   password,
   placeholderTextColor,
   termsPresentationState,
   text,
-  testID,
 }: Readonly<{
   acceptedTerms?: boolean;
-  buttonLabel: string;
   confirmation?: string;
   email: string;
   feedback: Feedback | null;
@@ -1864,12 +1855,10 @@ function CredentialsForm({
   onOpenPrivacy?: () => void;
   onOpenTerms?: () => void;
   onSignIn: () => void;
-  onSubmit: () => void;
   password: string;
   placeholderTextColor: string;
   termsPresentationState?: TermsPresentationState;
   text: AccountCopy;
-  testID: string;
 }>) {
   const styles = useThemedStyles(createStyles);
   const [emailFocused, setEmailFocused] = useState(false);
@@ -1886,7 +1875,7 @@ function CredentialsForm({
       ? text.invalid
     : undefined;
   return (
-    <View style={[styles.authForm, styles.registrationForm]}>
+    <View style={styles.authForm}>
       <FormField error={emailError} errorTestID="account-register-email-error" label={text.email}>
         <TextInput
           accessibilityLabel={text.email}
@@ -1912,6 +1901,7 @@ function CredentialsForm({
         enableFocusHighlight
         error={passwordError}
         errorTestID="account-register-password-error"
+        hint={text.weakPassword}
         inputStyle={inputStyle}
         onChangeText={onPasswordChange}
         placeholder={text.enterPassword}
@@ -1942,14 +1932,7 @@ function CredentialsForm({
         />
       ) : null}
       {acceptedTerms !== undefined && onAcceptedTermsChange && onOpenPrivacy && onOpenTerms ? <TermsAcceptance accepted={acceptedTerms} onChange={onAcceptedTermsChange} onOpenPrivacy={onOpenPrivacy} onOpenTerms={onOpenTerms} presentationState={termsPresentationState} text={text} /> : null}
-      <View style={styles.registrationActions}>
-        <Button disabled={acceptedTerms === false} labelStyle={styles.authPrimaryLabel} onPress={onSubmit} style={styles.authPrimaryButton} testID={testID} variant="primary">
-          {buttonLabel}
-        </Button>
-        <Pressable accessibilityRole="link" onPress={onSignIn} style={styles.registrationSignInLink} testID="account-register-back-to-sign-in">
-          <AuthText style={[styles.textActionLabel, styles.registrationSignInLabel]}>{text.alreadyHaveAccount}</AuthText>
-        </Pressable>
-      </View>
+      <AuthLink onPress={onSignIn} role="link" testID="account-register-back-to-sign-in">{text.alreadyHaveAccount}</AuthLink>
     </View>
   );
 }
@@ -1979,13 +1962,15 @@ function FormField({
   children,
   error,
   errorTestID,
+  hint,
   label,
-}: Readonly<{ children: ReactNode; error?: string; errorTestID?: string; label: string }>) {
+}: Readonly<{ children: ReactNode; error?: string; errorTestID?: string; hint?: string; label: string }>) {
   const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.fieldGroup}>
       <AuthText style={styles.fieldLabel}>{label}</AuthText>
       {children}
+      {hint && !error ? <AuthText style={styles.fieldHint} testID={errorTestID ? `${errorTestID.replace(/-error$/u, "")}-hint` : undefined}>{hint}</AuthText> : null}
       {error ? <AuthText accessibilityLabel={`${label}. ${error}`} accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.fieldError} testID={errorTestID}>{error}</AuthText> : null}
     </View>
   );
@@ -1997,6 +1982,7 @@ function AuthPasswordInput({
   enableFocusHighlight = false,
   error,
   errorTestID,
+  hint,
   inputStyle,
   label,
   onBlur,
@@ -2015,6 +2001,7 @@ function AuthPasswordInput({
   enableFocusHighlight?: boolean;
   error?: string;
   errorTestID?: string;
+  hint?: string;
   inputStyle: StyleProp<TextStyle>;
   label?: string;
   onBlur?: () => void;
@@ -2040,12 +2027,10 @@ function AuthPasswordInput({
     onBlur?.();
   };
   return (
-    <FormField error={error} errorTestID={errorTestID} label={label ?? text.password}>
+    <FormField error={error} errorTestID={errorTestID} hint={hint} label={label ?? text.password}>
       <View style={styles.passwordField}>
-        <TextInput accessibilityLabel={accessibilityLabel} autoCapitalize="none" autoComplete={autoComplete} maxFontSizeMultiplier={2} onBlur={enableFocusHighlight || onBlur ? handleBlur : undefined} onChangeText={onChangeText} onFocus={enableFocusHighlight || onFocus ? handleFocus : undefined} placeholder={placeholder} placeholderTextColor={placeholderTextColor} returnKeyType={returnKeyType} secureTextEntry={!visible} style={[inputStyle, styles.centeredInput, styles.passwordInput, enableFocusHighlight && focused ? styles.authInputFocused : null, error ? styles.authInputError : null]} testID={testID} textContentType={textContentType} value={value} />
-        <Pressable accessibilityLabel={visible ? text.hidePassword : text.showPassword} accessibilityRole="button" hitSlop={8} onPress={() => setVisible((current) => !current)} style={styles.visibilityButton} testID={`${testID}-visibility`}>
-          <Icon color={styles.icon.color as string} name={visible ? "eye-off" : "eye"} size={24} />
-        </Pressable>
+        <TextInput accessibilityHint={error ? undefined : hint} accessibilityLabel={accessibilityLabel} autoCapitalize="none" autoComplete={autoComplete} maxFontSizeMultiplier={2} onBlur={enableFocusHighlight || onBlur ? handleBlur : undefined} onChangeText={onChangeText} onFocus={enableFocusHighlight || onFocus ? handleFocus : undefined} placeholder={placeholder} placeholderTextColor={placeholderTextColor} returnKeyType={returnKeyType} secureTextEntry={!visible} style={[inputStyle, styles.centeredInput, styles.passwordInput, enableFocusHighlight && focused ? styles.authInputFocused : null, error ? styles.authInputError : null]} testID={testID} textContentType={textContentType} value={value} />
+        <PasswordVisibilityButton hideLabel={text.hidePassword} onToggle={() => setVisible((current) => !current)} showLabel={text.showPassword} testID={`${testID}-visibility`} visible={visible} />
       </View>
     </FormField>
   );
@@ -2057,7 +2042,6 @@ function ResetPasswordForm({
   inputStyle,
   onConfirmationChange,
   onPasswordChange,
-  onSubmit,
   password,
   placeholderTextColor,
   text,
@@ -2067,7 +2051,6 @@ function ResetPasswordForm({
   inputStyle: StyleProp<TextStyle>;
   onConfirmationChange: (value: string) => void;
   onPasswordChange: (value: string) => void;
-  onSubmit: () => void;
   password: string;
   placeholderTextColor: string;
   text: AccountCopy;
@@ -2077,9 +2060,8 @@ function ResetPasswordForm({
   const weakPassword = feedback?.kind === "failure" && feedback.failure === "weakPassword";
   return (
     <View style={styles.authForm}>
-      <AuthPasswordInput autoComplete="password-new" error={weakPassword ? text.weakPassword : undefined} errorTestID="account-reset-password-error" inputStyle={inputStyle} onChangeText={onPasswordChange} placeholder={text.password} placeholderTextColor={placeholderTextColor} testID="account-reset-password" text={text} value={password} />
+      <AuthPasswordInput autoComplete="password-new" error={weakPassword ? text.weakPassword : undefined} errorTestID="account-reset-password-error" hint={text.weakPassword} inputStyle={inputStyle} onChangeText={onPasswordChange} placeholder={text.password} placeholderTextColor={placeholderTextColor} testID="account-reset-password" text={text} value={password} />
       <AuthPasswordInput autoComplete="password-new" error={passwordMismatch ? text.passwordMismatch : undefined} errorTestID="account-reset-password-confirmation-error" inputStyle={inputStyle} label={text.confirmPassword} onChangeText={onConfirmationChange} placeholder={text.confirmPassword} placeholderTextColor={placeholderTextColor} testID="account-reset-password-confirmation" text={text} value={confirmation} />
-      <Button labelStyle={styles.authPrimaryLabel} onPress={onSubmit} style={styles.authPrimaryButton} testID="account-reset-submit" variant="primary">{text.reset}</Button>
     </View>
   );
 }
@@ -2204,14 +2186,9 @@ function isAuthFieldFailure(
       width: 12,
     },
     radioCopy: { flex: 1, gap: spacing.xs, minWidth: 0 },
-    registrationScreen: { justifyContent: "flex-start" },
-    registrationPanel: { flex: 1 },
-    registrationForm: { flex: 1 },
-    registrationActions: { marginTop: "auto", paddingTop: spacing.xl, gap: spacing.md },
-    registrationSignInLabel: { textAlign: "center" },
-    registrationSignInLink: { minHeight: 44, justifyContent: "center", alignItems: "center" },
-    authScreen: { justifyContent: "center" },
-    authScreenLargeText: { justifyContent: "flex-start", paddingTop: spacing.md },
+    authKeyboardAvoiding: { flex: 1 },
+    authScreen: { justifyContent: "flex-start" },
+    authScreenLargeText: { paddingTop: spacing.md },
     authPanel: { alignSelf: "stretch", gap: spacing.md, minWidth: 0 },
     authPanelLargeText: { gap: spacing.lg },
     authForm: { gap: spacing.md, minWidth: 0 },
@@ -2275,6 +2252,7 @@ function isAuthFieldFailure(
     centeredInput: { textAlignVertical: "center" },
     authInputFocused: { borderColor: palette.primary },
     authInputError: { borderColor: palette.danger },
+    fieldHint: { color: palette.textMuted, fontSize: 12, lineHeight: 16 },
     fieldError: {
       color: palette.danger,
       fontSize: 12,
@@ -2288,33 +2266,12 @@ function isAuthFieldFailure(
     authPrimaryLabel: { color: palette.onPrimary },
     passwordInput: { paddingRight: 56 },
     passwordField: { minWidth: 0, position: "relative" },
-    visibilityButton: {
-      alignItems: "center",
-      bottom: 0,
-      justifyContent: "center",
-      position: "absolute",
-      right: spacing.sm,
-      top: 0,
-      width: 44,
-    },
-    icon: { color: palette.textPrimary },
-    authLinks: {
-      alignItems: "center",
-      flexDirection: "row",
-      justifyContent: "space-between",
-      marginHorizontal: -spacing.sm,
-    },
-    authLinksLargeText: {
-      alignItems: "stretch",
-      flexDirection: "column",
-      gap: spacing.xs,
-      marginHorizontal: 0,
-    },
-    textActionLabel: {
+    authLinks: { alignItems: "center", gap: spacing.xs },
+    authLinkLabel: {
       color: palette.primary,
-      fontSize: 14,
-      fontWeight: "500",
-      textDecorationLine: "underline",
+      fontSize: 15,
+      fontWeight: "600",
+      textAlign: "center",
     },
     divider: { alignItems: "center", flexDirection: "row", gap: spacing.lg },
     dividerLine: { backgroundColor: palette.borderStrong, flex: 1, height: 1 },
@@ -2358,12 +2315,6 @@ function isAuthFieldFailure(
       textAlign: "center",
     },
     providerPressed: { opacity: 0.78 },
-    guestActionLabel: {
-      color: palette.textSecondary,
-      fontSize: 14,
-      fontWeight: "600",
-      textDecorationLine: "underline",
-    },
     welcomeScreen: {
       justifyContent: "space-between",
       paddingBottom: 34,

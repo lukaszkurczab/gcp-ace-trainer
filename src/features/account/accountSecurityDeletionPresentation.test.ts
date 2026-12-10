@@ -13,12 +13,13 @@ test("delete account switches from identity confirmation to the hold action", ()
   assert.doesNotMatch(screen, /<InfoBlock[^>]*body=\{t\("deleteConsequences"\)/u);
   assert.match(screen, /failure && errorField === null && mode !== "delete" \? <InfoBlock/u);
   assert.match(screen, /mode === "delete" && failure && errorField === null \? <Text accessibilityLiveRegion="polite" accessibilityRole="alert"[\s\S]*?failure === "pendingSyncRequiresNetwork" \? t\("deletePendingSync"\) : ta\(failure\)/u);
-  assert.match(screen, /usesPassword && !prepared \? field\(t\(mode === "delete" \? "password" : "currentPassword"\)/u);
-  assert.match(screen, /!prepared \? !isLocalAndroidApp && usesGoogle/u);
+  assert.match(screen, /mode !== "password" && usesPassword && !prepared \? field\(t\(mode === "delete" \? "password" : "currentPassword"\)/u);
+  assert.match(screen, /: prepared \? mode === "delete" \? <HoldToConfirmButton/u);
+  assert.match(screen, /const googleVerification = !isLocalAndroidApp && usesGoogle/u);
   assert.match(screen, /usesApple \? t\("verifyApple"\)/u);
-  assert.match(screen, /mode === "delete" \? "deleteConfirm" : mode === "export" \|\| mode === "privacy" \? "verifyIdentity"/u);
+  assert.match(screen, /mode === "delete" \? "deleteMyAccount" : mode === "export" \|\| mode === "privacy" \? "verifyIdentity" : mode === "email" \? "changeEmail" : "changePassword"/u);
+  assert.match(screen, /const actionVariant = mode === "delete" \? "destructive" : "primary"/u);
   assert.match(screen, /testID="security-google-verify"[\s\S]*?t\("verifyGoogle"\)/u);
-  assert.match(screen, /mode === "delete" && prepared \? <HoldToConfirmButton/u);
   assert.doesNotMatch(screen, /security-deletion-authorized|deletionVerified|identityVerified/u);
   assert.doesNotMatch(screen, /deletionRetention|deletionContact|mailto:/u);
 
@@ -26,19 +27,19 @@ test("delete account switches from identity confirmation to the hold action", ()
   assert.equal(en.holdDelete, "Hold to delete");
   assert.equal(en.deletePermanent, "This cannot be undone");
   assert.equal(en.deleteConsequences, "Your sign-in, account progress, and learning data on this device will be deleted. Device preferences and limited security records will remain.");
-  assert.equal(en.deleteConfirm, "Confirm");
+  assert.equal(en.deleteMyAccount, "Delete my account");
   assert.equal(en.deletePendingSync, "Sync pending changes before deleting your account.");
   assert.doesNotMatch(en.deleteConsequences, /GDPR|Article|retention period|technical deletion/u);
   assert.equal(pl.password, "Hasło");
   assert.equal(pl.holdDelete, "Przytrzymaj, aby usunąć");
   assert.equal(pl.deleteConsequences, "Dane logowania, postęp konta i dane nauki na tym urządzeniu zostaną usunięte. Preferencje urządzenia i ograniczone zapisy bezpieczeństwa pozostaną.");
   assert.doesNotMatch(pl.deleteConsequences, /RODO|art\.|okres przechowywania|techniczne zapisy/u);
-  assert.equal(pl.deleteConfirm, "Potwierdź");
+  assert.equal(pl.deleteMyAccount, "Usuń moje konto");
   assert.equal(pl.deletePendingSync, "Zsynchronizuj oczekujące zmiany przed usunięciem konta.");
   const [de, fr, es, it, et] = locales.slice(2);
   assert.equal(locales.length, 7);
   assert.ok(de && fr && es && it && et);
-  assert.deepEqual(locales.map((locale) => locale.deleteConfirm), ["Confirm", "Potwierdź", "Bestätigen", "Confirmer", "Confirmar", "Conferma", "Kinnita"]);
+  assert.deepEqual(locales.map((locale) => locale.deleteMyAccount), ["Delete my account", "Usuń moje konto", "Mein Konto löschen", "Supprimer mon compte", "Eliminar mi cuenta", "Elimina il mio account", "Kustuta minu konto"]);
   assert.deepEqual(locales.map((locale) => locale.deletePendingSync), [
     "Sync pending changes before deleting your account.",
     "Zsynchronizuj oczekujące zmiany przed usunięciem konta.",
@@ -61,7 +62,9 @@ test("delete account switches from identity confirmation to the hold action", ()
   for (const locale of locales) {
     assert.ok(locale.deletePermanent);
     assert.ok(locale.deleteConsequences);
-    assert.ok(locale.deleteConfirm);
+    assert.ok(locale.deleteMyAccount);
+    assert.equal("deleteConfirm" in locale, false);
+    assert.equal("saveChange" in locale, false);
     assert.ok(locale.deletePendingSync);
     assert.doesNotMatch(locale.deleteConsequences, /These records only confirm|Te zapisy tylko potwierdzają|Diese Nachweise bestätigen nur|Ces données confirment uniquement|Estos registros solo confirman|Questi dati confermano solo|Need kirjed kinnitavad ainult/u);
     assert.equal("deletionVerified" in locale, false);

@@ -26,22 +26,14 @@ export function LegalInformationScreen({ navigation }: LegalInformationScreenPro
   publicLinkOpenFailedDescription: t("publicLinkOpenFailedDescription"),
   publicLinkUnavailableDetail: t("publicLinkUnavailableDetail"),
   privacyLink: t("privacyLink"),
-  privacyLinkDetail: t("privacyLinkDetail"),
   termsLink: t("termsLink"),
-  termsLinkDetail: t("termsLinkDetail"),
   supportLink: t("supportLink"),
-  supportLinkDetail: t("supportLinkDetail"),
   legalRequestsTitle: t("legalRequestsTitle"),
   complaint: t("complaint"),
-  complaintDetail: t("complaintDetail"),
   withdrawal: t("withdrawal"),
-  withdrawalDetail: t("withdrawalDetail"),
   privacyRequestsTitle: t("privacyRequestsTitle"),
-  privacyRequestsDetail: t("privacyRequestsDetail"),
   dataRecoveryTitle: t("dataRecoveryTitle"),
-  dataRecoveryDetail: t("dataRecoveryDetail"),
   suspensionAppeal: t("suspensionAppeal"),
-  suspensionAppealDetail: t("suspensionAppealDetail"),
   settings: t("settings"),
     sections: t("sections", { returnObjects: true }) as readonly InformationSection[],
   };
@@ -49,7 +41,7 @@ export function LegalInformationScreen({ navigation }: LegalInformationScreenPro
   const [openFailure, setOpenFailure] = useState(false);
   const available = publicLinks.kind === "configured";
   const publicDestinations = [
-    { detail: available ? text.supportLinkDetail : text.publicLinkUnavailableDetail, icon: "mail" as const, title: text.supportLink, testID: "legal-link-support", url: available ? publicLinks.value.supportUrl : null },
+    { detail: available ? undefined : text.publicLinkUnavailableDetail, icon: "mail" as const, title: text.supportLink, testID: "legal-link-support", url: available ? publicLinks.value.supportUrl : null },
   ];
 
   const openPublicLink = async (url: string) => {
@@ -65,8 +57,8 @@ export function LegalInformationScreen({ navigation }: LegalInformationScreenPro
     <SettingsGroup title={text.publicLinksTitle}>
       {available ? null : <InfoBlock body={publicLinks.reason === "invalid_public_environment" ? text.publicLinksInvalidDescription : text.publicLinksUnconfiguredDescription} title={text.supportUnavailableTitle} testID="legal-links-unavailable" tone="warning" />}
       {openFailure ? <InfoBlock body={text.publicLinkOpenFailedDescription} title={text.publicLinkOpenFailedTitle} testID="legal-link-open-failed" tone="warning" /> : null}
-      <ListRow detail={text.privacyLinkDetail} leading={<IconTile iconSize={20} name="shield-check" size={32} tone="settings" />} onPress={() => navigation.navigate(ROUTES.PRIVACY_POLICY)} testID="legal-link-privacy" title={text.privacyLink} trailing={<Icon name="chevron-right" size={20} />} variant="grouped" />
-      <ListRow detail={text.termsLinkDetail} leading={<IconTile iconSize={20} name="book-open" size={32} tone="settings" />} onPress={() => navigation.navigate(ROUTES.TERMS_OF_SERVICE)} testID="legal-link-terms" title={text.termsLink} trailing={<Icon name="chevron-right" size={20} />} variant="grouped" />
+      <ListRow leading={<IconTile iconSize={20} name="shield-check" size={32} tone="settings" />} onPress={() => navigation.navigate(ROUTES.PRIVACY_POLICY)} testID="legal-link-privacy" title={text.privacyLink} trailing={<Icon name="chevron-right" size={20} />} variant="grouped" />
+      <ListRow leading={<IconTile iconSize={20} name="book-open" size={32} tone="settings" />} onPress={() => navigation.navigate(ROUTES.TERMS_OF_SERVICE)} testID="legal-link-terms" title={text.termsLink} trailing={<Icon name="chevron-right" size={20} />} variant="grouped" />
       {publicDestinations.map((link) => (
         <PublicLinkRow
           available={link.url !== null}
@@ -83,11 +75,11 @@ export function LegalInformationScreen({ navigation }: LegalInformationScreenPro
 
   const legalRequestContent = (
     <SettingsGroup title={text.legalRequestsTitle}>
-      <ListRow detail={text.complaintDetail} leading={<IconTile iconSize={20} name="alert-triangle" size={32} tone="settings" />} onPress={() => navigation.navigate(ROUTES.LEGAL_REQUESTS, { kind: "complaint" })} testID="legal-request-complaint" title={text.complaint} trailing={<Icon name="chevron-right" size={20} />} variant="grouped" />
-      <ListRow detail={text.withdrawalDetail} leading={<IconTile iconSize={20} name="rotate-ccw" size={32} tone="settings" />} onPress={() => navigation.navigate(ROUTES.LEGAL_REQUESTS, { kind: "withdrawal" })} testID="legal-request-withdrawal" title={text.withdrawal} trailing={<Icon name="chevron-right" size={20} />} variant="grouped" />
-      <ListRow detail={text.privacyRequestsDetail} leading={<IconTile iconSize={20} name="shield-check" size={32} tone="settings" />} onPress={() => navigation.navigate(ROUTES.PRIVACY_REQUESTS)} testID="legal-request-privacy" title={text.privacyRequestsTitle} trailing={<Icon name="chevron-right" size={20} />} variant="grouped" />
-      <ListRow detail={text.dataRecoveryDetail} leading={<IconTile iconSize={20} name="database" size={32} tone="settings" />} onPress={() => navigation.navigate(ROUTES.LEGAL_REQUESTS, { kind: "data_recovery" })} testID="legal-request-data-recovery" title={text.dataRecoveryTitle} trailing={<Icon name="chevron-right" size={20} />} variant="grouped" />
-      <ListRow detail={text.suspensionAppealDetail} leading={<IconTile iconSize={20} name="shield-check" size={32} tone="settings" />} onPress={() => navigation.navigate(ROUTES.LEGAL_REQUESTS, { kind: "suspension_appeal" })} testID="legal-request-suspension-appeal" title={text.suspensionAppeal} trailing={<Icon name="chevron-right" size={20} />} variant="grouped" />
+      <ListRow leading={<IconTile iconSize={20} name="alert-triangle" size={32} tone="settings" />} onPress={() => navigation.navigate(ROUTES.LEGAL_REQUESTS, { kind: "complaint" })} testID="legal-request-complaint" title={text.complaint} trailing={<Icon name="chevron-right" size={20} />} variant="grouped" />
+      <ListRow leading={<IconTile iconSize={20} name="rotate-ccw" size={32} tone="settings" />} onPress={() => navigation.navigate(ROUTES.LEGAL_REQUESTS, { kind: "withdrawal" })} testID="legal-request-withdrawal" title={text.withdrawal} trailing={<Icon name="chevron-right" size={20} />} variant="grouped" />
+      <ListRow leading={<IconTile iconSize={20} name="shield-check" size={32} tone="settings" />} onPress={() => navigation.navigate(ROUTES.PRIVACY_REQUESTS)} testID="legal-request-privacy" title={text.privacyRequestsTitle} trailing={<Icon name="chevron-right" size={20} />} variant="grouped" />
+      <ListRow leading={<IconTile iconSize={20} name="database" size={32} tone="settings" />} onPress={() => navigation.navigate(ROUTES.LEGAL_REQUESTS, { kind: "data_recovery" })} testID="legal-request-data-recovery" title={text.dataRecoveryTitle} trailing={<Icon name="chevron-right" size={20} />} variant="grouped" />
+      <ListRow leading={<IconTile iconSize={20} name="shield-check" size={32} tone="settings" />} onPress={() => navigation.navigate(ROUTES.LEGAL_REQUESTS, { kind: "suspension_appeal" })} testID="legal-request-suspension-appeal" title={text.suspensionAppeal} trailing={<Icon name="chevron-right" size={20} />} variant="grouped" />
     </SettingsGroup>
   );
 

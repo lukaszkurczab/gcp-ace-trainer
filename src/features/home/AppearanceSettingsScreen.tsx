@@ -11,10 +11,10 @@ import { spacing } from "../../theme";
 
 type AppearanceSettingsScreenProps = NativeStackScreenProps<RootStackParamList, typeof ROUTES.APPEARANCE_SETTINGS>;
 
-const options: readonly { detailKey: string; labelKey: string; value: AppearancePreference }[] = [
-  { detailKey: "systemDetail", labelKey: "system", value: "system" },
-  { detailKey: "lightDetail", labelKey: "light", value: "light" },
-  { detailKey: "darkDetail", labelKey: "dark", value: "dark" },
+const options: readonly { labelKey: string; value: AppearancePreference }[] = [
+  { labelKey: "system", value: "system" },
+  { labelKey: "light", value: "light" },
+  { labelKey: "dark", value: "dark" },
 ];
 
 export function AppearanceSettingsScreen({ navigation }: AppearanceSettingsScreenProps) {
@@ -51,17 +51,13 @@ export function AppearanceSettingsScreen({ navigation }: AppearanceSettingsScree
 
   return (
     <Screen backAction={{ onPress: () => navigation.goBack() }} edges={["top", "bottom"]}>
-      <ScreenHeader
-        description={t("intro")}
-        title={t("appearance")}
-      />
+      <ScreenHeader title={t("appearance")} />
       {saveError ? <InfoBlock accessibilityAlert body={t("saveErrorDetail")} title={t("saveErrorTitle")} testID="appearance-save-error" tone="warning" /> : null}
       {preferences.settingsUnavailable ? <InfoBlock accessibilityAlert body={t("preferencesUnavailableDetail")} title={t("preferencesUnavailableTitle")} testID="appearance-settings-unavailable" tone="warning" /> : null}
       <View accessibilityLabel={t("options")} accessibilityRole="radiogroup" style={styles.choiceGroup}>
         {options.map((option) => (
           <ChoiceRow
             appearancePreview={option.value}
-            detail={t(option.detailKey)}
             disabled={savingValue !== null || preferences.settingsUnavailable === true}
             key={option.value}
             loading={savingValue === option.value}

@@ -21,6 +21,7 @@ import { PrivacyPolicyScreen } from "../features/home/PrivacyPolicyScreen";
 import { TermsOfServiceScreen } from "../features/home/TermsOfServiceScreen";
 import { NotificationSettingsScreen } from "../features/home/NotificationSettingsScreen";
 import { YourDataScreen } from "../features/home/YourDataScreen";
+import { GuestPrivacyRequestOpenScreen } from "../features/home/GuestPrivacyRequestOpenScreen";
 import { PrivacyRequestsScreen } from "../features/home/PrivacyRequestsScreen";
 import { LegalRequestsScreen } from "../features/home/LegalRequestsScreen";
 import { AccountSecurityScreen } from "../features/account/AccountSecurityScreen";
@@ -282,6 +283,7 @@ export function RootNavigator() {
             options={{ headerShown: false, title: t("Your data") }}
           />
           <Stack.Screen name={ROUTES.PRIVACY_REQUESTS} component={PrivacyRequestsScreen} options={{ headerShown: false, title: t("Privacy requests") }} />
+          <Stack.Screen name={ROUTES.PRIVACY_REQUEST_OPEN} component={GuestPrivacyRequestOpenScreen} options={{ headerShown: false, title: t("Privacy requests") }} />
           <Stack.Screen name={ROUTES.LEGAL_REQUESTS} component={LegalRequestsScreen} options={{ headerShown: false, title: t("Legal requests") }} />
           <Stack.Screen
             name={ROUTES.BACKEND_DIAGNOSTICS}

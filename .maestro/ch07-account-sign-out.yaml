@@ -17,6 +17,9 @@ name: CH-07 explicit logout and return to existing Guest
     id: settings-sign-out
 - tapOn:
     id: settings-sign-out
+# UI-46: signing out asks first; confirm in the system alert.
+- waitForAnimationToEnd
+- tapOn: "Sign out"
 - extendedWaitUntil:
     visible:
       id: account-(guest|sign-in-guest)

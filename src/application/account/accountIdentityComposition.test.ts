@@ -259,9 +259,9 @@ test("account recovery back action follows live navigator history", () => {
   assert.match(screen, /usePreventRemove\(mode === "register", \(\) => \{[\s\S]*?setMode\("signIn"\)/u);
   assert.doesNotMatch(screen, /navigation\.addListener\("beforeRemove"/u);
   assert.match(screen, /initialMode === "entry"[\s\S]*?initialMode === "register"[\s\S]*?: "entry"/u);
-  assert.match(screen, /backAction=\{mode === "register" \? undefined : \{\s*destinationLabel: text\.signIn,\s*onPress: \(\) => \{ setFeedback\(null\); setMode\("signIn"\); \},\s*testID: "account-back-to-sign-in"/u);
-  assert.match(screen, /mode === "register" \? \([\s\S]*?<CredentialsForm[\s\S]*?account-register-submit/u);
-  assert.match(screen, /accessibilityRole="link" onPress=\{onSignIn\} style=\{styles.registrationSignInLink\} testID="account-register-back-to-sign-in"/u);
+  assert.match(screen, /const authBackAction = mode === "register" \? undefined : \{\s*destinationLabel: text\.signIn,\s*onPress: \(\) => \{ setFeedback\(null\); setMode\("signIn"\); \},\s*testID: "account-back-to-sign-in"/u);
+  assert.match(screen, /account-register-submit[\s\S]*?<CredentialsForm/u);
+  assert.match(screen, /<AuthLink onPress=\{onSignIn\} role="link" testID="account-register-back-to-sign-in">/u);
   assert.doesNotMatch(screen, /const backAction = navigation\.canGoBack\(\)/u);
 });
 
@@ -596,7 +596,7 @@ test("registration keeps consent presentation separate from the boolean domain c
   assert.match(screen, /setTermsPresentationState\("pristine"\)/u);
   assert.match(screen, /setTermsPresentationState\(accepted \? "checked" : "uncheckedAfterInteraction"\)/u);
   assert.match(screen, /presentationState === "uncheckedAfterInteraction" && !accepted/u);
-  assert.match(screen, /<Button disabled=\{acceptedTerms === false\}/u);
+  assert.match(screen, /<Button\s+dimmedWhenDisabled\s+disabled=\{acceptedTerms === false\}/u);
   assert.ok(registrationStart >= 0 && termsStart > registrationStart && termsEnd > termsStart && passwordStart > termsEnd);
 
   const registration = screen.slice(registrationStart, termsStart);
@@ -686,7 +686,7 @@ test("unconfigured account entry never composes Google OAuth without typed provi
   assert.match(accountEntry, /isLocalAndroidApp \? \([\s\S]*?<InfoBlock[\s\S]*?text\.providerUnavailable[\s\S]*?account-google-provider-unavailable[\s\S]*?\) : firebaseConfig\.kind === "configured" && getFirebaseGoogleClientId\(firebaseConfig\.value, Platform\.OS\) \? \([\s\S]*?<GoogleProviderButton[\s\S]*?configuration=\{firebaseConfig\.value\}/u);
   assert.match(securityScreen, /const isLocalAndroidApp = Platform\.OS === "android"[\s\S]*?Constants\.expoConfig\?\.android\?\.package === "com\.lkurczab\.patternly\.local"[\s\S]*?Constants\.expoConfig\?\.extra\?\.patternlyRuntime === "smoke"/u);
   assert.match(securityScreen, /!isLocalAndroidApp && usesGoogle && configuration\.kind === "configured" && getFirebaseGoogleClientId\(configuration\.value, Platform\.OS\)[\s\S]*?<GoogleVerification/u);
-  assert.match(securityScreen, /: <InfoBlock body=\{ta\("providerUnavailable"\)\} title=\{title\} \/>/u);
+  assert.match(securityScreen, /<InfoBlock body=\{ta\("providerUnavailable"\)\} title=\{title\} \/>/u);
   assert.match(provider, /configuration: FirebaseClientConfiguration/);
   assert.match(provider, /Google\.useIdTokenAuthRequest\([\s\S]*?androidClientId: configuration\.googleAndroidClientId[\s\S]*?iosClientId: configuration\.googleIosClientId[\s\S]*?webClientId: configuration\.googleWebClientId/);
   assert.match(provider, /googleResponse\.type !== "success"[\s\S]*?googleResponse\.type === "error"/);

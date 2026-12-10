@@ -165,7 +165,6 @@ export function SelectTrackScreen({ navigation, onboarding = false, onTrackSelec
             <View style={styles.intro}>
               <Text maxFontSizeMultiplier={2} style={styles.title}>{t(onboarding ? "Welcome to Patternly" : "Tracks")}</Text>
               <Text maxFontSizeMultiplier={2} style={styles.subtitle}>{t(onboarding ? "Start with one track. You can switch whenever your goal changes." : "Choose the track you want to practice now.")}</Text>
-              {onboarding ? <Text maxFontSizeMultiplier={2} style={styles.sectionLabel}>{t("Available tracks")}</Text> : null}
               {!onboarding ? (
                 <View style={styles.safetyBadge}>
                   <Icon color={colorWithOpacity(palette.textMuted, 0.5)} name="shield-alert" size={14} />
@@ -242,7 +241,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   unavailableTitle: { color: palette.textPrimary, fontSize: 22, fontWeight: "600", lineHeight: 28, textAlign: "center" },
   unavailableDescription: { color: palette.textSecondary, fontSize: 14, lineHeight: 20, textAlign: "center" },
   retryButton: { alignSelf: "stretch" },
-  sectionLabel: { color: palette.textMuted, fontSize: 13, fontWeight: "600", lineHeight: 18, paddingTop: spacing.sm },
   safetyBadge: { alignItems: "center", flexDirection: "row", gap: 6, paddingVertical: spacing.xs },
   safetyText: { color: colorWithOpacity(palette.textMuted, 0.5), fontSize: 12, lineHeight: 15.4 },
   trackList: { gap: spacing.sm },

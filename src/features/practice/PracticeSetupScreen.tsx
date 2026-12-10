@@ -243,7 +243,6 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
           title={t("Practice setup")}
           variant="activity"
         /> : compactCodingPractice ? <ScreenHeader
-          description={t("Choose the length and feedback timing for this session.")}
           title={t("Practice settings")}
           titleTestID={runtimeSelectors.practice.customSetupTitle()}
           variant="practiceSetup"
@@ -475,7 +474,6 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
           title={t("Practice setup")}
           variant="activity"
         /> : compactCodingPractice ? <ScreenHeader
-          description={t("Choose the length and feedback timing for this session.")}
           title={t("Practice settings")}
           titleTestID={runtimeSelectors.practice.customSetupTitle()}
           variant="practiceSetup"
@@ -537,14 +535,14 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
         </View> : null}
 
         {quickReview ? <Card style={styles.reviewCard}><View style={styles.reviewCopy}><Text key={`practice-setup-quick-title-${fontScale}`} maxFontSizeMultiplier={2} style={styles.reviewTitle}>{t("Quick Review")}</Text><Text key={`practice-setup-quick-subtitle-${fontScale}`} maxFontSizeMultiplier={2} style={styles.subtitle}>{t("Review questions that are ready to revisit.")}</Text></View></Card> : !diagnosticBaseline ? <View style={[styles.section, compactCodingPractice ? styles.compactSection : null, focusPractice ? styles.focusSection : null]}>
-          {focusPractice ? <Text maxFontSizeMultiplier={2} style={styles.focusSectionLabel}>{t("Session length")}</Text> : compactCodingPractice ? <PracticeSetupSectionHeader title={t("Session length")} subtitle={t("Number of questions in this session.")} /> : <SectionHeader title={t("Session length")} tight />}
+          {focusPractice ? <Text maxFontSizeMultiplier={2} style={styles.focusSectionLabel}>{t("Session length")}</Text> : compactCodingPractice ? <PracticeSetupSectionHeader title={t("Session length")} /> : <SectionHeader title={t("Session length")} tight />}
           <LengthOptions accessibilityLabel={compactCodingPractice || focusPractice ? t("Session length") : undefined} accessibilityRole={compactCodingPractice || focusPractice ? "radiogroup" : undefined} style={compactCodingPractice ? undefined : [styles.lengthGrid, focusPractice ? styles.focusLengthGrid : null]}>
             {selectedPackageMode.requestedLengths.map((length) => (
               <SelectableOption
                 variant={focusPractice ? "focus" : compactCodingPractice ? "compact" : "default"}
                 key={length}
                 label={String(length)}
-                meta={focusPractice ? undefined : t("Questions")}
+                meta={focusPractice || compactCodingPractice ? undefined : t("Questions")}
                 onPress={() => setSessionLength(length)}
                 selected={configuredSessionLength === length}
                 testID={runtimeSelectors.practice.sessionLength(length)}
@@ -557,7 +555,7 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
 
         {selectableFeedback ? (
           <View style={[styles.section, compactCodingPractice ? styles.compactSection : null]}>
-            {compactCodingPractice ? <PracticeSetupSectionHeader title={t("Feedback mode")} subtitle={t("Choose when to see feedback on your answers.")} /> : <SectionHeader title={t("Feedback mode")} tight />}
+            {compactCodingPractice ? <PracticeSetupSectionHeader title={t("Feedback mode")} /> : <SectionHeader title={t("Feedback mode")} tight />}
             <SelectablePanel
               compact={compactCodingPractice}
               detail={t("See whether your answer is correct and read the explanation.")}

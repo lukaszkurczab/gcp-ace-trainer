@@ -26,6 +26,8 @@ type ButtonProps = {
   accessibilityState?: Omit<AccessibilityState, "busy" | "disabled">;
   children: ReactNode;
   disabled?: boolean;
+  /** Disabled keeps the variant colours at reduced intensity instead of the neutral grey surface. */
+  dimmedWhenDisabled?: boolean;
   leadingIcon?: IconName;
   loading?: boolean;
   labelStyle?: StyleProp<TextStyle>;
@@ -41,6 +43,7 @@ export function Button({
   accessibilityState,
   children,
   disabled = false,
+  dimmedWhenDisabled = false,
   leadingIcon,
   loading = false,
   labelStyle,
@@ -53,8 +56,8 @@ export function Button({
   const { colors: palette } = useAppPreferences();
   const isDisabled = disabled || loading;
   const resolvedAccessibilityLabel = accessibilityLabel !== undefined ? accessibilityLabel : typeof children === "string" || typeof children === "number" ? String(children) : undefined;
-  const disabledStyle = variant === "primary" ? styles.primaryDisabled : variant === "secondary" ? styles.secondaryDisabled : variant === "destructive" ? styles.destructiveDisabled : styles.ghostDisabled;
-  const disabledLabelStyle = variant === "primary" ? styles.primaryDisabledLabel : variant === "secondary" ? styles.secondaryDisabledLabel : variant === "destructive" ? styles.destructiveDisabledLabel : styles.ghostDisabledLabel;
+  const disabledStyle = dimmedWhenDisabled ? styles.dimmedDisabled : variant === "primary" ? styles.primaryDisabled : variant === "secondary" ? styles.secondaryDisabled : variant === "destructive" ? styles.destructiveDisabled : styles.ghostDisabled;
+  const disabledLabelStyle = dimmedWhenDisabled ? styles.dimmedDisabledLabel : variant === "primary" ? styles.primaryDisabledLabel : variant === "secondary" ? styles.secondaryDisabledLabel : variant === "destructive" ? styles.destructiveDisabledLabel : styles.ghostDisabledLabel;
 
   return (
     <Pressable
@@ -157,6 +160,10 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     backgroundColor: "transparent",
     borderColor: "transparent",
   },
+  dimmedDisabled: {
+    opacity: 0.45,
+  },
+  dimmedDisabledLabel: {},
   spinner: {
     marginLeft: -spacing.xs
   },

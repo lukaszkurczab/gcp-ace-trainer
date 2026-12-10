@@ -43,6 +43,7 @@
   },
   "localReset": {
     "entryTitle": "Reset local learning history",
+    "groupTitle": "On this device",
     "entrySummary": "Remove sessions, attempts, reviews, drafts, and timers from this device",
     "title": "Reset learning history?",
     "scopeTitle": "What will be reset",
@@ -61,15 +62,15 @@
   "state": {
     "authenticated": {
       "title": "Your account data",
-      "body": "Learning data is stored on this device. Supported account records can also sync to your account cloud and return through normal sync after you sign in. Use the export, details, and privacy actions below for this account."
+      "body": "Learning data is stored on this device and can sync to your account."
     },
     "localOffline": {
       "title": "Account data on this device",
-      "body": "Your saved learning stays on this device. Reconnect to check your account before syncing changes or using account data actions."
+      "body": "Your saved learning stays on this device until you reconnect to sync it."
     },
     "guest": {
       "title": "Guest data",
-      "body": "Your learning data is stored locally on this device. Export a JSON copy without signing in. Use the separate privacy form for help with data held by online services."
+      "body": "Your learning data is stored on this device; you can export a copy without signing in."
     },
     "signedOut": {
       "title": "Sign in to manage account data",

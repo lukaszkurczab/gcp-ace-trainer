@@ -128,8 +128,9 @@ test("Premium distinguishes an account waiting for online verification from Gues
   assert.match(screen, /isLocalOfflineAccount \? "premiumOfflineAccountRequired" : "premiumAccountRequired"/u);
   assert.match(screen, /readPurchaseConfig\(undefined, actor\.accountId, Platform\.OS\)/u);
   assert.match(screen, /serviceAvailable=\{actor !== null && coordinator !== null\} storeActionsAvailable=\{purchaseConfig !== null\}/u);
-  assert.match(screen, /disabled=\{!storeActionsAvailable \|\| busy !== null\} loading=\{busy === "restore"\}/u);
-  assert.match(screen, /disabled=\{!storeActionsAvailable \|\| busy !== null\} loading=\{busy === "manage"\}/u);
+  assert.match(screen, /const showRestore = isAuthenticated && storeActionsAvailable;/u);
+  assert.match(screen, /disabled=\{busy !== null\} onPress=\{\(\) => onAction\("restore"\)\}/u);
+  assert.match(screen, /disabled=\{busy !== null\} onPress=\{\(\) => onAction\("manage"\)\}/u);
 
   const locales = ["en", "pl", "de", "es", "fr", "it", "et"] as const;
   const entries = locales.map((locale) => {

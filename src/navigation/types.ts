@@ -31,6 +31,7 @@ export type RootStackParamList = {
   [ROUTES.NOTIFICATION_SETTINGS]: NotificationSettingsRouteParams | undefined;
   [ROUTES.YOUR_DATA]: undefined;
   [ROUTES.PRIVACY_REQUESTS]: undefined;
+  [ROUTES.PRIVACY_REQUEST_OPEN]: { justSubmitted?: boolean } | undefined;
   [ROUTES.LEGAL_REQUESTS]: { kind: "complaint" | "withdrawal" | "data_recovery" | "suspension_appeal" };
   [ROUTES.ACCOUNT_SECURITY]: { screen: "email" | "password" | "delete" | "export" | "privacy" };
   [ROUTES.ACCOUNT_EMAIL_CHANGE_PENDING]: { uid: string; requestedEmail: string };

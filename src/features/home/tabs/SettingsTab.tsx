@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Alert, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { Button, Icon, IconTile, InfoBlock, ListRow, ScreenHeader, SettingsGroup, SkeletonShape, useSkeletonGlassMotion, type IconName } from "../../../components";
+import { Button, IconTile, InfoBlock, ScreenHeader, SettingsGroup, SettingsNavigationRow, SkeletonShape, useSkeletonGlassMotion } from "../../../components";
 import { usePatternlyAccount, type AccountCommandResult } from "../../../application/account/AccountSessionProvider";
 import { useAppPreferences, useThemedStyles } from "../../../preferences";
 import { radius, spacing, typography, type AppColors } from "../../../theme";
@@ -99,17 +99,16 @@ export function SettingsTab({
   onSignOut,
 }: SettingsTabProps) {
   const styles = useThemedStyles(createStyles);
-  const { appearance, language } = useAppPreferences();
+  const { appearance, colors, language } = useAppPreferences();
   const { t } = useTranslation("settings");
+  const { t: tCommon } = useTranslation("common");
   const { t: tAccount } = useTranslation("account");
   const { t: tAppearance } = useTranslation("appearance");
   const [signOutFailure, setSignOutFailure] = useState<string | null>(null);
   const { busyAction, runCommand } = useAccountCommand();
   const text = {
     appearance: t("appearance"),
-    appearanceDetail: t("appearanceDetail"),
     language: t("language"),
-    languageDetail: t("languageDetail"),
     account: t("account"),
     accountDetail: t("accountDetail"),
     guestAccountDetail: t("guestAccountDetail"),
@@ -127,10 +126,12 @@ export function SettingsTab({
     accountOfflineDetail: t("accountOfflineDetail"),
     accountBusyDetail: t("accountBusyDetail"),
     signOut: t("signOut"),
+    signOutConfirmTitle: t("signOutConfirmTitle"),
+    signOutConfirmBody: t("signOutConfirmBody"),
+    cancel: tCommon("Cancel"),
     signOutErrorTitle: t("signOutErrorTitle"),
     appSettings: t("appSettings"),
     data: t("data"),
-    dataDetail: t("dataDetail"),
     dataPrivacy: t("dataPrivacy"),
     developerVerification: t("developerVerification"),
     backendDiagnostics: t("backendDiagnostics"),
@@ -140,14 +141,10 @@ export function SettingsTab({
     premiumTestingEnabled: t("premiumTestingEnabled"),
     premiumTestingDisabled: t("premiumTestingDisabled"),
     premiumTitle: t("premiumTitle"),
-    premiumEntryDetail: t("premiumEntryDetail"),
     learning: t("learning"),
     goal: t("goal"),
-    goalDetail: t("goalDetail"),
     legal: t("legal"),
-    legalDetail: t("legalDetail"),
     reminders: t("reminders"),
-    remindersDetail: t("remindersDetail"),
     version: t("version"),
   };
   const backendDiagnosticsConfigured = isPatternlyBackendE2eConfigured();
@@ -164,6 +161,14 @@ export function SettingsTab({
     const next = !premiumTestingEnabled;
     setPremiumTestingAccess(next);
     setPremiumTestingEnabled(next);
+  }
+
+  function confirmSignOut(): void {
+    if (!account.canSignOut) return;
+    Alert.alert(text.signOutConfirmTitle, text.signOutConfirmBody, [
+      { text: text.cancel, style: "cancel" },
+      { text: text.signOut, onPress: signOut },
+    ]);
   }
 
   function signOut(): void {
@@ -206,7 +211,8 @@ export function SettingsTab({
               : account.status === "busy"
                 ? text.accountBusyDetail
                 : text.accountDetail;
-  const languageValue = t(LANGUAGE_SETTINGS_OPTIONS.find((option) => option.value === language)?.labelKey ?? "languageSystem");
+  const languageOption = LANGUAGE_SETTINGS_OPTIONS.find((option) => option.value === language);
+  const languageValue = languageOption?.endonym ?? t(languageOption?.labelKey ?? "languageSystem");
 
   return (
     <View style={styles.page} testID="settings-screen">
@@ -229,9 +235,8 @@ export function SettingsTab({
       ) : null}
 
       <View style={styles.content}>
-        <SettingsGroup dividers title={t("preferencesSecurity")} titleGap={spacing.md}>
+        <SettingsGroup dividers title={t("preferences")} titleGap={spacing.md}>
           <SettingsNavigationRow
-            detail={text.appearanceDetail}
             icon="moon-half"
             onPress={onOpenAppearance}
             testID="settings-appearance"
@@ -239,34 +244,22 @@ export function SettingsTab({
             value={tAppearance(appearance)}
           />
           <SettingsNavigationRow
-            detail={text.languageDetail}
             icon="device-phone"
             onPress={onOpenLanguage}
             testID="settings-language"
             title={text.language}
             value={languageValue}
           />
-          {account.canManageAccount ? <SettingsNavigationRow detail={t("emailDetail")} disabled={busyAction !== null} icon="user" onPress={() => onOpenSecurity("email")} testID="settings-email" title={t("changeEmail")} /> : null}
-          {account.canManageAccount ? <SettingsNavigationRow detail={t("passwordDetail")} disabled={busyAction !== null} icon="shield" onPress={() => onOpenSecurity("password")} testID="settings-password" title={t("changePassword")} /> : null}
         </SettingsGroup>
 
         <SettingsGroup dividers title={text.learning} titleGap={spacing.md}>
           <SettingsNavigationRow
-            detail={text.goalDetail}
             icon="flag"
             onPress={onOpenGoal}
             testID="settings-goal"
             title={text.goal}
           />
           <SettingsNavigationRow
-            detail={text.premiumEntryDetail}
-            icon="sparkle"
-            onPress={onOpenPremium}
-            testID="settings-premium"
-            title={text.premiumTitle}
-          />
-          <SettingsNavigationRow
-            detail={text.remindersDetail}
             icon="bell"
             onPress={onOpenNotifications}
             testID="settings-notifications"
@@ -274,9 +267,20 @@ export function SettingsTab({
           />
         </SettingsGroup>
 
+        <SettingsGroup dividers title={t("accountSubscription")} titleGap={spacing.md}>
+          <SettingsNavigationRow
+            icon="sparkle"
+            onPress={onOpenPremium}
+            testID="settings-premium"
+            title={text.premiumTitle}
+          />
+          {account.canManageAccount ? <SettingsNavigationRow disabled={busyAction !== null} icon="user" onPress={() => onOpenSecurity("email")} testID="settings-email" title={t("changeEmail")} /> : null}
+          {account.canManageAccount ? <SettingsNavigationRow disabled={busyAction !== null} icon="shield" onPress={() => onOpenSecurity("password")} testID="settings-password" title={t("changePassword")} /> : null}
+        </SettingsGroup>
+
         <SettingsGroup dividers title={text.dataPrivacy} titleGap={spacing.md}>
-          <SettingsNavigationRow detail={text.dataDetail} icon="shield" onPress={onOpenYourData} testID="settings-your-data" title={text.data} />
-          <SettingsNavigationRow detail={text.legalDetail} icon="shield-check" onPress={onOpenLegalInformation} testID="settings-legal-information" title={text.legal} />
+          <SettingsNavigationRow icon="shield" onPress={onOpenYourData} testID="settings-your-data" title={text.data} />
+          <SettingsNavigationRow icon="shield-check" onPress={onOpenLegalInformation} testID="settings-legal-information" title={text.legal} />
         </SettingsGroup>
 
         {backendDiagnosticsConfigured || premiumTestingAvailable ? (
@@ -303,44 +307,17 @@ export function SettingsTab({
           </SettingsGroup>
         ) : null}
       </View>
-      {account.canSignOut ? <View style={styles.content} testID="settings-account-actions">
-        {account.canManageAccount ? <Button disabled={busyAction !== null} onPress={() => onOpenSecurity("delete")} testID="settings-delete-account" variant="secondary">{tAccount("deleteAccount")}</Button> : null}
-        <Button disabled={busyAction !== null} loading={busyAction === "signOut"} onPress={signOut} testID="settings-sign-out" variant="destructive">{text.signOut}</Button>
+      {account.canSignOut ? <View style={styles.accountActions} testID="settings-account-actions">
+        <Button disabled={busyAction !== null} loading={busyAction === "signOut"} onPress={confirmSignOut} testID="settings-sign-out" variant="secondary">{text.signOut}</Button>
+        {account.canManageAccount ? <View style={styles.deleteAccount}>
+          <Button disabled={busyAction !== null} labelStyle={{ color: colors.danger }} onPress={() => onOpenSecurity("delete")} style={{ borderColor: colors.danger }} testID="settings-delete-account" variant="secondary">{tAccount("deleteAccount")}</Button>
+        </View> : null}
       </View> : null}
       <View style={styles.footer}>
         <Text maxFontSizeMultiplier={2} style={styles.footerTitle}>Patternly</Text>
         {metadata ? <Text maxFontSizeMultiplier={2} style={styles.footerText}>{metadata}</Text> : null}
       </View>
     </View>
-  );
-}
-
-function SettingsNavigationRow({ detail, disabled = false, icon, loading = false, onPress, testID, title, value }: Readonly<{
-  detail: string;
-  disabled?: boolean;
-  icon: IconName;
-  loading?: boolean;
-  onPress: () => void;
-  testID: string;
-  title: string;
-  value?: string;
-}>) {
-  const { colors } = useAppPreferences();
-  const { fontScale } = useWindowDimensions();
-  const styles = useThemedStyles(createStyles);
-  const largeText = fontScale >= 1.3;
-  const rowDetail = largeText && value ? `${detail}\n${value}` : detail;
-  return (
-    <ListRow
-      detail={rowDetail}
-      disabled={disabled}
-      leading={<IconTile iconSize={24} name={icon} size={32} tone="settings" />}
-      onPress={onPress}
-      testID={testID}
-      title={title}
-      trailing={<View style={styles.preferenceMeta}>{loading ? <ActivityIndicator color={colors.primary} size="small" /> : <>{!largeText && value ? <Text maxFontSizeMultiplier={2} style={styles.preferenceValue}>{value}</Text> : null}<Icon color={colors.listRow.icon} name="chevron-right" size={20} /></>}</View>}
-      variant="grouped"
-    />
   );
 }
 
@@ -448,8 +425,8 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   identityDetail: { ...typography.caption, color: palette.textMuted },
   page: { gap: spacing.xl },
   content: { gap: spacing.xl },
-  preferenceMeta: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
-  preferenceValue: { ...typography.caption, color: palette.textMuted },
+  accountActions: { gap: spacing.md },
+  deleteAccount: { borderTopColor: palette.border, borderTopWidth: StyleSheet.hairlineWidth, marginTop: spacing.lg, paddingTop: spacing.xl },
   footer: { alignItems: "center", gap: spacing.xxs, paddingHorizontal: spacing.lg },
   footerTitle: { color: palette.textPrimary, fontSize: 13, fontWeight: "600", lineHeight: 16 },
   footerText: { color: palette.textMuted, fontSize: 11, fontWeight: "400", lineHeight: 15 },

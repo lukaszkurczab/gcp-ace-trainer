@@ -47,15 +47,42 @@ export function ChoiceRow({ accessibilityLabel, appearancePreview, density = "co
 
 function AppearancePreview({ mode }: Readonly<{ mode: "dark" | "light" | "system" }>) {
   const styles = useThemedStyles(createStyles);
+  if (mode === "system") {
+    // "System" follows the device, so the thumbnail shows both themes side by side instead of one.
+    return (
+      <View accessibilityElementsHidden importantForAccessibility="no" style={[styles.preview, styles.previewSplit]}>
+        <View style={[styles.previewHalf, styles.previewHalfLeft]}><AppearancePreviewCanvas anchor="left" mode="light" /></View>
+        <View style={[styles.previewHalf, styles.previewHalfRight]}><AppearancePreviewCanvas anchor="right" mode="dark" /></View>
+      </View>
+    );
+  }
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no" style={[styles.preview, mode === "light" ? styles.previewLight : styles.previewDark]}>
+      <AppearancePreviewContent mode={mode} />
+    </View>
+  );
+}
+
+function AppearancePreviewCanvas({ anchor, mode }: Readonly<{ anchor: "left" | "right"; mode: "dark" | "light" }>) {
+  const styles = useThemedStyles(createStyles);
+  return (
+    <View style={[styles.previewCanvas, anchor === "left" ? styles.previewCanvasLeft : styles.previewCanvasRight, mode === "light" ? styles.previewLight : styles.previewDark]}>
+      <AppearancePreviewContent mode={mode} />
+    </View>
+  );
+}
+
+function AppearancePreviewContent({ mode }: Readonly<{ mode: "dark" | "light" }>) {
+  const styles = useThemedStyles(createStyles);
   const light = mode === "light";
   return (
-    <View accessibilityElementsHidden importantForAccessibility="no" style={[styles.preview, light ? styles.previewLight : styles.previewDark]}>
+    <>
       <View style={[styles.previewSurface, light ? styles.previewLightSurface : styles.previewDarkSurface]}>
         <View style={[styles.previewPrimaryBar, light ? styles.previewLightPrimaryBar : styles.previewDarkPrimaryBar]} />
         <View style={[styles.previewSecondaryBar, light ? styles.previewLightSecondaryBar : styles.previewDarkSecondaryBar]} />
       </View>
       <View style={styles.previewAccent} />
-    </View>
+    </>
   );
 }
 
@@ -142,6 +169,13 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     padding: 6,
     width: 60,
   },
+  previewSplit: { overflow: "hidden", padding: 0 },
+  previewHalf: { bottom: 0, overflow: "hidden", position: "absolute", top: 0, width: "50%" },
+  previewHalfLeft: { left: 0 },
+  previewHalfRight: { right: 0 },
+  previewCanvas: { height: 46, padding: 6, position: "absolute", top: 0, width: 58 },
+  previewCanvasLeft: { left: 0 },
+  previewCanvasRight: { right: 0 },
   previewAccent: {
     backgroundColor: palette.appearancePreview.accent,
     borderRadius: 2,

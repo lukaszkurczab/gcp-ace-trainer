@@ -17,6 +17,7 @@
   },
   "localReset": {
     "entryTitle": "Réinitialiser l’historique d’apprentissage local",
+    "groupTitle": "Sur cet appareil",
     "entrySummary": "Supprimer de cet appareil les sessions, tentatives, révisions, brouillons et minuteurs",
     "title": "Réinitialiser l’historique d’apprentissage ?",
     "scopeTitle": "Éléments réinitialisés",
@@ -33,12 +34,12 @@
     "errorBody": "Certaines données locales peuvent subsister. Réessayez ; pour un compte connecté, le marqueur de récupération est conservé jusqu’à la restauration de la copie du compte."
   },
   "state": {
-    "authenticated": { "title": "Données de votre compte", "body": "Les données d’apprentissage sont stockées sur cet appareil. Les enregistrements de compte pris en charge peuvent aussi être synchronisés avec le cloud de votre compte et restaurés par la synchronisation habituelle après connexion. Utilisez ci-dessous les actions d’exportation, de détails et de confidentialité pour ce compte." },
+    "authenticated": { "title": "Données de votre compte", "body": "Les données d’apprentissage sont stockées sur cet appareil et peuvent être synchronisées avec votre compte." },
     "localOffline": {
       "title": "Données du compte sur cet appareil",
-      "body": "Votre apprentissage enregistré reste sur cet appareil. Reconnectez-vous pour vérifier le compte avant de synchroniser les changements ou d’utiliser les actions sur les données du compte."
+      "body": "Votre apprentissage enregistré reste sur cet appareil jusqu’à ce que vous vous reconnectiez pour le synchroniser."
     },
-    "guest": { "title": "Données de l’invité", "body": "Vos données d’apprentissage sont stockées localement sur cet appareil. Exportez une copie JSON sans vous connecter. Utilisez le formulaire de confidentialité séparé pour les données des services en ligne." },
+    "guest": { "title": "Données de l’invité", "body": "Vos données d’apprentissage sont stockées sur cet appareil ; vous pouvez en exporter une copie sans vous connecter." },
     "signedOut": { "title": "Connectez-vous pour gérer les données du compte", "body": "Connectez-vous ou créez un compte pour accéder aux données du compte et aux actions relatives à la confidentialité." },
     "guestAccessBlocked": { "title": "Accès au compte nécessaire", "body": "Ces données d’invité enregistrées sont associées à un autre compte. Connectez-vous pour continuer." },
     "verificationPending": { "title": "Terminer la connexion", "body": "Consultez votre boîte mail pour terminer la connexion avant de gérer les données du compte." },

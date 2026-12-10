@@ -43,6 +43,7 @@
   },
   "localReset": {
     "entryTitle": "Reimposta la cronologia di apprendimento locale",
+    "groupTitle": "Su questo dispositivo",
     "entrySummary": "Rimuovi da questo dispositivo sessioni, tentativi, ripassi, bozze e timer",
     "title": "Reimpostare la cronologia di apprendimento?",
     "scopeTitle": "Cosa verrà reimpostato",
@@ -61,15 +62,15 @@
   "state": {
     "authenticated": {
       "title": "I dati del tuo account",
-      "body": "I dati di apprendimento sono salvati su questo dispositivo. I record dell’account supportati possono essere sincronizzati anche con il cloud dell’account e ripristinati tramite la normale sincronizzazione dopo l’accesso. Usa le opzioni di esportazione, dettagli e privacy qui sotto per questo account."
+      "body": "I dati di apprendimento sono salvati su questo dispositivo e possono essere sincronizzati con il tuo account."
     },
     "localOffline": {
       "title": "Dati dell’account su questo dispositivo",
-      "body": "I tuoi progressi salvati restano su questo dispositivo. Riconnettiti per verificare l’account prima di sincronizzare le modifiche o usare le azioni sui dati dell’account."
+      "body": "I tuoi progressi salvati restano su questo dispositivo finché non ti riconnetti per sincronizzarli."
     },
     "guest": {
       "title": "Dati ospite",
-      "body": "I tuoi dati di apprendimento sono salvati localmente su questo dispositivo. Esporta una copia JSON senza accedere. Usa il modulo privacy separato per i dati dei servizi online."
+      "body": "I tuoi dati di apprendimento sono salvati su questo dispositivo; puoi esportarne una copia senza accedere."
     },
     "signedOut": {
       "title": "Accedi per gestire i dati dell’account",

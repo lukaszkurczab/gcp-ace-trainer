@@ -19,6 +19,7 @@ const fixedDestinations: Readonly<Record<string, BackDestinationTranslation>> = 
   [ROUTES.NOTIFICATION_SETTINGS]: { namespace: "common", key: "Reminders" },
   [ROUTES.YOUR_DATA]: { namespace: "common", key: "Your data" },
   [ROUTES.PRIVACY_REQUESTS]: { namespace: "data", key: "privacyRequests.title" },
+  [ROUTES.PRIVACY_REQUEST_OPEN]: { namespace: "data", key: "guestPrivacy.existingRequest" },
   [ROUTES.ACCOUNT_EMAIL_CHANGE_PENDING]: { namespace: "settings", key: "emailChangePendingTitle" },
   [ROUTES.BACKEND_DIAGNOSTICS]: { namespace: "settings", key: "backendDiagnostics" },
   [ROUTES.SELECT_TRACK]: { namespace: "common", key: "Choose a track" },
