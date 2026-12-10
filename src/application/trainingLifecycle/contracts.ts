@@ -54,6 +54,7 @@ export type TrainingQuestionSummary = Readonly<{
   examMetadata?: CanonicalExamMetadata;
   difficulty: string | null;
   constraints?: readonly string[];
+  glossaryTermIds?: readonly string[];
   sourceRefs?: readonly string[];
   contentDomainId?: string;
   caseRecipe?: import("../../content/canonical/caseRecipe").CaseRecipe;

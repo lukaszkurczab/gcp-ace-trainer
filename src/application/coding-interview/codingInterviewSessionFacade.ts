@@ -84,6 +84,7 @@ export type AlgorithmsPracticeProjection = Readonly<{
   roadmapNodeId: string;
   prompt: string;
   constraints: readonly string[];
+  glossaryTermIds?: readonly string[];
   elapsedForegroundMs: number;
   interaction: Readonly<{ interactionType: string; model: unknown }>;
   feedback: Readonly<{
@@ -142,6 +143,7 @@ export type AlgorithmsSessionResultProjection = Readonly<{
     occurrenceId: string;
     ordinal: number;
     prompt: string;
+    glossaryTermIds?: readonly string[];
     reason: string;
     controls: readonly Readonly<{ id: string; state: "selected" | "correct" | "incorrect" | "omitted_correct" | "neutral" }>[];
   }>[];
@@ -301,6 +303,7 @@ async function projectAlgorithmsPractice(
     roadmapNodeId: question.nodeId,
     prompt: question.prompt,
     constraints: Object.freeze([...(question.constraints ?? [])]),
+    ...(question.glossaryTermIds ? { glossaryTermIds: question.glossaryTermIds } : {}),
     elapsedForegroundMs: time.elapsedForegroundMs,
     interaction: exactItem.interactions.present(question.questionId, response, session.optionOrderByOccurrence[occurrence.occurrenceId] ?? []),
     feedback,
@@ -1179,6 +1182,7 @@ function completedFeedbackItems(
       occurrenceId: occurrence.occurrenceId,
       ordinal: index + 1,
       prompt: question.prompt,
+      ...(question.glossaryTermIds ? { glossaryTermIds: question.glossaryTermIds } : {}),
       reason: feedback.reason,
       controls: projectInteractionControls(review.diagnostics),
     });

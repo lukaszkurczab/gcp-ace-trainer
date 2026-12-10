@@ -71,6 +71,7 @@ export type CertificationPracticeQuestion = Readonly<{
     | Readonly<{ type: "decision_matrix"; dimensions: readonly Readonly<{ dimensionId: string; label: string; values: readonly Readonly<{ valueId: string; text: string }>[] }>[] }>;
   nodeId: string;
   prompt: string;
+  glossaryTermIds?: readonly string[];
   questionId: string;
 }>;
 export type CertificationExamProjection = Readonly<{
@@ -561,7 +562,7 @@ export function projectCertificationPracticeQuestion(question: TrainingQuestionS
   if (question.interactionType === "decision_matrix") {
     const renderer = (model as { renderer?: { kind?: string; dimensions?: readonly Readonly<{ id: string; label: string; values: readonly Readonly<{ id: string; text: string }>[] }>[] } }).renderer;
     if (renderer?.kind !== "complexity" || !Array.isArray(renderer.dimensions) || renderer.dimensions.some((dimension: Readonly<{ id: string; label: string; values: readonly Readonly<{ id: string; text: string }>[] }>) => typeof dimension.id !== "string" || typeof dimension.label !== "string" || !Array.isArray(dimension.values) || dimension.values.some((value: Readonly<{ id: string; text: string }>) => typeof value.id !== "string" || typeof value.text !== "string"))) throw new TrainingApplicationFailure("missing_content", "Certification Practice statement interaction is unavailable.");
-    return Object.freeze({ interaction: Object.freeze({ type: "decision_matrix", dimensions: Object.freeze(renderer.dimensions.map((dimension) => Object.freeze({ dimensionId: dimension.id, label: dimension.label, values: Object.freeze(dimension.values.map((value: Readonly<{ id: string; text: string }>) => Object.freeze({ valueId: value.id, text: value.text }))) }))) }), nodeId: question.nodeId, prompt: question.prompt, questionId: question.questionId });
+    return Object.freeze({ interaction: Object.freeze({ type: "decision_matrix", dimensions: Object.freeze(renderer.dimensions.map((dimension) => Object.freeze({ dimensionId: dimension.id, label: dimension.label, values: Object.freeze(dimension.values.map((value: Readonly<{ id: string; text: string }>) => Object.freeze({ valueId: value.id, text: value.text }))) }))) }), nodeId: question.nodeId, prompt: question.prompt, ...(question.glossaryTermIds ? { glossaryTermIds: question.glossaryTermIds } : {}), questionId: question.questionId });
   }
   if (question.interactionType !== "choice_single" && question.interactionType !== "choice_multiple") throw new TrainingApplicationFailure("missing_content", "Certification Practice requires a declared response interaction.");
   const renderer = (model as { renderer?: { kind?: string; options?: readonly Readonly<{ id: string; text: string }>[] } }).renderer;
@@ -573,6 +574,7 @@ export function projectCertificationPracticeQuestion(question: TrainingQuestionS
     interaction: Object.freeze({ type: question.interactionType, scoringMethod: "exact_selected_set", ...(question.interactionType === "choice_multiple" && question.requiredSelectionCount !== undefined ? { requiredSelectionCount: question.requiredSelectionCount } : {}), options }),
     nodeId: question.nodeId,
     prompt: question.prompt,
+    ...(question.glossaryTermIds ? { glossaryTermIds: question.glossaryTermIds } : {}),
     questionId: question.questionId,
   });
 }

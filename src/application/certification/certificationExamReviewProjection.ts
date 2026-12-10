@@ -22,6 +22,7 @@ export type CertificationExamReviewItem = Readonly<{
   options: readonly Readonly<{ optionId: string; text: string }>[];
   ordinal: number;
   prompt: string;
+  glossaryTermIds?: readonly string[];
   questionId: string;
   reason: string;
   result: AttemptResultKind | "unanswered";
@@ -182,7 +183,7 @@ export async function projectCertificationExamReview(input: Readonly<{
       return Object.freeze({
         answerState, constraints: Object.freeze([...(question.constraints ?? [])]), correctOptionIds: Object.freeze([]), details: feedback.details,
         ...(feedback.messages === undefined ? {} : { messages: feedback.messages }), item: occurrence.item, occurrenceId: occurrence.occurrenceId, options: Object.freeze([]),
-        ordinal: index + 1, prompt: question.prompt, questionId: question.questionId, reason: feedback.reason, result: resultKind, selectedOptionIds: Object.freeze([]),
+        ordinal: index + 1, prompt: question.prompt, ...(question.glossaryTermIds ? { glossaryTermIds: question.glossaryTermIds } : {}), questionId: question.questionId, reason: feedback.reason, result: resultKind, selectedOptionIds: Object.freeze([]),
         ...(attempt ? { sourceAttemptId: attempt.id } : {}), selectionMode: "single", statementRows: review.statementRows,
         sources: projectCanonicalSourceEvidence({ sourceRefs: question.sourceRefs, feedback }),
       });
@@ -198,7 +199,7 @@ export async function projectCertificationExamReview(input: Readonly<{
       answerState, constraints: Object.freeze([...(question.constraints ?? [])]), correctOptionIds: Object.freeze(correctOptionIds), details: feedback.details,
       ...(feedback.messages === undefined ? {} : { messages: feedback.messages }), item: occurrence.item, occurrenceId: occurrence.occurrenceId,
       options: Object.freeze(renderer.renderer.options.map((option) => Object.freeze({ optionId: option.id, text: option.text }))), ordinal: index + 1,
-      prompt: question.prompt, questionId: question.questionId, reason: feedback.reason, result: resultKind, selectedOptionIds: Object.freeze([...selectedOptionIds]),
+      prompt: question.prompt, ...(question.glossaryTermIds ? { glossaryTermIds: question.glossaryTermIds } : {}), questionId: question.questionId, reason: feedback.reason, result: resultKind, selectedOptionIds: Object.freeze([...selectedOptionIds]),
       ...(attempt ? { sourceAttemptId: attempt.id } : {}), selectionMode: question.interactionType === "choice_multiple" ? "multiple" : "single",
       ...(question.interactionType === "choice_multiple" && question.requiredSelectionCount !== undefined ? { requiredSelectionCount: question.requiredSelectionCount } : {}),
       sources: projectCanonicalSourceEvidence({ sourceRefs: question.sourceRefs, feedback }),

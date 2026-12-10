@@ -71,6 +71,7 @@ export function createTrainingCatalog(track: CanonicalTrackRuntime): TrainingCat
     ...(question.examMetadata ? { examMetadata: Object.freeze({ ...question.examMetadata }) } : {}),
     difficulty: question.difficulty ?? null,
     ...(question.constraints ? { constraints: question.constraints } : {}),
+    ...(question.glossaryTermIds ? { glossaryTermIds: question.glossaryTermIds } : {}),
     ...(question.sourceRefs ? { sourceRefs: question.sourceRefs } : {}),
     ...(question.contentDomainId ? { contentDomainId: question.contentDomainId } : {}),
     ...(question.caseRecipe ? { caseRecipe: question.caseRecipe } : {}),

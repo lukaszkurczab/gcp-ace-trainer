@@ -24,6 +24,7 @@ export type CertificationPracticeReviewItem = Readonly<{
   options: readonly Readonly<{ optionId: string; text: string }>[];
   ordinal: number;
   prompt: string;
+  glossaryTermIds?: readonly string[];
   questionId: string;
   reason: string;
   result: AttemptResultKind;
@@ -156,6 +157,7 @@ export async function projectCertificationPracticeReview(input: Readonly<{
       options,
       ordinal: index + 1,
       prompt: question.prompt,
+      ...(question.glossaryTermIds ? { glossaryTermIds: question.glossaryTermIds } : {}),
       questionId: question.questionId,
       reason: feedback.reason,
       result: attempt.result.kind,
