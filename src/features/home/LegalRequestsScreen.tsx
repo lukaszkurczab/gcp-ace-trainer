@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { usePatternlyAccount } from "../../application/account/AccountSessionProvider";
-import { Button, Icon, IconTile, InfoBlock, ListRow, Screen, ScreenHeader, SettingsBottomSheet, SettingsGroup } from "../../components";
+import { Button, IconTile, InfoBlock, ListRow, Screen, ScreenHeader, SettingsBottomSheet, SettingsGroup } from "../../components";
 import { ROUTES } from "../../constants/routes";
 import type { LegalRequestDto } from "../../infrastructure/clients/PatternlyApiClientAdapter";
 import type { RootStackParamList } from "../../navigation";
@@ -117,10 +117,9 @@ export function LegalRequestsScreen({ navigation, route }: Props) {
   const narrativeErrorMessage = narrativeError ? t(`legalRequests.${narrativeError}`) : undefined;
 
   return (
-    <Screen backAction={{ onPress: () => navigation.goBack() }} edges={["top", "bottom"]}>
+    <Screen backAction={{ onPress: () => navigation.goBack() }} edges={["top", "bottom"]} footer={<Button onPress={openForm} style={styles.footerButton} testID={`legal-request-create-${kind}`}>{t("legalRequests.create")}</Button>} footerVariant="sticky">
       <ScreenHeader title={title} />
-      <InfoBlock body={`${t(`legalRequests.kinds.${kind}.intro`)}${isAuthenticated ? "" : ` ${t("legalRequests.guestIntro")}`}`} icon={<Icon name="shield-check" size={18} />} title={title} />
-      <Button onPress={openForm} testID={`legal-request-create-${kind}`}>{t("legalRequests.create")}</Button>
+      <Text maxFontSizeMultiplier={2} selectable style={styles.intro} testID="legal-request-intro">{`${t(`legalRequests.kinds.${kind}.intro`)}${isAuthenticated ? "" : ` ${t("legalRequests.guestIntro")}`}`}</Text>
       {isAuthenticated ? <SettingsGroup title={t("legalRequests.yourRequests")}>
         {items.length === 0 ? <ListRow detail={t("legalRequests.emptyDetail")} leading={<IconTile name="mail" size={32} tone="settings" />} title={t("legalRequests.empty")} variant="grouped" /> : items.map((item) => <ListRow detail={`${t(`legalRequests.status.${item.status}`)} · ${t("legalRequests.received", { date: new Date(item.receivedAt).toLocaleDateString() })}`} key={item.requestId} leading={<IconTile name="shield-check" size={32} tone="settings" />} onPress={() => { void openRequest(item); }} testID={`legal-request-${item.requestId}`} title={title} variant="grouped" />)}
       </SettingsGroup> : null}
@@ -141,6 +140,8 @@ export function LegalRequestsScreen({ navigation, route }: Props) {
 }
 
 const createStyles = (palette: AppColors) => StyleSheet.create({
+  footerButton: { width: "100%" },
+  intro: { ...typography.body, color: palette.textSecondary },
   field: { gap: spacing.xs },
   input: { ...typography.body, backgroundColor: palette.surfaceInput, borderColor: palette.border, borderRadius: radius.md, borderWidth: 1, color: palette.textPrimary, minHeight: 96, padding: spacing.md, textAlignVertical: "top" },
   inputError: { borderColor: palette.danger },

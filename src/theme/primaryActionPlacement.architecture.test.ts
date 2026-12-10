@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import test from "node:test";
+
+// UI-30 (D10): one main action + short content => sticky footer; several actions or a long list => actions in the content.
+const srcRoot = path.resolve(__dirname, "..");
+
+const stickyFooterScreens = [
+  "features/home/LegalRequestsScreen.tsx",
+  "features/home/PrivacyRequestsScreen.tsx",
+];
+
+// Screens that keep their actions in the content, each with the reason. New screens with one main action must join the list above.
+const contentActionExceptions: Readonly<Record<string, string>> = {
+  "features/home/GuestPrivacyRequestsScreen.tsx": "two forms and several equal actions (submit, resend, verify, refresh)",
+  "features/home/YourDataScreen.tsx": "action rows in a settings list, no single main action",
+  "features/account/AccountSecurityScreen.tsx": "keyboard form with its own scroll container; the action set depends on the mode",
+  "features/account/AccountEmailChangePendingScreen.tsx": "only a secondary 'return' action; the header already has back",
+  "features/practice/PracticeHubScreen.tsx": "hub with many equal mode actions",
+  "features/home/NotificationSettingsScreen.tsx": "to UI-13/UI-28",
+  "features/exam/ResultScreen.tsx": "to UI-23 (session summaries)",
+};
+
+function read(relative: string): string {
+  return readFileSync(path.join(srcRoot, relative), "utf8");
+}
+
+test("single-action screens use the sticky footer (UI-30)", () => {
+  for (const file of stickyFooterScreens) {
+    const source = read(file);
+    assert.match(source, /footer=\{/, `${file} must pass its main action as footer`);
+    assert.match(source, /footerVariant="sticky"/, `${file} must use footerVariant="sticky"`);
+  }
+});
+
+test("content-action exceptions are documented and do not use a footer (UI-30)", () => {
+  for (const [file, reason] of Object.entries(contentActionExceptions)) {
+    assert.ok(reason.length > 0);
+    if (!existsSync(path.join(srcRoot, file))) continue;
+    assert.doesNotMatch(read(file), /\bfooter=\{/, `${file} is listed as a content-action exception`);
+  }
+});
+
+test("legal and privacy request screens do not repeat the screen title in an InfoBlock (UI-30)", () => {
+  const legal = read("features/home/LegalRequestsScreen.tsx");
+  assert.doesNotMatch(legal, /<InfoBlock[^>]*title=\{title\}[^>]*\/>\s*\n\s*<Button/);
+  assert.equal((legal.match(/<ScreenHeader title=\{title\} \/>/g) ?? []).length, 1);
+  assert.doesNotMatch(legal, /<InfoBlock body=\{`\$\{t\(`legalRequests\.kinds/);
+});

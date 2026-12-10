@@ -81,14 +81,13 @@ export function PrivacyRequestsScreen({ navigation }: Props) {
   if (account.state.kind === "guest") return <GuestPrivacyRequestsScreen onBack={() => navigation.goBack()} />;
 
   if (account.state.kind !== "authenticated") {
-    return <Screen backAction={{ onPress: () => navigation.goBack() }} edges={["top", "bottom"]}><ScreenHeader title={t("privacyRequests.title")} /><InfoBlock body={t("privacyRequests.accountRequired")} icon={<Icon name="shield-check" size={18} />} title={t("privacyRequests.title")} /></Screen>;
+    return <Screen backAction={{ onPress: () => navigation.goBack() }} edges={["top", "bottom"]}><ScreenHeader title={t("privacyRequests.title")} /><Text maxFontSizeMultiplier={2} selectable style={styles.intro}>{t("privacyRequests.accountRequired")}</Text></Screen>;
   }
 
   return (
-    <Screen backAction={{ onPress: () => navigation.goBack() }} edges={["top", "bottom"]}>
+    <Screen backAction={{ onPress: () => navigation.goBack() }} edges={["top", "bottom"]} footer={<Button onPress={() => setFormVisible(true)} style={styles.footerButton} testID="privacy-request-create">{t("privacyRequests.create")}</Button>} footerVariant="sticky">
       <ScreenHeader title={t("privacyRequests.title")} />
       <InfoBlock body={t("privacyRequests.summary")} icon={<Icon name="shield-check" size={18} />} title={t("privacyRequests.infoTitle")} />
-      <Button onPress={() => setFormVisible(true)} testID="privacy-request-create">{t("privacyRequests.create")}</Button>
       <SettingsGroup title={t("privacyRequests.yourRequests")}>
         {items.length === 0 ? <ListRow detail={t("privacyRequests.emptyDetail")} leading={<IconTile name="mail" size={32} tone="settings" />} title={t("privacyRequests.empty")} variant="grouped" /> : items.map((item) => (
           <ListRow key={item.requestId} detail={`${t(`privacyRequests.status.${item.status}`)} · ${t("privacyRequests.deadline", { date: new Date(item.deadlineAt).toLocaleDateString() })}${item.extendedAt ? ` · ${t("privacyRequests.extended")}` : ""}`} leading={<IconTile name="database" size={32} tone="settings" />} onPress={() => { void openRequest(item); }} testID={`privacy-request-${item.requestId}`} title={t(`privacyRequests.rights.${item.right}`)} variant="grouped" />
@@ -112,6 +111,8 @@ export function PrivacyRequestsScreen({ navigation }: Props) {
 }
 
 const createStyles = (palette: AppColors) => StyleSheet.create({
+  footerButton: { width: "100%" },
+  intro: { ...typography.body, color: palette.textSecondary },
   choices: { gap: spacing.sm },
   label: { ...typography.small, color: palette.textSecondary },
   input: { ...typography.body, backgroundColor: palette.surfaceInput, borderColor: palette.border, borderRadius: radius.md, borderWidth: 1, color: palette.textPrimary, minHeight: 96, padding: spacing.md, textAlignVertical: "top" },
