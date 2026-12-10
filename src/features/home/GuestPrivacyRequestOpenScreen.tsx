@@ -115,7 +115,7 @@ export function GuestPrivacyRequestOpenScreen({ navigation, route }: Props) {
         <Text style={styles.label}>{t("guestPrivacy.email")}</Text>
         <TextInput placeholderTextColor={styles.placeholder.color as string} accessibilityLabel={t("guestPrivacy.email")} autoCapitalize="none" autoComplete="email" editable={!busy} keyboardType="email-address" onChangeText={setEmail} style={styles.input} testID="guest-privacy-open-email" value={email} />
       </View>
-      <Button onPress={() => { setMessage(null); setStep("code"); }} testID="guest-privacy-have-code" variant="secondary">{ts("guestPrivacyHaveCode")}</Button>
+      <Button onPress={() => { setMessage(null); setStep("code"); }} testID="guest-privacy-have-code" variant="ghost">{ts("guestPrivacyHaveCode")}</Button>
     </> : null}
     {step === "code" ? <View style={styles.field}>
       <Text style={styles.label}>{t("guestPrivacy.code")}</Text>
