@@ -4,16 +4,16 @@ import test from "node:test";
 
 import {
   SCREEN_NAVIGATION_TOTAL_GAP,
-  STACK_HEADER_GAP_MAX,
-  STACK_HEADER_GAP_MIN,
+  STACK_HEADER_GAP,
   STACK_HEADER_TOTAL_GAP,
 } from "./stackHeaderSpacing";
 
 const source = (path: string) => readFileSync(path, "utf8");
 
-test("UI-14: gap between stack header and screen content stays within 12-16 pt", () => {
+test("UI-14d: gap between stack header and screen content is exactly 12 pt", () => {
+  assert.equal(STACK_HEADER_GAP, 12);
   for (const gap of [STACK_HEADER_TOTAL_GAP, SCREEN_NAVIGATION_TOTAL_GAP]) {
-    assert.ok(gap >= STACK_HEADER_GAP_MIN && gap <= STACK_HEADER_GAP_MAX, `gap ${gap} outside 12-16`);
+    assert.equal(gap, STACK_HEADER_GAP);
   }
 });
 
