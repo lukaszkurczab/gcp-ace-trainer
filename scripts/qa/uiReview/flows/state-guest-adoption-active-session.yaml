@@ -1,0 +1,20 @@
+appId: com.lkurczab.patternly
+# State guest-adoption-active-session (needs the stack). Precondition: a guest with an OPEN session (prerequisite guest-session-open,
+# run by the driver). Env: E2E_EMAIL, E2E_PASSWORD. Pauses the session ("Pause and resume later" keeps it active), registers the
+# account and stops on "Account sync needs attention" (account-adoption-active-session; UI-03, UI-04).
+---
+- runFlow: dismiss-toast.yaml
+- tapOn:
+    id: "patternly:session:leave:.*"
+- tapOn:
+    id: "patternly:session:leave-and-resume:.*"
+- extendedWaitUntil:
+    visible:
+      id: "main-tab-bar-settings"
+    timeout: 30000
+- runFlow: account-register.yaml
+- extendedWaitUntil:
+    visible:
+      id: "account-adoption-active-session"
+    timeout: 90000
+- runFlow: settle.yaml

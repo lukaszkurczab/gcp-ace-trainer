@@ -1,0 +1,22 @@
+appId: com.lkurczab.patternly
+# State guest-adoption-keep (needs the stack). Precondition: a guest with one finished session (prerequisites guest-session-open +
+# guest-session-result, run by the driver). Env: E2E_EMAIL, E2E_PASSWORD. Registers the account and stops on "Keep your guest progress?"
+# (account-entry-continue + account-start-fresh-hold; UI-01, UI-44). Nothing is confirmed: the hold button is not pressed.
+---
+- runFlow: dismiss-toast.yaml
+# The summary has no tab bar: leave it first.
+- runFlow:
+    when:
+      visible: "Back to practice"
+    commands:
+      - tapOn: "Back to practice"
+      - extendedWaitUntil:
+          visible:
+            id: "main-tab-bar-settings"
+          timeout: 20000
+- runFlow: account-register.yaml
+- extendedWaitUntil:
+    visible:
+      id: "account-entry-continue"
+    timeout: 90000
+- runFlow: settle.yaml

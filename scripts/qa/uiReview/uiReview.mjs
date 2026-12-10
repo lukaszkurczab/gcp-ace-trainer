@@ -10,10 +10,20 @@
  *   node scripts/qa/uiReview/uiReview.mjs unlock
  * One-liner with automatic lock/unlock:
  *   node scripts/qa/uiReview/uiReview.mjs with-lock state track:backend-system-design-interview --then shot bsd-today --theme both
- * Subcommands: lock | unlock | metro [--stop] | reset | state <name> [--no-reset] | shot <name> [--theme light|dark|both]
+ * Subcommands: lock | unlock | metro [--stop] | reset | state <name> [--no-reset] | shot <name> [--theme light|dark|both] [--hold <testID> [--hold-ms N]]
  *              | stack up|down | with-lock <subcommand ...> [--then <subcommand ...>] | states
  * States: guest-clean, guest-goal-plan, guest-session-open, guest-session-result, guest-progress (goal + finished session, Progress tab),
- *         guest-progress-empty (Progress tab, no data), track:<trackId>, account-premium
+ *         guest-progress-empty (Progress tab, no data), track:<trackId>, account-premium,
+ *         guest-adoption-keep (guest + finished session registers the account, stops on "Keep your guest progress?"; needs stack),
+ *         guest-adoption-active-session (guest + OPEN session registers, stops on "Account sync needs attention"; needs stack),
+ *         guest-legal-complaint (Settings > Legal > Service complaint, footer UI-30)
+ * shot --hold <testID> [--hold-ms 1500]: presses and holds the element (Maestro swipe with equal start/end, so the hold-to-confirm
+ *   button does not confirm) and grabs the frame with simctl while the press is down. --hold-ms 300..2000 = time from press to frame.
+ *   The element must be on screen (reach it with a state first). The saved PNG is the held frame, one per theme.
+ * Stack states register the test account fresh on every run: before the flow the driver empties the local Auth emulator
+ * (DELETE 127.0.0.1:19099/emulator/v1/projects/patternly-app-sandbox/accounts, local only), so "account exists" cannot happen.
+ * `reset` refreshes the canonical content JSON inside the cached app bundle from src/content/generated (a stale bundle makes Today
+ * show "Patternly is unavailable": content asset does not match the trust manifest). On a failed state a screenshot is left in $TMPDIR.
  * Screenshots: .agent/private/ui-review-2026-12-09/after/<name>-<theme>.png (git-ignored).
  * `state` runs `reset` first (reinstall of the cached dev-client app) unless --no-reset; Metro is started on demand.
  * account-premium needs `stack up` (exit 4 if ports 19099/18081/8080 are held by a foreign process).
@@ -71,13 +81,31 @@ export const STATE_REGISTRY = Object.freeze({
   // Fresh guest, no goal and no session: Progress tab empty state.
   "guest-progress-empty": { flow: "state-guest-progress-tab.yaml", needsStack: false },
   "account-premium": { flow: "state-account-premium.yaml", needsStack: true },
+  // Guest with a finished session registers an account and stops on "Keep your guest progress?" (account-entry-continue, hold button).
+  "guest-adoption-keep": { flow: "state-guest-adoption-keep.yaml", needsStack: true },
+  // Guest with an OPEN session registers an account and stops on "Account sync needs attention" (account-adoption-active-session).
+  "guest-adoption-active-session": { flow: "state-guest-adoption-active-session.yaml", needsStack: true },
+  // Guest -> Settings -> Legal -> Service complaint (footer, UI-30).
+  "guest-legal-complaint": { flow: "state-guest-legal-complaint.yaml", needsStack: false },
 });
 
 /** Lower states a composite state runs (in order) after reset and before its own flow. */
 export const PREREQUISITES = Object.freeze({
   "guest-session-result": ["guest-session-open"],
   "guest-progress": ["guest-goal-plan", "guest-session-open", "guest-session-result"],
+  "guest-adoption-keep": ["guest-session-open", "guest-session-result"],
+  "guest-adoption-active-session": ["guest-session-open"],
 });
+
+/** Hold shots: the hold-to-confirm button confirms after 3 s, so a held press must end before that. */
+export const HOLD_MS_DEFAULT = 1500;
+export const HOLD_MS_MAX = 2000;
+export const HOLD_PRESS_MARGIN_MS = 700;
+export const EMULATOR_PROJECT = "patternly-app-sandbox";
+/** Local Auth emulator endpoint that deletes every account (never anything but 127.0.0.1:19099). */
+export function authEmulatorClearUrl(project = EMULATOR_PROJECT) {
+  return `http://127.0.0.1:19099/emulator/v1/projects/${project}/accounts`;
+}
 
 /** Env a state's flow needs, derived from the state name (credentials are added by the driver). */
 export function flowEnv(name, now = new Date()) {
@@ -97,7 +125,7 @@ export function resolveState(name) {
 
 export function parseArgs(argv) {
   const [command, ...rest] = argv;
-  const opts = { command, positional: [], theme: "both", noReset: false, stop: false, then: null };
+  const opts = { command, positional: [], theme: "both", noReset: false, stop: false, then: null, hold: null, holdMs: null };
   if (!command) throw new UsageError("missing subcommand");
   if (command === "with-lock") {
     const idx = rest.indexOf("--then");
@@ -114,9 +142,20 @@ export function parseArgs(argv) {
       opts.theme = v;
     } else if (a === "--no-reset") opts.noReset = true;
     else if (a === "--stop") opts.stop = true;
+    else if (a === "--hold") {
+      const v = rest[++i];
+      if (!/^[A-Za-z0-9][A-Za-z0-9:._-]*$/.test(v ?? "")) throw new UsageError("--hold needs an element testID ([A-Za-z0-9:._-])");
+      opts.hold = v;
+    } else if (a === "--hold-ms") {
+      const v = rest[++i];
+      if (!/^\d+$/.test(v ?? "") || Number(v) < 300 || Number(v) > HOLD_MS_MAX) throw new UsageError(`--hold-ms must be an integer 300..${HOLD_MS_MAX} (the button confirms at 3000 ms)`);
+      opts.holdMs = Number(v);
+    }
     else if (a.startsWith("--")) throw new UsageError(`unknown option ${a}`);
     else opts.positional.push(a);
   }
+  if (opts.holdMs !== null && opts.hold === null) throw new UsageError("--hold-ms needs --hold <testID>");
+  if (opts.hold !== null && command !== "shot") throw new UsageError("--hold applies to the shot subcommand only");
   return opts;
 }
 
@@ -135,6 +174,29 @@ export function targetDate(now = new Date(), days = 15) {
   const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, 12);
   const nextMonth = t.getFullYear() * 12 + t.getMonth() > now.getFullYear() * 12 + now.getMonth();
   return { date: isoDate(t), nextMonth };
+}
+
+/**
+ * Centre of the element with the given testID in `maestro hierarchy` JSON, as screen percentages ("x%,y%").
+ * Returns null when the element is not in the tree. Bounds look like "[x1,y1][x2,y2]" and the root node spans the screen.
+ */
+export function holdPoint(hierarchy, testId) {
+  const parse = (b) => { const m = /^\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]$/.exec(b ?? ""); return m ? m.slice(1).map(Number) : null; };
+  let screen = null; let found = null;
+  const walk = (node) => {
+    if (!node || typeof node !== "object") return;
+    const a = node.attributes ?? {};
+    const b = parse(a.bounds);
+    if (b && !screen && b[2] > b[0] && b[3] > b[1]) screen = b; // iOS root node is [0,0][0,0]: first positive-area node is the app window
+    if (b && !found && (a["resource-id"] === testId)) found = b;
+    for (const c of node.children ?? []) walk(c);
+  };
+  walk(hierarchy);
+  if (!screen || !found) return null;
+  const w = screen[2] - screen[0]; const h = screen[3] - screen[1];
+  if (w <= 0 || h <= 0) return null;
+  const pct = (v, total) => Math.min(99, Math.max(1, Math.round((v / total) * 100)));
+  return `${pct((found[0] + found[2]) / 2 - screen[0], w)}%,${pct((found[1] + found[3]) / 2 - screen[1], h)}%`;
 }
 
 /** Atomic cross-process mutex on a directory. Returns {acquired, tookOver}. */
@@ -281,10 +343,32 @@ function ensureAppCache() {
   log("cached app bundle");
 }
 
+/**
+ * The cached app bundle carries the canonical content JSON of the build it was copied from, while the JS (trust manifest) always
+ * comes from the current checkout via Metro. When main moves on, the bundle's content no longer matches the manifest and Today shows
+ * "Patternly is unavailable" (diagnosed 10.12: "Canonical content asset ... does not match its trust manifest"). Refresh the
+ * bundled files from src/content/generated before every install. Returns the names that were replaced.
+ */
+export function syncBundledContent(appDir = APP_CACHE, generated = path.join(REPO, "src/content/generated")) {
+  const changed = [];
+  for (const dir of ["canonical-content", "retained-content"]) {
+    const from = path.join(generated, dir); const to = path.join(appDir, "patternly-content", dir);
+    if (!fs.existsSync(from) || !fs.existsSync(to)) continue;
+    for (const f of fs.readdirSync(from).filter((n) => n.endsWith(".json"))) {
+      const src = path.join(from, f); const dst = path.join(to, f);
+      if (fs.existsSync(dst) && fs.readFileSync(src).equals(fs.readFileSync(dst))) continue;
+      fs.copyFileSync(src, dst); changed.push(`${dir}/${f}`);
+    }
+  }
+  return changed;
+}
+
 async function cmdReset() {
   requireLock();
   await cmdMetro({});
   ensureAppCache();
+  const synced = syncBundledContent();
+  if (synced.length) log(`refreshed ${synced.length} bundled content file(s) from src/content/generated`);
   sh("xcrun", ["simctl", "boot", SIM]);
   sh("xcrun", ["simctl", "terminate", SIM, BUNDLE_ID]);
   // Uninstall wipes app data; keychain survives, so the recovery screen is expected and handled by reset.yaml.
@@ -307,6 +391,25 @@ async function cmdReset() {
   log("reset done (guest, DSA, Today)");
 }
 
+/**
+ * Registering the same e-mail twice gives "account exists", so stack states start from an empty Auth emulator:
+ * the account is created again on every run (deterministic, new uid, no remote data). Local emulator only; Firestore is untouched.
+ */
+async function clearAuthEmulator() {
+  const url = authEmulatorClearUrl();
+  let res;
+  try { res = await fetch(url, { method: "DELETE" }); } catch (e) { throw new ExitError(`could not reach the Auth emulator (${e.message}); is \`stack up\` running?`, 1); }
+  if (!res.ok) throw new ExitError(`Auth emulator clear failed (HTTP ${res.status})`, 1);
+  log("auth emulator cleared (test account is registered fresh)");
+}
+
+/** Failure diagnosis: a screenshot of what the simulator shows when a flow gave up (git-ignored private dir). */
+function saveFailureScreenshot(name) {
+  const file = path.join(os.tmpdir(), `patternly-uireview-fail-${name.replace(/[^A-Za-z0-9._-]/g, "_")}.png`);
+  const r = sh("xcrun", ["simctl", "io", SIM, "screenshot", "--type=png", file]);
+  if (r.status === 0) log("failure screenshot:", file);
+}
+
 async function cmdState(opts) {
   requireLock();
   const st = resolveState(opts.positional[0]);
@@ -321,18 +424,73 @@ async function cmdState(opts) {
     const run = runMaestro(lower.flow, { ...lower.env, ...flowEnv(pre) });
     const ok = run.ok; const tail = ok ? "" : failTail(run);
     cleanupRun(run);
+    if (!ok) saveFailureScreenshot(pre);
     if (!ok) throw new ExitError(`prerequisite state ${pre} (for ${st.name}) failed:\n${tail}`, 1);
     log(`prerequisite ${pre} reached`);
   }
   const env = { ...st.env, ...flowEnv(st.name) };
   let secrets = [];
-  if (st.name === "account-premium") { const c = readTestCredentials(); Object.assign(env, c); secrets = Object.values(c); }
+  if (st.needsStack) {
+    const c = readTestCredentials(); Object.assign(env, c); secrets = Object.values(c);
+    await clearAuthEmulator();
+  }
   const t0 = Date.now();
   const run = runMaestro(st.flow, env, { secrets });
   const ok = run.ok; const tail = ok ? "" : failTail(run);
+  if (!ok) saveFailureScreenshot(st.name);
   if (!ok && opts.keepOnFail) log("run output kept at", run.outDir); else cleanupRun(run);
   if (!ok) throw new ExitError(`state ${st.name} failed:\n${tail}`, 1);
   log(`state ${st.name} reached in ${Math.round((Date.now() - t0) / 1000)}s (flow only)`);
+}
+
+/**
+ * Flow for a held press: Maestro swipe with identical start and end (longPressOn lasts exactly the 3 s a hold-to-confirm button
+ * needs, so it would confirm). The duration must be a literal, so the flow is generated. The leading assert is the sync marker.
+ */
+export function holdFlowYaml(testId, point, pressMs) {
+  return `appId: ${BUNDLE_ID}
+---
+- assertVisible:
+    id: "${testId}"
+- swipe:
+    start: "${point}"
+    end: "${point}"
+    duration: ${Number(pressMs)}
+`;
+}
+
+/**
+ * Screenshot while an element is held down (hold-to-confirm progress, UI-01). Looks up the element in the Maestro hierarchy, starts a
+ * Maestro swipe with identical start and end (a press that lasts holdMs + margin, shorter than the 3 s the button needs to confirm),
+ * waits until Maestro reports it is swiping, waits holdMs and grabs the frame with simctl.
+ */
+async function holdShot(testId, holdMs, file) {
+  const h = sh("maestro", ["--device", SIM, "hierarchy"], { maxBuffer: 64 * 1024 * 1024 });
+  const jsonStart = (h.stdout || "").indexOf("{");
+  let point = null;
+  try { point = holdPoint(JSON.parse((h.stdout || "").slice(jsonStart)), testId); } catch { /* handled below */ }
+  if (!point) throw new ExitError(`--hold: element "${testId}" not found on screen (scroll it into view first, e.g. with a flow)`, 1);
+  const pressMs = holdMs + HOLD_PRESS_MARGIN_MS;
+  const flowFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "patternly-uireview-hold-")), "hold.yaml");
+  fs.writeFileSync(flowFile, holdFlowYaml(testId, point, pressMs));
+  let child; let out; let pressedAt = null; let exited;
+  // A Maestro process that dies before the marker never pressed anything (known silent start failure): start it once more.
+  for (let attempt = 1; attempt <= 2 && pressedAt === null; attempt += 1) {
+    child = spawn("maestro", ["--device", SIM, "test", flowFile], { stdio: ["ignore", "pipe", "pipe"] });
+    out = "";
+    // Maestro prints a command only when it finishes, so the press starts right after the marker assert completes.
+    const onData = (d) => { out += d; if (pressedAt === null && /is visible\.\.\. COMPLETED/.test(out)) pressedAt = Date.now(); };
+    child.stdout.on("data", onData); child.stderr.on("data", onData);
+    exited = new Promise((resolve) => child.once("close", (code) => resolve(code)));
+    const deadline = Date.now() + 120000;
+    while (pressedAt === null && Date.now() < deadline) { if (child.exitCode !== null) break; await sleep(25); }
+    if (pressedAt === null) { child.kill("SIGTERM"); await exited; if (attempt === 2) throw new ExitError("hold shot: Maestro never started the press:\n" + failTail({ text: out, status: child.exitCode }), 1); }
+  }
+  await sleep(Math.max(0, holdMs - (Date.now() - pressedAt)));
+  const shot = sh("xcrun", ["simctl", "io", SIM, "screenshot", "--type=png", file]);
+  const code = await exited;
+  if (shot.status !== 0) throw new ExitError("hold shot: simctl screenshot failed: " + shot.stderr, 1);
+  if (code !== 0) log(`note: hold press ended with Maestro exit ${code}; the frame was still captured`);
 }
 
 async function cmdShot(opts) {
@@ -344,6 +502,16 @@ async function cmdShot(opts) {
   try {
     for (const theme of themes) {
       sh("xcrun", ["simctl", "ui", SIM, "appearance", theme]);
+      if (opts.hold) {
+        // Settle first (toasts, animations), then hold.
+        const pre = runMaestro("prepare-shot.yaml");
+        const preOk = pre.ok; const preTail = preOk ? "" : failTail(pre);
+        cleanupRun(pre);
+        if (!preOk) throw new ExitError(`screenshot failed before hold:\n${preTail}`, 1);
+        await holdShot(opts.hold, opts.holdMs ?? HOLD_MS_DEFAULT, shotPath(name, theme));
+        log("saved (held)", shotPath(name, theme));
+        continue;
+      }
       const run = runMaestro("shot.yaml", { SHOT_NAME: `${name}-${theme}` });
       const png = run.ok ? findFile(run.outDir, `${name}-${theme}.png`) : null;
       if (!png) { const tail = failTail(run); cleanupRun(run); throw new ExitError(`screenshot failed:\n${tail}`, 1); }

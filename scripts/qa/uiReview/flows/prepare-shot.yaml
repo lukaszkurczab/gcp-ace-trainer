@@ -1,0 +1,6 @@
+appId: com.lkurczab.patternly
+# Gets the current screen ready for a capture: clears toasts and waits for animations. No capture here.
+---
+- runFlow: dismiss-toast.yaml
+- runFlow: settle.yaml
+- runFlow: dismiss-toast.yaml

@@ -1,0 +1,35 @@
+appId: com.lkurczab.patternly
+# Shared step for states that register the test account. Precondition: guest with the tab bar visible and the local smoke stack up.
+# Env: E2E_EMAIL, E2E_PASSWORD (inherited from the driver, never printed). Ends right after tapping "Register"; the caller waits for the next screen.
+# Settings -> account entry -> Register, email + password (typed in chunks), terms checkbox, submit.
+---
+- runFlow: dismiss-toast.yaml
+- tapOn:
+    id: "main-tab-bar-settings"
+- tapOn:
+    id: "settings-account-entry"
+- tapOn:
+    id: "account-entry-register"
+- waitForAnimationToEnd
+- tapOn:
+    id: "account-email"
+- inputText: "${E2E_EMAIL}"
+- runFlow:
+    file: type-password.yaml
+    env:
+      FIELD: "account-password"
+- runFlow:
+    file: type-password.yaml
+    env:
+      FIELD: "account-password-confirmation"
+# The first field tends to lose input when typed right after the email field: type it again last.
+- runFlow:
+    file: type-password.yaml
+    env:
+      FIELD: "account-password"
+- hideKeyboard
+- runFlow: settle.yaml
+- tapOn:
+    id: "account-register-terms-checkbox"
+- tapOn:
+    id: "account-register-submit"

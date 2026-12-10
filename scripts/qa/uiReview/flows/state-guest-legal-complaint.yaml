@@ -1,0 +1,26 @@
+appId: com.lkurczab.patternly
+# State guest-legal-complaint. Precondition: Today as guest (after reset). Settings -> Legal -> Service complaint (UI-30 footer).
+---
+- runFlow: dismiss-toast.yaml
+- tapOn:
+    id: "main-tab-bar-settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-legal-information"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "settings-legal-information"
+- scrollUntilVisible:
+    element:
+      id: "legal-request-complaint"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "legal-request-complaint"
+- extendedWaitUntil:
+    visible:
+      id: "legal-request-create-complaint"
+    timeout: 20000
+- runFlow: dismiss-toast.yaml
+- runFlow: settle.yaml

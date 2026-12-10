@@ -1,21 +1,28 @@
 appId: com.lkurczab.patternly
-# Dismisses stacked development toasts that cover the tab bar (up to 3).
+# Dismisses stacked development toasts that cover the tab bar (up to 3). Never fails: each round is optional, so a toast that
+# vanishes between the visibility check and the tap, or a transient hierarchy read error, does not abort the calling flow.
 ---
 - runFlow:
+    optional: true
     when:
       visible: ".*(Open debugger to view warnings|Unknown Home plan).*"
     commands:
       - tapOn:
+          optional: true
           point: "92%,93%"
 - runFlow:
+    optional: true
     when:
       visible: ".*(Open debugger to view warnings|Unknown Home plan).*"
     commands:
       - tapOn:
+          optional: true
           point: "92%,93%"
 - runFlow:
+    optional: true
     when:
       visible: ".*(Open debugger to view warnings|Unknown Home plan).*"
     commands:
       - tapOn:
+          optional: true
           point: "92%,93%"

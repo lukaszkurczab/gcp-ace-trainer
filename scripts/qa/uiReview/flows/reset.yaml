@@ -71,3 +71,6 @@ appId: com.lkurczab.patternly
 - evalScript: ${ (function(){ var t=Date.now(); while(Date.now()-t<2500){} })() }
 - runFlow: dismiss-toast.yaml
 - runFlow: settle.yaml
+- runFlow: sign-out-if-signed-in.yaml
+- runFlow: dismiss-toast.yaml
+- runFlow: settle.yaml
