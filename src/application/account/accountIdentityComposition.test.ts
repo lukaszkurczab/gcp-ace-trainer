@@ -191,7 +191,7 @@ test("account recovery owns one status message, a truthful retry, and a sign-out
   assert.match(recovery, /<AuthText accessibilityRole="header" style=\{\[styles\.accountHeading/);
   assert.match(recovery, /<AuthText style=\{\[styles\.accountBody/);
   assert.doesNotMatch(recovery, /<InfoBlock/);
-  assert.match(recovery, /status\.retry && accountSyncAutomaticRetryAllowed\(accountData\) \? \(/);
+  assert.match(recovery, /status\.retry && accountSyncAutomaticRetryAllowed\(accountData\) && blockActions\.showRetry \? \(/);
   assert.match(recovery, /conflictAction\.kind === "inspect"/);
   assert.match(recovery, /testID="account-sync-conflict-inspect"/);
   const resolveStart = recovery.indexOf("const resolveConflict = async");

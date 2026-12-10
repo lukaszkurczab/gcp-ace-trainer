@@ -12,8 +12,11 @@ test("review headers use the shared back link and name the exact result destinat
   assert.match(examReview, /<ReviewLoadingSkeleton destinationLabel=\{t\("Result"\)\} onBack=\{onBack\} \/>/);
   assert.match(examReview, /<BackLink destinationLabel=\{t\("Result"\)\} onPress=\{backToResult\} testID=\{runtimeSelectors\.practiceReview\.result\(\)\} \/>/);
 
-  assert.match(algorithmsPracticeReview, /navigation\.popTo\(ROUTES\.ALGORITHMS_PRACTICE_SUMMARY, \{ sessionId \}\)/);
-  assert.match(algorithmsPracticeReview, /<BackLink destinationLabel=\{t\("Session result"\)\} onPress=\{backToResult\} testID=\{runtimeSelectors\.practiceReview\.result\(\)\} \/>/);
+  // UI-23: a practice question returns to the answer list it was opened from, with the same filter.
+  assert.match(algorithmsPracticeReview, /navigation\.popTo\(ROUTES\.ALGORITHMS_PRACTICE_ANSWER_LIST, \{ sessionId, filter \}\)/);
+  assert.match(algorithmsPracticeReview, /<BackLink destinationLabel=\{t\("Answer review"\)\} onPress=\{backToResult\} testID=\{runtimeSelectors\.practiceReview\.result\(\)\} \/>/);
+  const answerList = readFileSync("src/features/practice/AnswerReviewList.tsx", "utf8");
+  assert.match(answerList, /const backAction = \{ destinationLabel: t\("Session result"\), onPress: onBack \};/);
 
   assert.match(algorithmsSimulationReview, /navigation\.popTo\(ROUTES\.ALGORITHMS_INTERVIEW_SIMULATION_SUMMARY, \{ sessionId: route\.params\.sessionId \}\)/);
   assert.match(algorithmsSimulationReview, /<BackLink destinationLabel=\{t\("Simulation result"\)\} onPress=\{backToResult\} testID=\{runtimeSelectors\.practiceReview\.result\(\)\} \/>/);

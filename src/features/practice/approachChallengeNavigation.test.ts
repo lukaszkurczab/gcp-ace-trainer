@@ -30,8 +30,25 @@ test("Approach Challenge is an independently registered route with direct hub an
 
 test("ACM exact review has an independent typed route and a history-only reader", () => {
   assert.match(source("../../constants/routes.ts"), /APPROACH_CHALLENGE_REVIEW: "ApproachChallengeReview"/u);
-  assert.match(source("../../navigation/types.ts"), /APPROACH_CHALLENGE_REVIEW\]: \{ sessionId: string; approachOccurrenceId: string \}/u);
+  assert.match(source("../../navigation/types.ts"), /APPROACH_CHALLENGE_REVIEW\]: \{ sessionId: string; approachOccurrenceId: string; filter\?: AnswerReviewFilter \}/u);
   const review = source("./ApproachChallengeReviewScreen.tsx");
   assert.ok(review.includes("getApproachChallengeDetailedHistory(sessionId)"));
   assert.doesNotMatch(review, /loadActiveTrainingSession|resumeActiveTrainingSession|startApproachChallengeSession|submitApproachChallengeStage/u);
+});
+
+test("ACM answer review is a separate history-only list route opened from the result", () => {
+  assert.match(source("../../constants/routes.ts"), /APPROACH_CHALLENGE_ANSWER_LIST: "ApproachChallengeAnswerList"/u);
+  assert.match(source("../../navigation/types.ts"), /APPROACH_CHALLENGE_ANSWER_LIST\]: \{ sessionId: string; filter\?: AnswerReviewFilter \}/u);
+  assert.match(source("../../navigation/RootNavigator.tsx"), /name=\{ROUTES\.APPROACH_CHALLENGE_ANSWER_LIST\} component=\{ApproachChallengeAnswerListScreen\}/u);
+  const list = source("./ApproachChallengeAnswerListScreen.tsx");
+  assert.ok(list.includes("getApproachChallengeDetailedHistory(sessionId)"));
+  assert.doesNotMatch(list, /loadActiveTrainingSession|resumeActiveTrainingSession|startApproachChallengeSession|submitApproachChallengeStage/u);
+  assert.match(list, /navigation\.navigate\(ROUTES\.APPROACH_CHALLENGE_REVIEW, \{ sessionId, approachOccurrenceId, filter \}\)/u);
+  assert.match(list, /navigation\.popTo\(ROUTES\.APPROACH_CHALLENGE, \{ sessionId \}\)/u);
+  const screen = source("./ApproachChallengeScreen.tsx");
+  assert.match(screen, /onReview=\{filter => navigation\.navigate\(ROUTES\.APPROACH_CHALLENGE_ANSWER_LIST, \{ sessionId: model\.detail\.sessionId, filter \}\)\}/u);
+  const summary = source("./ApproachChallengeSummary.tsx");
+  assert.doesNotMatch(summary, /useState|expanded|content:|acm-summary-item-|Pressable/u);
+  const review = source("./ApproachChallengeReviewScreen.tsx");
+  assert.match(review, /navigation\.popTo\(ROUTES\.APPROACH_CHALLENGE_ANSWER_LIST, \{ sessionId, filter \}\)/u);
 });

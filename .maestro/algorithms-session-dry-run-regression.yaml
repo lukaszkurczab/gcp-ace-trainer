@@ -45,6 +45,6 @@ tags:
       id: "patternly:summary:root:coding-interview-dsa-problem-solving:coding-interview-guided-practice:1"
     timeout: 10000
 - assertVisible: "Session ended without answers"
-- assertVisible: "Answered"
-- assertVisible: "0 / 20"
+- assertVisible: "Unanswered"
+- assertVisible: "20"
 - assertVisible: "No answers were submitted."

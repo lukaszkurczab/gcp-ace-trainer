@@ -425,6 +425,12 @@ test("result review selects the caller-provided question while retaining its occ
   const sharedCommands = parseAllDocuments(shared)[1].toJSON();
   const completedCommands = parseAllDocuments(completed)[1].toJSON();
   assert.ok(sharedCommands.some((command) => command.extendedWaitUntil?.visible?.id === "patternly:practice-review:root:coding-interview-dsa-problem-solving:coding-interview-custom-practice:1:coding-interview-dsa-problem-solving:coding-interview-custom-practice:1:occurrence:3"));
+  // UI-23: the result opens the separate answer list, which shows every answer before the question is opened.
+  const listRoot = sharedCommands.findIndex((command) => command.extendedWaitUntil?.visible?.id === "patternly:answer-review:root:coding-interview-dsa-problem-solving:coding-interview-custom-practice:1");
+  const showAll = sharedCommands.findIndex((command) => command.tapOn?.id === "patternly:answer-review:filter:all");
+  const openQuestion = sharedCommands.findIndex((command) => command.tapOn?.id === "patternly:answer-review:item:coding-interview-dsa-problem-solving:coding-interview-custom-practice:1:coding-interview-dsa-problem-solving:coding-interview-custom-practice:1:occurrence:3");
+  assert.ok(listRoot > 0 && showAll > listRoot && openQuestion > showAll, "result → answer list → All → question");
+  assert.doesNotMatch(shared, /patternly:summary:feedback-item/u);
   assert.ok(sharedCommands.some((command) => command.assertVisible?.id === "patternly:session:question:${REVIEW_QUESTION_ID}"));
   assert.ok(sharedCommands.some((command) => command.assertNotVisible?.id === "patternly:session:submit:${REVIEW_QUESTION_ID}"));
   assert.deepEqual(completedCommands.at(-1).runFlow, {

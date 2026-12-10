@@ -214,10 +214,34 @@ test("abandoned Coding summary keeps its separate existing projection and perfor
   assert.equal(summary.totalOccurrences, prepared.session.actualLength);
   assert.deepEqual(summary.answeredOccurrenceIds, [prepared.session.itemOrder[0]!.occurrenceId]);
   assert.deepEqual(summary.unansweredOccurrenceIds, prepared.session.itemOrder.slice(1).map((item) => item.occurrenceId));
-  assert.deepEqual(summary.feedbackItems, []);
+  // UI-23: the ended session reviews exactly its answered questions, so the result can offer review.
+  assert.deepEqual(summary.feedbackItems.map((item) => [item.occurrenceId, item.ordinal, item.correctness]), [[prepared.session.itemOrder[0]!.occurrenceId, 1, "correct"]]);
   assert.deepEqual(summary.score, { correctCount: 1, partialCount: 0, incorrectCount: 0, pointsEarned: 1, maxPoints: 1 });
   assert.equal(summary.overallPointsEarned, 1);
+  const review = await getAlgorithmsPracticeReviewProjection(prepared.session.id, prepared.session.itemOrder[0]!.occurrenceId);
+  assert.equal(review.completionKind, "abandoned");
+  await assert.rejects(getAlgorithmsPracticeReviewProjection(prepared.session.id, prepared.session.itemOrder[1]!.occurrenceId), /does not belong/);
   assert.deepEqual(storage.snapshot(), stableSnapshot);
+});
+
+test("UI-23: a session ended early with a mistake keeps a path to reviewing that mistake", async () => {
+  installMemoryStorage();
+  await contentPackageRuntimeOwner.verifyBundledPackages();
+  composeTrainingLifecycleUseCases({ ...dependencies, sessionIds: { create: async () => "abandoned-mistake-review" } });
+  const prepared = await startAlgorithmsSession({ modeId: "coding-interview-guided-practice", requestedLength: 10, source: "abandoned-mistake-review-test" });
+  const current = await getAlgorithmsPracticeProjection();
+  const exactItem = await contentPackageRuntimeOwner.resolveItem(current.item);
+  assert.equal(exactItem.question.interactionType, "choice_single", "the authored first guided-practice question is single choice");
+  await submitAlgorithmsPracticeResponse(incorrectChoiceResponse(exactItem));
+  await abandonAlgorithmsSession();
+
+  const summary = await getAlgorithmsPracticeSummaryProjection(prepared.session.id);
+  assert.equal(summary.completionKind, "abandoned");
+  assert.equal(summary.score?.incorrectCount, 1, "the result headline counts one question to review");
+  const firstOccurrenceId = prepared.session.itemOrder[0]!.occurrenceId;
+  assert.deepEqual(summary.feedbackItems.map((item) => [item.occurrenceId, item.correctness]), [[firstOccurrenceId, "incorrect"]], "so the review action and its list have that answer");
+  const review = await getAlgorithmsPracticeReviewProjection(prepared.session.id, firstOccurrenceId);
+  assert.equal(review.feedbackItems[0]!.correctness, "incorrect");
 });
 
 test("completed Mock result stays pending until exact saved content validation finishes", async () => {

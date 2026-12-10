@@ -1,5 +1,5 @@
 import { selectSingleCase } from "../../application/certification/singleCaseRecommendation";
-import { loadTrainingAttempts, loadReviewQueueItems } from "../../application/learningReadModels";
+import { loadIsFirstCompletedSession, loadTrainingAttempts, loadReviewQueueItems } from "../../application/learningReadModels";
 import { getApplicationCurrentTime } from "../../application/trainingLifecycle";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
@@ -38,6 +38,8 @@ export type Summary = Readonly<{
   reviewSchedule?: SessionReviewSchedule | null;
   /** Topics of a multi-topic session with items that were not fully correct, weakest first. */
   weakTopics?: readonly SessionWeakTopic[];
+  /** The session is the only completed one in local history; shows the one-time welcome line. */
+  firstSession?: boolean;
   result: Awaited<ReturnType<ReturnType<typeof getTrainingLifecycleUseCases>["loadSummary"]>>;
   session: Awaited<ReturnType<ReturnType<typeof getTrainingLifecycleUseCases>["loadSessionRecord"]>>;
 }>;
@@ -90,8 +92,10 @@ export function ResultScreen({ navigation, route, readSummary, fixtureNotice, on
       const certificationMaxPoints = certificationExam?.maxPoints ?? certificationPracticeReview?.maxPoints ?? null;
       const reviewSchedule = await readSessionReviewSchedule(session);
       const weakTopics = await readSessionWeakTopics(session, certificationExam?.items ?? certificationPracticeReview?.items ?? null, exact?.track ?? null);
+      // Optional guidance: a failed history read only hides the welcome line.
+      const firstSession = await loadIsFirstCompletedSession(session.id).catch(() => false);
       if (!live) return null;
-      return { result, session, designTopicId, reviewSchedule, weakTopics, certificationTopicId, certificationMaxPoints, certificationExam, ...(reviewConflict ? { reviewConflict: true as const } : {}), certificationPracticeOverallPoints, certificationPracticeReview };
+      return { result, session, designTopicId, reviewSchedule, weakTopics, firstSession, certificationTopicId, certificationMaxPoints, certificationExam, ...(reviewConflict ? { reviewConflict: true as const } : {}), certificationPracticeOverallPoints, certificationPracticeReview };
     })()
       .then((summary) => { if (live && summary) setReadState({ kind: "ready", requestKey: capturedRequestKey, summary }); })
       .catch((cause) => { if (live) setReadState({ kind: "unavailable", requestKey: capturedRequestKey, reason: describeOperationalFailure(cause, t("We couldn’t load the session result.")) }); });
@@ -121,8 +125,8 @@ export function ResultScreen({ navigation, route, readSummary, fixtureNotice, on
   if (certificationPractice && (!coverageIsConsistent || !certificationCoverageIsExact || summary.certificationMaxPoints === null || normalizedDetails.points === null || normalizedDetails.score === null)) {
     return <Screen><EmptyState fill title={t("Session summary unavailable")} description={t("The completed session evidence is incomplete.")} /></Screen>;
   }
-  const displayedPoints = session.caseState ? undefined : certificationExam && summary.certificationExam
-    ? { earned: summary.certificationExam.overallPointsEarned, max: summary.certificationExam.maxPoints }
+  // The exam note below already states its points, so the shared details line does not repeat them.
+  const displayedPoints = session.caseState || certificationExam ? undefined
     : certificationPractice && summary.certificationPracticeOverallPoints !== null && summary.certificationPracticeOverallPoints !== undefined && summary.certificationMaxPoints !== null
       ? { earned: summary.certificationPracticeOverallPoints, max: summary.certificationMaxPoints }
       : undefined;
@@ -144,11 +148,13 @@ export function ResultScreen({ navigation, route, readSummary, fixtureNotice, on
       {summary.reviewConflict ? <ReviewCycleConflictNotice /> : null}
       <SessionResultOverview
         completionTitle={session.caseState ? "Case complete" : undefined}
-        backLabel={session.caseState ? "Done for today" : undefined}        activeTime={formatElapsed(session.activeForegroundMs)}
+        backLabel={session.caseState ? "Done for today" : undefined}
+        activeTime={formatElapsed(session.activeForegroundMs)}
         answeredCount={answeredCount}
         backTestID={runtimeSelectors.summary.backToPractice(route.params.sessionId)}
         completion="completed"
         context={{ modeLabel, topicLabel: domainPresentation, trackLabel: t(getTrackDisplay(session.trackId).title) }}
+        firstSession={summary.firstSession === true}
         onBack={() => onFixtureExit ? onFixtureExit() : navigation.navigate(session.caseState ? ROUTES.HOME : ROUTES.PRACTICE_HUB)}
         points={displayedPoints}
         requestedCount={session.requestedLength}
@@ -163,6 +169,7 @@ export function ResultScreen({ navigation, route, readSummary, fixtureNotice, on
           : certificationPractice ? { text: t(session.configurationSnapshot.feedbackMode === "atSessionEnd" ? "Feedback at session end" : "Feedback after each answer") } : undefined}
         totalOccurrences={actualCount}
         unansweredCount={unansweredCount}
+        variant={certificationExam ? "assessment" : "practice"}
       />
       {summary.reviewSchedule ? <SessionReviewScheduleCard schedule={summary.reviewSchedule} /> : null}
       {summary.weakTopics?.length ? <SessionWeakTopicsCard
@@ -319,7 +326,6 @@ export function ExamResultLoadingSkeleton() {
   const { t } = useTranslation("common");
   const { fontScale } = useWindowDimensions();
   const textScale = Math.min(fontScale, 2);
-  const largeLayout = fontScale >= 1.8;
   const motion = useSkeletonGlassMotion();
 
   return (
@@ -338,40 +344,24 @@ export function ExamResultLoadingSkeleton() {
           <SkeletonShape motion={motion} style={[styles.examResultLoadingLine, styles.examResultLoadingContextTertiary, { height: 12 * textScale }]} />
         </View>
         <View style={styles.examResultLoadingHeading}>
-          <SkeletonShape motion={motion} style={[styles.examResultLoadingLine, styles.examResultLoadingHeadingLine, { height: 24 * textScale }]} />
+          <SkeletonShape motion={motion} style={[styles.examResultLoadingLine, styles.examResultLoadingStatusLine, { height: 14 * textScale }]} />
+          <SkeletonShape motion={motion} style={[styles.examResultLoadingLine, styles.examResultLoadingHeadingLine, { height: 28 * textScale }]} />
         </View>
         <View style={styles.examResultLoadingScoreCard}>
           <View style={styles.examResultLoadingScoreValue}>
             <SkeletonShape motion={motion} style={[styles.examResultLoadingLine, styles.examResultLoadingScore, { height: 48 * textScale }]} />
-            <SkeletonShape motion={motion} style={[styles.examResultLoadingLine, styles.examResultLoadingTotal, { height: 24 * textScale }]} />
+            <SkeletonShape motion={motion} style={[styles.examResultLoadingLine, styles.examResultLoadingTotal, { height: 16 * textScale }]} />
           </View>
-          <SkeletonShape motion={motion} style={[styles.examResultLoadingLine, styles.examResultLoadingScoreLabel, { height: 16 * textScale }]} />
-        </View>
-        <View style={styles.examResultLoadingOutcomeSection}>
-          <SkeletonShape motion={motion} style={[styles.examResultLoadingLine, styles.examResultLoadingSectionLabel, { height: 12 * textScale }]} />
-          <View style={[styles.examResultLoadingOutcomeGrid, largeLayout ? styles.examResultLoadingOutcomeGridLarge : null]}>
-            {[0, 1, 2, 3].map((outcome) => (
-              <View key={outcome} style={[styles.examResultLoadingOutcome, largeLayout ? styles.examResultLoadingOutcomeLarge : null, { minHeight: 50 * textScale }]}>
-                <SkeletonShape motion={motion} style={styles.examResultLoadingDot} />
-                <SkeletonShape motion={motion} style={[styles.examResultLoadingLine, styles.examResultLoadingOutcomeLabel, { height: 14 * textScale }]} />
-                <SkeletonShape motion={motion} style={[styles.examResultLoadingLine, styles.examResultLoadingOutcomeValue, { height: 16 * textScale }]} />
-              </View>
-            ))}
+          <SkeletonShape motion={motion} style={[styles.examResultLoadingLine, styles.examResultLoadingOutcome]} />
+          <SkeletonShape motion={motion} style={[styles.examResultLoadingLine, styles.examResultLoadingLegend, { height: 14 * textScale }]} />
+          <View style={styles.examResultLoadingMetrics}>
+            <SkeletonShape motion={motion} style={[styles.examResultLoadingLine, styles.examResultLoadingMetric, { height: 12 * textScale }]} />
           </View>
-        </View>
-        <View style={styles.examResultLoadingMetrics}>
-          {[0, 1].map((metric) => (
-            <View key={metric} style={styles.examResultLoadingMetric}>
-              <SkeletonShape motion={motion} style={[styles.examResultLoadingLine, styles.examResultLoadingMetricLabel, { height: 16 * textScale }]} />
-              <SkeletonShape motion={motion} style={[styles.examResultLoadingLine, styles.examResultLoadingMetricValue, { height: 16 * textScale }]} />
-            </View>
-          ))}
         </View>
         <View style={styles.examResultLoadingReview}>
-          <SkeletonShape motion={motion} style={[styles.examResultLoadingLine, styles.examResultLoadingReviewHint, { height: 16 * textScale }]} />
+          <SkeletonShape motion={motion} style={[styles.examResultLoadingAction, { minHeight: 48 * textScale }]} />
           <SkeletonShape motion={motion} style={[styles.examResultLoadingAction, { minHeight: 48 * textScale }]} />
         </View>
-        <SkeletonShape motion={motion} style={[styles.examResultLoadingAction, { minHeight: 48 * textScale }]} />
       </View>
     </View>
   );
@@ -385,28 +375,18 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   examResultLoadingContextPrimary: { width: "44%" },
   examResultLoadingContextSecondary: { width: "59%" },
   examResultLoadingContextTertiary: { width: "68%" },
-  examResultLoadingHeading: { gap: spacing.sm },
+  examResultLoadingHeading: { gap: spacing.xs },
+  examResultLoadingStatusLine: { width: "38%" },
+  examResultLoadingScoreCard: { backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.xxl, borderWidth: 1, gap: spacing.lg, padding: spacing.xxl },
+  examResultLoadingTotal: { width: "32%" },
+  examResultLoadingOutcome: { height: 10, width: "100%" },
+  examResultLoadingLegend: { width: "72%" },
+  examResultLoadingMetrics: { gap: spacing.xs },
+  examResultLoadingMetric: { width: "40%" },
+  examResultLoadingReview: { gap: spacing.md },
   examResultLoadingHeadingLine: { width: "63%" },
-  examResultLoadingScoreCard: { backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.xxl, borderWidth: 1, gap: spacing.sm, padding: spacing.xxl },
   examResultLoadingScoreValue: { alignItems: "baseline", flexDirection: "row", gap: spacing.sm },
   examResultLoadingScore: { width: "23%" },
-  examResultLoadingTotal: { width: "18%" },
-  examResultLoadingScoreLabel: { width: "43%" },
-  examResultLoadingOutcomeSection: { gap: spacing.md },
-  examResultLoadingSectionLabel: { width: "52%" },
-  examResultLoadingOutcomeGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  examResultLoadingOutcomeGridLarge: { flexDirection: "column" },
-  examResultLoadingOutcome: { alignItems: "center", backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.lg, borderWidth: 1, flexBasis: "45%", flexDirection: "row", flexGrow: 1, gap: spacing.sm, minWidth: 140, padding: spacing.md },
-  examResultLoadingOutcomeLarge: { flexBasis: "auto", width: "100%" },
-  examResultLoadingDot: { backgroundColor: palette.progress.loadingTrack, borderRadius: radius.xs, height: 8, width: 8 },
-  examResultLoadingOutcomeLabel: { flex: 1, minWidth: 0 },
-  examResultLoadingOutcomeValue: { width: "16%" },
-  examResultLoadingMetrics: { gap: spacing.xs },
-  examResultLoadingMetric: { alignItems: "center", flexDirection: "row", gap: spacing.md, justifyContent: "space-between", minHeight: 44 },
-  examResultLoadingMetricLabel: { width: "32%" },
-  examResultLoadingMetricValue: { width: "24%" },
-  examResultLoadingReview: { gap: spacing.md },
-  examResultLoadingReviewHint: { width: "88%" },
   examResultLoadingAction: { backgroundColor: palette.progress.loadingTrack, borderRadius: radius.button, width: "100%" },
   diagnosticCard: { gap: spacing.md, width: "100%" },
   diagnosticTitle: { color: palette.textPrimary, fontSize: 18, fontWeight: "700" },

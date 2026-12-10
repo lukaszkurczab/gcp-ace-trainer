@@ -52,6 +52,7 @@ export function AlgorithmsInterviewSimulationSummaryScreen({ navigation, route }
         secondaryNote={{ text: t("Feedback at session end") }}
         totalOccurrences={result.totalOccurrences}
         unansweredCount={result.unansweredOccurrenceIds.length}
+        variant="assessment"
       />
     </Screen>
   );

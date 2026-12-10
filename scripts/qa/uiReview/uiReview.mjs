@@ -12,7 +12,8 @@
  *   node scripts/qa/uiReview/uiReview.mjs with-lock state track:backend-system-design-interview --then shot bsd-today --theme both
  * Subcommands: lock | unlock | metro [--stop] | reset | state <name> [--no-reset] | shot <name> [--theme light|dark|both] [--hold <testID> [--hold-ms N]]
  *              | stack up|down | with-lock <subcommand ...> [--then <subcommand ...>] | states
- * States: guest-clean, guest-goal-plan, guest-session-open, guest-session-result, guest-progress (goal + finished session, Progress tab),
+ * States: guest-clean, guest-goal-plan, guest-session-open, guest-session-result (session ended early after one answer),
+ *         guest-session-complete (DSA session answered to the end, "Session complete" result), guest-progress (goal + finished session, Progress tab),
  *         guest-progress-empty (Progress tab, no data), track:<trackId>, account-premium,
  *         guest-adoption-keep (guest + finished session registers the account, stops on "Keep your guest progress?"; needs stack),
  *         guest-adoption-active-session (guest + OPEN session registers, stops on "Account sync needs attention"; needs stack),
@@ -76,6 +77,8 @@ export const STATE_REGISTRY = Object.freeze({
   "guest-goal-plan": { flow: "state-guest-goal-plan.yaml", needsStack: false },
   "guest-session-open": { flow: "state-guest-session-open.yaml", needsStack: false },
   "guest-session-result": { flow: "state-guest-session-result.yaml", needsStack: false },
+  // Composite: opens the default DSA session and answers every question; stops on the full "Session complete" result.
+  "guest-session-complete": { flow: "state-guest-session-complete.yaml", needsStack: false },
   // Composite: goal + accepted plan, one finished session, then the Progress tab (see PREREQUISITES).
   "guest-progress": { flow: "state-guest-progress-tab.yaml", needsStack: false },
   // Fresh guest, no goal and no session: Progress tab empty state.
@@ -92,6 +95,7 @@ export const STATE_REGISTRY = Object.freeze({
 /** Lower states a composite state runs (in order) after reset and before its own flow. */
 export const PREREQUISITES = Object.freeze({
   "guest-session-result": ["guest-session-open"],
+  "guest-session-complete": ["guest-session-open"],
   "guest-progress": ["guest-goal-plan", "guest-session-open", "guest-session-result"],
   "guest-adoption-keep": ["guest-session-open", "guest-session-result"],
   "guest-adoption-active-session": ["guest-session-open"],

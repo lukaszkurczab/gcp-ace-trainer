@@ -39,7 +39,9 @@ import { PracticeSessionScreen } from "../features/practice/PracticeSessionScree
 import { ApproachChallengeScreen } from "../features/practice/ApproachChallengeScreen";
 import { ApproachChallengeAccessProvider } from "../features/practice/approachChallengeAccess";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { ApproachChallengeAnswerListScreen } from "../features/practice/ApproachChallengeAnswerListScreen";
 import { ApproachChallengeReviewScreen } from "../features/practice/ApproachChallengeReviewScreen";
+import { AlgorithmsPracticeAnswerListScreen } from "../features/practice/AlgorithmsPracticeAnswerListScreen";
 import { AlgorithmsPracticeReviewScreen } from "../features/practice/AlgorithmsPracticeReviewScreen";
 import { AlgorithmsPracticeSummaryScreen } from "../features/practice/AlgorithmsPracticeSummaryScreen";
 import { PracticeSetupScreen } from "../features/practice/PracticeSetupScreen";
@@ -358,7 +360,13 @@ export function RootNavigator() {
             options={{ headerShown: false, title: t("Practice Session") }}
           />
           <Stack.Screen name={ROUTES.APPROACH_CHALLENGE} component={ApproachChallengeRouteScreen} options={{ headerShown: false, title: t("Approach Challenge") }} />
+          <Stack.Screen name={ROUTES.APPROACH_CHALLENGE_ANSWER_LIST} component={ApproachChallengeAnswerListScreen} options={{ headerShown: false, title: t("Answer review") }} />
           <Stack.Screen name={ROUTES.APPROACH_CHALLENGE_REVIEW} component={ApproachChallengeReviewScreen} options={{ headerShown: false, title: t("Answer review") }} />
+          <Stack.Screen
+            name={ROUTES.ALGORITHMS_PRACTICE_ANSWER_LIST}
+            component={AlgorithmsPracticeAnswerListScreen}
+            options={{ headerShown: false, title: t("Answer review") }}
+          />
           <Stack.Screen
             name={ROUTES.ALGORITHMS_PRACTICE_REVIEW}
             component={AlgorithmsPracticeReviewScreen}

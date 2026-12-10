@@ -68,6 +68,11 @@ export async function loadActiveTrainingSession() { return getActiveTrainingSess
 export async function loadActiveTrainingSessionDraft() { return getActiveTrainingSessionDraft(productionTrackAdmissionContext); }
 export async function loadTrainingSession(sessionId: string) { return (await getTrainingSessions(productionTrackAdmissionContext)).value.find((session) => session.id === sessionId) ?? null; }
 export async function loadTrainingSessionResult(sessionId: string) { return getTrainingSessionResult(sessionId, productionTrackAdmissionContext); }
+/** True only while this session is the single completed session in local history (UI-23 one-time welcome line). */
+export async function loadIsFirstCompletedSession(sessionId: string): Promise<boolean> {
+  const completed = (await getTrainingSessions(productionTrackAdmissionContext)).value.filter((session) => session.status === "completed");
+  return completed.length === 1 && completed[0]?.id === sessionId;
+}
 
 /** Typed Home read. Presentation receives the family dashboard, never its runtime or repositories. */
 export async function loadCodingInterviewDashboard(input: Readonly<{ attempts: readonly TrainingAttempt[]; reviews: readonly ReviewQueueEntry[]; activeSession: TrainingSession | null; now: string }>): Promise<CodingInterviewDashboard> {

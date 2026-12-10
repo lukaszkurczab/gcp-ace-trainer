@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { ProfileReadFenceChangedError, runActualResultScreen } from "./resultScorePresentationTestHarness.mjs";
+import { ProfileReadFenceChangedError, renderSessionResultOverview, runActualResultScreen } from "./resultScorePresentationTestHarness.mjs";
 
 test("actual Certification Practice result presents derived overall points and exact-N outcome diagnostics", async () => {
   const rendered = await runActualResultScreen();
   assert.match(rendered.text, /11\s+\/\s+22/);
   assert.doesNotMatch(rendered.text, /15\s+\/\s+22/);
-  assert.match(rendered.text, /7\s+\/\s+10/);
+  assert.match(rendered.text, /Points 11 \/ 22/);
+  assert.match(rendered.text, /7 of 10 correct/);
+  assert.match(rendered.text, /3 questions to review/);
   assert.match(rendered.text, /Correct 7/);
   assert.match(rendered.text, /Partly correct 0/);
   assert.match(rendered.text, /Incorrect 3/);
@@ -33,7 +35,7 @@ test("a profile-read fence failure is not swallowed as an optional diagnostic pr
 
 test("generic history without compatible verified points does not render its raw weighted aggregate", async () => {
   const rendered = await runActualResultScreen({ genericMode: true });
-  assert.match(rendered.text, /1\s+\/\s+2/);
+  assert.match(rendered.text, /1 of 2 correct/);
   assert.match(rendered.text, /Partly correct/);
   assert.doesNotMatch(rendered.text, /Weighted points/);
 });
@@ -193,5 +195,122 @@ test("topics-to-revisit copy is present with matching placeholders in all seven 
     const messages = JSON.parse(readFileSync(new URL(`../../locales/${locale}/common.json`, import.meta.url), "utf8"));
     assert.match(messages["result.weakTopics.count"], /\{\{missed\}\}[\s\S]*\{\{total\}\}/, locale);
     for (const key of ["title", "practice", "note"]) assert.ok(messages[`result.weakTopics.${key}`]?.trim(), `${locale} ${key}`);
+  }
+});
+
+const reviewProps = (overrides = {}) => ({
+  answeredCount: 10, completion: "completed", totalOccurrences: 10, unansweredCount: 0,
+  review: { onPress: () => undefined, testID: "review" }, backTestID: "back",
+  score: { correctCount: 7, partialCount: 1, incorrectCount: 2 },
+  ...overrides,
+});
+const actions = (rendered) => rendered.byType("Button").map((button) => ({ label: String(button.props.children), testID: button.props.testID, variant: button.props.variant }));
+
+test("UI-23 D8: practice leads with the count to review and the review action", () => {
+  const rendered = renderSessionResultOverview(reviewProps());
+  assert.match(rendered.text, /Session complete 3 questions to review/);
+  assert.deepEqual(actions(rendered), [
+    { label: "Review mistakes (3)", testID: "review", variant: "primary" },
+    { label: "Back to practice", testID: "back", variant: "secondary" },
+  ]);
+  assert.match(rendered.text, /Correct 7 Partly correct 1 Incorrect 2/);
+  assert.doesNotMatch(rendered.text, /Unanswered|Answered|Outcome distribution|Weighted points|Correct answers|Review explanations/);
+  assert.match(rendered.text, /Active time 08:12/);
+  const title = rendered.nodes.find((node) => node.type === "Text" && node.props.accessibilityRole === "header");
+  assert.equal(title.props.children, "3 questions to review");
+});
+
+test("UI-23 D8: one question to review uses the singular form, Polish plural forms resolve", () => {
+  assert.match(renderSessionResultOverview(reviewProps({ score: { correctCount: 9, partialCount: 0, incorrectCount: 1 } })).text, /1 question to review/);
+  assert.match(renderSessionResultOverview(reviewProps({ score: { correctCount: 5, partialCount: 0, incorrectCount: 5 } }), { locale: "pl" }).text, /5 pytań do powtórki/);
+  assert.match(renderSessionResultOverview(reviewProps({ score: { correctCount: 7, partialCount: 1, incorrectCount: 2 } }), { locale: "pl" }).text, /3 pytania do powtórki/);
+});
+
+test("UI-23 D8: a full score gets a short acknowledgement and leads back to practice", () => {
+  const rendered = renderSessionResultOverview(reviewProps({ score: { correctCount: 10, partialCount: 0, incorrectCount: 0 } }));
+  assert.match(rendered.text, /Session complete All correct/);
+  assert.deepEqual(actions(rendered).map(({ label, variant }) => [label, variant]), [["Back to practice", "primary"], ["Review answers", "secondary"]]);
+  assert.doesNotMatch(rendered.text, /Review mistakes|to review/);
+});
+
+test("UI-23: the review action only navigates and names the list it opens", () => {
+  const opened = [];
+  const review = { onPress: (filter) => opened.push(filter), testID: "review" };
+  const press = (rendered) => rendered.byType("Button").find((button) => button.props.testID === "review").props.onPress();
+  const mistakes = renderSessionResultOverview(reviewProps({ review }));
+  press(mistakes);
+  press(renderSessionResultOverview(reviewProps({ review, score: { correctCount: 10, partialCount: 0, incorrectCount: 0 } })));
+  press(renderSessionResultOverview(reviewProps({ review, variant: "assessment" })));
+  assert.deepEqual(opened, ["toRevisit", "all", "all"], "Review mistakes opens To revisit; Review answers opens All");
+  // Pressing never changes the result: no toggled label and no inline answer list.
+  const afterPress = renderSessionResultOverview(reviewProps({ review }));
+  assert.deepEqual(actions(afterPress).map(({ label }) => label), ["Review mistakes (3)", "Back to practice"]);
+  assert.doesNotMatch(afterPress.text, /Hide answer review|Answer review/);
+  const source = readFileSync(new URL("../../components/SessionResultOverview.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /expanded|content\?: ReactNode|Hide answer review|reviewContent/);
+});
+
+test("UI-23: practice never promises questions to review without a way to review them", () => {
+  const withoutReview = renderSessionResultOverview(reviewProps({ review: undefined, completion: "endedEarly", score: { correctCount: 3, partialCount: 0, incorrectCount: 1 }, answeredCount: 4, unansweredCount: 6 }));
+  assert.doesNotMatch(withoutReview.text, /to review|Review mistakes/);
+  assert.match(withoutReview.text, /Session ended early 30% correct/);
+  assert.deepEqual(actions(withoutReview).map(({ label }) => label), ["Back to practice"]);
+  const withReview = renderSessionResultOverview(reviewProps({ completion: "endedEarly", score: { correctCount: 3, partialCount: 0, incorrectCount: 1 }, answeredCount: 4, unansweredCount: 6 }));
+  assert.match(withReview.text, /1 question to review/);
+  assert.deepEqual(actions(withReview).map(({ label }) => label), ["Review mistakes (1)", "Back to practice"]);
+});
+
+test("UI-23 D8: an exam simulation keeps its score as the headline", () => {
+  const rendered = renderSessionResultOverview(reviewProps({ variant: "assessment", score: { correctCount: 32, partialCount: 0, incorrectCount: 18 }, totalOccurrences: 50, answeredCount: 50 }));
+  assert.match(rendered.text, /Session complete 64% correct/);
+  assert.doesNotMatch(rendered.text, /to review|All correct/);
+  assert.deepEqual(actions(rendered).map(({ label, variant }) => [label, variant]), [["Review answers", "primary"], ["Back to practice", "secondary"]]);
+  const unanswered = renderSessionResultOverview(reviewProps({ variant: "assessment", score: { correctCount: 30, partialCount: 0, incorrectCount: 0 }, answeredCount: 30, totalOccurrences: 50, unansweredCount: 20 }));
+  assert.match(unanswered.text, /60% correct/);
+  assert.match(unanswered.text, /Unanswered 20/);
+  assert.equal(actions(unanswered)[0].label, "Back to practice", "no answered mistakes: review is secondary");
+});
+
+test("UI-23: a session ended early states it and still counts what to review", () => {
+  const withMistakes = renderSessionResultOverview(reviewProps({ completion: "endedEarly", answeredCount: 4, unansweredCount: 6, score: { correctCount: 2, partialCount: 0, incorrectCount: 2 } }));
+  assert.match(withMistakes.text, /Session ended early 2 questions to review/);
+  assert.match(withMistakes.text, /Unanswered 6/);
+  assert.equal(actions(withMistakes)[0].label, "Review mistakes (2)");
+  const clean = renderSessionResultOverview(reviewProps({ completion: "endedEarly", answeredCount: 4, unansweredCount: 6, score: { correctCount: 4, partialCount: 0, incorrectCount: 0 } }));
+  const title = clean.nodes.find((node) => node.type === "Text" && node.props.accessibilityRole === "header");
+  assert.equal(title.props.children, "Session ended early", "no 'All correct' for a partial run");
+  assert.equal(actions(clean)[0].label, "Back to practice");
+});
+
+test("UI-23: a session without answers shows only the unanswered share", () => {
+  const rendered = renderSessionResultOverview(reviewProps({ answeredCount: 0, unansweredCount: 20, totalOccurrences: 20, completion: "endedEarly", score: null, review: undefined }));
+  assert.match(rendered.text, /^Guided Practice Session ended without answers No answers were submitted\. Unanswered 20/);
+  assert.doesNotMatch(rendered.text, /correct/i);
+  assert.deepEqual(actions(rendered).map(({ label, variant }) => [label, variant]), [["Back to practice", "primary"]]);
+});
+
+test("UI-23: points appear only when partial credit makes them differ from the correct count", () => {
+  assert.match(renderSessionResultOverview(reviewProps({ points: { earned: 7.5, max: 10 } })).text, /Points 7\.5 \/ 10/);
+  assert.doesNotMatch(renderSessionResultOverview(reviewProps({ points: { earned: 7, max: 10 } })).text, /Points/);
+});
+
+test("UI-23 D8: the first completed session gets a one-time welcome line", async () => {
+  assert.match(renderSessionResultOverview(reviewProps({ firstSession: true })).text, /First session done\./);
+  assert.doesNotMatch(renderSessionResultOverview(reviewProps()).text, /First session done/);
+  assert.match((await runActualResultScreen({ firstSession: true })).text, /result\.firstSession|First session done/);
+  assert.doesNotMatch((await runActualResultScreen()).text, /result\.firstSession|First session done/);
+});
+
+test("UI-23 result copy is translated with matching placeholders and plural forms in all seven locales", () => {
+  const dictionaries = Object.fromEntries(["en", "pl", "de", "fr", "es", "it", "et"].map((locale) => [locale, JSON.parse(readFileSync(new URL(`../../locales/${locale}/common.json`, import.meta.url), "utf8"))]));
+  const tokens = (value) => [...value.matchAll(/{{(\w+)}}/g)].map((match) => match[1]).sort();
+  const keys = ["result.headline.allCorrect", "result.headline.score", "result.scoreOf", "result.reviewMistakes", "result.firstSession", ...["one", "few", "many", "other"].map((form) => `result.headline.toReview_${form}`)];
+  for (const [locale, messages] of Object.entries(dictionaries)) {
+    for (const key of keys) {
+      assert.ok(messages[key]?.trim(), `${locale} ${key}`);
+      assert.deepEqual(tokens(messages[key]), tokens(dictionaries.en[key]), `${locale} placeholders for ${key}`);
+      if (locale !== "en" && key !== "result.headline.score") assert.notEqual(messages[key], dictionaries.en[key], `${locale} ${key} is translated`);
+    }
+    for (const removed of ["Correct answers", "Outcome distribution", "Weighted points", "Review explanations to see what to revisit."]) assert.equal(messages[removed], undefined, `${locale} drops unused ${removed}`);
   }
 });

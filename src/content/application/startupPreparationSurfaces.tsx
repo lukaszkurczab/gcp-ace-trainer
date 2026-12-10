@@ -1,9 +1,13 @@
-import { View } from "react-native";
+import { Alert, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useAppPreferences, useThemedStyles } from "../../preferences/appPreferencesContext";
+import { spacing, typography } from "../../theme";
+import type { AppColors } from "../../theme";
 import { Button } from "../../components/Button";
 import { EmptyState } from "../../components/EmptyState";
 import { Screen } from "../../components/Screen";
 import { AccountProfileTransitionLoadingState } from "../../application/account/AccountProfileTransitionLoadingState";
+import { presentAbandonUnavailableSessionDialog } from "./abandonUnavailableSessionDialog";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 
 export function ContentBootstrapLoadingSkeleton() {
@@ -23,14 +27,26 @@ export function ProfileTransitionSurface({ onRetry }: Readonly<{ onRetry?: () =>
   const { t } = useTranslation("account");
   return <Screen>{onRetry ? <View style={{ flex: 1 }} testID="profile-transition-required"><AccountProfileTransitionLoadingState /></View> : <AccountProfileTransitionLoadingState />}{onRetry ? <Button onPress={onRetry} testID="profile-transition-retry">{t("profileTransitionRetry")}</Button> : null}</Screen>;
 }
-export function UnavailableActiveSurface({ error, confirming, pending, onCancel, onConfirm, onAsk, onRetry }: Readonly<{ error?: string; confirming: boolean; pending: boolean; onCancel: () => void; onConfirm: () => void; onAsk: () => void; onRetry: () => void }>) {
+export function UnavailableActiveSurface({ error, pending, onConfirm, onRetry }: Readonly<{ error?: string; pending: boolean; onConfirm: () => void; onRetry: () => void }>) {
   const { t } = useTranslation("common");
+  const styles = useThemedStyles(createUnavailableActiveStyles);
+  const { colors: palette } = useAppPreferences();
+  const ask = () => presentAbandonUnavailableSessionDialog({ alert: (title, message, buttons) => Alert.alert(title, message, buttons.map((button) => ({ ...button }))), onConfirm, t });
   return <View style={{ flex: 1 }} testID={runtimeSelectors.content.unavailableActive()}><Screen edges={["top", "bottom"]} style={{ justifyContent: "center" }}>
-    <EmptyState descriptionTone="secondary" description={error ?? t("An active session uses content that is no longer available. Abandon it to keep its saved facts and start a new session.")} title={t("Active session needs attention")} />
-    {confirming ? <View style={{ gap: 12 }}>
-      <Button onPress={onCancel} testID={runtimeSelectors.content.unavailableActiveCancel()} variant="secondary">{t("Cancel")}</Button>
-      <Button loading={pending} onPress={onConfirm} testID={runtimeSelectors.content.unavailableActiveConfirm()} variant="destructive">{t("Abandon unavailable session")}</Button>
-    </View> : <Button onPress={onAsk} testID={runtimeSelectors.content.unavailableActiveAbandon()} variant="destructive">{t("Abandon unavailable session")}</Button>}
-    {!confirming ? <Button onPress={onRetry} testID={runtimeSelectors.content.unavailableActiveRetry()} variant="secondary">{t("Try again")}</Button> : null}
+    <View style={styles.copy}>
+      <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.title}>{t("We can’t open this session")}</Text>
+      <Text maxFontSizeMultiplier={2} style={styles.description}>{error ?? t("Some questions in your unfinished session are no longer available. Try again, or abandon it to start a new session.")}</Text>
+    </View>
+    <View style={styles.actions}>
+      <Button disabled={pending} onPress={onRetry} testID={runtimeSelectors.content.unavailableActiveRetry()}>{t("Try again")}</Button>
+      <Button labelStyle={{ color: palette.danger }} loading={pending} onPress={ask} testID={runtimeSelectors.content.unavailableActiveAbandon()} variant="secondary">{t("Abandon session")}</Button>
+    </View>
   </Screen></View>;
 }
+
+const createUnavailableActiveStyles = (palette: AppColors) => StyleSheet.create({
+  copy: { alignItems: "center", gap: spacing.md, marginBottom: spacing.xl },
+  title: { ...typography.title, color: palette.textPrimary, textAlign: "center" },
+  description: { ...typography.statusDescription, color: palette.textSecondary, textAlign: "center" },
+  actions: { gap: spacing.md },
+});
