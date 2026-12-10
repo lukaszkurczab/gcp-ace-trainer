@@ -31,3 +31,12 @@ test("multiple choice and selection markers are drawn, not Unicode glyphs", () =
   assert.match(read("../features/practice/PracticeResponseControls.tsx"), /marker=\{role === "checkbox" \? "checkbox" : "letter"\}/);
   assert.match(read("../features/exam/ExamResponseControls.tsx"), /marker=\{multiple \? "checkbox" : "letter"\}/);
 });
+
+test("result states are not colour-only and statement selects use an icon, not a Unicode arrow", () => {
+  const source = read("./AnswerOption.tsx");
+  assert.match(source, /resultIcon/);
+  assert.match(source, /name: "check"/);
+  assert.match(source, /name: "close"/);
+  assert.match(source, /checkBoxOmitted: \{[^}]*borderStyle: "dashed"/, "omitted correct option has its own marker");
+  assert.doesNotMatch(read("../features/exam/ExamResponseControls.tsx"), /▾/);
+});

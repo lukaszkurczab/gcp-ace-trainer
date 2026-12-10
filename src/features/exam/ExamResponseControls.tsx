@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { AnswerOption, Button } from "../../components";
+import { AnswerOption, Button, Icon } from "../../components";
 import type { CanonicalQuestionResponse } from "../../content/canonical";
 import { useThemedStyles } from "../../preferences";
 import { radius, spacing, typography, type AppColors } from "../../theme";
@@ -58,8 +58,9 @@ function StatementSelect({ disabled, itemId, onChange, selectedId, statement }: 
   const selectedText = statement.values.find((value) => value.id === selectedId)?.text ?? t("Choose");
   return <View style={styles.statement}>
     <Text style={styles.text} maxFontSizeMultiplier={2}>{label}</Text>
-    <Pressable accessibilityLabel={`${label}: ${selectedText}`} accessibilityRole="combobox" accessibilityState={{ disabled, expanded: open }} disabled={disabled} onPress={() => setOpen(true)} style={styles.select} testID={`exam-statement-${itemId}-${statement.id}`}>
-      <Text style={styles.text} maxFontSizeMultiplier={2}>{selectedText} ▾</Text>
+    <Pressable accessibilityLabel={`${label}: ${selectedText}`} accessibilityRole="combobox" accessibilityState={{ disabled, expanded: open }} disabled={disabled} onPress={() => setOpen(true)} style={[styles.select, styles.selectTrigger]} testID={`exam-statement-${itemId}-${statement.id}`}>
+      <Text style={styles.text} maxFontSizeMultiplier={2}>{selectedText}</Text>
+      <Icon color={styles.text.color} name="chevron-down" size={16} />
     </Pressable>
     <Modal animationType="fade" onRequestClose={() => setOpen(false)} transparent visible={open}>
       <View style={styles.modal}>
@@ -82,6 +83,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   stack: { gap: spacing.md },
   statement: { gap: spacing.sm },
   text: { ...typography.body, color: palette.textPrimary },
+  selectTrigger: { alignItems: "center", flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
   select: { backgroundColor: palette.surfaceInput, borderColor: palette.border, borderRadius: radius.md, borderWidth: 1, minHeight: 48, padding: spacing.md, justifyContent: "center" },
   modal: { alignItems: "center", justifyContent: "center", flex: 1, padding: spacing.lg },
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: palette.effects.scrim },
