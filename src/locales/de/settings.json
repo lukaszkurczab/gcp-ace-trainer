@@ -149,5 +149,8 @@
   "premiumRestoreCancelled": "Wiederherstellung abgebrochen",
   "premiumServiceScopeSummary": "Die ersten Knoten jedes Lernpfads sind kostenlos. Premium schaltet die übrigen Knoten frei.",
   "preferencesUnavailableTitle": "Gespeicherte Einstellungen nicht verfügbar",
-  "preferencesUnavailableDetail": "Gespeicherte Einstellungen konnten nicht gelesen werden. Die Auswahl bleibt deaktiviert, bis der lokale Speicher verfügbar ist."
+  "preferencesUnavailableDetail": "Gespeicherte Einstellungen konnten nicht gelesen werden. Die Auswahl bleibt deaktiviert, bis der lokale Speicher verfügbar ist.",
+  "guestPrivacyHaveRequestId": "Ich habe bereits eine Antrags-ID",
+  "guestPrivacyHaveCode": "Ich habe bereits einen Code",
+  "guestPrivacyRightLabel": "Betroffenes Recht"
 }

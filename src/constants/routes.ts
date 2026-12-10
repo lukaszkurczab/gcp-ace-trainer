@@ -10,6 +10,7 @@ export const ROUTES = {
   NOTIFICATION_SETTINGS: "NotificationSettings",
   YOUR_DATA: "YourData",
   PRIVACY_REQUESTS: "PrivacyRequests",
+  PRIVACY_REQUEST_OPEN: "PrivacyRequestOpen",
   LEGAL_REQUESTS: "LegalRequests",
   ACCOUNT_SECURITY: "AccountSecurity",
   ACCOUNT_EMAIL_CHANGE_PENDING: "AccountEmailChangePending",

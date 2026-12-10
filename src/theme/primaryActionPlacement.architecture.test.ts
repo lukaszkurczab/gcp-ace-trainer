@@ -9,11 +9,12 @@ const srcRoot = path.resolve(__dirname, "..");
 const stickyFooterScreens = [
   "features/home/LegalRequestsScreen.tsx",
   "features/home/PrivacyRequestsScreen.tsx",
+  "features/home/GuestPrivacyRequestOpenScreen.tsx",
 ];
 
 // Screens that keep their actions in the content, each with the reason. New screens with one main action must join the list above.
 const contentActionExceptions: Readonly<Record<string, string>> = {
-  "features/home/GuestPrivacyRequestsScreen.tsx": "two forms and several equal actions (submit, resend, verify, refresh)",
+  "features/home/GuestPrivacyRequestsScreen.tsx": "long form with seven rights, then submit and an open-existing-request row (UI-29)",
   "features/home/YourDataScreen.tsx": "action rows in a settings list, no single main action",
   "features/account/AccountSecurityScreen.tsx": "keyboard form with its own scroll container; the action set depends on the mode",
   "features/account/AccountEmailChangePendingScreen.tsx": "only a secondary 'return' action; the header already has back",

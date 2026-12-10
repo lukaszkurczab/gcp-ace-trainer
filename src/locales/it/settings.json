@@ -149,5 +149,8 @@
   "premiumRestoreCancelled": "Ripristino annullato",
   "premiumServiceScopeSummary": "I primi nodi di ogni percorso di apprendimento sono gratuiti. Premium sblocca i nodi rimanenti.",
   "preferencesUnavailableTitle": "Preferenze salvate non disponibili",
-  "preferencesUnavailableDetail": "Impossibile leggere le preferenze salvate. Le scelte sono disattivate finché lo spazio locale non sarà disponibile."
+  "preferencesUnavailableDetail": "Impossibile leggere le preferenze salvate. Le scelte sono disattivate finché lo spazio locale non sarà disponibile.",
+  "guestPrivacyHaveRequestId": "Ho già un ID della richiesta",
+  "guestPrivacyHaveCode": "Ho già un codice",
+  "guestPrivacyRightLabel": "Diritto interessato"
 }

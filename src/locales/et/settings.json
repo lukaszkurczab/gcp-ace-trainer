@@ -149,5 +149,8 @@
   "premiumRestoreCancelled": "Taastamine tühistatud",
   "premiumServiceScopeSummary": "Iga õpperaja esimesed sõlmed on tasuta. Premium avab ülejäänud sõlmed.",
   "preferencesUnavailableTitle": "Salvestatud eelistused pole saadaval",
-  "preferencesUnavailableDetail": "Salvestatud eelistusi ei saanud lugeda. Valikud on keelatud, kuni kohalik salvestus on taas saadaval."
+  "preferencesUnavailableDetail": "Salvestatud eelistusi ei saanud lugeda. Valikud on keelatud, kuni kohalik salvestus on taas saadaval.",
+  "guestPrivacyHaveRequestId": "Mul on juba taotluse ID",
+  "guestPrivacyHaveCode": "Mul on juba kood",
+  "guestPrivacyRightLabel": "Asjaomane õigus"
 }
