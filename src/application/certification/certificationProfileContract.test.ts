@@ -125,3 +125,20 @@ test("a test-only Certification artifact profile drives a different count, durat
   await assert.rejects(createCanonicalTrainingFamilyRuntime(insufficient).prepare({ trackId: GCP, modeId: profile.modeId, request: { sessionId: "undersized" }, attempts: [], reviews: [], now: NOW }), /source pool.*requires/);
   assert.equal(buildCertificationPracticeStartCommand({ trackId: GCP, modeId: "certification-focus-practice" }).trackId, GCP);
 });
+
+test("fractional blueprint weights totalling 100 pass validation; fractional weights not totalling 100 are rejected", async (t) => {
+  const built = await buildGcp(t);
+  const artifact = JSON.parse(built.artifactBytes) as CanonicalArtifact;
+  const original = artifact.simulationProfiles![0] as CanonicalSimulationProfile;
+  const withWeights = (weights: readonly number[]): CanonicalArtifact => ({
+    ...artifact, contentVersion: "test-only-fractional-weights",
+    simulationProfiles: [{ ...original, familyConfig: { ...original.familyConfig, blueprint: { kind: "weighted_sections", sections: original.familyConfig.blueprint.sections.map((section, index) => ({ ...section, weightPercent: weights[index]! })) } } }],
+  });
+  const lockFor = (fixture: CanonicalArtifact) => ({ ...built.lockEntry, trackId: fixture.trackId, contentVersion: fixture.contentVersion, sha256: sha256(JSON.stringify(fixture)) });
+  const good = withWeights([12.5, 27.5, 30.25, 29.75]);
+  await admittedFixture(good, lockFor(good));
+  for (const weights of [[12.5, 27.5, 30.25, 29.5], [12.5, 27.5, 30.25, 30.5]]) {
+    const bad = withWeights(weights);
+    await assert.rejects(admittedFixture(bad, lockFor(bad)), (error: unknown) => error instanceof CanonicalQuestionValidationError && error.errors.some((message) => /weights/.test(message)));
+  }
+});
