@@ -470,7 +470,7 @@ export function HomeTab({
               ) : null}
             </View>
           </View>
-          <Button onPress={onSetGoal} testID={runtimeSelectors.goalOnboarding.setGoal()}>
+          <Button onPress={onSetGoal} testID={runtimeSelectors.goalOnboarding.setGoal()} variant="secondary">
             {t("Set a goal")}
           </Button>
           <Pressable

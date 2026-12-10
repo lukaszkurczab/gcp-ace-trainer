@@ -29,6 +29,13 @@ type ScreenProps = {
   style?: StyleProp<ViewStyle>;
 };
 
+/**
+ * Primary action placement rule (UI-30, D10). Enforced by `theme/primaryActionPlacement.architecture.test.ts`.
+ * - One main action (confirm/send/start) and short content: put the button in `footer` with `footerVariant="sticky"`.
+ * - Several equal actions, or a long scrolling list: keep the actions in the content.
+ * - Only one filled `primary` button per screen; any other action is `secondary`/`ghost`.
+ * - Do not repeat the screen title in an InfoBlock under ScreenHeader.
+ */
 export function Screen({ automaticallyAdjustKeyboardInsets = false, ambient = true, ambientVariant = "default", backgroundColor, backAction, children, compact = false, edges = ["bottom"], footer, footerVariant = "default", header, scroll = true, scrollFocus, style }: ScreenProps) {
   const styles = useThemedStyles(createStyles);
   const { fontScale } = useWindowDimensions();
