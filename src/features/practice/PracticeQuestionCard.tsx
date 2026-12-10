@@ -5,8 +5,11 @@ import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useThemedStyles } from "../../preferences";
 import { spacing, typography, type AppColors } from "../../theme";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
+import { GlossaryPromptText } from "../glossary/GlossaryPrompt";
+import type { PracticeGlossaryInput } from "../glossary/glossaryPolicy";
 
-type PracticeQuestionContent = Readonly<{ itemId: string; prompt: string }>;
+/** `glossary` is set only by learning and review screens; simulation and diagnostic screens never pass it. */
+type PracticeQuestionContent = Readonly<{ itemId: string; prompt: string; glossary?: PracticeGlossaryInput }>;
 
 export function PracticeQuestionCard({ question, presentation = DEFAULT_TRACK_QUESTION_PRESENTATION, questionLabelAction }: Readonly<{ question: PracticeQuestionContent; presentation?: TrackQuestionPresentation; questionLabelAction?: ReactNode }>) {
   const { t } = useTranslation("common");
@@ -17,7 +20,7 @@ export function PracticeQuestionCard({ question, presentation = DEFAULT_TRACK_QU
   return (
     <View style={styles.questionCard} testID={runtimeSelectors.session.question(question.itemId)}>
       <View style={styles.labelRow}><Text key={`label:${fontScale}`} maxFontSizeMultiplier={2} style={styles.questionLabel}>{t("Question")}</Text>{questionLabelAction}</View>
-      <Text key={`prompt:${fontScale}`} maxFontSizeMultiplier={2} style={[styles.prompt, variant === "structuredCertificationPrompt" ? styles.structuredPrompt : null]}>{question.prompt}</Text>
+      <GlossaryPromptText key={`prompt:${fontScale}`} glossary={question.glossary} text={question.prompt} textStyle={[styles.prompt, variant === "structuredCertificationPrompt" ? styles.structuredPrompt : null]} />
     </View>
   );
 }

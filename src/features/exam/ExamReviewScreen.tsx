@@ -1,3 +1,4 @@
+import { buildReviewGlossaryInput } from "../glossary/glossaryPolicy";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -183,7 +184,7 @@ export function ExamReviewScreen({ navigation, route, readReview, openSource, fi
       rootTestID={runtimeSelectors.practiceReview.root(projection.sessionId, item.occurrenceId)}
     >
       {fixtureNotice}
-      <PracticeQuestionCard question={{ itemId: item.questionId, prompt: item.prompt }} />
+      <PracticeQuestionCard question={{ itemId: item.questionId, prompt: item.prompt, glossary: buildReviewGlossaryInput({ trackId: item.item.trackId, termIds: item.glossaryTermIds }) }} />
       <Text maxFontSizeMultiplier={2} style={[styles.result, styles[resultTone]]}>{t("answerState" in item && item.answerState === "incomplete" ? "Incomplete" : isUnanswered ? "Unanswered" : item.result === "correct" ? "Correct" : item.result === "partial" ? "Partial" : "Incorrect")}</Text>
       {"statementRows" in item && item.statementRows ? <ExamStatementReview rows={item.statementRows} /> : <PracticeResponseControls control={buildCertificationReviewControl(item)} editable={false} interactionResponse={undefined} itemId={item.questionId} onChoicePress={noop} onComplexityValuePress={noop} onOrderingMove={noop} />}
       <PracticeFeedbackBlock feedback={{ details: item.details, messages: item.messages, reason: item.reason, result: item.result, sources: item.sources }} initiallyExpanded={isUnanswered} showReport={!isUnanswered} openSource={sourceOpener} item={item.item} itemId={item.questionId} reportSurface={{ modeRoute: "answer_review", trackNode: null }} />

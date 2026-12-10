@@ -1,3 +1,4 @@
+import { buildPracticeGlossaryInput } from "../glossary/glossaryPolicy";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { usePreventRemove, type NavigationAction } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -409,7 +410,7 @@ export function DesignInterviewPracticeScreen({ navigation, route }: Props) {
     position={{ accessibilityLabel: `${t("Question")} ${projection.ordinal} ${t("of")} ${projection.total}`, label: `${projection.ordinal} ${t("of")} ${projection.total}` }}
     primaryAction={primaryAction}
     progress={projection.ordinal / projection.total}
-    question={{ itemId: projection.question.questionId, prompt: projection.question.prompt, responseControl }}
+    question={{ itemId: projection.question.questionId, prompt: projection.question.prompt, glossary: buildPracticeGlossaryInput({ trackId: projection.session.trackId, modeId: projection.session.modeId, termIds: projection.question.glossaryTermIds }), responseControl }}
     responseEditable={editable}
     retryLabel={exitFailure === "retry_abandon" ? "Try ending session again" : exitFailure === "retry_checkpoint" ? "Retry saving time" : exitFailure === "recover_abandon" ? "Restore session" : exitFailure === "recover_operation" ? "Restore session time" : exitFailure === "reconcile_abandon" ? "Check session status" : completionFailure ? completionFailure.kind === "retry_completion" ? "Finish session" : completionFailure.kind === "recover_completion" ? "Restore session result" : completionFailure.kind === "retry_final_checkpoint" ? "Retry saving time" : "Restore session time" : uncertainResponse ? "Check saved response" : canRecover ? "Restore session" : undefined}
     retryVariant={completionFailure || canRecover ? "primary" : "secondary"}

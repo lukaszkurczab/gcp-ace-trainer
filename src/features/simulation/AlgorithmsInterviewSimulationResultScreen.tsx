@@ -1,3 +1,4 @@
+import { buildReviewGlossaryInput } from "../glossary/glossaryPolicy";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -94,7 +95,7 @@ export function AlgorithmsInterviewSimulationReviewScreen({ navigation, route }:
         </View>
       )}
     >
-      <PracticeQuestionCard question={{ itemId: item.questionId, prompt: item.prompt }} />
+      <PracticeQuestionCard question={{ itemId: item.questionId, prompt: item.prompt, glossary: buildReviewGlossaryInput({ trackId: item.item.trackId, termIds: item.glossaryTermIds }) }} />
       <Text maxFontSizeMultiplier={2} style={[styles.result, styles[outcome]]}>{t(outcome === "unanswered" ? "Unanswered" : outcome === "correct" ? "Correct" : outcome === "partial" ? "Partial" : "Incorrect")}</Text>
       <PracticeResponseControls
         control={buildPracticeResponseControl({

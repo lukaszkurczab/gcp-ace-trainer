@@ -41,6 +41,7 @@ import { getAlgorithmMode, isAlgorithmModeId, type AlgorithmResponse } from "../
 import { ALGORITHM_MODE_IDS } from "../../tracks/coding-interview/domain";
 import { spacing } from "../../theme";
 import { PracticeSessionSurface } from "./PracticeSessionSurface";
+import { buildPracticeGlossaryInput } from "../glossary/glossaryPolicy";
 import { builtinPracticeResponseRenderers } from "./PracticeResponseControls";
 import { createPracticeResponseRendererRegistry, type PracticeResponseRenderer } from "./practiceResponseRendererRegistry";
 import {
@@ -556,7 +557,7 @@ export function PracticeSessionScreen({ navigation, route, additionalResponseRen
       position={{ accessibilityLabel: `${t("Question")} ${projection.position.current} ${t("of")} ${projection.position.total}`, label: `${projection.position.current} ${t("of")} ${projection.position.total}` }}
       primaryAction={primaryAction ?? undefined}
       progress={projection.position.current / projection.position.total}
-      question={{ itemId: projection.item.questionId, prompt: projection.prompt, responseControl }}
+      question={{ itemId: projection.item.questionId, prompt: projection.prompt, glossary: buildPracticeGlossaryInput({ trackId: projection.session.trackId, modeId: projection.session.modeId, termIds: projection.glossaryTermIds }), responseControl }}
       responseRendererBindings={activeRendererBindings}
       interactionResponse={interactionResponse ?? projection.response?.value ?? null}
       onInteractionResponseChange={async (response) => {

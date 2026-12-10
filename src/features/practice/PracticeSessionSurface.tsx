@@ -18,6 +18,7 @@ import type { PracticeResponseRenderer } from "./practiceResponseRendererRegistr
 import { useAppPreferences, useThemedStyles } from "../../preferences";
 import type { AppColors } from "../../theme";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
+import type { PracticeGlossaryInput } from "../glossary/glossaryPolicy";
 import { DEFAULT_TRACK_QUESTION_PRESENTATION, isSupportedTrackQuestionPresentation, type TrackQuestionPresentation } from "../../domain/tracks/trackAdmission";
 
 import {
@@ -36,6 +37,7 @@ export type PracticeQuestionPresentation = Readonly<{
   presentation?: TrackQuestionPresentation;
   itemId: string;
   prompt: string;
+  glossary?: PracticeGlossaryInput;
   responseControl: PracticeResponseControl;
 }>;
 

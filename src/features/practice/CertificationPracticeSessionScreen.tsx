@@ -1,3 +1,4 @@
+import { buildPracticeGlossaryInput } from "../glossary/glossaryPolicy";
 import type { CanonicalQuestionResponse } from "../../content/canonical";
 import { builtinPracticeResponseRenderers } from "./PracticeResponseControls";
 import { CertificationStatementControls } from "./CertificationStatementControls";
@@ -517,7 +518,7 @@ export function CertificationPracticeSessionScreen({ navigation, route }: Props)
     position={{ accessibilityLabel: `${t("Question")} ${projection.ordinal} ${t("of")} ${projection.total}`, label: `${projection.ordinal} ${t("of")} ${projection.total}` }}
     primaryAction={primaryAction}
     progress={projection.ordinal / projection.total}
-    question={{ itemId: questionView.itemId, prompt: questionView.prompt, presentation: projection.questionPresentation, responseControl: buildPracticeResponseControl({ choiceSelectionMode: multiple ? "multiple" : "single", feedbackControls: feedback?.controls, localResponse: matrix ? { kind: "complexity", selectedValuesByDimension: statementValues } : selected.length ? { kind: "choice", selectedOptionIds: selected } : null, renderer: questionView.interaction }) }}
+    question={{ itemId: questionView.itemId, prompt: questionView.prompt, glossary: buildPracticeGlossaryInput({ trackId: projection.session.trackId, modeId: projection.session.modeId, termIds: projection.question.glossaryTermIds }), presentation: projection.questionPresentation, responseControl: buildPracticeResponseControl({ choiceSelectionMode: multiple ? "multiple" : "single", feedbackControls: feedback?.controls, localResponse: matrix ? { kind: "complexity", selectedValuesByDimension: statementValues } : selected.length ? { kind: "choice", selectedOptionIds: selected } : null, renderer: questionView.interaction }) }}
     responseRendererBindings={certificationResponseBindings}
     onInteractionResponseChange={(value) => {
       if (!editable || !isCurrentQuestion()) return;
