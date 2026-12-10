@@ -382,7 +382,7 @@ const TARGET_DATE_GUIDANCE_REASONS: ReadonlySet<TargetDateGuidanceReason> = new 
 
 const HOME_PLAN_UNAVAILABLE_REASONS: ReadonlySet<HomePlanUnavailableReason> = new Set([
   "invalid_request", "concurrent_change", "storage_error", "corrupt_record", "identity_mismatch",
-  "package_error", "package_unavailable", "calculation_error", "unsupported_action",
+  "package_error", "package_unavailable", "active_session_conflict", "active_session_unavailable", "calculation_error", "unsupported_action",
 ]);
 
 function homePlanUnavailableReasonSegment(value: HomePlanUnavailableReason): string {

@@ -4,8 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {
-  PREREQUISITES, STATE_REGISTRY, TRACK_IDS, failTail, flowEnv, UsageError, acquireLock, lockHeld, parseArgs, releaseLock,
-  resolveState, shotPath, targetDate, themesFor,
+  EMULATOR_PROJECT, FLOWS, HOLD_MS_DEFAULT, HOLD_MS_MAX, PREREQUISITES, STATE_REGISTRY, TRACK_IDS, authEmulatorClearUrl, failTail, flowEnv,
+  holdFlowYaml, holdPoint, UsageError, acquireLock, lockHeld, parseArgs, releaseLock, resolveState, shotPath, targetDate, themesFor,
 } from "./uiReview.mjs";
 
 const tmpLock = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), "uir-test-")), "lock");
@@ -106,4 +106,60 @@ test("failTail surfaces Maestro's failing command and handles empty output", () 
   assert.match(tail, /FAILED/);
   assert.match(tail, /not found/);
   assert.match(failTail({ text: "", status: 1 }), /no output \(exit 1\)/);
+});
+
+test("adoption and legal states are registered with their flows, stack needs and prerequisites", () => {
+  for (const name of ["guest-adoption-keep", "guest-adoption-active-session"]) {
+    const st = resolveState(name);
+    assert.equal(st.needsStack, true);
+    assert.ok(fs.existsSync(path.join(FLOWS, st.flow)), `${st.flow} exists`);
+  }
+  assert.deepEqual(PREREQUISITES["guest-adoption-keep"], ["guest-session-open", "guest-session-result"]);
+  assert.deepEqual(PREREQUISITES["guest-adoption-active-session"], ["guest-session-open"]);
+  const legal = resolveState("guest-legal-complaint");
+  assert.equal(legal.needsStack, false);
+  assert.ok(fs.existsSync(path.join(FLOWS, legal.flow)));
+  for (const lower of [...PREREQUISITES["guest-adoption-keep"], ...PREREQUISITES["guest-adoption-active-session"]]) assert.ok(STATE_REGISTRY[lower]);
+});
+
+test("every flow file the registry and helpers reference exists", () => {
+  for (const st of Object.values(STATE_REGISTRY)) assert.ok(fs.existsSync(path.join(FLOWS, st.flow)), st.flow);
+  for (const f of ["boot", "reset", "settle", "shot", "prepare-shot", "dismiss-toast", "sign-out-if-signed-in", "account-register", "type-password"]) assert.ok(fs.existsSync(path.join(FLOWS, `${f}.yaml`)), f);
+});
+
+test("shot --hold and --hold-ms parse and validate", () => {
+  const o = parseArgs(["shot", "x", "--hold", "account-start-fresh-hold", "--hold-ms", "1200", "--theme", "dark"]);
+  assert.deepEqual([o.hold, o.holdMs, o.theme], ["account-start-fresh-hold", 1200, "dark"]);
+  assert.deepEqual([parseArgs(["shot", "x", "--hold", "a:b"]).holdMs, HOLD_MS_DEFAULT], [null, 1500]);
+  assert.equal(parseArgs(["shot", "x"]).hold, null);
+  assert.throws(() => parseArgs(["shot", "x", "--hold"]), UsageError);
+  assert.throws(() => parseArgs(["shot", "x", "--hold", "bad id"]), UsageError);
+  assert.throws(() => parseArgs(["shot", "x", "--hold-ms", "1000"]), UsageError);
+  assert.throws(() => parseArgs(["shot", "x", "--hold", "a", "--hold-ms", "100"]), UsageError);
+  assert.throws(() => parseArgs(["shot", "x", "--hold", "a", "--hold-ms", String(HOLD_MS_MAX + 1)]), UsageError);
+  assert.throws(() => parseArgs(["state", "guest-clean", "--hold", "a"]), UsageError);
+  const w = parseArgs(["with-lock", "state", "guest-adoption-keep", "--then", "shot", "k", "--hold", "account-start-fresh-hold"]);
+  assert.equal(parseArgs(w.then).hold, "account-start-fresh-hold");
+});
+
+test("holdPoint finds the centre of an element as screen percentages", () => {
+  const tree = { attributes: { bounds: "[0,0][0,0]" }, children: [{ attributes: { bounds: "[0,0][400,800]" }, children: [
+    { attributes: { bounds: "[0,0][400,800]", "resource-id": "other" }, children: [] },
+    { attributes: { bounds: "[20,600][380,648]", "resource-id": "account-start-fresh-hold" }, children: [] },
+  ] }] };
+  assert.equal(holdPoint(tree, "account-start-fresh-hold"), "50%,78%");
+  assert.equal(holdPoint(tree, "missing"), null);
+  assert.equal(holdPoint({}, "x"), null);
+});
+
+test("auth emulator clear only targets the local emulator", () => {
+  assert.equal(authEmulatorClearUrl(), `http://127.0.0.1:19099/emulator/v1/projects/${EMULATOR_PROJECT}/accounts`);
+  assert.match(authEmulatorClearUrl("p"), /^http:\/\/127\.0\.0\.1:19099\//);
+});
+
+test("hold flow is a literal swipe with equal start and end, preceded by a marker assert", () => {
+  const y = holdFlowYaml("account-start-fresh-hold", "50%,60%", 2200);
+  assert.match(y, /assertVisible:\n {4}id: "account-start-fresh-hold"/);
+  assert.match(y, /start: "50%,60%"\n {4}end: "50%,60%"\n {4}duration: 2200\n$/);
+  assert.ok(y.indexOf("assertVisible") < y.indexOf("swipe"));
 });

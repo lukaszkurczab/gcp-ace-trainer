@@ -246,7 +246,7 @@ test("target date guidance selectors expose every closed state and reason", () =
 test("Home plan selectors expose every closed unavailable reason", () => {
   const reasons = [
     "invalid_request", "concurrent_change", "storage_error", "corrupt_record", "identity_mismatch",
-    "package_error", "package_unavailable", "calculation_error", "unsupported_action",
+    "package_error", "package_unavailable", "active_session_conflict", "active_session_unavailable", "calculation_error", "unsupported_action",
   ] as const;
   for (const reason of reasons) {
     assert.equal(runtimeSelectors.homePlan.reason(reason), `patternly:home-plan:reason:${reason.replaceAll("_", "-")}`);

@@ -1,0 +1,61 @@
+appId: com.lkurczab.patternly
+# Precondition: Today with the tab bar. A previous stack state leaves its account session in the keychain (it survives the reinstall),
+# and the app then boots signed in: the next stack state would not find "Settings -> account entry". Signs out when Settings shows
+# "Signed in as", then returns to guest Today (DSA). Does nothing for a guest.
+---
+- tapOn:
+    id: "main-tab-bar-settings"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Signed in as"
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "settings-sign-out"
+          direction: DOWN
+          centerElement: true
+      - tapOn:
+          id: "settings-sign-out"
+      - extendedWaitUntil:
+          visible:
+            id: "account-guest|account-sign-in-guest|patternly:home:select-track:continue|main-tab-bar-home"
+          timeout: 60000
+      - runFlow:
+          when:
+            visible:
+              id: "account-guest"
+          commands:
+            - tapOn:
+                id: "account-guest"
+            - extendedWaitUntil:
+                visible:
+                  id: "patternly:home:select-track:continue|main-tab-bar-home"
+                timeout: 30000
+      - runFlow:
+          when:
+            visible:
+              id: "account-sign-in-guest"
+          commands:
+            - tapOn:
+                id: "account-sign-in-guest"
+            - extendedWaitUntil:
+                visible:
+                  id: "patternly:home:select-track:continue|main-tab-bar-home"
+                timeout: 30000
+      - runFlow:
+          when:
+            visible:
+              id: "patternly:home:select-track:continue"
+          commands:
+            - tapOn:
+                id: "patternly:home:select-track:coding-interview-dsa-problem-solving"
+            - tapOn:
+                id: "patternly:home:select-track:continue"
+      - extendedWaitUntil:
+          visible:
+            id: "main-tab-bar-home"
+          timeout: 60000
+      - runFlow: dismiss-toast.yaml
+- tapOn:
+    id: "main-tab-bar-home"
