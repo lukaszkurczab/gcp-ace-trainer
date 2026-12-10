@@ -38,6 +38,9 @@ export type HoldToConfirmButtonProps = Readonly<{
 /** Same height as `Button` (minHeight 48); keeps the >= 44 pt touch target. */
 export const HOLD_TO_CONFIRM_MIN_HEIGHT = 48;
 
+/** The fill sits inside the root border, so its copy of the label must use the padding-box width to align with the base label. */
+const ROOT_BORDER_WIDTH = 1;
+
 type ResponderBounds = Readonly<{ height: number; width: number }>;
 
 const DEFAULT_CLOCK: HoldToConfirmClock = Object.freeze({
@@ -166,7 +169,7 @@ export function HoldToConfirmButton({
         <Text maxFontSizeMultiplier={2} style={variant === "secondary" ? styles.secondaryLabel : styles.label}>{children}</Text>
       </View>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={[styles.progressFill, variant === "secondary" ? styles.secondaryProgressFill : null, { width: `${Math.round(state.progress * 100)}%` }]} testID={progressTestID}>
-        <View style={[styles.fillContent, { width: measuredWidth }]}>
+        <View style={[styles.fillContent, { width: Math.max(0, measuredWidth - ROOT_BORDER_WIDTH * 2) }]}>
           {loading ? <ActivityIndicator accessibilityElementsHidden color={variant === "secondary" ? palette.onPrimary : palette.onDanger} importantForAccessibility="no" size="small" /> : null}
           <Text maxFontSizeMultiplier={2} style={variant === "secondary" ? styles.secondaryFillLabel : styles.fillLabel} testID={fillTestID}>{children}</Text>
         </View>
@@ -227,7 +230,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     backgroundColor: palette.dangerSoft,
     borderColor: palette.danger,
     borderRadius: radius.button,
-    borderWidth: 1,
+    borderWidth: ROOT_BORDER_WIDTH,
     justifyContent: "center",
     minHeight: HOLD_TO_CONFIRM_MIN_HEIGHT,
     minWidth: 48,

@@ -521,7 +521,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
                 trailing={
                   requiresPremiumProductMode(mode.mode) ? (
                     <View style={styles.examModeTrailing}>
-                      <Badge label={t("Premium")} tone="info" />
+                      <Badge label={t("Premium")} tone="primary" />
                       {(mode.mode === "certification-exam-simulation" ? examAdmissionPending : mode.mode === ALGORITHM_MODE_IDS.interviewSimulation ? codingAdmissionPending : designAdmissionPending) ? (
                         <ActivityIndicator accessibilityLabel={t("Checking Premium access…")} size="small" color={palette.textMuted} />
                       ) : (

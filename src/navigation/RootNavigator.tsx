@@ -382,7 +382,7 @@ export function RootNavigator() {
           <Stack.Screen
             name={ROUTES.ALGORITHMS_INTERVIEW_SIMULATION}
             component={AlgorithmsInterviewSimulationRouteScreen}
-            options={{ headerShown: false, title: t("Interview Simulation") }}
+            options={{ headerShown: false, title: t("Coding Mock Interview") }}
           />
           <Stack.Screen
             name={ROUTES.ALGORITHMS_INTERVIEW_SIMULATION_SUMMARY}
