@@ -414,7 +414,7 @@ export function ApproachChallengeScreen({ navigation, route }: Props) {
       {preferencesWarning}
       <ApproachChallengeSummary key={model.detail.sessionId} detail={model.detail}
         onBack={() => navigation.popTo(ROUTES.ACTIVITY)}
-        onReview={approachOccurrenceId => navigation.navigate(ROUTES.APPROACH_CHALLENGE_REVIEW, { sessionId: model.detail.sessionId, approachOccurrenceId })} />
+        onReview={filter => navigation.navigate(ROUTES.APPROACH_CHALLENGE_ANSWER_LIST, { sessionId: model.detail.sessionId, filter })} />
     </Screen>
   );
 }

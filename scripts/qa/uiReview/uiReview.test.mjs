@@ -163,3 +163,15 @@ test("hold flow is a literal swipe with equal start and end, preceded by a marke
   assert.match(y, /start: "50%,60%"\n {4}end: "50%,60%"\n {4}duration: 2200\n$/);
   assert.ok(y.indexOf("assertVisible") < y.indexOf("swipe"));
 });
+
+test("guest-session-complete opens the DSA session and answers it to the full result", () => {
+  const st = resolveState("guest-session-complete");
+  assert.equal(st.flow, "state-guest-session-complete.yaml");
+  assert.equal(st.needsStack, false);
+  assert.deepEqual(PREREQUISITES["guest-session-complete"], ["guest-session-open"]);
+  const flow = fs.readFileSync(path.join(FLOWS, st.flow), "utf8");
+  assert.match(flow, /repeat:[\s\S]*?notVisible:[\s\S]*?patternly:summary:root/);
+  assert.match(flow, /patternly:session:continue/);
+  assert.doesNotMatch(flow, /End and view summary|session:leave/, "the session completes in full, it is never ended early");
+  assert.match(flow, /extendedWaitUntil:[\s\S]*?patternly:summary:root/);
+});

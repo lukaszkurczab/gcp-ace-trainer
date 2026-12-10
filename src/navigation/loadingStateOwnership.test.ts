@@ -27,6 +27,7 @@ const specializedLoadingOwners = [
   "src/features/home/tabs/ProgressTab.tsx#ProgressLoadingSkeleton",
   "src/features/home/tabs/SettingsTab.tsx#SettingsLoadingSkeleton",
   "src/features/practice/AlgorithmsPracticeReviewScreen.tsx#AlgorithmsPracticeReviewLoadingSkeleton",
+  "src/features/practice/AnswerReviewList.tsx#AnswerReviewListLoadingSkeleton",
   "src/features/practice/AlgorithmsPracticeSummaryScreen.tsx#PracticeResultLoadingSkeleton",
   "src/features/practice/AlgorithmsScopeSelectionScreen.tsx#ScopeLoadingSkeleton",
   "src/features/practice/PracticeHubScreen.tsx#PracticeHubLoadingSkeleton",
@@ -44,7 +45,7 @@ test("the loading-state inventory stays complete as pending surfaces evolve", ()
     .sort();
 
   assert.deepEqual(actual, [...specializedLoadingOwners].sort());
-  assert.equal(actual.length, 21);
+  assert.equal(actual.length, 22);
 });
 
 test("LoadingState is the compact accessible generic pending status", () => {
@@ -289,6 +290,12 @@ test("coding practice result owns its glass loading skeleton", () => {
   assertSkeletonSource(path, "PracticeResultLoadingSkeleton", "Loading session result", ["practiceResultLoadingContext", "practiceResultLoadingHeading", "practiceResultLoadingScoreCard", "practiceResultLoadingOutcome", "practiceResultLoadingMetrics", "practiceResultLoadingAction"]);
   assert.match(source(path), /readState\.requestKey !== requestKey \|\| readState\.kind === "pending"[\s\S]*?<PracticeResultLoadingSkeleton\s*\/>/);
   assert.doesNotMatch(source(path), /practiceResultLoadingReview/);
+});
+
+test("session answer review list owns its glass loading skeleton", () => {
+  const path = "src/features/practice/AnswerReviewList.tsx";
+  assertSkeletonSource(path, "AnswerReviewListLoadingSkeleton", "Loading review…", ["loadingHeading", "loadingFilter", "loadingRow", "loadingRowBadge"]);
+  assert.match(source(path), /state\.kind === "pending"[\s\S]*?<AnswerReviewListLoadingSkeleton\s*\/>/);
 });
 
 test("mistakes review owns its glass loading skeleton", () => {

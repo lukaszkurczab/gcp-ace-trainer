@@ -11,7 +11,8 @@ tags:
       id: "patternly:summary:root:coding-interview-dsa-problem-solving:coding-interview-simulation:1"
     timeout: 30000
 - assertVisible: "Session ended without answers"
-- assertVisible: "0 / 40"
+- assertVisible: "Unanswered"
+- assertVisible: "40"
 - takeScreenshot: aud02b-coding-mock-expired-result
 - tapOn:
     id: "patternly:summary:review-answers:coding-interview-dsa-problem-solving:coding-interview-simulation:1"

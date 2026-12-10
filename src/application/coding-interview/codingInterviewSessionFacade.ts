@@ -902,11 +902,11 @@ export async function getAlgorithmsPracticeResultProjection(sessionId: string): 
   });
 }
 
-/** Reads a completed practice occurrence without starting or mutating a session. */
+/** Reads a finished (completed or ended-early) practice occurrence without starting or mutating a session. */
 export async function getAlgorithmsPracticeReviewProjection(sessionId: string, occurrenceId: string): Promise<AlgorithmsSessionResultProjection> {
   const result = await getAlgorithmsPracticeSummaryProjection(sessionId);
-  if (result.sessionId !== sessionId || result.completionKind !== "completed") {
-    throw new Error("Answer review requires this completed practice session.");
+  if (result.sessionId !== sessionId) {
+    throw new Error("Answer review requires this finished practice session.");
   }
   if (!result.feedbackItems.some((item) => item.occurrenceId === occurrenceId)) {
     throw new Error("This question does not belong to the completed practice result.");
@@ -954,7 +954,8 @@ export async function getAlgorithmsPracticeSummaryProjection(sessionId: string):
       feedbackTiming: feedbackTimingFromSession(session),
       requestedLength: session.requestedLength,
     }),
-    feedbackItems: Object.freeze([]),
+    // UI-23: an ended session reviews the answers it has; unanswered questions are not revealed.
+    feedbackItems: Object.freeze(completedFeedbackItems(session, integrity.items, integrity.attemptsByOccurrenceId).filter((item) => answered.has(item.occurrenceId))),
     score: verifiedAttempts.length > 0 ? aggregateCodingAttemptScore(verifiedAttempts) : null,
     overallPointsEarned: verifiedAttempts.length > 0 ? verifiedAttempts.reduce((sum, attempt) => sum + overallScoreCredit(attempt.result), 0) : null,
   });

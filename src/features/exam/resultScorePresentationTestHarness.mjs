@@ -77,14 +77,25 @@ function createOverview({ locale = "en" } = {}) {
   const overviewSource = "../../components/SessionResultOverview.tsx";
   const host = (type) => type;
   const translations = JSON.parse(readFileSync(new URL(`../../locales/${locale}/common.json`, import.meta.url), "utf8"));
-  const Overview = compileFunction(overviewSource, ["SessionResultOverview", "Metric", "OutcomeStat", "ResultText"], {
+  const translate = (key, options) => {
+    const plural = options && typeof options.count === "number" ? new Intl.PluralRules(locale).select(options.count) : null;
+    const template = (plural && (translations[`${key}_${plural}`] ?? translations[`${key}_other`])) ?? translations[key] ?? key;
+    return template.replace(/{{(\w+)}}/g, (_match, name) => String(options?.[name] ?? ""));
+  };
+  const Overview = compileFunction(overviewSource, ["SessionResultOverview", "sessionResultHeadline", "OutcomeBar", "toneFill", "ResultText"], {
     View: host("View"), Text: host("Text"), Card: host("Card"), Button: host("Button"),
     useThemedStyles: () => ({}),
     createStyles: () => ({}),
     useWindowDimensions: () => ({ fontScale: 1 }),
-    useTranslation: () => ({ t: (key) => translations[key] ?? key }),
+    useTranslation: () => ({ t: translate }),
   });
   return Overview;
+}
+
+/** Renders the actual shared result overview alone, with real locale copy. */
+export function renderSessionResultOverview(props, { locale = "en" } = {}) {
+  const Overview = createOverview({ locale });
+  return renderTree(Overview({ activeTime: "08:12", context: { modeLabel: "Guided Practice" }, onBack: () => undefined, ...props }));
 }
 
 async function completedCaseFixture(track) {
@@ -104,7 +115,7 @@ async function completedCaseFixture(track) {
   return { session: finalized.session, result: finalized.result, attempts, projection };
 }
 
-export async function runActualResultScreen({ splitTopics = false, reviewEntries = null, projectionFails = false, projectionError = null, genericMode = false, diagnosticReport = null, caseMode = false, continuationGate = null, isFocused = () => true } = {}) {
+export async function runActualResultScreen({ firstSession = false, splitTopics = false, reviewEntries = null, projectionFails = false, projectionError = null, genericMode = false, diagnosticReport = null, caseMode = false, continuationGate = null, isFocused = () => true } = {}) {
   const catalog = await loadCanonicalRuntimeCatalog();
   let fixture;
   let track;
@@ -196,6 +207,7 @@ export async function runActualResultScreen({ splitTopics = false, reviewEntries
     getApplicationCurrentTime: () => "2026-10-14T12:00:00.000Z",
     selectSingleCase: recommendationModule.selectSingleCase,
     loadTrainingAttempts: async () => ({ value: fixture.attempts }),
+    loadIsFirstCompletedSession: async (id) => { assert.equal(id, sessionId); return firstSession; },
     loadReviewQueueItems: async () => ({ value: reviewEntries ? reviewEntries(fixture?.attempts ?? [], session) : [] }),
     projectSessionReviewSchedule: sessionReviewScheduleModule.projectSessionReviewSchedule,
     projectSessionWeakTopics: sessionWeakTopicsModule.projectSessionWeakTopics,

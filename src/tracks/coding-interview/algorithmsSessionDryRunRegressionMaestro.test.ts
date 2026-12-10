@@ -26,8 +26,7 @@ test("dry-run regression ends early into a truthful partial summary", () => {
   assert.match(flow, new RegExp(escape(runtimeSelectors.session.abandon(sessionId))));
   assert.match(flow, new RegExp(escape(runtimeSelectors.summary.root(sessionId))));
   assert.match(flow, /assertVisible: "Session ended without answers"/);
-  assert.match(flow, /assertVisible: "Answered"/);
-  assert.ok(flow.includes('assertVisible: "0 / 20"'));
+  assert.match(flow, /assertVisible: "Unanswered"\n- assertVisible: "20"/);
   assert.match(flow, /assertVisible: "No answers were submitted\."/);
 });
 

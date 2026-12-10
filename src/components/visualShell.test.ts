@@ -83,9 +83,9 @@ test("route coverage has one native or inline shell owner and preserves active-s
     .filter((match) => /headerShown:\s*false/.test(match[2] ?? ""))
     .map((match) => match[1]);
 
-  // 4357860d added APPROACH_CHALLENGE and APPROACH_CHALLENGE_REVIEW.
-  assert.equal(routeIds.length, 41);
-  assert.equal(new Set(routeIds).size, 40);
+  // 4357860d added APPROACH_CHALLENGE and APPROACH_CHALLENGE_REVIEW; UI-23 added the two answer lists; UI-29 added PRIVACY_REQUEST_OPEN.
+  assert.equal(routeIds.length, 43);
+  assert.equal(new Set(routeIds).size, 42);
   assert.deepEqual(headerlessRouteIds, [
     "LANGUAGE_SETTINGS",
     "HOME",
@@ -112,7 +112,9 @@ test("route coverage has one native or inline shell owner and preserves active-s
     "PRACTICE_SETUP",
     "PRACTICE_SESSION",
     "APPROACH_CHALLENGE",
+    "APPROACH_CHALLENGE_ANSWER_LIST",
     "APPROACH_CHALLENGE_REVIEW",
+    "ALGORITHMS_PRACTICE_ANSWER_LIST",
     "ALGORITHMS_PRACTICE_REVIEW",
     "ALGORITHMS_PRACTICE_SUMMARY",
     "ALGORITHMS_INTERVIEW_SIMULATION",
@@ -329,8 +331,8 @@ test("representative Home, Settings, setup, session, and result routes keep cano
   assert.match(result, /<Screen edges=\{\["top", "bottom"\]\}>/);
   assert.match(result, /<SessionResultOverview/);
   assert.match(result, /configurationTestID=\{runtimeSelectors\.summary\.configuration\(result\.sessionId, result\.configuration\.actualLength, result\.configuration\.feedbackTiming\)\}/);
-  assert.match(result, /result\.feedbackItems\.map/);
-  assert.match(result, /review=\{feedbackAvailable \?/);
+  assert.doesNotMatch(result, /result\.feedbackItems\.map/);
+  assert.match(result, /review=\{feedbackAvailable \? \{ onPress: \(filter\) => navigation\.navigate\(ROUTES\.ALGORITHMS_PRACTICE_ANSWER_LIST/);
   assert.match(result, /secondaryNote=\{configurationNote \?/);
   assert.doesNotMatch(result, /<ScrollView|summaryShell|summaryContent|statsCard|summaryFooter|SummaryStat|reviewBanner/);
   assert.match(rootNavigator, /name=\{ROUTES\.ALGORITHMS_PRACTICE_SUMMARY\}[\s\S]*?options=\{\{ headerShown: false, title: t\("Session result"\) \}\}/);

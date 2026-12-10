@@ -128,7 +128,7 @@ tags:
     timeout: 30000
 - assertVisible: "Session complete"
 - assertVisible: "Coding Mock Interview"
-- assertVisible: "1 / 40"
+- assertVisible: "of 40 correct"
 - takeScreenshot: aud02b-coding-mock-manual-finish-result
 - tapOn:
     id: "patternly:summary:review-answers:coding-interview-dsa-problem-solving:coding-interview-simulation:1"
