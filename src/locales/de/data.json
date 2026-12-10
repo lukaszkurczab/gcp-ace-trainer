@@ -45,7 +45,6 @@
     "entryTitle": "Lokalen Lernverlauf zurücksetzen",
     "entrySummary": "Entferne Übungssitzungen, Versuche, Wiederholungen, Entwürfe und Timer von diesem Gerät",
     "title": "Lernverlauf zurücksetzen?",
-    "intro": "Prüfe den Umfang, bevor du den lokalen Lernverlauf entfernst.",
     "scopeTitle": "Was zurückgesetzt wird",
     "scopeBody": "Dadurch werden Übungs- und Prüfungssitzungen, Ergebnisse, Versuche, Wiederholungselemente, die aktive Sitzung, gespeicherte Entwürfe und Timer von diesem Gerät entfernt.",
     "confirmationTitle": "Lokales Zurücksetzen bestätigen",
@@ -217,9 +216,7 @@
     "action": "Details anzeigen",
     "title": "Datendetails",
     "scopeTitle": "Umfang",
-    "accountIntro": "Der Export ist eine JSON-Datei, die für das angemeldete Konto erstellt wurde.",
     "accountBody": "Der Export umfasst dein Kontoprofil; unterstützte synchronisierte Lerndatensätze wie den aktiven Lernpfad, Ziele und Lernpläne, Zusammenfassungen und Ergebnisse abgeschlossener Einheiten, Versuche und die Wiederholungswarteschlange; sowie verknüpfte Inhaltsmeldungen. Zu den Kontoaktivitäten und ihrem Kontext zählen der Zugriff auf Lernpfade, Berechtigungen, rechtliche Zustimmungen, Kaufbestätigungen, Verbraucherfälle, Gerätemetadaten, Synchronisierungsmetadaten und der Exportverlauf. Die Informationen zum Datenzugriff erläutern Zwecke, Datenkategorien, Empfänger, Speicherdauer, Quellen, Übermittlungen, automatisierte Entscheidungen und deine Rechte. Das Verzeichnis nennt enthaltene und ausgelassene Kategorien. Zugangsdaten, Geheimnisse, unverarbeitete Kennungen von Anbietern oder Geräten, Meldungen anderer Personen und anonyme Meldungen sind nicht enthalten. Aktive Einheiten, Entwürfe, Einstellungen und andere ausschließlich auf dem Gerät gespeicherte Daten werden nicht synchronisiert. Wenn du dich beim selben Konto anmeldest, kann die normale Synchronisierung unterstützte Datensätze aus der Kontocloud wiederherstellen. Die Übernahme von Gastdaten ist eine separate Auswahl, bei der geeigneter Lernfortschritt von diesem Gerät mit dem Konto zusammengeführt wird. Die JSON-Datei wird zum Zugriff und zur Datenübertragbarkeit über das systemeigene Teilen- oder Speichern-Menü bereitgestellt und kann nicht in Patternly importiert werden. Aus Sicherheitsgründen musst du deine Identität möglicherweise erneut bestätigen. Für Exporte gelten Häufigkeitsbeschränkungen.",
-    "guestIntro": "Erstelle eine lokale Kopie deiner Gast-Lernstände – ohne Konto, E-Mail oder Netzwerkverbindung.",
     "guestBody": "Die JSON-Datei enthält verfügbare Lernfortschritte, Sitzungen und Entwürfe, Antworten und Ergebnisse, Wiederholungen, Ziele und angenommene Pläne, App- und Erinnerungseinstellungen sowie auf diesem Gerät gespeicherte Meldungen. Das Manifest nennt enthaltene und ausgelassene Daten. Über das Systemfenster kannst du die Datei speichern oder teilen; Patternly kann nicht bestätigen, ob eine andere App sie gespeichert hat."
   },
   "status": {

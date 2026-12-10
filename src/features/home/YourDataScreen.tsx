@@ -182,10 +182,10 @@ export function YourDataScreen({ navigation }: YourDataScreenProps) {
       </SettingsGroup>
       {presentation.details !== "none" ? <Button disabled={busy} onPress={() => setDetailsVisible(true)} testID={presentation.details === "account" ? "account-data-export-details" : "data-guest-details"} variant="ghost">{t("details.action")}</Button> : null}
       {statusBody ? <InfoBlock accessibilityAlert={isGuestExportFailure || !isGuestExportStatus} body={statusBody} title={t(isGuestExportStatus ? "status.guestExportTitle" : "status.title")} tone={isGuestExportStatus && !isGuestExportFailure ? "neutral" : "warning"} testID={statusTestID} /> : null}
-      {presentation.details !== "none" ? <SettingsBottomSheet closeLabel={t("close")} intro={t(`details.${presentation.details}Intro`)} onClose={() => setDetailsVisible(false)} title={t("details.title")} visible={detailsVisible}>
+      {presentation.details !== "none" ? <SettingsBottomSheet closeLabel={t("close")} onClose={() => setDetailsVisible(false)} title={t("details.title")} visible={detailsVisible}>
         <InfoBlock body={t(`details.${presentation.details}Body`)} title={t("details.scopeTitle")} />
       </SettingsBottomSheet> : null}
-      {presentation.reset ? <SettingsBottomSheet closeLabel={t("localReset.cancel")} intro={t("localReset.intro")} onClose={closeLocalReset} title={t("localReset.title")} visible={localResetVisible}>
+      {presentation.reset ? <SettingsBottomSheet closeLabel={t("localReset.cancel")} onClose={closeLocalReset} title={t("localReset.title")} visible={localResetVisible}>
         <InfoBlock body={t("localReset.scopeBody")} testID="data-local-reset-scope" title={t("localReset.scopeTitle")} />
         <InfoBlock body={t("localReset.confirmationBody")} testID="data-local-reset-confirmation" title={t("localReset.confirmationTitle")} />
         {localResetBusy ? <InfoBlock body={t("localReset.runningBody")} testID="data-local-reset-running" title={t("localReset.runningTitle")} tone="neutral" /> : null}

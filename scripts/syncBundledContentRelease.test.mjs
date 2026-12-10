@@ -230,10 +230,12 @@ async function fixture() {
   await writeFile(path.join(producerRoot, "scripts", "build.mjs"), "// fixture\n");
   await mkdir(path.join(producerRoot, "scripts", "content"), { recursive: true });
   await mkdir(path.join(producerRoot, "config"), { recursive: true });
-  await Promise.all(["question-contract.mjs", "case-recipe.mjs", "planning-policy.mjs", "track-runtime-bindings.mjs"].map((name) => cp(
+  await Promise.all(["question-contract.mjs", "difficulty-vocabulary.mjs", "case-recipe.mjs", "planning-policy.mjs", "track-runtime-bindings.mjs"].map((name) => cp(
     path.join(contractRoot, "scripts", "content", name),
     path.join(producerRoot, "scripts", "content", name),
   )));
+  await mkdir(path.join(producerRoot, "schemas", "vocabulary"), { recursive: true });
+  await cp(path.join(contractRoot, "schemas/vocabulary/difficulty-vocabulary.json"), path.join(producerRoot, "schemas/vocabulary/difficulty-vocabulary.json"));
   await cp(path.join(contractRoot, "config/track-runtime-bindings.json"), path.join(producerRoot, "config/track-runtime-bindings.json"));
   git(producerRoot, "init", "-q", "-b", "master");
   git(producerRoot, "remote", "add", "origin", "https://github.com/lukaszkurczab/patternly-content.git");

@@ -45,7 +45,6 @@
     "entryTitle": "Zresetuj lokalną historię nauki",
     "entrySummary": "Usuń z tego urządzenia sesje, próby, powtórki, szkice i liczniki czasu",
     "title": "Zresetować historię nauki?",
-    "intro": "Przed usunięciem lokalnej historii nauki sprawdź jej zakres.",
     "scopeTitle": "Co zostanie zresetowane",
     "scopeBody": "Z tego urządzenia zostaną usunięte sesje nauki i egzaminów, wyniki, próby, elementy powtórek, aktywna sesja, zapisane szkice oraz liczniki czasu.",
     "confirmationTitle": "Potwierdź lokalny reset",
@@ -217,9 +216,7 @@
     "action": "Pokaż szczegóły",
     "title": "Szczegóły danych",
     "scopeTitle": "Zakres",
-    "accountIntro": "Eksport jest plikiem JSON przygotowanym dla zalogowanego konta.",
     "accountBody": "Eksport obejmuje profil konta; obsługiwane synchronizowane rekordy nauki, takie jak aktywna ścieżka, cele i plany nauki, podsumowania i wyniki ukończonych sesji, próby oraz kolejka powtórek; a także powiązane zgłoszenia treści. Aktywność i kontekst konta obejmują dostęp do ścieżek, uprawnienia, akceptacje prawne, potwierdzenia zakupów, sprawy konsumenckie, metadane urządzeń, metadane synchronizacji i historię eksportów. Informacje o dostępie opisują cele, kategorie danych, odbiorców, retencję, źródła, transfery, zautomatyzowane decyzje i Twoje prawa. Manifest wskazuje kategorie ujęte i pominięte; dane logowania, sekrety, surowe identyfikatory dostawcy lub urządzenia, zgłoszenia innych osób i zgłoszenia anonimowe nie są dołączane. Aktywne sesje, szkice, ustawienia i inne dane dostępne tylko na urządzeniu nie są synchronizowane. Po zalogowaniu na to samo konto zwykła synchronizacja może przywrócić obsługiwane rekordy z chmury konta. Adopcja danych gościa jest osobną decyzją, która łączy kwalifikujący się postęp z tego urządzenia z kontem. Plik JSON jest przekazywany do systemowego arkusza udostępniania lub zapisu, służy dostępowi i przenoszeniu danych i nie można go zaimportować do Patternly. Ze względów bezpieczeństwa może być wymagane ponowne potwierdzenie tożsamości. Eksport podlega limitowi częstotliwości.",
-    "guestIntro": "Utwórz lokalną kopię danych nauki Gościa bez konta, e-maila i połączenia z siecią.",
     "guestBody": "Plik JSON zawiera dostępny postęp w nauce, sesje i zapisane szkice, odpowiedzi i wyniki, kolejkę powtórek, cele i zaakceptowane plany, ustawienia aplikacji i przypomnień oraz zapisane na tym urządzeniu zgłoszenia. Manifest wymienia dane uwzględnione i pominięte. Systemowe okno pozwala zapisać lub udostępnić plik; Patternly nie może potwierdzić, że inna aplikacja go zapisała."
   },
   "status": {

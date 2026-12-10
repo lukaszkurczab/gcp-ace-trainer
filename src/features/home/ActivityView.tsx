@@ -111,7 +111,6 @@ export function ActivityView({ state, filter, filterVisible, selectedUnavailable
       />
       <SettingsBottomSheet
         closeLabel={t("Close")}
-        intro={t("Choose which track appears in Activity.")}
         onClose={() => onFilterVisibleChange(false)}
         title={t("Filter activity")}
         visible={filterVisible}
