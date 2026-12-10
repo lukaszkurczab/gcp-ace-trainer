@@ -87,7 +87,8 @@ test("AI901 current source build passes APP integrity and contains every repaire
   const lock = JSON.parse(readFileSync(path.join(artifactRoot, "content-lock.json"), "utf8")).tracks.find((entry: CanonicalContentLockRecord) => entry.trackId === trackId) as CanonicalContentLockRecord;
   const catalog = await createCanonicalQuestionCatalog(artifact, lock, trackId, async value => sha256Utf8(value));
   const selected = expectedIds.map(id => { const question = catalog.getQuestionById(id); assert.ok(question, id); return question; });
-  for (const question of repaired) assert.deepEqual(catalog.getQuestionById(question.questionId), question);
+  // The generated bank adds the source-derived contentDomainId (exam simulation blueprint); the repaired source files carry none.
+  for (const question of repaired) { const { contentDomainId, ...rest } = catalog.getQuestionById(question.questionId) as Question & { contentDomainId?: string }; assert.ok(contentDomainId, question.questionId); assert.deepEqual(rest, question); }
   assert.equal(catalog.questions.length, lock.questionCount);
   const appRoot = path.resolve("src/content/generated/canonical-content");
   const appLock = JSON.parse(readFileSync(path.join(appRoot, "content-lock.json"), "utf8")).tracks.find((entry: CanonicalContentLockRecord) => entry.trackId === trackId);

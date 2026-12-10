@@ -28,6 +28,7 @@ test("reports actual canonical tracks, ordinary pool counts, and production-prep
   const expectedConfiguredIds = [
     "claude-certified-architect-professional-certification",
     GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID,
+    "microsoft-azure-ai-fundamentals-ai-901",
     CODING_INTERVIEW_TRACK_ID,
     BACKEND_SYSTEM_DESIGN_INTERVIEW_TRACK_ID,
     FRONTEND_SYSTEM_DESIGN_INTERVIEW_TRACK_ID,
@@ -54,7 +55,7 @@ test("reports actual canonical tracks, ordinary pool counts, and production-prep
   assert.equal(claude?.simulation.preparedQuestionCount, 63);
 
   const unconfiguredCertification = report.tracks.filter((track) => track.familyId === "certification" && track.simulation.status !== "configured");
-  assert.equal(unconfiguredCertification.length, 3);
+  assert.equal(unconfiguredCertification.length, 2);
   assert.ok(unconfiguredCertification.every((track) => track.simulation.status === "not_configured"));
 
   const evidenceModes = report.tracks.flatMap((track) => track.ordinaryModes).filter((mode) => mode.availability === "evidence_conditioned");
@@ -106,6 +107,7 @@ test("fails closed when an unconfigured certification track unexpectedly gains a
   const catalog = await loadCanonicalRuntimeCatalog();
   const track = catalog.tracks.map((trackId) => catalog.getTrack(trackId)).find((candidate) =>
     candidate.trackId !== GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID
+      && candidate.trackId !== "microsoft-azure-ai-fundamentals-ai-901"
       && registrations.find((registration) => registration.id === candidate.trackId)?.familyId === "certification");
   assert.ok(track);
   const invalidCatalog = {
