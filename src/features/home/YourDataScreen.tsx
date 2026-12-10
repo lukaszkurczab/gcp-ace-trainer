@@ -5,8 +5,9 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { usePatternlyAccount } from "../../application/account/AccountSessionProvider";
 import { exportGuestLocalData, type GuestLocalDataExportFailure } from "../../application/guest/guestLocalDataExportService";
-import { Button, Icon, IconTile, InfoBlock, ListRow, Screen, ScreenHeader, SettingsBottomSheet, SettingsGroup } from "../../components";
+import { Button, Icon, IconTile, InfoBlock, ListRow, Screen, ScreenHeader, SettingsBottomSheet, SettingsGroup, SettingsNavigationRow } from "../../components";
 import { ROUTES } from "../../constants/routes";
+import { spacing } from "../../theme";
 import type { RootStackParamList } from "../../navigation";
 import { getYourDataPresentation, isGuestExportFailureStatus, type YourDataActionKind } from "./yourDataPresentation";
 
@@ -149,39 +150,38 @@ export function YourDataScreen({ navigation }: YourDataScreenProps) {
     <Screen backAction={{ onPress: () => navigation.goBack() }} edges={["top", "bottom"]}>
       <ScreenHeader title={t("yourData")} />
       <InfoBlock body={t(`state.${presentation.stateCopy}.body`)} icon={<Icon name="shield-check" size={18} />} title={t(`state.${presentation.stateCopy}.title`)} />
-      <SettingsGroup title={t("rights.title")}>
+      <SettingsGroup dividers title={t("rights.title")} titleGap={spacing.md}>
         {presentation.action.kind === "none" ? <ListRow
           detail={actionDetail}
           disabled
           leading={<IconTile name={presentation.action.icon} size={32} tone="settings" />}
           title={actionTitle}
           variant="grouped"
-        /> : <ListRow
-          accessibilityLabel={`${actionTitle}. ${actionDetail}`}
-          accessibilityLiveRegion="polite"
+        /> : <SettingsNavigationRow
           detail={actionDetail}
           disabled={busy || (presentation.action.kind === "export" && remainingSeconds > 0)}
-          leading={<IconTile name={presentation.action.icon} size={32} tone="settings" />}
+          hideChevron
+          icon={presentation.action.icon}
           onPress={() => handleAction(presentation.action.kind)}
           testID={presentation.action.testID}
           title={actionTitle}
-          variant="grouped"
         />}
-        {presentation.privacyRequests ? <ListRow detail={t("privacyRequests.entrySummary")} leading={<IconTile name="shield" size={32} tone="settings" />} onPress={() => navigation.navigate(ROUTES.PRIVACY_REQUESTS)} testID="privacy-requests-entry" title={t("privacyRequests.entryTitle")} variant="grouped" /> : null}
-        {presentation.reset ? <ListRow
-          accessibilityLabel={`${t("localReset.entryTitle")}. ${t("localReset.entrySummary")}`}
-          accessibilityLiveRegion="polite"
-          detail={t("localReset.entrySummary")}
-          disabled={busy || localResetBusy}
-          leading={<IconTile name={presentation.reset.icon} size={32} tone="settings" />}
-          onPress={openLocalReset}
-          testID="data-local-reset"
-          title={t("localReset.entryTitle")}
-          variant="grouped"
-        /> : null}
+        {presentation.privacyRequests ? <SettingsNavigationRow detail={t("privacyRequests.entrySummary")} icon="shield" onPress={() => navigation.navigate(ROUTES.PRIVACY_REQUESTS)} testID="privacy-requests-entry" title={t("privacyRequests.entryTitle")} /> : null}
       </SettingsGroup>
       {presentation.details !== "none" ? <Button disabled={busy} onPress={() => setDetailsVisible(true)} testID={presentation.details === "account" ? "account-data-export-details" : "data-guest-details"} variant="ghost">{t("details.action")}</Button> : null}
       {statusBody ? <InfoBlock accessibilityAlert={isGuestExportFailure || !isGuestExportStatus} body={statusBody} title={t(isGuestExportStatus ? "status.guestExportTitle" : "status.title")} tone={isGuestExportStatus && !isGuestExportFailure ? "neutral" : "warning"} testID={statusTestID} /> : null}
+      {presentation.reset ? <SettingsGroup dividers title={t("localReset.groupTitle")} titleGap={spacing.md}>
+        <SettingsNavigationRow
+          detail={t("localReset.entrySummary")}
+          disabled={busy || localResetBusy}
+          hideChevron
+          icon={presentation.reset.icon}
+          onPress={openLocalReset}
+          testID="data-local-reset"
+          title={t("localReset.entryTitle")}
+          tone="destructive"
+        />
+      </SettingsGroup> : null}
       {presentation.details !== "none" ? <SettingsBottomSheet closeLabel={t("close")} onClose={() => setDetailsVisible(false)} title={t("details.title")} visible={detailsVisible}>
         <InfoBlock body={t(`details.${presentation.details}Body`)} title={t("details.scopeTitle")} />
       </SettingsBottomSheet> : null}

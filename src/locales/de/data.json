@@ -43,6 +43,7 @@
   },
   "localReset": {
     "entryTitle": "Lokalen Lernverlauf zurücksetzen",
+    "groupTitle": "Auf diesem Gerät",
     "entrySummary": "Entferne Übungssitzungen, Versuche, Wiederholungen, Entwürfe und Timer von diesem Gerät",
     "title": "Lernverlauf zurücksetzen?",
     "scopeTitle": "Was zurückgesetzt wird",
@@ -61,15 +62,15 @@
   "state": {
     "authenticated": {
       "title": "Deine Kontodaten",
-      "body": "Lerndaten werden auf diesem Gerät gespeichert. Unterstützte Kontodatensätze können zusätzlich mit der Cloud deines Kontos synchronisiert und nach der Anmeldung durch die normale Synchronisierung wiederhergestellt werden. Nutze unten die Export-, Detail- und Datenschutzaktionen für dieses Konto."
+      "body": "Lerndaten werden auf diesem Gerät gespeichert und können mit deinem Konto synchronisiert werden."
     },
     "localOffline": {
       "title": "Kontodaten auf diesem Gerät",
-      "body": "Deine gespeicherten Lerndaten bleiben auf diesem Gerät. Stelle die Verbindung wieder her, um dein Konto zu prüfen, bevor du Änderungen synchronisierst oder Kontodaten nutzt."
+      "body": "Deine gespeicherten Lerndaten bleiben auf diesem Gerät, bis du dich wieder verbindest und sie synchronisierst."
     },
     "guest": {
       "title": "Gastdaten",
-      "body": "Deine Lernstände sind lokal auf diesem Gerät gespeichert. Exportiere eine JSON-Kopie ohne Anmeldung. Für Daten von Online-Diensten gibt es das separate Datenschutzformular."
+      "body": "Deine Lerndaten sind auf diesem Gerät gespeichert; eine Kopie kannst du ohne Anmeldung exportieren."
     },
     "signedOut": {
       "title": "Melde dich an, um Kontodaten zu verwalten",

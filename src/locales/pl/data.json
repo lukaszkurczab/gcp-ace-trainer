@@ -43,6 +43,7 @@
   },
   "localReset": {
     "entryTitle": "Zresetuj lokalną historię nauki",
+    "groupTitle": "Na tym urządzeniu",
     "entrySummary": "Usuń z tego urządzenia sesje, próby, powtórki, szkice i liczniki czasu",
     "title": "Zresetować historię nauki?",
     "scopeTitle": "Co zostanie zresetowane",
@@ -61,15 +62,15 @@
   "state": {
     "authenticated": {
       "title": "Dane Twojego konta",
-      "body": "Dane nauki są zapisywane na tym urządzeniu. Obsługiwane rekordy konta mogą być także synchronizowane z chmurą konta i wrócić przez zwykłą synchronizację po zalogowaniu. Użyj poniższych działań eksportu, szczegółów i prywatności dla tego konta."
+      "body": "Dane nauki są zapisane na tym urządzeniu i mogą być synchronizowane z Twoim kontem."
     },
     "localOffline": {
       "title": "Dane konta na tym urządzeniu",
-      "body": "Zapisana nauka pozostaje na tym urządzeniu. Połącz się ponownie, aby sprawdzić konto przed synchronizacją zmian lub użyciem działań dotyczących danych konta."
+      "body": "Zapisana nauka pozostaje na tym urządzeniu, dopóki nie połączysz się ponownie i nie zsynchronizujesz jej."
     },
     "guest": {
       "title": "Dane gościa",
-      "body": "Twoje dane nauki są zapisane lokalnie na tym urządzeniu. Wyeksportuj je do pliku JSON bez logowania. Z osobnego formularza prywatności skorzystaj w sprawie danych usług online."
+      "body": "Twoje dane nauki są zapisane na tym urządzeniu; kopię możesz wyeksportować bez logowania."
     },
     "signedOut": {
       "title": "Zaloguj się, aby zarządzać danymi konta",

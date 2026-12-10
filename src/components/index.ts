@@ -27,5 +27,6 @@ export * from "./SectionHeader";
 export * from "./SkeletonShape";
 export * from "./SessionResultOverview";
 export * from "./SettingsGroup";
+export * from "./SettingsNavigationRow";
 export * from "./SettingsBottomSheet";
 export * from "./SettingsDialog";

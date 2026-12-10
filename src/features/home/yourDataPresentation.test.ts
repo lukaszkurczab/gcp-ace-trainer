@@ -129,7 +129,7 @@ test("local-offline copy exists in every supported data locale", () => {
 
   assert.deepEqual(english.state.localOffline, {
     title: "Account data on this device",
-    body: "Your saved learning stays on this device. Reconnect to check your account before syncing changes or using account data actions.",
+    body: "Your saved learning stays on this device until you reconnect to sync it.",
   });
   for (const entry of entries) {
     assert.deepEqual(Object.keys(entry.state).sort(), englishStateKeys, entry.locale);

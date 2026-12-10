@@ -17,6 +17,7 @@ type ListRowProps = {
   style?: StyleProp<ViewStyle>;
   testID?: string;
   title: string;
+  titleTone?: "default" | "destructive";
   titleNumberOfLines?: number;
   trailing?: ReactNode;
   variant?: "card" | "grouped" | "settings";
@@ -33,6 +34,7 @@ export function ListRow({
   style,
   testID,
   title,
+  titleTone = "default",
   titleNumberOfLines = 2,
   trailing,
   variant = "card",
@@ -50,7 +52,7 @@ export function ListRow({
       {leading ? <View style={styles.leading}>{leading}</View> : null}
       <View style={[styles.copy, variant === "card" ? null : styles.groupedCopy]}>
         <View style={[styles.titleRow, variant === "grouped" ? styles.groupedTitleRow : null]}>
-          <Text key={`list-row-title-${fontScale}`} maxFontSizeMultiplier={2} numberOfLines={titleNumberOfLines} style={[styles.title, variant === "grouped" ? styles.groupedTitle : variant === "settings" ? styles.settingsTitle : null]}>
+          <Text key={`list-row-title-${fontScale}`} maxFontSizeMultiplier={2} numberOfLines={titleNumberOfLines} style={[styles.title, variant === "grouped" ? styles.groupedTitle : variant === "settings" ? styles.settingsTitle : null, titleTone === "destructive" ? styles.destructiveTitle : null]}>
             {title}
           </Text>
           {meta ? <Text key={`list-row-meta-${fontScale}`} maxFontSizeMultiplier={2} style={styles.meta}>{meta}</Text> : null}
@@ -159,6 +161,9 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     fontSize: 14,
     fontWeight: "500",
     lineHeight: 18,
+  },
+  destructiveTitle: {
+    color: palette.danger,
   },
   settingsDetail: {
     color: palette.primary,
