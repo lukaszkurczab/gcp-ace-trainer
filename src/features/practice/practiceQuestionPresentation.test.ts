@@ -12,7 +12,8 @@ test("shared surface receives presentation config without provider-ID dispatch",
 });
 
 test("structured presentation preserves the authored prompt", () => {
-  assert.match(card, />\{question\.prompt\}<\/Text>/);
+  assert.match(card, /text=\{question\.prompt\}/);
+  assert.match(card, /<GlossaryPromptText[^>]*glossary=\{question\.glossary\}/);
   assert.match(card, /presentation = DEFAULT_TRACK_QUESTION_PRESENTATION/);
   assert.match(card, /fontSize: 20[\s\S]*?lineHeight: 28/);
 });
