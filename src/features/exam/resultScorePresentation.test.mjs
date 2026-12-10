@@ -250,6 +250,16 @@ test("UI-23: the review action only navigates and names the list it opens", () =
   assert.doesNotMatch(source, /expanded|content\?: ReactNode|Hide answer review|reviewContent/);
 });
 
+test("UI-23: practice never promises questions to review without a way to review them", () => {
+  const withoutReview = renderSessionResultOverview(reviewProps({ review: undefined, completion: "endedEarly", score: { correctCount: 3, partialCount: 0, incorrectCount: 1 }, answeredCount: 4, unansweredCount: 6 }));
+  assert.doesNotMatch(withoutReview.text, /to review|Review mistakes/);
+  assert.match(withoutReview.text, /Session ended early 30% correct/);
+  assert.deepEqual(actions(withoutReview).map(({ label }) => label), ["Back to practice"]);
+  const withReview = renderSessionResultOverview(reviewProps({ completion: "endedEarly", score: { correctCount: 3, partialCount: 0, incorrectCount: 1 }, answeredCount: 4, unansweredCount: 6 }));
+  assert.match(withReview.text, /1 question to review/);
+  assert.deepEqual(actions(withReview).map(({ label }) => label), ["Review mistakes (1)", "Back to practice"]);
+});
+
 test("UI-23 D8: an exam simulation keeps its score as the headline", () => {
   const rendered = renderSessionResultOverview(reviewProps({ variant: "assessment", score: { correctCount: 32, partialCount: 0, incorrectCount: 18 }, totalOccurrences: 50, answeredCount: 50 }));
   assert.match(rendered.text, /Session complete 64% correct/);
