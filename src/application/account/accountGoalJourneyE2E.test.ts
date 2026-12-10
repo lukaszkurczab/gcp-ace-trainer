@@ -13,7 +13,7 @@ test("ODK-E2E-041 keeps a runnable guest goal to account restart journey", () =>
     "settings-account-entry",
     "account-register-submit",
     "account-entry-choice",
-    "account-keep-progress-toggle",
+    "account-start-fresh-hold",
     "account-entry-continue",
     "account-open-settings",
     "settings-goal",

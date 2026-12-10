@@ -10,7 +10,6 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  Switch,
   Text,
   TextInput,
   View,
@@ -28,6 +27,7 @@ import { getTrackDisplay, type TrackId } from "../../domain";
 
 import {
   Button,
+  HoldToConfirmButton,
   Icon,
   IconTile,
   InfoBlock,
@@ -165,7 +165,9 @@ export function AccountEntryScreen({ navigation, route }: AccountEntryProps) {
   accountReadyDescription: t("accountReadyDescription"),
   accountEntryTitle: t("accountEntryTitle"),
   accountEntryDescription: t("accountEntryDescription"),
-  transferGuestData: t("transferGuestData"),
+  keepMyProgress: t("keepMyProgress"),
+  startFreshHold: t("startFreshHold"),
+  startFreshHint: t("startFreshHint"),
   transferGuestDataDescription: t("transferGuestDataDescription"),
   discardGuestDataDescription: t("discardGuestDataDescription"),
   discardGuestDataExistingDescription: t("discardGuestDataExistingDescription"),
@@ -866,13 +868,20 @@ function AccountAdoptionScreen({
 }>) {
   const styles = useThemedStyles(createStyles);
   const { t: tCommon } = useTranslation("common");
-  const { colors } = useAppPreferences();
   const plan = accountData.preview?.plan;
   const entryChoice = accountData.guestAdoptionChoice;
   const [conflictChoice, setConflictChoice] = useState<"guest" | "account" | null>(null);
   const [goalPlanChoices, setGoalPlanChoices] = useState<Readonly<Record<string, "guest" | "account">>>({});
   const [commandFeedback, setCommandFeedback] = useState<Feedback | null>(null);
   const { busyAction, runCommand } = useAccountCommand();
+  const hasGuestDataOnMount = (plan?.localRecordCount ?? 0) > 0;
+  // UI-44: keeping progress is the safe default; a stale persisted "discard" is reset once on entry.
+  const choiceResetRef = useRef(false);
+  useEffect(() => {
+    if (choiceResetRef.current || !hasGuestDataOnMount || entryChoice === "transfer" || busyAction !== null) return;
+    choiceResetRef.current = true;
+    runCommand("choice", () => account.setGuestAdoptionChoice("transfer"), setCommandFeedback);
+  });
 
   if (!plan) return null;
   const authenticated = account.state.kind === "authenticated" ? account.state : null;
@@ -880,17 +889,28 @@ function AccountAdoptionScreen({
   const hasGuestData = plan.localRecordCount > 0;
   const effectiveChoice = hasGuestData ? entryChoice : "discard";
   const executeEntry = () => {
-    if (effectiveChoice === "transfer" && plan.conflictRecordIds.length > 0 && !conflictChoice) return;
-    if (effectiveChoice === "transfer" && accountData.preview!.preview.goalPlanConflictGroups.some((group) => !goalPlanChoices[group.groupId])) return;
+    if (effectiveChoice !== "transfer" && hasGuestData) return;
+    if (plan.conflictRecordIds.length > 0 && !conflictChoice) return;
+    if (accountData.preview!.preview.goalPlanConflictGroups.some((group) => !goalPlanChoices[group.groupId])) return;
     const resolutions = plan.conflictRecordIds.map((conflictId) => ({
       conflictId,
       resolution: conflictChoice === "guest" ? "keep_guest" : "keep_account",
     } as const));
     runCommand(
       "continue",
-      () => effectiveChoice === "discard" ? account.discardGuestData() : account.confirmAdoption(resolutions, accountData.preview!.preview.goalPlanConflictGroups.map((group) => ({ groupId: group.groupId, resolution: goalPlanChoices[group.groupId] === "guest" ? "keep_guest" as const : "keep_account" as const }))),
+      () => !hasGuestData ? account.discardGuestData() : account.confirmAdoption(resolutions, accountData.preview!.preview.goalPlanConflictGroups.map((group) => ({ groupId: group.groupId, resolution: goalPlanChoices[group.groupId] === "guest" ? "keep_guest" as const : "keep_account" as const }))),
       setCommandFeedback,
     );
+  };
+  // UI-44: "Start fresh" runs the former switch-off + Continue sequence, only after the hold completes.
+  const startFresh = () => {
+    setConflictChoice(null);
+    setGoalPlanChoices({});
+    setCommandFeedback(null);
+    runCommand("continue", async () => {
+      const saved = await account.setGuestAdoptionChoice("discard");
+      return saved.kind === "success" ? account.discardGuestData() : saved;
+    }, setCommandFeedback);
   };
   return (
     <Screen backAction={backAction}
@@ -898,13 +918,13 @@ function AccountAdoptionScreen({
       style={styles.accountAdoptionScreen}
       footer={
         <Button
-          disabled={busyAction !== null}
+          disabled={busyAction !== null || (hasGuestData && entryChoice !== "transfer")}
           loading={busyAction === "continue"}
           onPress={executeEntry}
           testID="account-entry-continue"
           variant="primary"
         >
-          {text.accountEntryContinue}
+          {hasGuestData ? text.keepMyProgress : text.accountEntryContinue}
         </Button>
       }
       footerVariant="sticky"
@@ -914,26 +934,7 @@ function AccountAdoptionScreen({
         <AuthText style={styles.accountBody}>{hasGuestData ? text.accountEntryDescription : text.accountReadyDescription}</AuthText>
       </View>
       {hasGuestData ? <View style={styles.accountSection} testID="account-entry-choice">
-        <View style={styles.progressToggleRow}>
-          <AuthText style={[styles.accountHeading, styles.progressToggleLabel]}>{text.transferGuestData}</AuthText>
-          <Switch
-            accessibilityLabel={text.transferGuestData}
-            disabled={busyAction !== null}
-            onValueChange={(keepProgress) => {
-              const choice = keepProgress ? "transfer" : "discard";
-              setConflictChoice(null);
-              setGoalPlanChoices({});
-              setCommandFeedback(null);
-              runCommand("choice", () => account.setGuestAdoptionChoice(choice), setCommandFeedback);
-            }}
-            testID="account-keep-progress-toggle"
-            trackColor={{ false: colors.borderStrong, true: colors.primary }}
-            value={entryChoice === "transfer"}
-          />
-        </View>
-        <AuthText accessibilityLiveRegion="polite" style={[styles.accountBody, entryChoice === "discard" ? styles.accountDiscardWarning : null]} testID="account-progress-choice-description">
-          {entryChoice === "transfer" ? text.transferGuestDataDescription : plan.remoteRecordCount > 0 ? text.discardGuestDataExistingDescription : text.discardGuestDataDescription}
-        </AuthText>
+        <AuthText style={styles.accountBody} testID="account-progress-choice-description">{text.transferGuestDataDescription}</AuthText>
         {entryChoice === "transfer" && plan.conflictRecordIds.length > 0 ? (
           <View style={styles.accountActionGroup} testID="account-conflict-choice">
             <AuthText style={styles.accountHeading}>{text.conflictChoiceTitle}</AuthText>
@@ -965,6 +966,20 @@ function AccountAdoptionScreen({
             <RadioOption description={text.keepAccountData} disabled={busyAction !== null} label={text.keepAccountData} onPress={() => setGoalPlanChoices((current) => ({ ...current, [group.groupId]: "account" }))} selected={goalPlanChoices[group.groupId] === "account"} testID={`account-goal-plan-${group.trackId}-keep-account`} />
           </View>
         )) : null}
+        <View style={styles.accountActionGroup} testID="account-start-fresh">
+          <AuthText style={styles.accountBody} testID="account-start-fresh-description">{plan.remoteRecordCount > 0 ? text.discardGuestDataExistingDescription : text.discardGuestDataDescription}</AuthText>
+          <HoldToConfirmButton
+            accessibilityLabel={text.startFreshHold}
+            disabled={busyAction !== null}
+            hint={text.startFreshHint}
+            loading={busyAction === "continue"}
+            onConfirm={startFresh}
+            testID="account-start-fresh-hold"
+            variant="secondary"
+          >
+            {text.startFreshHold}
+          </HoldToConfirmButton>
+        </View>
       </View> : null}
       {commandFeedback?.kind === "failure" ? renderFeedback(commandFeedback, text, text.account) : null}
     </Screen>
@@ -2062,11 +2077,8 @@ function isAuthFieldFailure(
   const createStyles = (palette: AppColors) =>
   StyleSheet.create({
     accountAdoptionScreen: { justifyContent: "center" },
-    accountDiscardWarning: { color: palette.danger },
     accountIntro: { gap: spacing.sm },
     accountSection: { gap: spacing.md },
-      progressToggleRow: { alignItems: "center", flexDirection: "row", gap: spacing.lg },
-    progressToggleLabel: { flex: 1, minWidth: 0 },
     accountActionGroup: { gap: spacing.sm },
     accountRecoveryContainer: { flex: 1, gap: spacing.md },
     accountRecoveryCentered: { justifyContent: "center" },

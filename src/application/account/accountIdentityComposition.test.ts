@@ -155,9 +155,9 @@ test("account entry owns one terminal choice and keeps synced account controls s
   assert.match(readFileSync("src/features/home/tabs/SettingsTab.tsx", "utf8"), /tAccount\("accountSignedInAs"\)/);
   assert.doesNotMatch(screen, /<AuthText style=\{styles\.accountHeading\}>\{text\.account\}<\/AuthText>[\s\S]*?accountManagementDescription/);
   assert.match(screen, /testID="account-entry-choice"/);
-  assert.match(screen, /testID="account-keep-progress-toggle"/);
+  assert.match(screen, /testID="account-start-fresh-hold"/);
   assert.match(screen, /const entryChoice = accountData\.guestAdoptionChoice/u);
-  assert.match(screen, /runCommand\("choice", \(\) => account\.setGuestAdoptionChoice\(choice\), setCommandFeedback\)/u);
+  assert.match(screen, /runCommand\("choice", \(\) => account\.setGuestAdoptionChoice\("transfer"\), setCommandFeedback\)/u);
   assert.doesNotMatch(screen, /useState<"transfer" \| "discard">\("transfer"\)/u);
   assert.match(screen, /testID="account-entry-continue"/);
   const adoption = screen.slice(screen.indexOf("function AccountAdoptionScreen"), screen.indexOf("function AccountRecoveryScreen"));
@@ -167,7 +167,6 @@ test("account entry owns one terminal choice and keeps synced account controls s
   assert.match(adoption, /onPress=\{executeEntry\}/);
   assert.match(adoption, /commandFeedback\?\.kind === "failure" \? renderFeedback/);
   assert.match(adoption, /plan\.remoteRecordCount > 0 \? text\.discardGuestDataExistingDescription : text\.discardGuestDataDescription/);
-  assert.match(adoption, /entryChoice === "discard" \? styles\.accountDiscardWarning : null/);
   assert.match(screen, /account\.confirmAdoption\(resolutions, accountData\.preview/);
   assert.match(screen, /goalPlanConflictGroups/);
   assert.match(screen, /account-goal-plan-\$\{group\.trackId\}-keep-guest/);

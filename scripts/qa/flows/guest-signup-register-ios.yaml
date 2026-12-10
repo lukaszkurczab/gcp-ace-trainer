@@ -41,5 +41,5 @@ name: Guest signup - isolated local smoke account
       id: account-entry-choice
     timeout: 30000
 - assertVisible:
-    id: account-keep-progress-toggle
+    id: account-start-fresh-hold
 - takeScreenshot: adoption-preview
