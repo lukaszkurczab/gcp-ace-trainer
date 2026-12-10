@@ -4,7 +4,7 @@ import { useAppPreferences, useThemedStyles } from "../../preferences/appPrefere
 import { spacing, typography } from "../../theme";
 import type { AppColors } from "../../theme";
 import { Button } from "../../components/Button";
-import { EmptyState } from "../../components/EmptyState";
+import { ErrorState } from "../../components/ErrorState";
 import { Screen } from "../../components/Screen";
 import { AccountProfileTransitionLoadingState } from "../../application/account/AccountProfileTransitionLoadingState";
 import { presentAbandonUnavailableSessionDialog } from "./abandonUnavailableSessionDialog";
@@ -16,12 +16,12 @@ export function ContentBootstrapLoadingSkeleton() {
 export function StartupLoadingSurface({ testID, contentSkeleton = false, center = false, transition = false }: Readonly<{ testID?: string; contentSkeleton?: boolean; center?: boolean; transition?: boolean }>) {
   return <Screen edges={["top", "bottom"]} style={center ? { justifyContent: "center" } : undefined}><View style={{ flex: 1 }} testID={testID}>{contentSkeleton ? <ContentBootstrapLoadingSkeleton /> : <AccountProfileTransitionLoadingState showLogo={!transition} />}</View></Screen>;
 }
-export function StartupUnavailableSurface({ title, description, diagnosticCode, onRetry, testID }: Readonly<{ title: string; description: string; diagnosticCode?: string | null; onRetry: () => void; testID?: string }>) {
+export function StartupUnavailableSurface({ title, description, reassurance, diagnosticCode, onRetry, testID }: Readonly<{ title: string; description: string; reassurance?: string; diagnosticCode?: string | null; onRetry: () => void; testID?: string }>) {
   const { t } = useTranslation("common");
-  // The cause code is diagnostic only (no record data); it stays visible so a
-  // timeout and a storage failure are distinguishable in reports.
-  const shown = diagnosticCode ? `${description}\n\n${t("Diagnostic code")}: ${diagnosticCode}` : description;
-  return <View style={{ flex: 1 }} testID={testID} accessibilityHint={diagnosticCode ?? undefined}><Screen><EmptyState fill descriptionTone="secondary" actionLabel={t("Try again")} description={shown} onActionPress={onRetry} title={title} /></Screen></View>;
+  // The cause code is diagnostic only (no record data); it stays visible in
+  // small print so a timeout and a storage failure are distinguishable in reports.
+  const footnote = diagnosticCode ? `${t("Diagnostic code")}: ${diagnosticCode}` : undefined;
+  return <View style={{ flex: 1 }} testID={testID} accessibilityHint={diagnosticCode ?? undefined}><Screen><ErrorState actionLabel={t("Try again")} description={description} footnote={footnote} onActionPress={onRetry} reassurance={reassurance} title={title} /></Screen></View>;
 }
 export function ProfileTransitionSurface({ onRetry }: Readonly<{ onRetry?: () => void }>) {
   const { t } = useTranslation("account");

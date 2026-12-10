@@ -12,7 +12,7 @@ test("choosing the first track reloads Home data for that selected track", () =>
 
 test("a failed Home shell read keeps the learner in a retryable state on the canonical load path", () => {
   assert.match(source, /setShellReadError\("We couldn't load your Patternly data\. Check your connection and try again\."\);/);
-  assert.match(source, /<EmptyState (?:fill )?actionLabel=\{t\("Try again"\)\} description=\{t\(shellReadError\)\} onActionPress=\{\(\) => setShellReload\(\(reload\) => reload \+ 1\)\} title=\{t\("Patternly is unavailable"\)} \/>/);
+  assert.match(source, /<ErrorState actionLabel=\{t\("Try again"\)\} description=\{t\(shellReadError\)\} onActionPress=\{\(\) => setShellReload\(\(reload\) => reload \+ 1\)\} reassurance=\{t\("Your saved progress is safe on this device\."\)\} title=\{t\("Patternly is unavailable"\)} \/>/);
   assert.match(source, /useFocusEffect\([\s\S]*?\}, \[shellReload\]\),/);
 });
 

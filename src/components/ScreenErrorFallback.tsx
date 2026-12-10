@@ -1,47 +1,40 @@
-import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { AccessibilityInfo, StyleSheet, View } from "react-native";
 
-import { Button } from "./Button";
-import { EmptyState } from "./EmptyState";
+import { ErrorState } from "./ErrorState";
 import { Screen } from "./Screen";
 
-/** Where the failed render happened; selects the copy and the single recovery action. */
+/** Where the failed render happened; selects the reassurance and the single recovery action. */
 export type ScreenErrorArea = "session" | "home" | "progress";
 
 const COPY = {
-  session: { description: "Your saved answers stay on this device. You can resume an unfinished session from Today.", action: "Back to Today" },
-  home: { description: "Your saved progress stays on this device. Try again to reload Today.", action: "Try again" },
-  progress: { description: "Your saved progress stays on this device. Go back to Today to continue.", action: "Back to Today" },
-} as const satisfies Record<ScreenErrorArea, { description: string; action: string }>;
+  session: { reassurance: "Your saved answers stay on this device. You can resume an unfinished session from Today.", action: "Back to Today" },
+  home: { reassurance: "Your saved progress is safe on this device.", action: "Try again" },
+  progress: { reassurance: "Your saved progress is safe on this device.", action: "Back to Today" },
+} as const satisfies Record<ScreenErrorArea, { reassurance: string; action: string }>;
 
 /**
  * ERR-01 local crash screen inside the providers. It renders copy and one
  * action only; it saves, deletes and reports nothing. A session crash keeps
- * the session's journal untouched, so Today offers it for resume.
+ * the session's journal untouched, so Today offers it for resume. That is why
+ * the reassurance line is true here (UI-35).
  */
 export function ScreenErrorFallback({ area, framed = area === "session", onAction, onRestart }: Readonly<{ area: ScreenErrorArea; framed?: boolean; onAction: () => void; onRestart?: () => void }>) {
   const { t } = useTranslation("common");
   const copy = COPY[area];
-  const title = t("This screen could not be shown");
-  // The container is not grouped (that would hide the buttons), so announce the failure once.
-  useEffect(() => { AccessibilityInfo.announceForAccessibility(title); }, [title]);
   const content = (
-    <View accessibilityRole="alert" style={styles.content} testID={`patternly:error:screen:${area}`}>
-      <EmptyState description={t(copy.description)} descriptionTone="secondary" title={title} />
-      <Button onPress={onAction} testID={`patternly:error:screen:${area}:action`}>{t(copy.action)}</Button>
-      {onRestart ? <Button onPress={onRestart} testID={`patternly:error:screen:${area}:restart`} variant="secondary">{t("Restart Patternly")}</Button> : null}
-    </View>
+    <ErrorState
+      actionLabel={t(copy.action)}
+      actionTestID={`patternly:error:screen:${area}:action`}
+      description={t("We couldn’t show this screen.")}
+      onActionPress={onAction}
+      onSecondaryActionPress={onRestart}
+      reassurance={t(copy.reassurance)}
+      secondaryActionLabel={onRestart ? t("Restart Patternly") : undefined}
+      secondaryActionTestID={`patternly:error:screen:${area}:restart`}
+      testID={`patternly:error:screen:${area}`}
+      title={t("Something went wrong")}
+    />
   );
   // Shell tabs already sit inside the Home screen's Screen; a whole route owns its own.
-  return framed ? <Screen edges={["top", "bottom"]} style={styles.screen}>{content}</Screen> : content;
+  return framed ? <Screen edges={["top", "bottom"]}>{content}</Screen> : content;
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    justifyContent: "center",
-  },
-  content: {
-    gap: 12,
-  },
-});

@@ -19,7 +19,7 @@ test("actual Certification Practice result presents derived overall points and e
 
 test("an unavailable exact practice projection explicitly blocks an unverified result", async () => {
   const rendered = await runActualResultScreen({ projectionFails: true });
-  const unavailable = rendered.byType("EmptyState")[0];
+  const unavailable = rendered.byType("ErrorState")[0];
   assert.ok(unavailable);
   assert.equal(unavailable.props.title, "Session summary unavailable");
   assert.doesNotMatch(rendered.text, /Session complete|Weighted points/);
@@ -27,7 +27,7 @@ test("an unavailable exact practice projection explicitly blocks an unverified r
 
 test("a profile-read fence failure is not swallowed as an optional diagnostic projection", async () => {
   const rendered = await runActualResultScreen({ projectionError: new ProfileReadFenceChangedError() });
-  const unavailable = rendered.byType("EmptyState")[0];
+  const unavailable = rendered.byType("ErrorState")[0];
   assert.ok(unavailable);
   assert.equal(unavailable.props.title, "Session summary unavailable");
   assert.doesNotMatch(rendered.text, /Diagnostic sample/);

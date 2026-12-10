@@ -430,6 +430,6 @@ export function ContentPreparationGate({ children, completeAccountPreparation, h
             pending={abandoningUnavailableActive}
             onConfirm={() => { void abandonUnavailableActive(); }}
             onRetry={retry} />
-        : <StartupUnavailableSurface testID={developmentResetUnavailable ? "patternly:content:unavailable:development-reset-unavailable" : runtimeSelectors.content.unavailable()} description={t(startupFailureCopy(state.reason))} diagnosticCode={state.diagnosticCode ?? startupFailureDiagnosticCode(state.reason)} onRetry={retry} title={t("Application unavailable")} />;
+        : <StartupUnavailableSurface testID={developmentResetUnavailable ? "patternly:content:unavailable:development-reset-unavailable" : runtimeSelectors.content.unavailable()} description={t(startupFailureCopy(state.reason))} diagnosticCode={state.diagnosticCode ?? startupFailureDiagnosticCode(state.reason)} onRetry={retry} reassurance={developmentResetUnavailable ? undefined : t("Your saved progress is safe on this device.")} title={t("Application unavailable")} />;
   return <View style={{ backgroundColor: colors.background, flex: 1 }}>{body}</View>;
 }

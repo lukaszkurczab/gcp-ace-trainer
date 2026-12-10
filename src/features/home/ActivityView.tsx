@@ -10,7 +10,7 @@ import type { ActivityFilter, ActivityItem, ActivityModel } from "./tabs/activit
 import { ALL_ACTIVITY_TRACKS, formatActivityDateLabel } from "./tabs/activityPresentation";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
-import { EmptyState } from "../../components/EmptyState";
+import { ErrorState } from "../../components/ErrorState";
 import { Icon } from "../../components/Icon";
 import { Screen } from "../../components/Screen";
 import { ScreenHeader } from "../../components/ScreenHeader";
@@ -48,7 +48,7 @@ export function ActivityView({ state, filter, filterVisible, selectedUnavailable
     return <Screen backAction={{ onPress: () => onBack() }} ambientVariant="activity" edges={["top", "bottom"]} style={styles.screen}>{header}<ActivityLoadingSkeleton /></Screen>;
   }
   if (state.kind === "unavailable") {
-    return <Screen backAction={{ onPress: () => onBack() }} ambientVariant="activity" edges={["top", "bottom"]}>{header}<EmptyState fill actionLabel={t("Try again")} description={`${t("Activity data could not be loaded locally.")} [${state.diagnosticCode}]`} onActionPress={onRetry} title={t("Activity unavailable")} /></Screen>;
+    return <Screen backAction={{ onPress: () => onBack() }} ambientVariant="activity" edges={["top", "bottom"]}>{header}<ErrorState actionLabel={t("Try again")} description={t("Activity data could not be loaded locally.")} footnote={`${t("Diagnostic code")}: ${state.diagnosticCode}`} onActionPress={onRetry} reassurance={t("Your saved progress is safe on this device.")} title={t("We couldn’t load your activity")} /></Screen>;
   }
 
   const model = state.model;

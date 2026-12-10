@@ -130,3 +130,24 @@ test("ErrorState stays neutral and reuses the EmptyState fill and centring rules
   assert.match(empty, /\{description\}<\/Text>\s*\{children\}\s*\{actionLabel && onActionPress \?/u, "children sit between the description and the action");
   assert.match(empty, /<\/Button> : null\}\s*\{footer\}/u, "footer sits after the action");
 });
+
+test("the saved-progress reassurance appears only on failure paths that remove nothing (UI-35)", () => {
+  const { readdirSync } = require("node:fs") as typeof import("node:fs");
+  const { join } = require("node:path") as typeof import("node:path");
+  const root = new URL("../", import.meta.url).pathname;
+  const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    return entry.isDirectory() ? (entry.name === "locales" ? [] : walk(path)) : /\.tsx$/u.test(entry.name) ? [path.slice(root.length)] : [];
+  });
+  const users = walk(root).filter((path) => readFileSync(join(root, path), "utf8").includes("Your saved progress is safe on this device.")).sort();
+  // Render crash, profile/startup preparation, Home shell read and Activity read are read-only paths.
+  // Data removal (EncryptedStorageRecoverySurface) must never carry this line.
+  assert.deepEqual(users, [
+    "application/account/ProfileStoragePreparationGate.tsx",
+    "components/ScreenErrorFallback.tsx",
+    "content/application/ContentPreparationGate.tsx",
+    "features/home/ActivityView.tsx",
+    "features/home/HomeScreen.tsx",
+    "testing/StartupPreparationPreviewRoot.tsx",
+  ]);
+});

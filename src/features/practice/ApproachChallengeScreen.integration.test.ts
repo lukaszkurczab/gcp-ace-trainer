@@ -66,7 +66,7 @@ const native = {
 };
 const host = (name: string) => ({ children, ...props }: Record<string, unknown>) => React.createElement(name, props, children);
 const screenHost = ({ children, footer, ...props }: Record<string, unknown>) => React.createElement("Screen", props, children, footer);
-const components = { ...Object.fromEntries(["AnswerOption", "Button", "Card", "DetailsDisclosure", "EmptyState", "Icon", "InfoBlock", "ScreenHeader"].map((name) => [name, host(name)])), Screen: screenHost };
+const components = { ...Object.fromEntries(["AnswerOption", "Button", "Card", "DetailsDisclosure", "EmptyState", "ErrorState", "Icon", "InfoBlock", "ScreenHeader"].map((name) => [name, host(name)])), Screen: screenHost };
 const interpolation = (value: string, values?: Record<string, unknown>) => Object.entries(values ?? {}).reduce(
   (text, [key, replacement]) => text.replaceAll(`{{${key}}}`, String(replacement)), value,
 );
@@ -1138,7 +1138,7 @@ test("ACM exact review fails explicitly for an absent artifact, missing occurren
           })));
         storage.notifyProfileStorageReady(); for (let i = 0; i < 12; i++) await Promise.resolve();
       });
-      assert.equal(tree!.root.findByType("EmptyState").props.title, "Session result unavailable");
+      assert.equal(tree!.root.findByType("ErrorState").props.title, "Session result unavailable");
       assert.equal(tree!.root.findAllByType("AnswerOption").length, 0);
       await act(async () => tree!.unmount()); tree = undefined;
     }

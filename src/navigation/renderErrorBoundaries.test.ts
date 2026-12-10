@@ -161,6 +161,17 @@ test("App.tsx wraps every entry, providers included, in the global boundary", as
   await act(async () => { tree.unmount(); });
 });
 
+/** ErrorState stand-in: the props ScreenErrorFallback passes, rendered in ErrorState's order (its own rendering is covered by errorState.test.ts). */
+function errorStateStub({ title, description, reassurance, actionLabel, onActionPress, actionTestID, secondaryActionLabel, onSecondaryActionPress, secondaryActionTestID, testID }: Record<string, any>) {
+  const button = (label: string, onPress: () => void, id: string) => React.createElement("Pressable", { accessibilityLabel: label, accessibilityRole: "button", onPress, testID: id }, React.createElement("Text", null, label));
+  return React.createElement("View", { accessibilityRole: "alert", testID },
+    React.createElement("Text", null, title),
+    React.createElement("Text", null, description),
+    reassurance ? React.createElement("Text", null, reassurance) : null,
+    actionLabel && onActionPress ? button(actionLabel, onActionPress, actionTestID) : null,
+    secondaryActionLabel && onSecondaryActionPress ? button(secondaryActionLabel, onSecondaryActionPress, secondaryActionTestID) : null);
+}
+
 function screenFallbackModule() {
   const translate = (key: string) => `common:${key}`;
   return load("../components/ScreenErrorFallback.tsx", (name) => {
@@ -168,8 +179,7 @@ function screenFallbackModule() {
     if (name === "react-native") return native;
     if (name === "react-i18next") return { useTranslation: (ns: string) => { assert.equal(ns, "common"); return { t: translate }; } };
     if (name === "./Screen") return { Screen: ({ children }: { children: unknown }) => React.createElement("Screen", null, children) };
-    if (name === "./EmptyState") return { EmptyState: ({ title, description }: { title: string; description: string }) => React.createElement("View", null, React.createElement("Text", null, title), React.createElement("Text", null, description)) };
-    if (name === "./Button") return { Button: ({ children, onPress, testID }: { children: string; onPress: () => void; testID: string }) => React.createElement("Pressable", { accessibilityLabel: children, accessibilityRole: "button", onPress, testID }, React.createElement("Text", null, children)) };
+    if (name === "./ErrorState") return { ErrorState: errorStateStub };
     return assert.fail(`unexpected dependency ${name}`);
   });
 }
@@ -193,7 +203,8 @@ test("a quiz/session screen crash shows the local screen and returns to Today wi
   let tree: any;
   await withQuietConsole(async () => { await act(async () => { tree = create(React.createElement(Wrapped, { navigation, route: { key: "s", name: "PracticeSession" } })); }); });
   assert.deepEqual(textOf(tree), [
-    "common:This screen could not be shown",
+    "common:Something went wrong",
+    "common:We couldn’t show this screen.",
     "common:Your saved answers stay on this device. You can resume an unfinished session from Today.",
     "common:Back to Today",
   ]);
@@ -220,7 +231,7 @@ test("Home route crash renders Home again or restarts JS, because Home is the st
   const Home = boundaries.withHomeScreenErrorBoundary((_props: unknown) => React.createElement(Thrower, { fail }));
   let tree: any;
   await withQuietConsole(async () => { await act(async () => { tree = create(React.createElement(Home, { navigation: {}, route: { key: "h", name: "Home" } })); }); });
-  assert.deepEqual(textOf(tree), ["common:This screen could not be shown", "common:Your saved progress stays on this device. Try again to reload Today.", "common:Try again", "common:Restart Patternly"]);
+  assert.deepEqual(textOf(tree), ["common:Something went wrong", "common:We couldn’t show this screen.", "common:Your saved progress is safe on this device.", "common:Try again", "common:Restart Patternly"]);
   await withQuietConsole(async () => { await act(async () => { hostByTestID(tree, "patternly:error:screen:home:action").props.onPress(); }); });
   assert.equal(hostByTestID(tree, "patternly:error:screen:home:restart").props.accessibilityRole, "button", "a deterministic crash still offers the restart");
   await act(async () => { hostByTestID(tree, "patternly:error:screen:home:restart").props.onPress(); });
@@ -250,7 +261,7 @@ test("Today and Progress crashes keep the shell: Today rereads and renders again
   assert.equal(retry.props.accessibilityLabel, "common:Try again");
   await withQuietConsole(async () => { await act(async () => { retry.props.onPress(); }); });
   assert.equal(rereads, 1, "Try again rereads Today");
-  assert.equal(textOf(tree)[0], "common:This screen could not be shown", "old data still fails");
+  assert.equal(textOf(tree)[0], "common:Something went wrong", "old data still fails");
   fail.current = false;
   await act(async () => { tree.update(today({ revision: 2 })); });
   assert.deepEqual(textOf(tree), ["screen content"], "fresh data renders Today again");
@@ -291,7 +302,7 @@ test("crash screens import no storage, account, learning or reporting module", (
     const source = readFileSync(new URL(file, import.meta.url), "utf8");
     const imports = [...source.matchAll(/(?:from\s+|require\()\s*"([^"]+)"/gu)].map(([, name]) => name ?? "");
     for (const name of imports) {
-      assert.match(name, /^(?:react|react\/jsx-runtime|react-native|react-i18next|i18next|expo|\.\.\/theme\/tokens|\.\/(?:Screen|EmptyState|Button)|\.\/restartApplication|\.\.\/(?:\.\.\/)?components\/(?:RenderErrorBoundary|ScreenErrorFallback|restartApplication)|\.\.\/constants\/routes)$/u, `${file} imports only presentation modules, not ${name}`);
+      assert.match(name, /^(?:react|react\/jsx-runtime|react-native|react-i18next|i18next|expo|\.\.\/theme\/tokens|\.\/(?:Screen|EmptyState|ErrorState|Button)|\.\/restartApplication|\.\.\/(?:\.\.\/)?components\/(?:RenderErrorBoundary|ScreenErrorFallback|restartApplication)|\.\.\/constants\/routes)$/u, `${file} imports only presentation modules, not ${name}`);
     }
   }
 });
@@ -314,7 +325,7 @@ test("global crash screen text and action keep normal-text contrast in both them
 });
 
 test("all seven locales translate the crash screen copy", () => {
-  const keys = ["Something went wrong", "Patternly hit an unexpected problem. Your saved progress stays on this device. Restart the app to continue.", "Restart Patternly", "This screen could not be shown", "Your saved answers stay on this device. You can resume an unfinished session from Today.", "Your saved progress stays on this device. Try again to reload Today.", "Your saved progress stays on this device. Go back to Today to continue.", "Back to Today", "Try again"];
+  const keys = ["Something went wrong", "Patternly hit an unexpected problem. Your saved progress stays on this device. Restart the app to continue.", "Restart Patternly", "We couldn’t show this screen.", "Your saved answers stay on this device. You can resume an unfinished session from Today.", "Your saved progress is safe on this device.", "Back to Today", "Try again"];
   for (const locale of ["en", "pl", "de", "fr", "es", "it", "et"]) {
     const common = JSON.parse(readFileSync(new URL(`../locales/${locale}/common.json`, import.meta.url), "utf8")) as Record<string, string>;
     for (const key of keys) {

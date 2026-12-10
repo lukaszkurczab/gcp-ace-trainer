@@ -18,7 +18,7 @@ import contentTrustManifest from "../../content/generated/content-trust-manifest
 import {
   AppShellHeader,
   Button,
-  EmptyState,
+  ErrorState,
   InfoBlock,
   Screen,
 } from "../../components";
@@ -494,7 +494,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     }
   }, [data.activeSession?.id, hasLoadedActiveTrack, homeResumeContext]);
 
-  if (shellReadError) return <Screen edges={["top"]} scroll={false}><AppShellHeader /><EmptyState fill actionLabel={t("Try again")} description={t(shellReadError)} onActionPress={() => setShellReload((reload) => reload + 1)} title={t("Patternly is unavailable")} /></Screen>;
+  if (shellReadError) return <Screen edges={["top"]} scroll={false}><AppShellHeader /><ErrorState actionLabel={t("Try again")} description={t(shellReadError)} onActionPress={() => setShellReload((reload) => reload + 1)} reassurance={t("Your saved progress is safe on this device.")} title={t("Patternly is unavailable")} /></Screen>;
 
   let snapshotOwnerMatches = false;
   try {

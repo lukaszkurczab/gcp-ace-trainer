@@ -6,7 +6,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import { getAlgorithmsPracticeReviewProjection, type AlgorithmsSessionResultProjection } from "../../application/coding-interview";
 import { describeOperationalFailure } from "../../application/operationalDiagnostics";
-import { BackLink, Button, EmptyState, Screen, SkeletonShape, useSkeletonGlassMotion } from "../../components";
+import { BackLink, Button, ErrorState, Screen, SkeletonShape, useSkeletonGlassMotion } from "../../components";
 import { ROUTES } from "../../constants";
 import type { RootStackParamList } from "../../navigation";
 import { useThemedStyles } from "../../preferences";
@@ -91,7 +91,7 @@ export function AlgorithmsPracticeReviewScreen({ navigation, route }: Props) {
     return <SessionShell headerAction={headerAction} modeLabel={t("Answer review")}><AlgorithmsPracticeReviewLoadingSkeleton /></SessionShell>;
   }
   if (readState.kind === "unavailable") {
-    return <Screen edges={["top", "bottom"]} header={<View style={styles.reviewHeader}>{headerAction}</View>}><EmptyState fill title={t("Session result unavailable")} description={readState.reason} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
+    return <Screen edges={["top", "bottom"]} header={<View style={styles.reviewHeader}>{headerAction}</View>}><ErrorState title={t("Session result unavailable")} description={readState.reason} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
   }
 
   const { result } = readState;
@@ -100,7 +100,7 @@ export function AlgorithmsPracticeReviewScreen({ navigation, route }: Props) {
   const index = sequence.findIndex((entry) => entry.occurrenceId === currentOccurrenceId);
   const item = sequence[index];
   if (!item) {
-    return <Screen edges={["top", "bottom"]} header={<View style={styles.reviewHeader}>{headerAction}</View>}><EmptyState fill title={t("Session result unavailable")} description={t("We couldn’t load the session result.")} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
+    return <Screen edges={["top", "bottom"]} header={<View style={styles.reviewHeader}>{headerAction}</View>}><ErrorState title={t("Session result unavailable")} description={t("We couldn’t load the session result.")} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
   }
   const previous = sequence[index - 1];
   const next = sequence[index + 1];

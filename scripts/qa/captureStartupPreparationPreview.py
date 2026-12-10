@@ -28,8 +28,8 @@ def expected_texts(scene, locale, root):
     common=json.loads((root/f'src/locales/{locale}/common.json').read_text())
     account=json.loads((root/f'src/locales/{locale}/account.json').read_text())
     plan=json.loads((root/f'src/locales/{locale}/learningPlan.json').read_text())
-    if scene=='profile-unavailable': keys=['Profile storage unavailable','Local profile storage could not be prepared.','Try again']
-    elif scene=='content-blocking': keys=['Application unavailable','Application bootstrap failed.','Try again']
+    if scene=='profile-unavailable': keys=['Profile storage unavailable','Local profile storage could not be prepared.','Your saved progress is safe on this device.','Try again']
+    elif scene=='content-blocking': keys=['Application unavailable','Application bootstrap failed.','Your saved progress is safe on this device.','Try again']
     elif scene.startswith('active-'):
         keys=['We can’t open this session','The unavailable session could not be abandoned.' if scene=='active-error' else 'Some questions in your unfinished session are no longer available. Try again, or abandon it to start a new session.','Try again','Abandon session']
     elif scene.startswith('ready-resume-'):

@@ -9,7 +9,12 @@ function luminance(hex: string) {
 }
 test("F01 unavailable descriptions use readable secondary text without changing other EmptyState consumers", () => {
   const presentation = readFileSync("src/content/application/startupPreparationSurfaces.tsx", "utf8");
-  assert.equal((presentation.match(/<EmptyState (?:fill )?descriptionTone="secondary"/g) ?? []).length, 1);
+  // UI-35: the unavailable surface renders the shared ErrorState, which always uses the secondary description tone.
+  assert.equal((presentation.match(/<ErrorState /g) ?? []).length, 1);
+  assert.doesNotMatch(presentation, /<EmptyState/);
+  const error = readFileSync("src/components/ErrorState.tsx", "utf8");
+  assert.match(error, /<EmptyState[\s\S]*?descriptionTone="secondary"/);
+  assert.match(presentation, /footnote=\{footnote\}/, "the diagnostic code moves to the footnote, not the description");
   const empty = readFileSync("src/components/EmptyState.tsx", "utf8");
   assert.match(empty, /descriptionTone = "muted"/);
   assert.match(empty, /descriptionSecondary: \{ color: palette.textSecondary \}/);

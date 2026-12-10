@@ -9,7 +9,7 @@ import {
 } from "../../application/coding-interview";
 import { loadIsFirstCompletedSession } from "../../application/learningReadModels";
 import { describeOperationalFailure } from "../../application/operationalDiagnostics";
-import { EmptyState, Screen, SessionResultOverview, SkeletonShape, useSkeletonGlassMotion } from "../../components";
+import { ErrorState, Screen, SessionResultOverview, SkeletonShape, useSkeletonGlassMotion } from "../../components";
 import { ROUTES } from "../../constants";
 import type { RootStackParamList } from "../../navigation";
 import { useThemedStyles } from "../../preferences";
@@ -55,7 +55,7 @@ export function AlgorithmsPracticeSummaryScreen({ navigation, route }: Props) {
     return <Screen><PracticeResultLoadingSkeleton /></Screen>;
   }
   if (readState.kind === "unavailable") {
-    return <Screen><EmptyState fill title={t("Session result unavailable")} description={t(readState.reason)} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
+    return <Screen><ErrorState title={t("Session result unavailable")} description={t(readState.reason)} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
   }
 
   const { result } = readState;

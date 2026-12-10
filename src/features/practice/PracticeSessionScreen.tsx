@@ -32,7 +32,7 @@ import {
 import { TrainingApplicationFailure, type PracticeDurableOperationState } from "../../application/trainingLifecycle";
 import { describeOperationalFailure } from "../../application/operationalDiagnostics";
 import { loadActiveTrainingSession } from "../../application/learningReadModels";
-import { Button, EmptyState, Screen } from "../../components";
+import { Button, EmptyState, ErrorState, Screen } from "../../components";
 import { getTrackRegistration } from "../../domain";
 import { ROUTES } from "../../constants";
 import { CODING_INTERVIEW_TRACK_ID, type TrainingSession } from "../../domain";
@@ -275,7 +275,7 @@ export function PracticeSessionScreen({ navigation, route, additionalResponseRen
       </Screen>
     );
   }
-  if (state.kind === "unavailable") return <Screen backAction={{ destinationLabel: t("Practice"), onPress: () => navigation.navigate(ROUTES.PRACTICE_HUB) }} edges={["top", "bottom"]}><EmptyState fill title={t("Practice session unavailable")} description={t(state.reason)} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
+  if (state.kind === "unavailable") return <Screen backAction={{ destinationLabel: t("Practice"), onPress: () => navigation.navigate(ROUTES.PRACTICE_HUB) }} edges={["top", "bottom"]}><ErrorState title={t("We can’t open this session")} description={t(state.reason)} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
   const sessionState = state;
   const projection = sessionState.projection;
   const currentResponseOwner = practiceResponseEventOwner(projection);

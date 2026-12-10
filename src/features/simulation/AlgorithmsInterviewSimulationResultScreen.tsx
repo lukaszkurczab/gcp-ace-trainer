@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
-import { BackLink, Button, EmptyState, Screen, SessionResultOverview } from "../../components";
+import { BackLink, Button, ErrorState, Screen, SessionResultOverview } from "../../components";
 import { ROUTES } from "../../constants";
 import type { RootStackParamList } from "../../navigation";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
@@ -26,12 +26,12 @@ export function AlgorithmsInterviewSimulationSummaryScreen({ navigation, route }
   const { t } = useTranslation("common");
   const { retry, state } = useSimulationResultRead(route.params.sessionId);
   if (state.requestKey !== route.params.sessionId || state.kind === "pending") return <Screen><PracticeResultLoadingSkeleton /></Screen>;
-  if (state.kind === "error") return <Screen><EmptyState fill title={t("Session summary unavailable")} description={state.reason} actionLabel={t("Try again")} onActionPress={retry} /></Screen>;
+  if (state.kind === "error") return <Screen><ErrorState title={t("Session summary unavailable")} description={state.reason} actionLabel={t("Try again")} onActionPress={retry} /></Screen>;
 
   const result = state.result;
   const score = result.score;
   if (result.modeId !== "coding-interview-simulation" || result.completionKind !== "completed" || result.totalOccurrences !== 40 || result.feedbackItems.length !== 40 || !score || result.overallPointsEarned === null) {
-    return <Screen><EmptyState fill title={t("Session summary unavailable")} description={t("The completed session evidence is incomplete.")} /></Screen>;
+    return <Screen><ErrorState title={t("Session summary unavailable")} description={t("The completed session evidence is incomplete.")} /></Screen>;
   }
   const answeredCount = result.answeredOccurrenceIds.length;
   return (
@@ -66,16 +66,16 @@ export function AlgorithmsInterviewSimulationReviewScreen({ navigation, route }:
   const backToResult = () => navigation.popTo(ROUTES.ALGORITHMS_INTERVIEW_SIMULATION_SUMMARY, { sessionId: route.params.sessionId });
 
   if (state.requestKey !== route.params.sessionId || state.kind === "pending") return <Screen><PracticeResultLoadingSkeleton /></Screen>;
-  if (state.kind === "error") return <Screen><EmptyState fill title={t("Session result unavailable")} description={state.reason} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
+  if (state.kind === "error") return <Screen><ErrorState title={t("Session result unavailable")} description={state.reason} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
 
   const result = state.result;
   if (result.modeId !== "coding-interview-simulation" || result.completionKind !== "completed" || result.feedbackItems.length !== 40) {
-    return <Screen><EmptyState fill title={t("Session result unavailable")} description={t("The completed session evidence is incomplete.")} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
+    return <Screen><ErrorState title={t("Session result unavailable")} description={t("The completed session evidence is incomplete.")} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
   }
   const requestedIndex = currentOccurrenceId ? result.feedbackItems.findIndex((item) => item.occurrenceId === currentOccurrenceId) : 0;
   const index = Math.max(0, requestedIndex);
   const item = result.feedbackItems[index];
-  if (!item) return <Screen><EmptyState fill title={t("Session result unavailable")} description={t("We couldn’t load the session result.")} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
+  if (!item) return <Screen><ErrorState title={t("Session result unavailable")} description={t("We couldn’t load the session result.")} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
   const previous = result.feedbackItems[index - 1];
   const next = result.feedbackItems[index + 1];
   const headerAction = <BackLink destinationLabel={t("Simulation result")} onPress={backToResult} testID={runtimeSelectors.practiceReview.result()} />;
