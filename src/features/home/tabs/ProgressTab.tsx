@@ -775,7 +775,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   planFactLarge: { flexBasis: "auto", minWidth: "100%", width: "100%" },
   planFactLabel: { color: palette.textMuted, fontSize: 11, fontWeight: "600", letterSpacing: 0.5, lineHeight: 16, textTransform: "uppercase" },
   planFactValue: { color: palette.textPrimary, fontSize: 14, lineHeight: 20 },
-  sectionLabel: { color: palette.primary, fontSize: 12, fontWeight: "600", lineHeight: 19 },
+  sectionLabel: { color: palette.textPrimary, fontSize: 12, fontWeight: "600", lineHeight: 19 },
   weekSection: { gap: 10 },
   emptyWeekSection: { gap: 8 },
   emptyProgressState: { alignItems: "center", gap: 16, paddingBottom: 40, paddingHorizontal: spacing.lg, paddingTop: 40 },

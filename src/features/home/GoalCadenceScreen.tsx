@@ -765,7 +765,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   minutesInput: { ...typography.body, backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.md, borderWidth: 1, color: palette.textPrimary, minHeight: 48, paddingHorizontal: spacing.md },
   sectionCopy: { flex: 1, gap: spacing.xs },
   sectionTitle: { color: palette.textPrimary, fontSize: 14, fontWeight: "700", lineHeight: 18 },
-  sectionSubtitle: { ...typography.small, color: palette.primary, lineHeight: 18 },
+  sectionSubtitle: { ...typography.small, color: palette.textSecondary, lineHeight: 18 },
   choiceGroup: { gap: spacing.md },
   dateField: { alignItems: "flex-start", backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.lg, borderWidth: 1, gap: spacing.sm, padding: spacing.md },
   targetDateValue: { ...typography.bodyStrong, color: palette.textPrimary },

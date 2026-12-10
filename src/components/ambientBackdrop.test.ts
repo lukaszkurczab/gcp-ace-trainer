@@ -66,3 +66,11 @@ test("ambient keeps randomized routes and signals without rectangular glow layer
   assert.match(backdrop, /importantForAccessibility="no-hide-descendants"/);
   assert.doesNotMatch(backdrop, /RadialGradient|<Rect|Topography/);
 });
+
+test("UI-50: content-screen ambient lines are clipped to the side margins, auth keeps the full canvas", () => {
+  const backdrop = source("src/components/AmbientBackdrop.tsx");
+  assert.match(backdrop, /const CONTENT_MARGIN = 16/);
+  assert.match(backdrop, /<MarginStrip left=\{0\}/);
+  assert.match(backdrop, /<MarginStrip left=\{width - CONTENT_MARGIN\}/);
+  assert.match(backdrop, /overflow: "hidden"/);
+});

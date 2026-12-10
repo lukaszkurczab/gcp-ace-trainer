@@ -99,7 +99,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     borderColor: palette.choice.active,
   },
   radioUnselected: {
-    borderColor: palette.choice.border,
+    borderColor: palette.controlBorder,
   },
   loadingIndicator: {
     height: 20,
@@ -133,7 +133,9 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     color: palette.choice.textSecondary,
   },
   preview: {
+    borderColor: palette.controlBorder,
     borderRadius: 8,
+    borderWidth: 1,
     flexShrink: 0,
     height: 48,
     justifyContent: "flex-start",

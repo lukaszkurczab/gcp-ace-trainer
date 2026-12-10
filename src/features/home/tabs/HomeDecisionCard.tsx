@@ -27,7 +27,7 @@ export function HomeDecisionCard({ largeText, stretchCopy, icon, muted, enabled,
     <Button disabled={!enabled} onPress={onPrimary} style={styles.startButton} testID={primaryTestID} variant="primary">{primaryLabel}</Button>
     {secondary ? <Pressable accessibilityRole="button" onPress={secondary.onPress} style={({ pressed }) => [styles.secondaryAction, pressed ? styles.pressed : null]}>
       <Text maxFontSizeMultiplier={2} style={styles.secondaryActionText}>{secondary.label}</Text>
-      {secondary.chevron ? <Icon color={palette.accentPurple} name="chevron-right" size={18} /> : null}
+      {secondary.chevron ? <Icon color={palette.primary} name="chevron-right" size={18} /> : null}
     </Pressable> : null}
   </Card>;
 }
