@@ -1,7 +1,7 @@
 {
   "schemaVersion": "patternly-content-trust-manifest-v1",
-  "lockSha": "c4f6bd088503d5fa08d24d1462bbcdb1c4c8e5d5336357ae5c6dfea1440ce304",
-  "ledgerSha": "04db3ec281c876ad18fb00868dfe5ca2a1688ac20b99cd56750681168b2ee651",
+  "lockSha": "69622be6ee92166d936ea13dc8fcfa0df941c14def42c99bb128a4299e9e0214",
+  "ledgerSha": "40cf7120e783890ed37cd5719a12207c19e1584a77f0214c8b1913b23eb988e6",
   "artifacts": [
     {
       "trackId": "aws-certified-solutions-architect-associate",
@@ -21,15 +21,15 @@
     },
     {
       "trackId": "frontend-system-design-interview",
-      "sha": "22553cca17b4dc0224c62e27b1213c05b846c03d42bb546d1c1602e9d7eccea3"
+      "sha": "16311444d14aff9142260dc18a612e47ba44092246c6fc9ede1282daf002c344"
     },
     {
       "trackId": "google-cloud-associate-cloud-engineer",
-      "sha": "a873123e3e1b5aceb5fab1e7f7e53c9582664529b98b79ac7aff00fa802b4140"
+      "sha": "2f1ee12a0933708a7bd3afbc51a6ed6514f81318a0f531f729d73bcc4d082620"
     },
     {
       "trackId": "microsoft-azure-administrator-associate-az-104",
-      "sha": "ab41fc31cda00b010cef51861ca04994750c70cc94a9420e07247d7fd3fbb399"
+      "sha": "136752370333571909839a3ca43bfd940c78afd1fa196a4537b66025fb787a3d"
     },
     {
       "trackId": "microsoft-azure-ai-fundamentals-ai-901",
