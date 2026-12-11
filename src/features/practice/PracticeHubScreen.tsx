@@ -23,7 +23,7 @@ import {
   useSkeletonGlassMotion,
 } from "../../components";
 import { ROUTES } from "../../constants/routes";
-import { FRONTEND_SYSTEM_DESIGN_INTERVIEW_TRACK_ID, getTrackDisplay } from "../../domain";
+import { getTrackDisplay } from "../../domain";
 import { goBackOrHome } from "../../navigation/goBackOrHome";
 import type { RootStackParamList } from "../../navigation/types";
 import { getAlgorithmsInterviewSimulationEntry } from "../../application/coding-interview";
@@ -428,7 +428,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
             style={({ pressed }) => [styles.trackContext, pressed ? styles.pressed : null]}
           >
             <View style={styles.trackContextCopy}>
-              <IconTile name={activeTrack.id === FRONTEND_SYSTEM_DESIGN_INTERVIEW_TRACK_ID ? getTrackIconName(activeTrack.id) : isCodingInterviewTrack || isDesignInterviewTrack ? "code-brackets" : "cloud"} iconSize={22} size={32} tone="primary" />
+              <IconTile name={getTrackIconName(activeTrack.id)} iconSize={22} size={32} tone="primary" />
               <Text maxFontSizeMultiplier={2} style={styles.trackContextTitle}>{t(activeTrack.shortTitle)}</Text>
             </View>
             <Text maxFontSizeMultiplier={2} style={styles.changeTrack}>{t("Change")}</Text>

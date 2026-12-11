@@ -244,7 +244,7 @@ export function SettingsTab({
             value={tAppearance(appearance)}
           />
           <SettingsNavigationRow
-            icon="device-phone"
+            icon="globe"
             onPress={onOpenLanguage}
             testID="settings-language"
             title={text.language}

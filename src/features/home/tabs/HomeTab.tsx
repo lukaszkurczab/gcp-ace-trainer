@@ -8,7 +8,6 @@ import { useTranslation } from "react-i18next";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 
 import { Button, Card, Icon, SkeletonShape, useSkeletonGlassMotion } from "../../../components";
-import { FRONTEND_SYSTEM_DESIGN_INTERVIEW_TRACK_ID } from "../../../domain";
 import type { TrackDisplay, TrainingSession } from "../../../domain";
 import type { CodingInterviewDashboard } from "../../../application/coding-interview";
 import type { GuidanceAction } from "../../../application/learningPlan";
@@ -245,14 +244,13 @@ export function HomeTab({
     ? "Resume session"
     : homePlanPresentation?.primaryLabel ?? (homePlanUnavailable ? tPlan("Try again") : recommendation?.primaryLabel ?? model.primaryLabel);
   const isCodingInterviewTrack = activeTrack.id === "coding-interview-dsa-problem-solving";
-  const isFrontendTrack = activeTrack.id === FRONTEND_SYSTEM_DESIGN_INTERVIEW_TRACK_ID;
   const decisionIcon = homePlanUnavailable
     ? "alert-triangle"
     : homePlanPresentation?.tone === "danger"
       ? "alert-triangle"
       : homePlanPresentation
         ? "route"
-        : recommendation?.icon ?? (isFrontendTrack ? getTrackIconName(activeTrack.id) : isCodingInterviewTrack ? "route" : "cloud");
+        : recommendation?.icon ?? getTrackIconName(activeTrack.id);
   const decisionTone = homePlanUnavailable || recommendation?.enabled === false ? "muted" : "primary";
   const decisionEnabled = homePlanUnavailable || homePlanReady || reviewHomePlan !== null || recommendation?.enabled !== false;
   const recentAttemptModeId = history.recentAttemptModeId;
@@ -261,7 +259,7 @@ export function HomeTab({
   // UI-10: "Your learning starts here" only while Today has no plan to show instead.
   const showFirstUse = isFirstUse && !showGoalInvitation && !homePlanReady && reviewHomePlan === null && secondaryPlan === null;
 
-  const trackIcon = isFrontendTrack ? getTrackIconName(activeTrack.id) : isCodingInterviewTrack ? "code-brackets" : "cloud";
+  const trackIcon = getTrackIconName(activeTrack.id);
   const renderedTitle = (homePlanReady || reviewHomePlan) && homePlanPresentation ? decisionTitle : t(decisionTitle);
   const renderedPrimaryLabel = homePlanReady || homePlanUnavailable || reviewHomePlan ? decisionLabel : t(decisionLabel);
   const renderedSecondary = hasActiveSession || isFirstUse ? null : { label: t(isRecommendationSettingsAction ? "Manage settings" : "Choose another topic"), chevron: !isRecommendationSettingsAction };
@@ -406,7 +404,7 @@ export function HomeTab({
         >
           <View style={styles.trackContextCopy}>
             <View style={styles.trackIconContainer}>
-              <Icon color={palette.primary} name={isFrontendTrack ? getTrackIconName(activeTrack.id) : isCodingInterviewTrack ? "code-brackets" : "cloud"} size={22} />
+              <Icon color={palette.primary} name={trackIcon} size={22} />
             </View>
             <Text maxFontSizeMultiplier={2} style={styles.focusTitle} testID={runtimeSelectors.home.trackCard(activeTrack.id)}>
               {t(activeTrack.shortTitle)}

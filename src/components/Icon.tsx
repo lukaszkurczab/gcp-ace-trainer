@@ -26,6 +26,7 @@ import EyeIcon from "../assets/icons/eye.svg";
 import EyeOffIcon from "../assets/icons/eye-off.svg";
 import FlagIcon from "../assets/icons/flag.svg";
 import FlagFilledIcon from "../assets/icons/flag-filled.svg";
+import GlobeIcon from "../assets/icons/globe.svg";
 import GridIcon from "../assets/icons/grid.svg";
 import HomeIcon from "../assets/icons/home.svg";
 import InfoCircleIcon from "../assets/icons/info-circle.svg";
@@ -74,6 +75,7 @@ export type IconName =
   | "eye-off"
   | "flag"
   | "flag-filled"
+  | "globe"
   | "grid"
   | "home"
   | "info-circle"
@@ -127,6 +129,7 @@ const icons: Record<IconName, ComponentType<SvgProps>> = {
   "eye-off": EyeOffIcon,
   flag: FlagIcon,
   "flag-filled": FlagFilledIcon,
+  globe: GlobeIcon,
   grid: GridIcon,
   home: HomeIcon,
   "info-circle": InfoCircleIcon,
