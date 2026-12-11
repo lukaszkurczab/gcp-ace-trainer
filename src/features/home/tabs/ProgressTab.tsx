@@ -10,6 +10,7 @@ import type { GuidanceAction } from "../../../application/learningPlan";
 import type { HomePlanSnapshot } from "../../../application/homePlanSnapshotReader";
 import { completionCopy } from "../homePlanUiContract";
 import { collapsedChapterRows, planChapterRows, visibleGuidanceFacts } from "../planGuidanceCopy";
+import { currentFocusEvidenceCopy, effectivenessTrendCopy, trackNodeEvidenceCopy } from "./progressEvidenceCopy";
 import type { GoalRecord, TrackDisplay } from "../../../domain";
 import { useAppPreferences, useThemedStyles, type AppLocale } from "../../../preferences";
 import type { AppColors } from "../../../theme";
@@ -236,10 +237,10 @@ export function ProgressTab({
                   {model.algorithmsProgress.evidenceSummary.currentFocus.percent !== undefined ? (
                     <>
                       <Text maxFontSizeMultiplier={2} style={styles.focusPercent}>{`${model.algorithmsProgress.evidenceSummary.currentFocus.percent}%`}</Text>
-                      <Text maxFontSizeMultiplier={2} style={styles.focusEvidenceDetail}>{t(model.algorithmsProgress.evidenceSummary.currentFocus.detail)}</Text>
+                      <Text maxFontSizeMultiplier={2} style={styles.focusEvidenceDetail}>{currentFocusEvidenceCopy(model.algorithmsProgress.evidenceSummary.currentFocus, t)}</Text>
                     </>
                   ) : (
-                    <Text maxFontSizeMultiplier={2} style={styles.focusEvidenceDetail}>{t(model.algorithmsProgress.evidenceSummary.currentFocus.detail)}</Text>
+                    <Text maxFontSizeMultiplier={2} style={styles.focusEvidenceDetail}>{currentFocusEvidenceCopy(model.algorithmsProgress.evidenceSummary.currentFocus, t)}</Text>
                   )}
                 </>
               ) : focus ? (
@@ -536,7 +537,7 @@ function AlgorithmsEvidenceSection({
   return (
     <View style={styles.section}>
       <SectionLabel title={t("Effectiveness trend")} />
-      <Text maxFontSizeMultiplier={2} style={styles.trendCopy}>{t(model.effectivenessTrend.copy)}</Text>
+      <Text maxFontSizeMultiplier={2} style={styles.trendCopy}>{effectivenessTrendCopy(model.effectivenessTrend, t)}</Text>
       {model.effectivenessTrend.available ? <TrendChart points={model.effectivenessTrend.points} /> : null}
 
       {/* UI-19: the expand toggle is the same link-style header action as "View all activity". */}
@@ -546,7 +547,7 @@ function AlgorithmsEvidenceSection({
           <View key={node.id} style={[styles.trackEvidenceRow, index === trackNodes.length - 1 ? styles.trackEvidenceRowLast : null]} testID={runtimeSelectors.progress.node(node.id)}>
             <View style={styles.trackEvidenceCopy}>
               <Text maxFontSizeMultiplier={2} style={styles.trackEvidenceTitle}>{t(node.title)}</Text>
-              <Text maxFontSizeMultiplier={2} style={styles.trackEvidenceDetail}>{t(node.detail)}</Text>
+              <Text maxFontSizeMultiplier={2} style={styles.trackEvidenceDetail}>{trackNodeEvidenceCopy(node, t)}</Text>
             </View>
           </View>
         ))}
