@@ -7,6 +7,7 @@ import test from "node:test";
 const srcRoot = path.resolve(__dirname, "..");
 
 const stickyFooterScreens = [
+  "features/exam/ResultScreen.tsx", // O14 W7 / D10: session result actions sit in the sticky footer
   "features/home/LegalRequestsScreen.tsx",
   "features/home/PrivacyRequestsScreen.tsx",
   "features/home/GuestPrivacyRequestOpenScreen.tsx",
@@ -22,7 +23,6 @@ const contentActionExceptions: Readonly<Record<string, string>> = {
   "features/home/YourDataScreen.tsx": "action rows in a settings list, no single main action",
   "features/account/AccountEmailChangePendingScreen.tsx": "only a secondary 'return' action; the header already has back",
   "features/practice/PracticeHubScreen.tsx": "hub with many equal mode actions",
-  "features/exam/ResultScreen.tsx": "to UI-23 (session summaries)",
 };
 
 function read(relative: string): string {
