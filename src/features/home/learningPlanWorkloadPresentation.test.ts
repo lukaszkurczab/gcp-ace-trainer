@@ -122,7 +122,7 @@ function workload(overrides: Partial<FullGoalWorkloadProjection>): FullGoalWorkl
 
 test("proposal chapter titles use the shared roadmap catalog for certification tracks, as Progress does", () => {
   const titles = proposalChapterTitles("aws-certified-solutions-architect-associate");
-  assert.equal(titles.get("aws_secure_architecture_foundations"), "AWS Secure Architecture Foundations");
+  assert.equal(titles.get("aws_secure_architecture_foundations"), "Secure architecture foundations");
   const coding = proposalChapterTitles("coding-interview-dsa-problem-solving");
   assert.ok(coding.size > 0, "coding interview keeps its authored roadmap labels");
 });

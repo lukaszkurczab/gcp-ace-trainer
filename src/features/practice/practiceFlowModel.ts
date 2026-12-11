@@ -93,7 +93,8 @@ export type TopicRoadmapNodeModel = {
 
 export type TopicRoadmapDetail =
   | Readonly<{
-      description: string;
+      /** Absent when the topic name already says everything. */
+      description?: string;
       kind: "authored";
     }>
   | Readonly<{
@@ -233,7 +234,9 @@ export function resolvePracticeTopic(input: {
 
     if (roadmapTopic) {
       return {
-        detail: roadmapTopic.detail,
+        detail: roadmapTopic.detail.kind === "authored" && !roadmapTopic.detail.description
+          ? getCurrentPracticeTopic(getTrackDisplay(input.activeTrackId), input.trainingAttempts).detail
+          : roadmapTopic.detail,
         id: roadmapTopic.id,
         title: {
           kind: "authored",
@@ -382,7 +385,7 @@ export function buildTopicRoadmapNodes(input: {
         const status = isFreeNode ? "current" : "locked" as const;
         return {
           detail: {
-            description: node.description,
+            description: node.description ?? "",
             itemCount,
             kind: "algorithm-progress" as const,
             practicedItemCount: nodeProgress?.uniquePracticedItemCount ?? 0,

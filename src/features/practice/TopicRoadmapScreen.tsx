@@ -42,7 +42,7 @@ import {
   type TopicRoadmapNodeModel,
 } from "./practiceFlowModel";
 import { findMatchingPremiumSetupOffer, resolvePracticeSetupTopicChoice } from "./practiceNavigation";
-import { titleForNode } from "./trackRoadmapCatalog";
+import { topicTitleForNode } from "./trackRoadmapCatalog";
 import { usePracticeReadModel } from "./usePracticeReadModel";
 
 type TopicRoadmapScreenProps = NativeStackScreenProps<
@@ -292,7 +292,7 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
 
         {route.params?.returnToSetup ? listAvailablePremiumNodeOffers(activeTrack.id).map((offer) => {
           const isCurrentPremiumOffer = currentPremiumOffer?.offerId === offer.offerId && resolvedSelectedTopicId === undefined;
-          const offerTitle = topics.find((topic) => topic.id === offer.nodeId)?.title ?? titleForNode(offer.nodeId);
+          const offerTitle = topics.find((topic) => topic.id === offer.nodeId)?.title ?? topicTitleForNode(offer.trackId, offer.nodeId);
           return <View key={offer.offerId}>
             <Card>
               <View accessible={isCurrentPremiumOffer}

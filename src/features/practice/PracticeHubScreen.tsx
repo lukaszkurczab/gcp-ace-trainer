@@ -38,7 +38,7 @@ import { useAppPreferences, useThemedStyles } from "../../preferences";
 import type { AppColors } from "../../theme";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 import { describeOperationalFailure } from "../../application/operationalDiagnostics";
-import { getTrackRoadmapCatalog } from "./trackRoadmapCatalog";
+import { topicTitleForNode } from "./trackRoadmapCatalog";
 import { usePatternlyAccount } from "../../application/account/AccountSessionProvider";
 import { resolveCertificationExamAccess } from "./certificationExamAccess";
 import { contentPackageRuntimeOwner } from "../../application/contentPackageRuntimeOwner";
@@ -203,8 +203,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
     return renderUnavailable(describeOperationalFailure(error, t("Practice data is unavailable.")));
   }
   if (route.params?.topicId !== undefined && route.params.topicId !== canonicalNodeId) {
-    const requestedTopicTitle = getTrackRoadmapCatalog(activeTrack.id).find((topic) => topic.id === route.params?.topicId)?.title
-      ?? route.params.topicId.replace(/[_-]+/g, " ").replace(/\b\w/g, (character) => character.toUpperCase());
+    const requestedTopicTitle = topicTitleForNode(activeTrack.id, route.params.topicId);
     return renderUnavailable(
       t("This topic is not included in your free content."),
       t("Choose another topic"),

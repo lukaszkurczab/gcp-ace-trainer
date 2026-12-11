@@ -22,7 +22,7 @@ import { isCertificationPracticeModeId } from "../../tracks/certification";
 import { isDesignInterviewModeId } from "../../tracks/design-interview";
 import { SelectTrackScreen } from "../home/SelectTrackScreen";
 import { resolvePracticeTopic as resolvePracticeTopicModel } from "./practiceFlowModel";
-import { titleForNode } from "./trackRoadmapCatalog";
+import { topicTitleForNode } from "./trackRoadmapCatalog";
 import { usePracticeReadModel } from "./usePracticeReadModel";
 import { formatPracticeTopicTitle } from "./practiceFlowPresentation";
 import {
@@ -505,7 +505,7 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
           <Pressable
             accessibilityLabel={t("Change topic")}
             accessibilityRole="button"
-            accessibilityValue={{ text: selectedPremiumOffer ? titleForNode(selectedPremiumOffer.nodeId) : formatPracticeTopicTitle(topic.title, t) }}
+            accessibilityValue={{ text: selectedPremiumOffer ? topicTitleForNode(selectedPremiumOffer.trackId, selectedPremiumOffer.nodeId) : formatPracticeTopicTitle(topic.title, t) }}
             onPress={() => {
               setSetupError(null);
               navigation.navigate(ROUTES.TOPIC_ROADMAP, {
@@ -531,7 +531,7 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
             testID={runtimeSelectors.practice.changeTopic()}
           >
             <Text maxFontSizeMultiplier={2} style={styles.selectedTopicTitle} testID={runtimeSelectors.practice.selectedTopic()}>
-              {selectedPremiumOffer ? titleForNode(selectedPremiumOffer.nodeId) : formatPracticeTopicTitle(topic.title, t)}
+              {selectedPremiumOffer ? topicTitleForNode(selectedPremiumOffer.trackId, selectedPremiumOffer.nodeId) : formatPracticeTopicTitle(topic.title, t)}
             </Text>
             <Icon name="chevron-right" size={22} />
           </Pressable>
