@@ -44,6 +44,17 @@ export function prerequisiteTitles(topics: readonly TopicRoadmapNodeModel[], top
   });
 }
 
+/**
+ * Premium topics the learner can open (an available Premium package offer, the
+ * same access source the chooser uses to prepare it) become ordinary choices;
+ * only topics without access stay `premium`, i.e. behind the paywall.
+ */
+export function applyPremiumAccess(topics: readonly TopicRoadmapNodeModel[], accessibleNodeIds: readonly string[]): TopicRoadmapNodeModel[] {
+  return topics.map((topic) => topic.status === "premium" && accessibleNodeIds.includes(topic.id)
+    ? { ...topic, label: "Available", status: "available", tone: "primary" }
+    : topic);
+}
+
 function isUnfinished(topic: TopicRoadmapNodeModel): boolean {
   return topic.status !== "completed" && topic.progress < 1;
 }

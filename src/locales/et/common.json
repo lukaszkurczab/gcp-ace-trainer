@@ -822,8 +822,6 @@
   "Local package installation test": "Kohaliku paketi paigaldamise test",
   "Premium": "Premium",
   "Prepare and start one local Premium package to test download, verification, and session setup.": "Valmista ette ja käivita üks kohalik Premium-pakett, et testida allalaadimist, kontrollimist ja sessiooni seadistamist.",
-  "Prepare local Premium topic": "Valmista kohalik Premium-teema ette",
-  "Preparing Premium topic…": "Premium-teema ettevalmistamine…",
   "Continue with a free topic": "Jätka tasuta teemaga",
   "We couldn't prepare this Premium topic. Try again later.": "Seda Premium-teemat ei saanud ette valmistada. Proovi hiljem uuesti.",
   "Premium access is required for this topic. Choose a free topic or check your subscription.": "Selle teema jaoks on vaja Premium-ligipääsu. Vali tasuta teema või kontrolli tellimust.",

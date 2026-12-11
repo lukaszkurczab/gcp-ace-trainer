@@ -822,8 +822,6 @@
   "Local package installation test": "Test di installazione del pacchetto locale",
   "Premium": "Premium",
   "Prepare and start one local Premium package to test download, verification, and session setup.": "Prepara e avvia un pacchetto Premium locale per testare il download, la verifica e la configurazione della sessione.",
-  "Prepare local Premium topic": "Prepara un argomento Premium locale",
-  "Preparing Premium topic…": "Preparazione dell’argomento Premium…",
   "Continue with a free topic": "Continua con un argomento gratuito",
   "We couldn't prepare this Premium topic. Try again later.": "Non è stato possibile preparare questo argomento Premium. Riprova più tardi.",
   "Premium access is required for this topic. Choose a free topic or check your subscription.": "Per questo argomento è necessario l’accesso Premium. Scegli un argomento gratuito o controlla il tuo abbonamento.",

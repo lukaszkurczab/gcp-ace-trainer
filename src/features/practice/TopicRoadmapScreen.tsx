@@ -44,8 +44,7 @@ import {
   type TopicRoadmapNodeModel,
 } from "./practiceFlowModel";
 import { findMatchingPremiumSetupOffer, resolvePracticeSetupTopicChoice } from "./practiceNavigation";
-import { buildTopicRoadmapSections, prerequisiteTitles, resolveTopicSelection } from "./topicRoadmapLayout";
-import { topicTitleForNode } from "./trackRoadmapCatalog";
+import { applyPremiumAccess, buildTopicRoadmapSections, prerequisiteTitles, resolveTopicSelection } from "./topicRoadmapLayout";
 import { usePracticeReadModel } from "./usePracticeReadModel";
 
 type TopicRoadmapScreenProps = NativeStackScreenProps<
@@ -160,22 +159,29 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
   } catch (error) {
     return renderUnavailable(describeOperationalFailure(error, t("Practice data is unavailable.")));
   }
+  // Premium access comes from the available Premium package offers (prepared on Continue);
+  // without an offer a non-free topic stays behind the paywall.
+  const premiumOffers = listAvailablePremiumNodeOffers(activeTrack.id);
+  topics = applyPremiumAccess(topics, premiumOffers.map((offer) => offer.nodeId));
   if (route.params?.topicId !== undefined && !topics.some((topic) => topic.id === route.params?.topicId && topic.status !== "premium")) {
     return renderUnavailable(t("This topic is not included in your free content."), undefined, undefined, true);
   }
   const sections = buildTopicRoadmapSections(topics);
   const returningPremiumSelection = route.params?.returnToSetup === true && route.params.setupDraft?.premiumOfferId !== undefined;
   const currentPremiumOffer = returningPremiumSelection && route.params?.setupDraft
-    ? findMatchingPremiumSetupOffer(route.params.setupDraft, listAvailablePremiumNodeOffers(activeTrack.id))
+    ? findMatchingPremiumSetupOffer(route.params.setupDraft, premiumOffers)
     : undefined;
   if (returningPremiumSelection && !currentPremiumOffer) return renderUnavailable(t("This learning plan uses a different content package. Review the plan before starting."), undefined, undefined, true);
   const resolvedSelectedTopicId = returningPremiumSelection
-    ? topics.some((topic) => topic.id === selectedTopicId && topic.status !== "premium") ? selectedTopicId : undefined
+    ? topics.some((topic) => topic.id === selectedTopicId && topic.status !== "premium") ? selectedTopicId : currentPremiumOffer?.nodeId
     : getSelectableTopicId(topics, selectedTopicId);
+  const keepsCurrentPremiumDraft = returningPremiumSelection && resolvedSelectedTopicId === currentPremiumOffer?.nodeId;
+  // A Premium topic other than the one already prepared for setup is prepared on Continue.
+  const selectedPremiumOffer = keepsCurrentPremiumDraft ? undefined : premiumOffers.find((offer) => offer.nodeId === resolvedSelectedTopicId);
   const setupReturnParams = route.params?.returnToSetup && route.params.setupDraft
-    ? returningPremiumSelection && resolvedSelectedTopicId === undefined
+    ? keepsCurrentPremiumDraft
       ? route.params.setupDraft
-      : resolvedSelectedTopicId
+      : resolvedSelectedTopicId && !selectedPremiumOffer
         ? resolvePracticeSetupTopicChoice(route.params.setupDraft, resolvedSelectedTopicId, activeTrack.id)
         : null
     : null;
@@ -201,6 +207,10 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
   }
 
   function continueSelection() {
+    if (selectedPremiumOffer) {
+      void preparePremiumOffer(selectedPremiumOffer);
+      return;
+    }
     if (route.params?.returnToSetup && route.params.setupDraft) {
       const draft = route.params.setupDraft;
       if (!setupReturnParams) return;
@@ -237,15 +247,16 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
         prepared.track.getMode(offer.mode.modeId).modeId !== offer.mode.modeId || !prepared.track.questions.some((question) => question.nodeId === offer.nodeId)) {
         throw new Error("premium_node_preparation_identity_mismatch");
       }
-      if (route.params?.returnToSetup && route.params.setupDraft) {
-        const requestedFeedbackMode = route.params.setupDraft.feedbackMode;
+      {
+        const baseDraft: PracticeSetupRouteDraft = route.params?.returnToSetup && route.params.setupDraft ? route.params.setupDraft : {};
+        const requestedFeedbackMode = baseDraft.feedbackMode;
         const feedbackMode = offer.mode.feedbackTiming.kind === "learner_selectable" &&
           ((requestedFeedbackMode === "afterEachAnswer" && offer.mode.feedbackTiming.options.includes("after_each_durable_submit")) ||
             (requestedFeedbackMode === "atSessionEnd" && offer.mode.feedbackTiming.options.includes("after_session_completion")))
           ? requestedFeedbackMode
           : undefined;
-        navigation.popTo(ROUTES.PRACTICE_SETUP, {
-          ...route.params.setupDraft,
+        const premiumDraft: PracticeSetupRouteDraft = {
+          ...baseDraft,
           mode: offer.mode.modeId as PracticeSetupRouteDraft["mode"],
           topicId: offer.nodeId,
           trackId: offer.trackId,
@@ -253,16 +264,16 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
           expectedContentVersion: offer.contentVersion,
           expectedArtifactSha256: offer.artifactSha256,
           mentalUnitId: undefined,
-          sessionLength: route.params.setupDraft.sessionLength && offer.mode.requestedLengths.includes(route.params.setupDraft.sessionLength)
-            ? route.params.setupDraft.sessionLength
+          sessionLength: baseDraft.sessionLength && offer.mode.requestedLengths.includes(baseDraft.sessionLength)
+            ? baseDraft.sessionLength
             : offer.mode.defaultRequestedLength as PracticeSessionLength,
           feedbackMode,
           reviewBehaviorEnabled: false,
           source: "practiceSetup",
-        });
-        return;
+        };
+        if (route.params?.returnToSetup && route.params.setupDraft) navigation.popTo(ROUTES.PRACTICE_SETUP, premiumDraft);
+        else navigation.navigate(ROUTES.PRACTICE_SETUP, premiumDraft);
       }
-      setSelectedTopicId(offer.nodeId);
     } catch (error) {
       if (prepareFocusEpoch !== focusEpochRef.current) return;
       const presentation = describePremiumNodeOfferFailure(error);
@@ -278,7 +289,7 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
       <Screen backAction={{ destinationLabel: route.params?.returnToSetup ? t("Practice setup") : t("Practice"), onPress: route.params?.returnToSetup ? navigateBackToPractice : continueSelection }}
         edges={["top"]}
         footer={(
-          <Button disabled={premiumOfferBusyId !== null || (route.params?.returnToSetup === true && !setupReturnParams)} onPress={continueSelection} testID={runtimeSelectors.practice.topicChooserContinue()} variant="primary">{t("Continue")}</Button>
+          <Button disabled={premiumOfferBusyId !== null || (route.params?.returnToSetup === true && !setupReturnParams && !selectedPremiumOffer)} loading={premiumOfferBusyId !== null} onPress={continueSelection} testID={runtimeSelectors.practice.topicChooserContinue()} variant="primary">{t("Continue")}</Button>
         )}
         footerVariant="sticky"
       >
@@ -286,29 +297,12 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
 
         <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.title}>{t("Choose topic")}</Text>
 
-        {route.params?.returnToSetup ? listAvailablePremiumNodeOffers(activeTrack.id).map((offer) => {
-          const isCurrentPremiumOffer = currentPremiumOffer?.offerId === offer.offerId && resolvedSelectedTopicId === undefined;
-          const offerTitle = topics.find((topic) => topic.id === offer.nodeId)?.title ?? topicTitleForNode(offer.trackId, offer.nodeId);
-          return <View key={offer.offerId}>
-            <Card>
-              <View accessible={isCurrentPremiumOffer}
-                accessibilityLabel={isCurrentPremiumOffer ? `${offerTitle}, ${t("Selected")}` : undefined}
-                accessibilityState={isCurrentPremiumOffer ? { selected: true } : undefined}
-                style={{ gap: spacing.sm }}>
-                <View style={styles.premiumOfferTitleRow}>
-                  <Text maxFontSizeMultiplier={2} style={styles.nodeTitle}>{t("Premium")}</Text>
-                  {isCurrentPremiumOffer ? <Text maxFontSizeMultiplier={2} style={styles.nodeLabel}>{t("Selected")}</Text> : null}
-                </View>
-                <Text maxFontSizeMultiplier={2} style={styles.nodeLabel}>{offerTitle}</Text>
-              </View>
-              {premiumOfferError ? <Text accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.nodeLabel} testID={runtimeSelectors.practice.premiumOfferError()}>{t(premiumOfferError)}</Text> : null}
-              <Button disabled={premiumOfferBusyId !== null} loading={premiumOfferBusyId === offer.offerId} onPress={() => { void preparePremiumOffer(offer); }} testID={runtimeSelectors.practice.premiumOfferStart()}>
-                {t(premiumOfferBusyId === offer.offerId ? "Preparing Premium topic…" : "Prepare local Premium topic")}
-              </Button>
-              {premiumOfferErrorHasFreeAlternative ? <Button onPress={continueWithFreeTopic} variant="secondary">{t("Continue with a free topic")}</Button> : null}
-            </Card>
-          </View>;
-        }) : null}
+        {premiumOfferError ? (
+          <Card>
+            <Text accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.premiumOfferError} testID={runtimeSelectors.practice.premiumOfferError()}>{t(premiumOfferError)}</Text>
+            {premiumOfferErrorHasFreeAlternative ? <Button onPress={continueWithFreeTopic} variant="secondary">{t("Continue with a free topic")}</Button> : null}
+          </Card>
+        ) : null}
 
         {sections.map((section) => (
           <View key={section.id} style={styles.section}>
@@ -587,10 +581,9 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     ...typography.caption,
     color: palette.textSecondary,
   },
-  premiumOfferTitleRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
+  premiumOfferError: {
+    ...typography.body,
+    color: palette.textPrimary,
   },
   nodeTitle: {
     ...typography.bodyStrong,

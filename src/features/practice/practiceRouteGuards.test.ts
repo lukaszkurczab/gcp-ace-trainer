@@ -61,7 +61,7 @@ test("practice route changes cannot submit stale setup controls and preserve tra
   assert.match(setup, /setFocusTopicId\(route\.params\?\.topicId \?\? null\)/);
   assert.match(hub, /navigation\.navigate\(ROUTES\.TOPIC_ROADMAP, \{ topicId: topic\.id, trackId: activeTrack\.id \}\)/);
   assert.match(roadmap, /navigation\.navigate\(ROUTES\.PRACTICE_HUB, \{ topicId: resolvedSelectedTopicId \?\? undefined, trackId: activeTrack\.id \}\)/);
-  assert.match(roadmap, /<Button disabled=\{premiumOfferBusyId !== null \|\| \(route\.params\?\.returnToSetup === true && !setupReturnParams\)\} onPress=\{continueSelection\} testID=\{runtimeSelectors\.practice\.topicChooserContinue\(\)\} variant="primary">\{t\("Continue"\)\}<\/Button>/);
+  assert.match(roadmap, /<Button disabled=\{premiumOfferBusyId !== null \|\| \(route\.params\?\.returnToSetup === true && !setupReturnParams && !selectedPremiumOffer\)\} loading=\{premiumOfferBusyId !== null\} onPress=\{continueSelection\} testID=\{runtimeSelectors\.practice\.topicChooserContinue\(\)\} variant="primary">\{t\("Continue"\)\}<\/Button>/);
   assert.match(roadmap, /function continueSelection\(\)[\s\S]*?if \(route\.params\?\.returnToSetup && route\.params\.setupDraft\)[\s\S]*?if \(!setupReturnParams\) return;[\s\S]*?navigation\.popTo\(ROUTES\.PRACTICE_SETUP/);
   assert.match(roadmap, /footerVariant="sticky"/);
   assert.match(hub, /const secondaryModes = modes\.filter\(\(mode\) => mode\.mode !== primaryMode\.mode && mode\.mode !== ALGORITHM_MODE_IDS\.customPractice\)/);

@@ -5,7 +5,7 @@ import test from "node:test";
 import { contentPackageRuntimeOwner } from "../../application/contentPackageRuntimeOwner";
 import { CODING_INTERVIEW_TRACK_ID, LAUNCH_TRACK_IDS } from "../../domain";
 import { buildTopicRoadmapNodes, type TopicRoadmapNodeModel } from "./practiceFlowModel";
-import { buildTopicRoadmapSections, findUnfinishedEarlierTopics, prerequisiteTitles, resolveTopicSelection } from "./topicRoadmapLayout";
+import { applyPremiumAccess, buildTopicRoadmapSections, findUnfinishedEarlierTopics, prerequisiteTitles, resolveTopicSelection } from "./topicRoadmapLayout";
 import { ALGORITHM_ROADMAP } from "../../tracks/coding-interview";
 
 function topic(id: string, overrides: Partial<TopicRoadmapNodeModel> = {}): TopicRoadmapNodeModel {
@@ -103,4 +103,34 @@ test("Choose topic opens the D4 notice for unfinished earlier blocks and the pay
   assert.match(screen, /title=\{t\("We recommend finishing the earlier topics first"\)\}/u);
   assert.match(screen, /chooseFromNotice\(earlierTopicNotice\.earlierTopics\[0\]!\.id\)[\s\S]*?variant="primary"/u);
   assert.match(screen, /chooseFromNotice\(earlierTopicNotice\.topicId\)[\s\S]*?variant="secondary"[\s\S]*?t\("Continue anyway"\)/u);
+});
+
+test("Premium topics: selectable like free topics with access, paywall without (D4)", () => {
+  const topics = [
+    topic("start", { section: "foundation", status: "current", progress: 1 }),
+    topic("paid", { section: "mechanics", status: "premium", label: "Premium", tone: "muted" }),
+    topic("paid-later", { section: "contrast", status: "premium", label: "Premium", tone: "muted" }),
+  ];
+  // Without access: every non-free topic is the paywall and shows the Premium badge.
+  const locked = applyPremiumAccess(topics, []);
+  assert.deepEqual(locked.filter((item) => item.status === "premium").map((item) => item.id), ["paid", "paid-later"]);
+  assert.deepEqual(resolveTopicSelection(locked, "paid"), { kind: "paywall", topicId: "paid" });
+  // With access: no Premium label, selected directly, and the D4 notice applies like for a free topic.
+  const unlocked = applyPremiumAccess(topics, ["paid", "paid-later"]);
+  assert.ok(unlocked.every((item) => item.status !== "premium" && item.label !== "Premium"));
+  assert.deepEqual(resolveTopicSelection(unlocked, "paid"), { kind: "select", topicId: "paid" });
+  const later = resolveTopicSelection(unlocked, "paid-later");
+  assert.equal(later.kind, "recommendEarlier");
+  if (later.kind === "recommendEarlier") assert.deepEqual(later.earlierTopics.map((item) => item.id), ["paid"]);
+  // Partial access keeps the rest behind the paywall.
+  const partial = applyPremiumAccess(topics, ["paid"]);
+  assert.deepEqual(resolveTopicSelection(partial, "paid-later"), { kind: "paywall", topicId: "paid-later" });
+});
+
+test("Choose topic takes Premium access from the available Premium package offers and prepares the chosen one on Continue", () => {
+  const screen = readFileSync(new URL("./TopicRoadmapScreen.tsx", import.meta.url), "utf8");
+  assert.match(screen, /const premiumOffers = listAvailablePremiumNodeOffers\(activeTrack\.id\);\s*topics = applyPremiumAccess\(topics, premiumOffers\.map\(\(offer\) => offer\.nodeId\)\);/u);
+  assert.ok(screen.indexOf("applyPremiumAccess(topics") < screen.indexOf("buildTopicRoadmapSections(topics)"), "sections and selection use access-aware topics");
+  assert.match(screen, /function continueSelection\(\) \{\s*if \(selectedPremiumOffer\) \{\s*void preparePremiumOffer\(selectedPremiumOffer\);/u);
+  assert.match(screen, /premium \? <Badge label=\{t\("Premium"\)\}/u);
 });
