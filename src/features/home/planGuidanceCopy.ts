@@ -61,3 +61,61 @@ export function homePlanCardCopy(input: Readonly<{
       : null;
   return { title, detail: detailParts.join(" · "), note };
 }
+
+export type PlanChapterRow = Readonly<{
+  nodeId: string;
+  title: string;
+  complete: boolean;
+  /** Answers that count toward the chapter, capped at the requirement. */
+  answered: number;
+  required: number;
+  access: "free" | "available" | "locked" | "unavailable";
+  /** Why a chapter with enough answers is not complete yet, or why access is unknown. */
+  note: string | null;
+}>;
+
+type CompletionChapter = Readonly<{
+  nodeId: string;
+  status: "in_progress" | "completed";
+  qualifyingAttemptCount: number;
+  requiredAttemptCount: number;
+  remainingAttemptCount: number;
+  coverageDeficit: number;
+  qualityRequirementUnmet: boolean | null;
+}>;
+
+/** UI-11: chapters of the completion rule as rows (title, answers counter, Premium badge, optional note). */
+export function planChapterRows(input: Readonly<{
+  chapters: readonly CompletionChapter[];
+  chapterAccess: readonly Readonly<{ nodeId: string; access: PlanChapterRow["access"] }>[];
+  titleOf: (nodeId: string) => string | undefined;
+  t: Translate;
+  tCommon: Translate;
+}>): PlanChapterRow[] {
+  return input.chapters.map((chapter) => {
+    const access = input.chapterAccess.find((entry) => entry.nodeId === chapter.nodeId)?.access ?? "unavailable";
+    const complete = chapter.status === "completed";
+    const note = complete ? null
+      : chapter.coverageDeficit > 0 ? input.t("Required topic questions remaining: {{count}}", { count: chapter.coverageDeficit })
+        : chapter.qualityRequirementUnmet === true ? input.t("Recent chapter accuracy is below the required level")
+          : chapter.qualityRequirementUnmet === null && chapter.remainingAttemptCount === 0 ? input.t("Recent accuracy is not yet measurable")
+            : access === "unavailable" ? input.t("Premium access unavailable") : null;
+    return {
+      nodeId: chapter.nodeId,
+      title: input.titleOf(chapter.nodeId) ?? input.tCommon("Domain metadata unavailable"),
+      complete,
+      answered: Math.min(chapter.qualifyingAttemptCount, chapter.requiredAttemptCount),
+      required: chapter.requiredAttemptCount,
+      access,
+      note,
+    };
+  });
+}
+
+/** Collapsed chapter list: the first chapters still to finish, in learning order. */
+export const COLLAPSED_CHAPTER_COUNT = 5;
+export function collapsedChapterRows(rows: readonly PlanChapterRow[]): readonly PlanChapterRow[] {
+  if (rows.length <= COLLAPSED_CHAPTER_COUNT) return rows;
+  const open = rows.filter((row) => !row.complete);
+  return (open.length > 0 ? open : rows).slice(0, COLLAPSED_CHAPTER_COUNT);
+}

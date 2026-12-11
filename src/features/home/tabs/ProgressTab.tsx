@@ -1,15 +1,15 @@
 import { useState } from "react";
-import { homePlanDayStatusCopy } from "../homePlanDayStatus";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Polyline } from "react-native-svg";
 
-import { Button, Card, ErrorState, Icon, IconTile, InfoBlock, ProgressBar, SectionLabel, SkeletonShape, useSkeletonGlassMotion } from "../../../components";
+import { Badge, Button, Card, ErrorState, Icon, IconTile, InfoBlock, ProgressBar, SectionLabel, SkeletonShape, useSkeletonGlassMotion } from "../../../components";
 import type { ProgressEvidenceModel } from "../../../application/learningPlan/progressReadProjection";
 import type { ActivitySessionRecord } from "../../../application/activityReadModels";
 import type { GuidanceAction } from "../../../application/learningPlan";
 import type { HomePlanSnapshot } from "../../../application/homePlanSnapshotReader";
 import { completionCopy } from "../homePlanUiContract";
+import { collapsedChapterRows, planChapterRows, visibleGuidanceFacts } from "../planGuidanceCopy";
 import type { GoalRecord, TrackDisplay } from "../../../domain";
 import { useAppPreferences, useThemedStyles, type AppLocale } from "../../../preferences";
 import type { AppColors } from "../../../theme";
@@ -322,6 +322,7 @@ function ProgressPlanSection({ model, onAction, onRetry }: Readonly<{
   const { colors: palette } = useAppPreferences();
   const { fontScale } = useWindowDimensions();
   const largeTextLayout = fontScale >= 1.8;
+  const [showAllChapters, setShowAllChapters] = useState(false);
 
   if (model.kind === "unavailable") {
     return (
@@ -348,68 +349,90 @@ function ProgressPlanSection({ model, onAction, onRetry }: Readonly<{
   } as const;
   const action = model.primaryAction;
   const secondary = model.secondaryAction;
-  const completionMessage = model.kind === "ready" ? completionCopy({ completionState: model.completion }, t) : null;
+  const railColor = planToneColor(model.guidance.tone, palette);
+  // UI-11: one number and a bar for the completion rule, then the chapters as rows.
+  const completion = model.kind === "ready" && model.completion.kind !== "unknown" ? model.completion : null;
+  const chapterRows = completion && model.kind === "ready" ? planChapterRows({
+    chapters: completion.chapters,
+    chapterAccess: model.chapterAccess,
+    titleOf: (nodeId) => {
+      const title = getTrackRoadmapCatalog(model.trackId).find((node) => node.id === nodeId)?.title;
+      return title === undefined ? undefined : tCommon(title);
+    },
+    t,
+    tCommon,
+  }) : [];
+  const shownChapterRows = showAllChapters ? chapterRows : collapsedChapterRows(chapterRows);
+  const answered = completion ? Math.min(completion.qualifyingAttemptCount, completion.requiredAttemptCount) : 0;
 
   return (
     <View style={styles.planSection} testID={runtimeSelectors.progressPlan.root()}>
       <SectionLabel title={t("Target outlook")} />
       <Card style={styles.planCard} testID={runtimeSelectors.targetDateGuidance.root("progress")}>
-        <View pointerEvents="none" style={[styles.planStatusRail, { backgroundColor: planToneColor(model.guidance.tone, palette) }]} />
-        <View testID={runtimeSelectors.targetDateGuidance.state("progress", model.guidance.state)}>
+        {railColor ? <View pointerEvents="none" style={[styles.planStatusRail, { backgroundColor: railColor }]} /> : null}
+        <View style={styles.planHeader} testID={runtimeSelectors.targetDateGuidance.state("progress", model.guidance.state)}>
           <Text maxFontSizeMultiplier={2} style={styles.planState}>{model.guidance.stateLabel}</Text>
           <Text maxFontSizeMultiplier={2} style={styles.planMessage} testID={runtimeSelectors.targetDateGuidance.reason("progress", model.guidance.reason)}>{model.guidance.message}</Text>
         </View>
 
-        {model.kind === "ready" ? (
-          <>
-            <View style={styles.planCompletion} testID={runtimeSelectors.progressPlan.completion(model.completion.kind)}>
-              <Text maxFontSizeMultiplier={2} style={styles.planFactLabel}>{t("Completion rule")}</Text>
-              {completionMessage !== model.guidance.message ? <Text maxFontSizeMultiplier={2} style={styles.planFactValue}>{completionMessage}</Text> : null}
-              {model.completion.kind !== "unknown" ? <Text maxFontSizeMultiplier={2} style={styles.planFactValue}>{t("{{count}} qualifying attempt", { count: model.completion.qualifyingAttemptCount })}</Text> : null}
-              {model.completion.kind !== "unknown" ? (
-                <View style={styles.planChapterList} testID={runtimeSelectors.progressPlan.chapterList()}>
-                  <Text maxFontSizeMultiplier={2} style={styles.planFactLabel}>{t("Chapter progress")}</Text>
-                  <Text maxFontSizeMultiplier={2} style={styles.planFactValue}>{t("{{completed}} of {{required}} chapters complete", { completed: model.completion.completedChapterCount, required: model.completion.requiredChapterCount })}</Text>
-                  {model.completion.chapters.map((chapter) => {
-                    const access = model.chapterAccess.find((entry) => entry.nodeId === chapter.nodeId)?.access ?? "unavailable";
-                    const title = getTrackRoadmapCatalog(model.trackId).find((node) => node.id === chapter.nodeId)?.title ?? tCommon("Domain metadata unavailable");
-                    const accessCopy = access === "locked" ? t("Premium access required") : access === "unavailable" ? t("Premium access unavailable") : null;
-                    const statusCopy = chapter.status === "completed" ? t("Chapter complete")
-                      : chapter.coverageDeficit > 0 ? t("Required topic questions remaining: {{count}}", { count: chapter.coverageDeficit })
-                        : chapter.qualityRequirementUnmet === true ? t("Recent chapter accuracy is below the required level")
-                          : chapter.qualityRequirementUnmet === null && chapter.remainingAttemptCount === 0 ? t("Recent accuracy is not yet measurable")
-                            : t("Chapter attempts remaining: {{count}}", { count: chapter.remainingAttemptCount });
-                    return <Text key={chapter.nodeId} maxFontSizeMultiplier={2} style={styles.planFactValue}>{`${title} · ${statusCopy}${accessCopy ? ` · ${accessCopy}` : ""}`}</Text>;
-                  })}
+        {model.kind === "ready" && completion ? (
+          <View style={styles.planCompletion} testID={runtimeSelectors.progressPlan.completion(completion.kind)}>
+            <Text maxFontSizeMultiplier={2} style={styles.planCompletionValue}>{t("{{completed}} of {{required}} chapters complete", { completed: completion.completedChapterCount, required: completion.requiredChapterCount })}</Text>
+            <ProgressBar progress={answered / completion.requiredAttemptCount} tone="primary" />
+            <Text maxFontSizeMultiplier={2} style={styles.planCompletionDetail}>{t("planOutlook.answers", { answered, required: completion.requiredAttemptCount })}</Text>
+            <View style={styles.planChapterList} testID={runtimeSelectors.progressPlan.chapterList()}>
+              {shownChapterRows.map((row, index) => (
+                <View
+                  key={row.nodeId}
+                  accessible
+                  accessibilityLabel={[row.title, row.complete ? t("Chapter complete") : t("planOutlook.answers", { answered: row.answered, required: row.required }), row.access === "locked" ? t("Premium access required") : null, row.note].filter(Boolean).join(", ")}
+                  style={[styles.planChapterRow, index === shownChapterRows.length - 1 ? styles.planChapterRowLast : null]}
+                >
+                  <View style={[styles.planChapterLine, largeTextLayout ? styles.planChapterLineLarge : null]}>
+                    <Text maxFontSizeMultiplier={2} style={styles.planChapterTitle}>{row.title}</Text>
+                    <View style={styles.planChapterStatus}>
+                      {row.access === "locked" ? <Badge label={tCommon("Premium")} /> : null}
+                      {row.complete
+                        ? <Icon color={palette.success} name="check" size={18} />
+                        : <Text maxFontSizeMultiplier={2} style={styles.planChapterCount}>{`${row.answered}/${row.required}`}</Text>}
+                    </View>
+                  </View>
+                  {row.note ? <Text maxFontSizeMultiplier={2} style={styles.planChapterNote}>{row.note}</Text> : null}
                 </View>
-              ) : null}
+              ))}
             </View>
-            <View style={styles.planDay} testID={runtimeSelectors.progressPlan.day(model.day.status)}>
-              <Text maxFontSizeMultiplier={2} style={styles.planFactLabel}>{t("Today's plan")}</Text>
-              <Text maxFontSizeMultiplier={2} style={styles.planFactValue}>{homePlanDayStatusCopy(model.day, t)}</Text>
-            </View>
-            {model.activeSession ? (
-              <InfoBlock
-                body={t("Continue your active session.")}
-                testID={runtimeSelectors.progressPlan.activeSession()}
-                title={t("Active session")}
-                tone="neutral"
-              />
+            {chapterRows.length > shownChapterRows.length || showAllChapters ? (
+              <Button onPress={() => setShowAllChapters((current) => !current)} variant="ghost">
+                {showAllChapters ? t("planOutlook.showFewerChapters") : t("planOutlook.showAllChapters", { count: chapterRows.length })}
+              </Button>
             ) : null}
-            <View style={styles.planSession} testID={runtimeSelectors.progressPlan.session()}>
-              <Text maxFontSizeMultiplier={2} style={styles.planFactLabel}>{t("Your learning rhythm")}</Text>
-              <Text maxFontSizeMultiplier={2} style={styles.planFactValue}>{`${tCommon(model.session.areaLabel)} · ${t("{{count}} question", { count: model.session.sessionLength })}`}</Text>
-            </View>
-          </>
+          </View>
+        ) : model.kind === "ready" ? (
+          <View style={styles.planCompletion} testID={runtimeSelectors.progressPlan.completion("unknown")}>
+            <Text maxFontSizeMultiplier={2} style={styles.planCompletionDetail}>{completionCopy({ completionState: model.completion }, t)}</Text>
+          </View>
         ) : null}
 
-        {model.kind === "ready" ? <View style={[styles.planFacts, largeTextLayout ? styles.planFactsLarge : null]}>
-          {model.guidance.facts.map((fact) => (
+        {model.kind === "ready" && model.activeSession ? (
+          <InfoBlock
+            body={t("Continue your active session.")}
+            testID={runtimeSelectors.progressPlan.activeSession()}
+            title={t("Active session")}
+            tone="neutral"
+          />
+        ) : null}
+
+        {model.kind === "ready" ? <View style={styles.planFacts}>
+          {visibleGuidanceFacts(model.guidance).map((fact) => (
             <View key={fact.key} style={[styles.planFact, largeTextLayout ? styles.planFactLarge : null]} testID={runtimeSelectors.targetDateGuidance.fact(factSelector[fact.key])}>
               <Text maxFontSizeMultiplier={2} style={styles.planFactLabel}>{fact.label}</Text>
-              <Text maxFontSizeMultiplier={2} style={styles.planFactValue}>{fact.value}</Text>
+              <Text maxFontSizeMultiplier={2} style={[styles.planFactValue, largeTextLayout ? styles.planFactValueLarge : null]}>{fact.value}</Text>
             </View>
           ))}
+          <View style={[styles.planFact, styles.planFactLast, largeTextLayout ? styles.planFactLarge : null]} testID={runtimeSelectors.progressPlan.session()}>
+            <Text maxFontSizeMultiplier={2} style={styles.planFactLabel}>{t("Your learning rhythm")}</Text>
+            <Text maxFontSizeMultiplier={2} style={[styles.planFactValue, largeTextLayout ? styles.planFactValueLarge : null]}>{`${tCommon(model.session.areaLabel)} · ${t("{{count}} question", { count: model.session.sessionLength })}`}</Text>
+          </View>
         </View> : null}
 
         {action && onAction ? <Button onPress={() => onAction(action)} testID={runtimeSelectors.targetDateGuidance.primary("progress")}>{model.guidance.primaryLabel}</Button> : null}
@@ -420,12 +443,12 @@ function ProgressPlanSection({ model, onAction, onRetry }: Readonly<{
   );
 }
 
-function planToneColor(tone: ProgressPlanReadyPresentation["guidance"]["tone"], palette: AppColors): string {
+/** D10: the rail marks a result state only (success, warning, danger); neutral and paused plans have none. */
+function planToneColor(tone: ProgressPlanReadyPresentation["guidance"]["tone"], palette: AppColors): string | null {
   if (tone === "positive") return palette.success;
   if (tone === "warning") return palette.warning;
   if (tone === "danger") return palette.danger;
-  if (tone === "muted") return palette.textMuted;
-  return palette.primary;
+  return null;
 }
 
 function ActivitySection({ items, locale, onOpenActivity, onOpenActivityItem }: Readonly<{ items: readonly ProgressTabActivityItem[]; locale: AppLocale; onOpenActivity?: () => void; onOpenActivityItem?: (item: ActivityItem) => void }>) {
@@ -766,18 +789,28 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   planSection: { gap: spacing.sm },
   planCard: { backgroundColor: palette.surface, gap: spacing.lg, overflow: "hidden", padding: spacing.lg, position: "relative" },
   planStatusRail: { bottom: 0, left: 0, position: "absolute", top: 0, width: 4 },
+  planHeader: { gap: spacing.xxs },
   planState: { ...typography.bodyStrong, color: palette.textPrimary },
   planMessage: { color: palette.textSecondary, fontSize: 13, lineHeight: 19 },
-  planCompletion: { backgroundColor: palette.elevatedSurface, borderRadius: radius.md, gap: spacing.xs, padding: spacing.md },
-  planChapterList: { gap: spacing.xs, paddingTop: spacing.sm },
-  planDay: { gap: spacing.xs },
-  planSession: { gap: spacing.xs },
-  planFacts: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  planFactsLarge: { flexDirection: "column" },
-  planFact: { flexBasis: 145, flexGrow: 1, gap: spacing.xxs, minWidth: 135 },
-  planFactLarge: { flexBasis: "auto", minWidth: "100%", width: "100%" },
-  planFactLabel: { color: palette.textMuted, fontSize: 11, fontWeight: "600", letterSpacing: 0.5, lineHeight: 16, textTransform: "uppercase" },
-  planFactValue: { color: palette.textPrimary, fontSize: 14, lineHeight: 20 },
+  planCompletion: { gap: spacing.sm },
+  planCompletionValue: { ...typography.heading, color: palette.textPrimary },
+  planCompletionDetail: { color: palette.textSecondary, fontSize: 13, lineHeight: 19 },
+  planChapterList: { backgroundColor: palette.elevatedSurface, borderRadius: radius.md, marginTop: spacing.xs, paddingHorizontal: spacing.md },
+  planChapterRow: { borderBottomColor: palette.border, borderBottomWidth: StyleSheet.hairlineWidth, gap: spacing.xxs, minHeight: 44, justifyContent: "center", paddingVertical: spacing.sm },
+  planChapterRowLast: { borderBottomWidth: 0 },
+  planChapterLine: { alignItems: "center", flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
+  planChapterLineLarge: { alignItems: "flex-start", flexDirection: "column", gap: spacing.xxs },
+  planChapterTitle: { color: palette.textPrimary, flex: 1, fontSize: 14, lineHeight: 20, minWidth: 0 },
+  planChapterStatus: { alignItems: "center", flexDirection: "row", flexShrink: 0, gap: spacing.sm },
+  planChapterCount: { color: palette.textSecondary, fontSize: 13, fontVariant: ["tabular-nums"], fontWeight: "600", lineHeight: 18 },
+  planChapterNote: { color: palette.textSecondary, fontSize: 12, lineHeight: 17 },
+  planFacts: { borderTopColor: palette.border, borderTopWidth: StyleSheet.hairlineWidth },
+  planFact: { alignItems: "center", borderBottomColor: palette.border, borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: "row", gap: spacing.sm, justifyContent: "space-between", minHeight: 44, paddingVertical: spacing.sm },
+  planFactLast: { borderBottomWidth: 0 },
+  planFactLarge: { alignItems: "flex-start", flexDirection: "column", gap: spacing.xxs },
+  planFactLabel: { color: palette.textSecondary, flexShrink: 1, fontSize: 14, lineHeight: 20 },
+  planFactValue: { ...typography.bodyStrong, color: palette.textPrimary, flexShrink: 1, textAlign: "right" },
+  planFactValueLarge: { textAlign: "left" },
   weekSection: { gap: 10 },
   emptyWeekSection: { gap: 8 },
   emptyProgressState: { alignItems: "center", gap: 16, paddingBottom: 40, paddingHorizontal: spacing.lg, paddingTop: 40 },

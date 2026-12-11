@@ -69,14 +69,16 @@ test("UI-10: a plan that needs another action keeps the state label and its sing
   assert.equal(premium.title, t("Premium access required"));
 });
 
-test("UI-10: one shared no-forecast rule (Progress follows in UI-11)", () => {
+test("UI-10/UI-11: one shared no-forecast rule drives Today and Progress", () => {
   assert.equal(hasNoForecast({ state: "unavailable" }), true);
   assert.equal(hasNoForecast({ state: "on_track" }), false);
   const facts = [{ key: "requiredPace", label: "a", value: "x" }, { key: "target", label: "b", value: "y" }];
   assert.deepEqual(visibleGuidanceFacts({ ...noForecast, facts } as never).map((fact) => fact.key), ["target"]);
   assert.equal(visibleGuidanceFacts({ ...noForecast, state: "on_track", facts } as never).length, 2);
   const home = readFileSync("src/features/home/tabs/HomeTab.tsx", "utf8");
+  const progress = readFileSync("src/features/home/tabs/ProgressTab.tsx", "utf8");
   assert.match(home, /from "\.\.\/planGuidanceCopy"/);
+  assert.match(progress, /from "\.\.\/planGuidanceCopy"/);
   assert.doesNotMatch(home, /homePlan\.todayDetail|\.filter\(Boolean\)\.join\(" "\)/);
 });
 
