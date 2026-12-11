@@ -31,6 +31,8 @@ type ButtonProps = {
   leadingIcon?: IconName;
   loading?: boolean;
   labelStyle?: StyleProp<TextStyle>;
+  /** Optional cap on label lines; unset keeps the default wrapping. */
+  labelNumberOfLines?: number;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -47,6 +49,7 @@ export function Button({
   leadingIcon,
   loading = false,
   labelStyle,
+  labelNumberOfLines,
   onPress,
   style,
   testID,
@@ -77,14 +80,14 @@ export function Button({
     >
       {loading ? <ActivityIndicator accessibilityElementsHidden color={getActivityColor(variant, palette, isDisabled)} importantForAccessibility="no" size="small" style={styles.spinner} /> : null}
       {leadingIcon && !loading ? <Icon color={getContentColor(variant, palette, isDisabled)} name={leadingIcon} size={20} /> : null}
-      <ButtonLabel style={[styles.label, styles[`${variant}Label`], labelStyle, isDisabled ? disabledLabelStyle : null]}>{children}</ButtonLabel>
+      <ButtonLabel numberOfLines={labelNumberOfLines} style={[styles.label, styles[`${variant}Label`], labelStyle, isDisabled ? disabledLabelStyle : null]}>{children}</ButtonLabel>
     </Pressable>
   );
 }
 
-function ButtonLabel({ children, style }: Readonly<{ children: ReactNode; style: StyleProp<TextStyle> }>) {
+function ButtonLabel({ children, numberOfLines, style }: Readonly<{ children: ReactNode; numberOfLines?: number; style: StyleProp<TextStyle> }>) {
   const { fontScale } = useWindowDimensions();
-  return <Text maxFontSizeMultiplier={2} key={fontScale} style={style}>{children}</Text>;
+  return <Text maxFontSizeMultiplier={2} key={fontScale} numberOfLines={numberOfLines} style={style}>{children}</Text>;
 }
 
 function getActivityColor(variant: ButtonVariant, palette: AppColors, isDisabled: boolean): string {
