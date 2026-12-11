@@ -770,8 +770,8 @@
       "flow": "Start aplikacji i nawigacja"
     },
     "patternly/src/RegularApplicationRoot.tsx": {
-      "description": "Składa safe area, trwałe preferencje, przygotowanie profilu, konto, content i nawigację. Instaluje natywny SHA-256, wcześnie przywraca sesję Firebase, uruchamia prefetch zbundlowanej treści i trwałość snapshotu postępu. Nie montuje już hosta cleanupu wycofanych sekretów (usunięty). Przejścia profilu używają wspólnej czystej prezentacji; realny retry reload pozostaje u ownera.",
-      "reviewedHash": "7b694a5f4069395443db36b664aa63797de1d6db2bad9a919fee0b94adf5d7ea",
+      "description": "Składa safe area, trwałe preferencje, przygotowanie profilu, konto, content i nawigację. Instaluje natywny SHA-256, wcześnie przywraca sesję Firebase, uruchamia prefetch zbundlowanej treści i trwałość snapshotu postępu. Nie montuje już hosta cleanupu wycofanych sekretów (usunięty). Przejścia profilu używają wspólnej czystej prezentacji; realny retry reload pozostaje u ownera. Od 11.12.2026 (wieczór): montuje `SheetDialogHost` (UI-55) wewnątrz dostawców preferencji i i18n, obok bramki profilu: potwierdzenia i komunikaty z `showSheetDialog` są arkuszem, nie natywnym alertem.",
+      "reviewedHash": "6e48acf3aa5f43a43915219a58de0a8e6487294fa2f0e02ec6b0257a315c540a",
       "flow": "Start aplikacji i nawigacja"
     },
     "patternly/src/navigation/RootNavigator.tsx": {
@@ -935,9 +935,9 @@
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly/src/application/learningPlan/LearningPlanProposalCoordinator.ts": {
-      "description": "Przygotowuje propozycję planu z before/after snapshotu i policy/content pinów po kontroli aktualności. Primary next-session i legalne długości wylicza jednym paired helperem ze wspólną generic kalibracją tylko w tym wywołaniu; full-goal i case-specific pozostają osobno. Trwały accept nadal wymaga dotychczasowych resolveForCommit/fingerprint/actor/profile guardów i atomowej pary goal/plan. Staging harmonogramu przelicza kalendarz z dni zapisanych slotów, nie z preferredDays celu (triage 8E.2, 25.11).",
+      "description": "Przygotowuje propozycję planu z before/after snapshotu i policy/content pinów po kontroli aktualności. Primary next-session i legalne długości wylicza jednym paired helperem ze wspólną generic kalibracją tylko w tym wywołaniu; full-goal i case-specific pozostają osobno. Trwały accept nadal wymaga dotychczasowych resolveForCommit/fingerprint/actor/profile guardów i atomowej pary goal/plan. Staging harmonogramu przelicza kalendarz z dni zapisanych slotów, nie z preferredDays celu (triage 8E.2, 25.11). Od 11.12.2026 (wieczór): jedno źródło prawdy (O14 W1): dni zastagowanego harmonogramu stają się `preferredDays` i tygodniowym celem proponowanego celu (`normalizeGoalRecord`), a `assessProposalTarget` przelicza ocenę celu, więc przegląd, zaakceptowany cel i podsumowanie liczą te same dni; `context.goalRecord` pozostaje wejściem żądania, więc odcisk aktualności propozycji się nie zmienia.",
       "flow": "Cel, plan i postęp",
-      "reviewedHash": "439b2bc9edc40c4503bef6590ab2f22c5428d2a5d6562d5e2b54a588fcc143ff"
+      "reviewedHash": "810dd91f9b87da7c12dfc740def273bc7c68107d615734c1d58cff4d496a7a96"
     },
     "patternly/src/application/learningPlan/learningEvidenceProjection.ts": {
       "description": "Jedna projekcja zapisanych prób i powtórek dla Home/planów: waliduje identyfikację, czas i duplikaty, kwalifikuje przez kanoniczną regułę oraz resolver katalogu. Rozpoznaje osobno ACM evidence; nie przepisuje wyniku ani historii.",
@@ -1238,8 +1238,8 @@
       "flow": "Dane, prywatność i zgłoszenia"
     },
     "patternly/src/features/home/NotificationSettingsScreen.tsx": {
-      "description": "Konfiguracja lokalnych przypomnień i ich dni/godzin. Stały slot Screen.backAction korzysta ze wspólnego BackLink i nazywa rzeczywisty cel; własne cele akcji/fallbacki oraz powrót z lokalnego kroku konta są przekazywane jawnie. Tytuł i treść zadania pozostają poza wierszem powrotu; zmiana prezentacji nie zmienia callbacków domeny. Akcja uprawnienia ma kolor `primary` (10.12.2026).",
-      "reviewedHash": "a87bd5c2db050e516b5c53b9656f32c09276468b30a0ea466bebbfd28333af55",
+      "description": "Konfiguracja lokalnych przypomnień i ich dni/godzin. Stały slot Screen.backAction korzysta ze wspólnego BackLink i nazywa rzeczywisty cel; własne cele akcji/fallbacki oraz powrót z lokalnego kroku konta są przekazywane jawnie. Tytuł i treść zadania pozostają poza wierszem powrotu; zmiana prezentacji nie zmienia callbacków domeny. Akcja uprawnienia ma kolor `primary` (10.12.2026). Od 11.12.2026 (wieczór): D10: jedna akcja główna (naprawa, włączenie lub wyłączenie przypomnień, ustawienia urządzenia) w przyklejonej stopce; przy kilku akcjach (ponów + anuluj) zostają w treści; dni z `WEEKDAY_LABEL_KEYS`.",
+      "reviewedHash": "bc8aceaf9958e72d9f24ff9f5225b810712d9819ece1115ef5a12e2e1ed18743",
       "flow": "Cel, plan i postęp"
     },
     "patternly/src/features/home/PrivacyRequestsScreen.tsx": {
@@ -1248,8 +1248,8 @@
       "flow": "Dane, prywatność i zgłoszenia"
     },
     "patternly/src/features/home/LearningPlanEditorScreen.tsx": {
-      "description": "Edycja zaakceptowanego planu nauki. Nagłówek powrotu korzysta ze wspólnego BackLink i nazywa rzeczywisty cel; własne cele akcji/fallbacki oraz powrót z lokalnego kroku konta są przekazywane jawnie. Tytuł i treść zadania pozostają poza wierszem powrotu; zmiana prezentacji nie zmienia callbacków domeny. Pola godzin mają kolor placeholdera `palette.textMuted` (10.12.2026).",
-      "reviewedHash": "610649ec18b32860f64ac41adbae8cc1c507ae678354d97f8289219a0d0566a0",
+      "description": "Edycja zaakceptowanego planu nauki. Nagłówek powrotu korzysta ze wspólnego BackLink i nazywa rzeczywisty cel; własne cele akcji/fallbacki oraz powrót z lokalnego kroku konta są przekazywane jawnie. Tytuł i treść zadania pozostają poza wierszem powrotu; zmiana prezentacji nie zmienia callbacków domeny. Pola godzin mają kolor placeholdera `palette.textMuted` (10.12.2026). Od 11.12.2026 (wieczór): UI-09/O14 W2: wspólny `WeekdayPicker`; jedna godzina dla wszystkich dni, godziny per dzień za przełącznikiem „Different time per day”; pola godzin to chipy HH:mm (na Androidzie klawiatura numeryczna, „930” → „09:30”); edytor kurczy się nad klawiaturą; jedna akcja główna w przyklejonej stopce. Zapis zaakceptowanego planu ze zmienionymi dniami zapisuje parę cel+plan (`commitScheduleWithGoal`), a zmiana samej godziny tylko plan.",
+      "reviewedHash": "5bf8afcf578df7c91661c5ad296a76ae8c199320e34c1004b49750fdc7cfcaaa",
       "flow": "Cel, plan i postęp"
     },
     "patternly/src/features/home/SelectTrackScreen.tsx": {
@@ -1263,13 +1263,13 @@
       "flow": "Cel, plan i postęp"
     },
     "patternly/src/features/home/LearningPlanProposalScreen.tsx": {
-      "description": "Przedstawia stany propozycji i istniejącą akceptację. Shortfall pokazuje jeden komunikat requested/eligible/missing pod tytułem, bez obietnicy wykonalnej sesji; primary prowadzi do praktyki. Route lifetime zwalnia własny proposal po trwających akcjach, zachowując blur; root fixture ma nazwany powrót Today. Tytuły rozdziałów w szczegółach nakładu pochodzą ze wspólnego katalogu roadmapy dla każdej ścieżki; fallback kanonicznego ID tylko bez katalogu. Od 10.12.2026 (D-T1, 5.8): przegląd pokazuje dni harmonogramu planu (`scheduleDaysOf(slots)`), nie `preferredDays` celu; szacunki czasu to „estimate without repairs” zamiast „upper estimate”.",
-      "reviewedHash": "3693475529c295c8b597006b3ef82f47c82a7f8c6143fa1e4eafeaa8c356103f",
+      "description": "Przedstawia stany propozycji i istniejącą akceptację. Shortfall pokazuje jeden komunikat requested/eligible/missing pod tytułem, bez obietnicy wykonalnej sesji; primary prowadzi do praktyki. Route lifetime zwalnia własny proposal po trwających akcjach, zachowując blur; root fixture ma nazwany powrót Today. Tytuły rozdziałów w szczegółach nakładu pochodzą ze wspólnego katalogu roadmapy dla każdej ścieżki; fallback kanonicznego ID tylko bez katalogu. Od 10.12.2026 (D-T1, 5.8): przegląd pokazuje dni harmonogramu planu (`scheduleDaysOf(slots)`), nie `preferredDays` celu; szacunki czasu to „estimate without repairs” zamiast „upper estimate”. Od 11.12.2026 (wieczór): UI-06: przegląd ma jedną kartę faktów (cel, termin, dni jako `WeekdayChips`, czas na dzień) i jedną linię „co dalej”; plan niemieszczący się przed terminem prowadzi akcją „Adjust schedule”, zachowując „Accept anyway” (D1); powrót z formularza celu zachowuje szkic; model przeglądu w `learningPlanProposalReview.ts`.",
+      "reviewedHash": "1411c25e54394ac00d12933516e90a7d995a740f74e0e820243b60274c50e941",
       "flow": "Cel, plan i postęp"
     },
     "patternly/src/features/home/GoalCadenceScreen.tsx": {
-      "description": "Zbiera cel i budżet jako draft do propozycji. Po usunięciu trasy późny wynik create jest zwalniany, a nie otwierany; zapis pary goal/plan pozostaje przy akceptacji. Dni szkicu w kolejności kanonicznej; stabilny focus effect przeładowuje ekran tylko po zmianie zapisanego celu/planu (np. po akceptacji), zachowując niezapisany szkic po zwykłym powrocie. Takie przeładowanie odświeża też status przypomnień, by nie pokazywać statusu sprzed akceptacji (RECHECK 8E.2 R2, 26.11). Od 10.12.2026 zaznaczenie dnia i minut używa koloru `primary` (nie `success`), cele dotyku ≥44 pt, stan niedostępności `EmptyState fill`; z formularza celu usunięto opis „Choose an optional target date.”. Od 10.12.2026 (wieczór) podtytuł sekcji ma kolor `textSecondary` (poprzednio `primary`). Od 11.12.2026 (UI-35): ekrany niedostępności używają `ErrorState` zamiast `EmptyState fill`; treść i akcje bez zmian.",
-      "reviewedHash": "4f466eeba0550751b0b896cdaa029eeae0f954c76b4c05741d8c2f9f75e17a09",
+      "description": "Zbiera cel i budżet jako draft do propozycji. Po usunięciu trasy późny wynik create jest zwalniany, a nie otwierany; zapis pary goal/plan pozostaje przy akceptacji. Dni szkicu w kolejności kanonicznej; stabilny focus effect przeładowuje ekran tylko po zmianie zapisanego celu/planu (np. po akceptacji), zachowując niezapisany szkic po zwykłym powrocie. Takie przeładowanie odświeża też status przypomnień, by nie pokazywać statusu sprzed akceptacji (RECHECK 8E.2 R2, 26.11). Od 10.12.2026 zaznaczenie dnia i minut używa koloru `primary` (nie `success`), cele dotyku ≥44 pt, stan niedostępności `EmptyState fill`; z formularza celu usunięto opis „Choose an optional target date.”. Od 10.12.2026 (wieczór) podtytuł sekcji ma kolor `textSecondary` (poprzednio `primary`). Od 11.12.2026 (UI-35): ekrany niedostępności używają `ErrorState` zamiast `EmptyState fill`; treść i akcje bez zmian. Od 11.12.2026 (wieczór): UI-07/09/15/16/18: pola celu z błędami pod polami i przewinięciem do pierwszego; wspólny `WeekdayPicker`; podsumowanie celu ma jedną akcję w przyklejonej stopce (z zaakceptowanym planem otwiera edytor jego harmonogramu, „Create plan” tylko bez planu); menu „⋯” (Goal options) i potwierdzenie „Delete this goal?” dzielą jeden arkusz; usunięcie celu przez `deleteGoalOnDevice` kasuje cel, plan i przypomnienia toru, a „Keep goal” jest akcją główną; przełącznik „Goal active” zastępuje akcje Pause/Resume.",
+      "reviewedHash": "ce05d2052465be0fd99968c6d6e4a03ee2a96a512d7bdc1a3b6218d9c001655c",
       "flow": "Cel, plan i postęp"
     },
     "patternly/src/features/home/YourDataScreen.tsx": {
@@ -1278,8 +1278,8 @@
       "flow": "Dane, prywatność i zgłoszenia"
     },
     "patternly/src/features/home/HomeScreen.tsx": {
-      "description": "Prezentuje dzisiejsze wejścia bieżącego tracku/profilu i odrębny powrót do Approach Challenge po zweryfikowaniu identity, track i mode wznowionej sesji. Renderuje się z lokalnego stanu; synchronizacja w tle dodaje tylko wskaźnik i odświeża po udanej synchronizacji. Projekcja Today jest ponownie używana, dopóki magazyn nauki jest niezmieniony, i zasila natywny pierwszy ekran iOS. ERR-01 (02.12.2026): zakładki Dzisiaj i Postęp mają ShellTabErrorBoundary — błąd renderu zakładki zostawia dolną nawigację; Dzisiaj ponownie czyta powłokę (shellReload), Postęp wraca do Dzisiaj. PLAN-STALE-ARTIFACT (03.12.2026): plan schematu v1 bez budżetu dnia (budget_required/goal_paused) prowadzi do ekranu rytmu zamiast alertu. Akcja planu z `session.purpose = exam_rehearsal` otwiera ekran egzaminu próbnego zamiast ustawień praktyki. Akcja planu Mixed Practice (APP #43) otwiera setup trybu `certification-mixed-practice`. Stan błędu odczytu powłoki używa `EmptyState fill` (10.12.2026). Od 11.12.2026 (UI-35): ekrany niedostępności używają `ErrorState` zamiast `EmptyState fill`; treść i akcje bez zmian. Nieaktualna odmowa wznowienia `premium_entitlement_denied` jest pomijana, gdy `readCurrentPremiumAccess()` zwraca `allowed` (np. po zakupie); karta znów wznawia sesję.",
-      "reviewedHash": "a556c98a1a1393f5b7ad66514e9f69a397d92385c3925b9f9389a37a4b02f296",
+      "description": "Prezentuje dzisiejsze wejścia bieżącego tracku/profilu i odrębny powrót do Approach Challenge po zweryfikowaniu identity, track i mode wznowionej sesji. Renderuje się z lokalnego stanu; synchronizacja w tle dodaje tylko wskaźnik i odświeża po udanej synchronizacji. Projekcja Today jest ponownie używana, dopóki magazyn nauki jest niezmieniony, i zasila natywny pierwszy ekran iOS. ERR-01 (02.12.2026): zakładki Dzisiaj i Postęp mają ShellTabErrorBoundary — błąd renderu zakładki zostawia dolną nawigację; Dzisiaj ponownie czyta powłokę (shellReload), Postęp wraca do Dzisiaj. PLAN-STALE-ARTIFACT (03.12.2026): plan schematu v1 bez budżetu dnia (budget_required/goal_paused) prowadzi do ekranu rytmu zamiast alertu. Akcja planu z `session.purpose = exam_rehearsal` otwiera ekran egzaminu próbnego zamiast ustawień praktyki. Akcja planu Mixed Practice (APP #43) otwiera setup trybu `certification-mixed-practice`. Stan błędu odczytu powłoki używa `EmptyState fill` (10.12.2026). Od 11.12.2026 (UI-35): ekrany niedostępności używają `ErrorState` zamiast `EmptyState fill`; treść i akcje bez zmian. Nieaktualna odmowa wznowienia `premium_entitlement_denied` jest pomijana, gdy `readCurrentPremiumAccess()` zwraca `allowed` (np. po zakupie); karta znów wznawia sesję. Od 11.12.2026 (wieczór): komunikaty o błędach otwarcia rekomendacji i planu idą przez `showSheetDialog` (UI-55), nie przez `Alert.alert`.",
+      "reviewedHash": "27b258415bac31186bb424b7e4df4e96b232d4104e0204c2492201831e73e156",
       "flow": "Start aplikacji i nawigacja"
     },
     "patternly/src/features/review/MistakesReviewScreen.tsx": {
@@ -1298,13 +1298,13 @@
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/exam/ResultScreen.tsx": {
-      "description": "Przedstawia wynik zakończonej sesji. Wersjonowany CCAR-P pokazuje raw practice score x/63 i procent z jawną zasadą pełnego punktu tylko za kompletną poprawną pozycję; bez wyniku skalowanego lub przewidywania zdania. Istniejący Active time nie stanowi zweryfikowanego pomiaru dla absolutnego egzaminu. Pod wynikiem karty tylko do odczytu: „Wróci do powtórki” (`sessionReviewSchedule`, etapy repair/retention z pierwszym terminem) i „Tematy do powtórzenia” (`sessionWeakTopics`, do 3 tematów sesji wielotematycznej z akcją Focus Practice); błąd odczytu ukrywa kartę, nie wynik. Stany niedostępnego podsumowania używają `EmptyState fill` (10.12.2026). Od 10.12.2026 (UI-23): wynik używa wspólnego `SessionResultOverview` (nagłówek wynikowy, jeden pasek rozkładu); `loadIsFirstCompletedSession` dodaje jednorazową linię powitalną pierwszej sesji, a punkty egzaminu nie są powtarzane w linii szczegółów. Od 11.12.2026 (UI-35): ekrany niedostępności używają `ErrorState` zamiast `EmptyState fill`; treść i akcje bez zmian.",
-      "reviewedHash": "64ef9b0603ad5961e0eeba9c7b1afb7a27e41301b2db4b627bf73a786a87676f",
+      "description": "Przedstawia wynik zakończonej sesji. Wersjonowany CCAR-P pokazuje raw practice score x/63 i procent z jawną zasadą pełnego punktu tylko za kompletną poprawną pozycję; bez wyniku skalowanego lub przewidywania zdania. Istniejący Active time nie stanowi zweryfikowanego pomiaru dla absolutnego egzaminu. Pod wynikiem karty tylko do odczytu: „Wróci do powtórki” (`sessionReviewSchedule`, etapy repair/retention z pierwszym terminem) i „Tematy do powtórzenia” (`sessionWeakTopics`, do 3 tematów sesji wielotematycznej z akcją Focus Practice); błąd odczytu ukrywa kartę, nie wynik. Stany niedostępnego podsumowania używają `EmptyState fill` (10.12.2026). Od 10.12.2026 (UI-23): wynik używa wspólnego `SessionResultOverview` (nagłówek wynikowy, jeden pasek rozkładu); `loadIsFirstCompletedSession` dodaje jednorazową linię powitalną pierwszej sesji, a punkty egzaminu nie są powtarzane w linii szczegółów. Od 11.12.2026 (UI-35): ekrany niedostępności używają `ErrorState` zamiast `EmptyState fill`; treść i akcje bez zmian. Od 11.12.2026 (wieczór): akcje wyniku (O14 W7, D10) są w przyklejonej stopce przez `SessionResultActions`, a treść przez `SessionResultOverview` z `actionsPlacement=\"footer\"`; wspólne właściwości budowane raz (`resultProps`).",
+      "reviewedHash": "3753bbbf570af7bda08cd8c4ff3e976d160081c1e51f1ece7d7bc0c25d02ae4f",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/account/AccountEntryScreen.tsx": {
-      "description": "Wejście do konta, kontynuacja Gościa i synchronizacja/adoption. Recovery pokazuje konkretny błąd journalu przed ogólną blokadą aktywnej sesji. Stały BackLink nazywa rzeczywisty cel; reset hasła używa Firebase e-mail/oobCode. Ekran wylogowany przekazuje natywny pierwszy ekran i znaczy pierwszą użyteczną klatkę (tylko przy włączonym śladzie). Od 10.12.2026 blok recovery blokady aktywnej sesji Gościa jest wyśrodkowany tak jak pozostałe stany recovery (UI-03). Od 10.12.2026 (UI-04, wieczór): blokada adopcji przez otwartą sesję Gościa pokazuje podsumowanie sesji z akcjami Resume session i End session (okno potwierdzenia, `abandonBlockingGuestSession`) zamiast ślepego zaułka; wybór postępu Gościa to „Keep my progress” oraz „Start fresh” z przytrzymaniem (`HoldToConfirmButton`). Od 11.12.2026 (UI-43, UI-02): logowanie, rejestracja, odzyskiwanie i reset mają jeden układ (`AuthLayout`, akcja główna w przyklejonej stopce, `KeyboardAvoidingView`) i jeden styl linków (`AuthLink`); „Continue without an account” tylko na pierwszym starcie (`shouldOfferContinueWithoutAccount`); pola hasła z `PasswordVisibilityButton`.",
-      "reviewedHash": "e0c233ab9c500c0ccced955dd527128838e1ae502ab8f9a3e96037e117210947",
+      "description": "Wejście do konta, kontynuacja Gościa i synchronizacja/adoption. Recovery pokazuje konkretny błąd journalu przed ogólną blokadą aktywnej sesji. Stały BackLink nazywa rzeczywisty cel; reset hasła używa Firebase e-mail/oobCode. Ekran wylogowany przekazuje natywny pierwszy ekran i znaczy pierwszą użyteczną klatkę (tylko przy włączonym śladzie). Od 10.12.2026 blok recovery blokady aktywnej sesji Gościa jest wyśrodkowany tak jak pozostałe stany recovery (UI-03). Od 10.12.2026 (UI-04, wieczór): blokada adopcji przez otwartą sesję Gościa pokazuje podsumowanie sesji z akcjami Resume session i End session (okno potwierdzenia, `abandonBlockingGuestSession`) zamiast ślepego zaułka; wybór postępu Gościa to „Keep my progress” oraz „Start fresh” z przytrzymaniem (`HoldToConfirmButton`). Od 11.12.2026 (UI-43, UI-02): logowanie, rejestracja, odzyskiwanie i reset mają jeden układ (`AuthLayout`, akcja główna w przyklejonej stopce, `KeyboardAvoidingView`) i jeden styl linków (`AuthLink`); „Continue without an account” tylko na pierwszym starcie (`shouldOfferContinueWithoutAccount`); pola hasła z `PasswordVisibilityButton`. Od 11.12.2026 (wieczór): W9/W10: logowanie ma zawsze powrót (poprzedni ekran, inaczej powitanie pierwszego startu), blok formularza jest wyśrodkowany; niedostępny backend pokazuje „Can’t reach your account” z akcją Try again; okna potwierdzeń idą przez `showSheetDialog` (UI-55).",
+      "reviewedHash": "3ff1db86639883d33eda9a465b3f082294e14cdecf2c3909eb3ada28e2c88778",
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly/src/features/account/AccountSecurityScreen.tsx": {
@@ -1313,23 +1313,23 @@
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly/src/features/practice/PracticeSetupScreen.tsx": {
-      "description": "Właściciel draftu ustawień tematu, liczby pytań i feedbacku. TopicRoadmap obsługuje wybór i przygotowanie Premium; Start ponownie sprawdza dokładnie przygotowany pakiet. Powrót jest poza scrollem formularza. Tryb review zależny od dowodów (evidence_conditioned) bez bieżącej powtórki lub ręcznej prośby pokazuje stan niedostępny zamiast aktywnego Start, tak jak hub Practice (obserwacja 8B.R3). Mixed Practice Certification (04.12.2026, APP #43) startuje tylko z długością sesji, bez tematu i ustawień Focus. Stan niedostępności używa `EmptyState fill`; przycisk ma `hitSlop` dla celu dotyku (10.12.2026). Od 10.12.2026 (UI-36): Start w konfiguracji praktyki Algorithms przechodzi przez tę samą bramkę konfliktu aktywnej sesji co hub (okno Resume/End). Od 11.12.2026 (UI-35): `renderUnavailable` ma parametr `notice` — stany informacyjne (inny pakiet planu, temat poza darmową treścią, brak pytań do powtórki, odmowa Premium) zostają `EmptyState`, awarie używają `ErrorState`. Bez opisu nagłówka (UI-41).",
-      "reviewedHash": "37c87a232346a0ae135aced2b0360b80ffb7d205a6f9a3b89ed869e7ddeecb42",
+      "description": "Właściciel draftu ustawień tematu, liczby pytań i feedbacku. TopicRoadmap obsługuje wybór i przygotowanie Premium; Start ponownie sprawdza dokładnie przygotowany pakiet. Powrót jest poza scrollem formularza. Tryb review zależny od dowodów (evidence_conditioned) bez bieżącej powtórki lub ręcznej prośby pokazuje stan niedostępny zamiast aktywnego Start, tak jak hub Practice (obserwacja 8B.R3). Mixed Practice Certification (04.12.2026, APP #43) startuje tylko z długością sesji, bez tematu i ustawień Focus. Stan niedostępności używa `EmptyState fill`; przycisk ma `hitSlop` dla celu dotyku (10.12.2026). Od 10.12.2026 (UI-36): Start w konfiguracji praktyki Algorithms przechodzi przez tę samą bramkę konfliktu aktywnej sesji co hub (okno Resume/End). Od 11.12.2026 (UI-35): `renderUnavailable` ma parametr `notice` — stany informacyjne (inny pakiet planu, temat poza darmową treścią, brak pytań do powtórki, odmowa Premium) zostają `EmptyState`, awarie używają `ErrorState`. Bez opisu nagłówka (UI-41). Od 11.12.2026 (wieczór): Start przechodzi przez bramkę konfliktu w każdym torze; tytuł wybranego tematu przez `topicTitleForNode(trackId, nodeId)`; okna przez `showSheetDialog`.",
+      "reviewedHash": "993d07c08b85409e413f4a7e11c08aa35470bcbb67f784c3c5c94a37b7012b09",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/practice/PracticeHubScreen.tsx": {
-      "description": "Prowadzi do trybów praktyki; udostępnia dedykowane wejście Approach Challenge (z oczekiwaniem na admission i błędem wejścia), zachowując oddzielne ścieżki egzaminu i sesji praktyki. Zatwierdzony odczyt huba jest punktem interactive w buildzie ze śladem. Stan niedostępności używa `EmptyState fill`; minimalny cel dotyku 44 pt (10.12.2026). Od 10.12.2026 (UI-36/UI-25): oba wejścia Start session w Algorithms Practice przechodzą przez jedną bramkę konfliktu (`openPracticeSessionOrAskAboutConflict`): konflikt z aktywną sesją pokazuje okno Resume/End przed wejściem na trasę. Od 11.12.2026 (UI-35): stany niedostępności rozróżniają `notice` (`EmptyState`) i awarię (`ErrorState`); odznaka Premium ma ton `primary` (nie `info`).",
+      "description": "Prowadzi do trybów praktyki; udostępnia dedykowane wejście Approach Challenge (z oczekiwaniem na admission i błędem wejścia), zachowując oddzielne ścieżki egzaminu i sesji praktyki. Zatwierdzony odczyt huba jest punktem interactive w buildzie ze śladem. Stan niedostępności używa `EmptyState fill`; minimalny cel dotyku 44 pt (10.12.2026). Od 10.12.2026 (UI-36/UI-25): oba wejścia Start session w Algorithms Practice przechodzą przez jedną bramkę konfliktu (`openPracticeSessionOrAskAboutConflict`): konflikt z aktywną sesją pokazuje okno Resume/End przed wejściem na trasę. Od 11.12.2026 (UI-35): stany niedostępności rozróżniają `notice` (`EmptyState`) i awarię (`ErrorState`); odznaka Premium ma ton `primary` (nie `info`). Od 11.12.2026 (wieczór): bramka konfliktu dotyczy każdego toru (`abandonConflictingTrainingSession`, `showSheetDialog`, `resumeConflictingSession`); nagłówek toru z `getTrackIconName`; tytuły tematów przez `topicTitleForNode`; aktywny temat to jeden wiersz z tytułem i akcją „Change topic” (`practice-hub-topic`); sekcje przez `SectionLabel` („More ways to practice”).",
       "flow": "Sesja, odpowiedź i trwały wynik",
-      "reviewedHash": "01a626a9c0a70d358df9c6b6a7a473ad1a2ffba49cc7aa19e1188ae413e634e8"
+      "reviewedHash": "058e96c4bb83b8d79679eb38e7bc5bcf6917dff307d8e23dc91591d8df4002e4"
     },
     "patternly/src/features/practice/PracticeSessionScreen.tsx": {
-      "description": "Kieruje do wariantu sesji praktyki i przedstawia interakcję pytania. Stały BackLink zachowuje cel/callback; zapis i ocenianie należą do warstwy application. Odpowiedź ma trwały szkic i podgląd feedbacku przed zatwierdzeniem; znaczniki wizualne działają tylko ze śladem. Stany niedostępności sesji używają `EmptyState fill` (10.12.2026). Od 10.12.2026 (UI-36): ekran konfliktu aktywnej sesji (dla deep linków) uproszczony — tytuł „{{mode}} is in progress” i akcja Resume; pytanie praktyki ma podkreślone terminy słownika (`buildPracticeGlossaryInput`). Od 11.12.2026 (UI-35): ekrany niedostępności używają `ErrorState` zamiast `EmptyState fill`; treść i akcje bez zmian.",
-      "reviewedHash": "19db64cf411a2b22e22c0b4359c5fccd547ea82496fe218b47afc4e71c2aad21",
+      "description": "Kieruje do wariantu sesji praktyki i przedstawia interakcję pytania. Stały BackLink zachowuje cel/callback; zapis i ocenianie należą do warstwy application. Odpowiedź ma trwały szkic i podgląd feedbacku przed zatwierdzeniem; znaczniki wizualne działają tylko ze śladem. Stany niedostępności sesji używają `EmptyState fill` (10.12.2026). Od 10.12.2026 (UI-36): ekran konfliktu aktywnej sesji (dla deep linków) uproszczony — tytuł „{{mode}} is in progress” i akcja Resume; pytanie praktyki ma podkreślone terminy słownika (`buildPracticeGlossaryInput`). Od 11.12.2026 (UI-35): ekrany niedostępności używają `ErrorState` zamiast `EmptyState fill`; treść i akcje bez zmian. Od 11.12.2026 (wieczór): ekran konfliktu dla deep linków i okno „End and start” nazywają sesję z torem (`conflictSessionLabel`) i kończą dokładną sesję przez `abandonConflictingTrainingSession`; Resume przez `resumeConflictingSession` (zmiana aktywnego toru); okna przez `showSheetDialog`.",
+      "reviewedHash": "ed7e42b078fdcf58f8dc91de7377e87efa735a089384d81c627499ec7dadbb05",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/premium/PremiumPurchaseScreen.tsx": {
-      "description": "Zakup i restore Premium oraz jawna dostępność sklepu. Nieautoryzowany lokalny Gość ma istniejące przejście do AccountEntry opisane signedOutAccount; zmiana etykiety nie zmienia dostępu lub dopuszczenia zakupu. Równoległy WIP opisany statycznie, bez odbioru tego zakresu produktu. Od 11.12.2026 (UI-26): stany ekranu rozdzielone — `loadBlock`, `statusNotice` (jeden komunikat na przyczynę), akcja główna zależy od stanu (zakup, zarządzanie przy aktywnej subskrypcji), wiersze restore/manage/refresh/szczegóły w `SettingsGroup` z `ListRow`. Brzmienie tekstów prawnych bez zmian. Od 11.12.2026 (UI-FIX-E2): nagłówek grupy „Already subscribed?” jest ukryty przy aktywnym Premium (`hasSubscription`); grupa wierszy restore/manage/refresh pozostaje.",
-      "reviewedHash": "5442fa4bebb60c2b39b75ce3d8f031a222f623a87b868e5222160a937a9f172e",
+      "description": "Zakup i restore Premium oraz jawna dostępność sklepu. Nieautoryzowany lokalny Gość ma istniejące przejście do AccountEntry opisane signedOutAccount; zmiana etykiety nie zmienia dostępu lub dopuszczenia zakupu. Równoległy WIP opisany statycznie, bez odbioru tego zakresu produktu. Od 11.12.2026 (UI-26): stany ekranu rozdzielone — `loadBlock`, `statusNotice` (jeden komunikat na przyczynę), akcja główna zależy od stanu (zakup, zarządzanie przy aktywnej subskrypcji), wiersze restore/manage/refresh/szczegóły w `SettingsGroup` z `ListRow`. Brzmienie tekstów prawnych bez zmian. Od 11.12.2026 (UI-FIX-E2): nagłówek grupy „Already subscribed?” jest ukryty przy aktywnym Premium (`hasSubscription`); grupa wierszy restore/manage/refresh pozostaje. Od 11.12.2026 (wieczór): okno z tekstem prawnym idzie przez `showSheetDialog` (UI-55), nie przez `Alert.alert`; logika zakupu bez zmian.",
+      "reviewedHash": "3533397fb50388b4bd35f5a09cbb65fc5d1ec6b6d31fa648f2f84735a6a6c0c0",
       "flow": "Premium i zakup"
     },
     "patternly/src/infrastructure/runtime/EnvironmentGate.tsx": {
@@ -1633,9 +1633,9 @@
       "reviewedHash": "48d291a35d32ea94912295eeb7c5f417f283a0f612aca531a624432aec1ee9f3"
     },
     "patternly/integration/contracts/content-release/release.lock.json": {
-      "description": "Pochodna tożsamość dziewięciu zwykłych banków APP: fingerprint źródeł, hashe/rozmiary i kategorie kontroli. ACM przechowuje osobny, dokładnie przypięty challenge bank i nie zmienia liczby ani zakresu zwykłych banków w tym locku. Lock przypina czysty CONTENT (sourceTree clean); od 08.12.2026 (APP #44) commit 35862c6b. Semantic approval, publikacja, deployment i device acceptance nie są deklarowane. Od 10.12.2026 lock przypina CONTENT commit b5ce9cfa (poprzednio 35862c6b), odświeżony po usunięciu wyjaśnień opcji i dodaniu słownika trudności. Od 10.12.2026 (wieczór) lock przypina CONTENT commit fef29faa (profil egzaminu AI-901, metadane curriculum AI-901, timeout testu audytu); poprzednio b5ce9cfa.",
+      "description": "Pochodna tożsamość dziewięciu zwykłych banków APP: fingerprint źródeł, hashe/rozmiary i kategorie kontroli. ACM przechowuje osobny, dokładnie przypięty challenge bank i nie zmienia liczby ani zakresu zwykłych banków w tym locku. Lock przypina czysty CONTENT (sourceTree clean); od 08.12.2026 (APP #44) commit 35862c6b. Semantic approval, publikacja, deployment i device acceptance nie są deklarowane. Od 10.12.2026 lock przypina CONTENT commit b5ce9cfa (poprzednio 35862c6b), odświeżony po usunięciu wyjaśnień opcji i dodaniu słownika trudności. Od 10.12.2026 (wieczór) lock przypina CONTENT commit fef29faa (profil egzaminu AI-901, metadane curriculum AI-901, timeout testu audytu); poprzednio b5ce9cfa. Od 11.12.2026 (wieczór): lock przypina CONTENT commit c2ab3882 (poprzednio fef29faa), po synchronizacjach banków O14 (AZ-104 N07, GCP ACE N10, FESD); bundleId a786268fd2a0.",
       "flow": "Treść od producenta do sesji",
-      "reviewedHash": "4539bf854b0245c23df41e858a8fb595d6d7dcbb9526efb0c098427b192d7580"
+      "reviewedHash": "1543f3afeff5d94644fb25ec7b514c285c41c2b0d21e38f6e759610621f0e4ed"
     },
     "patternly/scripts/fixtures/currentContentProducer.ts": {
       "description": "Wejście aktualnych testów integracyjnych: sprawdza pełną bieżącą tożsamość wybranego CONTENT i niezależnie zweryfikowany pakiet APP, porównując fingerprint oraz dokładny hash i rozmiar ścieżki. Bez odtwarzania historii Git. Od 04.12.2026 (APP #41) katalog CONTENT rozwiązuje `scripts/contentRepositoryRoot.mjs`, także z linked worktree.",
@@ -1918,8 +1918,8 @@
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/simulation/AlgorithmsInterviewSimulationResultScreen.tsx": {
-      "description": "Przedstawia wynik symulacji algorytmów i odczyt odpowiedzi; BackLink review wraca przez popTo do wyniku tej samej symulacji. Stany niedostępności używają `EmptyState fill` (10.12.2026). Od 10.12.2026 (słowniczek G3): pytanie w przeglądzie wyniku symulacji ma terminy słownika (`buildReviewGlossaryInput`). Od 11.12.2026 (UI-35): ekrany niedostępności używają `ErrorState` zamiast `EmptyState fill`; treść i akcje bez zmian.",
-      "reviewedHash": "70e164bb5b15f724f18509865a24eb6dd564efd541ad0376a0cf93d2443f71f2",
+      "description": "Przedstawia wynik symulacji algorytmów i odczyt odpowiedzi; BackLink review wraca przez popTo do wyniku tej samej symulacji. Stany niedostępności używają `EmptyState fill` (10.12.2026). Od 10.12.2026 (słowniczek G3): pytanie w przeglądzie wyniku symulacji ma terminy słownika (`buildReviewGlossaryInput`). Od 11.12.2026 (UI-35): ekrany niedostępności używają `ErrorState` zamiast `EmptyState fill`; treść i akcje bez zmian. Od 11.12.2026 (wieczór): wynik symulacji używa `SessionResultOverview` i `SessionResultActions` w przyklejonej stopce (wspólne `resultProps`).",
+      "reviewedHash": "7a532334e4ed9e4bd1604e3655438a002203743374811d07a5bac695af863d89",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/simulation/DesignInterviewSimulationScreens.tsx": {
@@ -1928,8 +1928,8 @@
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/practice/TopicRoadmapScreen.tsx": {
-      "description": "Wspólny wybór tematu zachowuje draft setupu: Cancel wraca bez zmian, Continue przekazuje wybór bez startu sesji. Przygotowanie Premium jest jawne i zachowuje dostępną alternatywę Free; wejście Practice prowadzi do huba. Stan niedostępności używa `EmptyState fill` (10.12.2026). Od 11.12.2026 (UI-35): `renderUnavailable` rozróżnia `notice` (`EmptyState`, np. temat poza darmową treścią) i awarię (`ErrorState`).",
-      "reviewedHash": "ebc1c02752cd47526819c3117272774aa258857506778eae902eb264c43e1263",
+      "description": "Wspólny wybór tematu zachowuje draft setupu: Cancel wraca bez zmian, Continue przekazuje wybór bez startu sesji. Przygotowanie Premium jest jawne i zachowuje dostępną alternatywę Free; wejście Practice prowadzi do huba. Stan niedostępności używa `EmptyState fill` (10.12.2026). Od 11.12.2026 (UI-35): `renderUnavailable` rozróżnia `notice` (`EmptyState`, np. temat poza darmową treścią) i awarię (`ErrorState`). Od 11.12.2026 (wieczór): UI-49/54, D4: lista tematów w blokach według rodzaju węzła (`buildTopicRoadmapSections`: Foundations, Approaches, Patterns itd.), pełnoszerokie wiersze z ikoną tematu (`topicIconFor`); „Premium” jest jedyną blokadą i prowadzi do paywalla, a niezakończone wcześniejsze tematy tylko rekomendują kolejność („Recommended after…”, „Continue anyway”); temat Premium przygotowywany przy Continue, gdy jest dostępna oferta pakietu; nazwy tematów z `trackTopicNames` dla ośmiu torów bez metadanych w treści.",
+      "reviewedHash": "637c562fb5b9fa6f0000942ce837ec4003c0a9f601cf5b58d791eccb74c3c6c8",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/practice/practiceNavigation.ts": {
@@ -1983,9 +1983,9 @@
       "reviewedHash": "4fa41b5f6657afc9b6b50227cc75e933528e8961533d86f3c5edc924ea2db92b"
     },
     "patternly/src/application/coding-interview/codingProgressProjection.ts": {
-      "description": "Projektuje praktykę i postęp według zapisanych jednostek/node w jednym przebiegu po review (zaległe, remediation i krytyczne remediation na node); wyłącza jawnie ACM paired-stage mode z legacy coding-family pokrycia, nie zerując przy tym istniejącej historii.",
+      "description": "Projektuje praktykę i postęp według zapisanych jednostek/node w jednym przebiegu po review (zaległe, remediation i krytyczne remediation na node); wyłącza jawnie ACM paired-stage mode z legacy coding-family pokrycia, nie zerując przy tym istniejącej historii. Od 11.12.2026 (wieczór): etykieta węzła w postępie to nazwa z roadmapy (`ALGORITHM_ROADMAP`), a dla węzła spoza niej `humanizeTopicId` — identyfikator nigdy nie trafia do ucznia; okno skuteczności (`ALGORITHM_FOCUS_EFFECTIVENESS_WINDOW`, 20) jest eksportowane dla tekstów dowodów Postępu.",
       "flow": "Cel, plan i postęp",
-      "reviewedHash": "bfe1aedba03708536c06df6ad8fcf8fc2c964d6540d35412c6e4cd1a2d9fa386"
+      "reviewedHash": "57ec4b5c661d8285b15d6bdc43e96de7c09f1e59222287a57eac7bfc6b45818f"
     },
     "patternly/src/application/identity/trainingIdentity.ts": {
       "description": "Wspólna czysta tożsamość treningu: fingerprint i identyfikator próby z kanonicznej serializacji oraz platformowego SHA-256. Nie wykonuje journalu, materializacji ani zapisu; lifecycle i mutacje współdzielą ten sam format.",
@@ -2038,9 +2038,9 @@
       "reviewedHash": "c66f465b61d3f62299e947a50bdbae2a809eaa487673af1947e703d71628cfba"
     },
     "patternly/src/application/account/accountLifecycle.test.ts": {
-      "description": "Testy usługi cyklu konta na profilach pamięciowych i kontrolowanym API: adopcja, ACK, durable conflict/rebase/whole-pair choice i recovery, w tym odmowa wyboru przy unsupported_changes przed lokalną mutacją. Nowy przypadek: metadane wyboru tracka i odczyt Practice pozostają dostępne, gdy kolejka operacji konta czeka na upload. Nie jest dowodem HTTP lub native.",
+      "description": "Testy usługi cyklu konta na profilach pamięciowych i kontrolowanym API: adopcja, ACK, durable conflict/rebase/whole-pair choice i recovery, w tym odmowa wyboru przy unsupported_changes przed lokalną mutacją. Nowy przypadek: metadane wyboru tracka i odczyt Practice pozostają dostępne, gdy kolejka operacji konta czeka na upload. Nie jest dowodem HTTP lub native. Od 11.12.2026 (wieczór): fixture `acceptGoalPlan` zapisuje parę cel+plan przez repozytoria z kontrolą rewizji, żeby pokryć zapis harmonogramu zaakceptowanego planu razem z celem (O14 W1); nadal nie jest dowodem HTTP lub native.",
       "flow": "Konto, Gość i synchronizacja",
-      "reviewedHash": "ac99189710ed76874459d10f26e784ff81f84c5ac7978fe0df3145336e05abbf"
+      "reviewedHash": "0a2f59990286c00d1cbf2579c61505d5353376395373a76dfba9bd8e4ba3051d"
     },
     "patternly-web/scripts/qa/production-mobile-lab.mjs": {
       "description": "Po matching local-production PASS i dokładnym manifeście oddzielnego kandydata zapisuje sześć zimnych obserwacji mobilnego profilu Opery z CPU4× i jawną siecią. Surowe LCP/navigation/layout-shift mają stałe10s okno po load; to nie INP/p75/fieldCLS/CrUX lub fizyczny telefon. Wyjście musi być poza repo/kandydatem; skrypt nie buduje i nie publikuje.",
@@ -2193,9 +2193,9 @@
       "reviewedHash": "2fb4be573c0f5407e2481d73615b932a81f5864ab800466d006584a3ff968ab1"
     },
     "patternly/src/features/simulation/SimulationSessionSurface.tsx": {
-      "description": "Renderer projekcji Interview Simulation: pytanie i odpowiedzi, zapis/leave, nawigator, recovery, potwierdzenie oraz zweryfikowany wynik. Panel potwierdzenia uwzględnia dolny inset safe area; nie posiada logiki timerów, zapisu, punktacji ani finalizacji. Przy zmianie fontScale odtwarza samą kartę pytania z kontrolowanymi odpowiedziami, aby ponowić natywny pomiar promptu i opcji bez resetu projekcji sesji. Odpowiedzi wielokrotnego wyboru używają znacznika `marker=\"checkbox\"` (10.12.2026). Od 10.12.2026 (wieczór) flaga pytania to wspólny `FlagToggle` w wierszu pytania (`flagAction`), bez osobnego przycisku pod odpowiedziami.",
+      "description": "Renderer projekcji Interview Simulation: pytanie i odpowiedzi, zapis/leave, nawigator, recovery, potwierdzenie oraz zweryfikowany wynik. Panel potwierdzenia uwzględnia dolny inset safe area; nie posiada logiki timerów, zapisu, punktacji ani finalizacji. Przy zmianie fontScale odtwarza samą kartę pytania z kontrolowanymi odpowiedziami, aby ponowić natywny pomiar promptu i opcji bez resetu projekcji sesji. Odpowiedzi wielokrotnego wyboru używają znacznika `marker=\"checkbox\"` (10.12.2026). Od 10.12.2026 (wieczór) flaga pytania to wspólny `FlagToggle` w wierszu pytania (`flagAction`), bez osobnego przycisku pod odpowiedziami. Od 11.12.2026 (wieczór): UI-22: pytania wymiarowe (złożoność, macierz decyzji) mają te same sekcje i pełnoszerokie karty `AnswerOption` z literą co praktyka (`PracticeDimensionValueButton`, `dimensionTitle`); stary rząd przycisków usunięty.",
       "flow": "Sesja, odpowiedź i trwały wynik",
-      "reviewedHash": "b30c3329c9a5e315c3962293935bd84e90ec4f127a2589e8321eb58ec1c5f4a0"
+      "reviewedHash": "28e453f2afd58e52204a54f3a2200b8b13b6617839e9d0fbba3391299a30e21f"
     },
     "patternly-content/tests/gcp-ace-20261025-targeted-corrections.test.mjs": {
       "description": "Przegląd z 25.10.2026: test celowany GCP ACE P01–P05 dla 12 pytań Cloud Billing z pięciu jednostek N03. Sprawdza przeniesienie poprawionych pól do artefaktu, kontrakt autora i rzeczywisty scorer, feedback oraz prezentację APP, 24 permutacje opcji, deterministyczną kolejność oraz odrzucenie wycofanych B/C/D w B02-015. Obejmuje granice alerts-only i spend caps, okresowy status Pub/Sub, separację projektów i agregację kosztów, backfill i zmianę datasetu oraz feedback tożsamości. Pięć scenariuszy Pub/Sub jest wyłącznie modelem interpretacji, nie produkcyjnym konsumentem ani dowodem działania usług. Import konsumenta nie synchronizuje danych do APP; wyniki wykonania pozostają w jedynym stanie i karcie GCP.",
@@ -2203,9 +2203,9 @@
       "reviewedHash": "59b75ebfceb6f8e1dc3314ed1612c404f5e48f986de463fe943a3f526f12e1b6"
     },
     "patternly/src/features/home/tabs/ProgressTab.tsx": {
-      "description": "Przedstawia evidence, plan, tygodniową aktywność i historię wybranego tracka. AlgorithmsEvidenceSection posiada lokalny stan rozwinięcia diagnostyki; jego przełączenie nie uruchamia ponownie pełnych projekcji rodzica. Aktualizacja wejść nadal korzysta z bieżącego presentProgressEvidence bez cache. I18N-01 (04.12.2026): etykieta dostępności wykresu trendu jest tłumaczona. Dla ścieżek Certification renderuje `ReadinessChecklistSection` — listę gotowości z faktów bez procentu (decyzja 04.12.2026). Od 10.12.2026 akcja pustego Postępu i znaczniki używają `primary`/`onPrimary` (nie `success`/`info`), cele dotyku ≥44 pt. Od 10.12.2026 (D-T2) status dnia planu przez `homePlanDayStatusCopy`; etykieta sekcji ma kolor `textPrimary`. Od 11.12.2026 (UI-FIX-F1): niedostępne evidence pokazuje `ErrorState` z opisem „We couldn't load your Patternly data…” i akcją Try again.",
+      "description": "Przedstawia evidence, plan, tygodniową aktywność i historię wybranego tracka. AlgorithmsEvidenceSection posiada lokalny stan rozwinięcia diagnostyki; jego przełączenie nie uruchamia ponownie pełnych projekcji rodzica. Aktualizacja wejść nadal korzysta z bieżącego presentProgressEvidence bez cache. I18N-01 (04.12.2026): etykieta dostępności wykresu trendu jest tłumaczona. Dla ścieżek Certification renderuje `ReadinessChecklistSection` — listę gotowości z faktów bez procentu (decyzja 04.12.2026). Od 10.12.2026 akcja pustego Postępu i znaczniki używają `primary`/`onPrimary` (nie `success`/`info`), cele dotyku ≥44 pt. Od 10.12.2026 (D-T2) status dnia planu przez `homePlanDayStatusCopy`; etykieta sekcji ma kolor `textPrimary`. Od 11.12.2026 (UI-FIX-F1): niedostępne evidence pokazuje `ErrorState` z opisem „We couldn't load your Patternly data…” i akcją Try again. Od 11.12.2026 (wieczór): UI-11/19/42: etykiety sekcji przez wspólny `SectionLabel`; „Target outlook” to jedna liczba („N of M chapters complete”) i pasek, a rozdziały jako wiersze z własnymi paskami w kolejności ścieżki nauki (`planChapterRows`, `collapsedChapterRows` — pięć wierszy od rozdziału w toku, z przełącznikiem pokaż wszystkie); rozdziały Premium wyszarzone; „Across this track” wymienia tylko obszary z dowodami; teksty dowodów z liczbami przez `progressEvidenceCopy` (liczby mnogie, tłumaczone); „Recent activity” z linkiem „View all activity”.",
       "flow": "Start aplikacji i nawigacja",
-      "reviewedHash": "5be00fa5ceb4b8f707ba7a739a9810c4b0d9d54c9f5bc1cf24e9c659f0e2076b"
+      "reviewedHash": "1d78560605c0243fb23a85bb77f80a5094026e9d9d8c06b2af2080d567555c00"
     },
     "patternly/src/features/exam/ExamResponseControls.tsx": {
       "description": "Renderuje neutralne odpowiedzi egzaminu: radio z czyszczeniem, checkboxy z autorskim limitem N i listy osobnych stwierdzeń. Brak wyboru jest null lub brak pola; false/no to stabilne ID. Nie zna klucza ani nie finalizuje odpowiedzi. Od 10.12.2026 kontrolki używają znacznika `marker` (checkbox dla wielokrotnego wyboru, litera dla pojedynczego) zamiast znaków ☑/☐. Od 10.12.2026 (wieczór) rozwijana lista używa ikony `chevron-down` zamiast znaku ▾.",
@@ -2347,13 +2347,13 @@
       "flow": "Cel, plan i postęp"
     },
     "patternly/src/features/home/learningPlanProposalPresentation.test.ts": {
-      "description": "Chroni statyczny kontrakt propozycji, czytelne stany, lokalizację, footer oraz związanie cleanupu z lifetime zamiast focus; render i timing natywny wymagają osobnego dowodu. Pilnuje też, że tytuły rozdziałów nie są ograniczone do Coding Interview. Od 10.12.2026 (wariant B 5.8): szacunki czasu nie obiecują górnej granicy — „estimate without repairs {{max}} min” zamiast „upper estimate”; test pilnuje kluczy we wszystkich locale.",
-      "reviewedHash": "f138964fd24f4f71226c484289068f52cfb41de87fe756afe85cfe82a88cfa96",
+      "description": "Chroni statyczny kontrakt propozycji, czytelne stany, lokalizację, footer oraz związanie cleanupu z lifetime zamiast focus; render i timing natywny wymagają osobnego dowodu. Pilnuje też, że tytuły rozdziałów nie są ograniczone do Coding Interview. Od 10.12.2026 (wariant B 5.8): szacunki czasu nie obiecują górnej granicy — „estimate without repairs {{max}} min” zamiast „upper estimate”; test pilnuje kluczy we wszystkich locale. Od 11.12.2026 (wieczór): testy kontraktu przeglądu propozycji dopasowane do wydzielonego `learningPlanProposalReview.ts` i nowego układu (UI-06).",
+      "reviewedHash": "65458c0b608c9cd2f1ad61f34fd3b0300a14cb898de9cc13a45342d465df99ee",
       "flow": "Cel, plan i postęp"
     },
     "patternly/src/application/learningPlan/LearningPlanProposalCoordinator.test.ts": {
-      "description": "Sprawdza realne propozycje i guardy. Kompozycje installed StackRouter/StackActions z rzeczywistymi koordynatorami i MemoryStorage obejmują pop/replace, blur/editor, późne wyniki i trwającą akceptację; nie dowodzą React Native unmount. Obejmuje też pojemność po stagingu bez dnia i brak drugiego zapisu pary przy ponownej akceptacji tej samej propozycji.",
-      "reviewedHash": "7bdb071b8ba25ca5d4e44d165aeb59cceca043c08d925b8fc98b8fdffdf6db1a",
+      "description": "Sprawdza realne propozycje i guardy. Kompozycje installed StackRouter/StackActions z rzeczywistymi koordynatorami i MemoryStorage obejmują pop/replace, blur/editor, późne wyniki i trwającą akceptację; nie dowodzą React Native unmount. Obejmuje też pojemność po stagingu bez dnia i brak drugiego zapisu pary przy ponownej akceptacji tej samej propozycji. Od 11.12.2026 (wieczór): nowy przypadek (O14 W1): staging harmonogramu staje się dniami proponowanego celu i przelicza niedobór względem terminu, a akceptacja zapisuje te dni.",
+      "reviewedHash": "3b3dae2b3d4faceed8dff309d002a528b1bf50b18c88f58a5b01d42d8f5e2609",
       "flow": "Cel, plan i postęp"
     },
     "patternly/scripts/qa/readLearningPlanProposalNativeState.mjs": {
@@ -2382,8 +2382,8 @@
       "flow": "Cel, plan i postęp"
     },
     "patternly/src/locales/pl/learningPlan.json": {
-      "description": "Polskie teksty planu nauki. Komunikat shortfall zachowuje requested/available/missing oraz eligibility, a zgoda z liczbą pytań unika błędnej odmiany przy 0/1/2; pozostałe locale mają osobne zasoby. I18N-01 (04.12.2026): dodane klucze używane przez ekran propozycji planu i Home (tPlan). Teksty egzaminu próbnego proponowanego przez plan (formy liczby mnogiej). Powód propozycji Mixed Practice (APP #43). Od 10.12.2026: status „Zaplanowano na {{time}} — nadal możliwe dziś” (`homePlan.day.scheduledPassed`) i szacunki czasu „szacunek bez napraw” zamiast „górne oszacowanie”. Od 11.12.2026: klucz `homePlan.day.endedEarly` („Sesja zakończona wcześniej”).",
-      "reviewedHash": "cfa9d3ac417cb9a813c1a7e27af983561c8842cceea089e1557a74f0dc61b263",
+      "description": "Polskie teksty planu nauki. Komunikat shortfall zachowuje requested/available/missing oraz eligibility, a zgoda z liczbą pytań unika błędnej odmiany przy 0/1/2; pozostałe locale mają osobne zasoby. I18N-01 (04.12.2026): dodane klucze używane przez ekran propozycji planu i Home (tPlan). Teksty egzaminu próbnego proponowanego przez plan (formy liczby mnogiej). Powód propozycji Mixed Practice (APP #43). Od 10.12.2026: status „Zaplanowano na {{time}} — nadal możliwe dziś” (`homePlan.day.scheduledPassed`) i szacunki czasu „szacunek bez napraw” zamiast „górne oszacowanie”. Od 11.12.2026: klucz `homePlan.day.endedEarly` („Sesja zakończona wcześniej”). Od 11.12.2026 (wieczór): przeredagowane teksty przeglądu propozycji planu (UI-06) i dnia planu; tytuł dnia zakończonego wcześniej: „Ostatnia sesja zakończona wcześniej”.",
+      "reviewedHash": "34ea15ac54f7e222dbf089588a525214d04833d245c9f68834b89c51c540330e",
       "flow": "Cel, plan i postęp"
     },
     "patternly/.maestro/ui-plan-shortfall-capture.yaml": {
@@ -2502,8 +2502,8 @@
       "reviewedHash": "0c8a199ea24f8e26f563b66b668f9792c3cce123eb796cfca669932428326462"
     },
     "patternly/scripts/qa/captureStartupPreparationPreview.py": {
-      "description": "Sekwencyjny capture21scenes×7locale×2theme×2text. Candidate-aware reuse, actual params/insets i hashe PNG/receipt/hierarchy; hierarchy/idle przed PNG. N/A dotyczy wyłącznie dodatkowego footer, nie paint/safearea/VO. Settledafter po potrzebnym scrollu; before/finally dla locale keys i18Documents, bez ownerów danych. Teksty kluczy sceny aktywnej niedostępnej sesji zgodne z nowym ekranem UI-36 („We can’t open this session”). Od 11.12.2026 (UI-35): 23 sceny — pierwsze 21 to zamrożona lista (`FROZEN_SCENES`), dołączone `screen-error-home` i `screen-error-session`; oczekiwane teksty zawierają linię uspokajającą, a „Restart Patternly” tylko na ekranie Home.",
-      "reviewedHash": "79b631922fae1da7d5e9dccef50ae70e9c86b1fa3bc867772f76a4afab9bfade",
+      "description": "Sekwencyjny capture21scenes×7locale×2theme×2text. Candidate-aware reuse, actual params/insets i hashe PNG/receipt/hierarchy; hierarchy/idle przed PNG. N/A dotyczy wyłącznie dodatkowego footer, nie paint/safearea/VO. Settledafter po potrzebnym scrollu; before/finally dla locale keys i18Documents, bez ownerów danych. Teksty kluczy sceny aktywnej niedostępnej sesji zgodne z nowym ekranem UI-36 („We can’t open this session”). Od 11.12.2026 (UI-35): 23 sceny — pierwsze 21 to zamrożona lista (`FROZEN_SCENES`), dołączone `screen-error-home` i `screen-error-session`; oczekiwane teksty zawierają linię uspokajającą, a „Restart Patternly” tylko na ekranie Home. Od 11.12.2026 (wieczór): oczekiwane klucze sceny `recovery-error` dopasowane do nowych tekstów ekranu usuwania danych („We couldn’t remove the data”, „Hold to retry removal”); lista 23 scen bez zmian.",
+      "reviewedHash": "17a1e93da171e06787c08c9ea289c16a86e0f99287f29b1866c0a0dc54bdee4a",
       "flow": "Start aplikacji i nawigacja"
     },
     "patternly/scripts/qa/startup-preview-hold-probe.yaml": {
@@ -2530,8 +2530,8 @@
       "reviewedHash": "30ff901b597f58728b0d7267ef99b1cd6f47014f75075f4a9f8a89a491df9194"
     },
     "patternly/src/application/runtimeAuditabilitySurfaces.test.ts": {
-      "description": "Test kontraktu i regresji UI-STARTUP-REPAIR-01; weryfikuje właściwego ownera lub czystą granicę preview, bez claimu runtime. Asercja przycisku pustego Postępu oczekuje koloru `palette.primary` (reguły ról kolorów, 10.12.2026). Etykieta sekcji Postępu oczekuje koloru `palette.textPrimary` (poprzednio `primary`; UI-30/D10).",
-      "reviewedHash": "ef76e6de70a3298632013b524619c0a6aaf9248a67881c612e8461f0e9171cf7"
+      "description": "Test kontraktu i regresji UI-STARTUP-REPAIR-01; weryfikuje właściwego ownera lub czystą granicę preview, bez claimu runtime. Asercja przycisku pustego Postępu oczekuje koloru `palette.primary` (reguły ról kolorów, 10.12.2026). Etykieta sekcji Postępu oczekuje koloru `palette.textPrimary` (poprzednio `primary`; UI-30/D10). Od 11.12.2026 (wieczór): bez zmian zachowania; test pilnuje kontraktu po zmianach interfejsu (stopka akcji, `SectionLabel`).",
+      "reviewedHash": "88b6bcc1e0e702fb9b065c2af00762ed3bf71e88cc9018e2cd7574749d6b9157"
     },
     "patternly/src/components/HoldToConfirmButton.tsx": {
       "description": "Wspólna prezentacja lub kontrolowany capture F01; zachowuje istniejące kontrakty i nie inicjuje działań domeny. Od 10.12.2026 wspólna minimalna wysokość 48 pt (`HOLD_TO_CONFIRM_MIN_HEIGHT`), zawartość w rzędzie z odstępem; cel dotyku ≥44 pt. Od 11.12.2026: kopia etykiety w wypełnieniu liczy szerokość bez ramki (`ROOT_BORDER_WIDTH`), więc pokrywa się z etykietą bazową.",
@@ -2542,12 +2542,12 @@
       "reviewedHash": "9b82c77a5a7a1139e3f5a571a3aceded1f1ff4f1556a39003586fc8c59d051ac"
     },
     "patternly/src/content/application/EncryptedStorageRecoverySurface.tsx": {
-      "description": "Jedna produkcyjna prezentacja base/removing/error/success recovery. Tłumaczenia z native fallback7locale, pełne ostrzeżenia/partial failure/hold3s i callback zakończenia animacji200ms; bez learner opaque code. Nie wykonuje operacji storage. Od 11.12.2026 (UI-37, UI-35): każdy stan (success, removing, error, base) ma własny układ; błąd używa `ErrorState` z akcją hold-to-retry, usuwanie — wskaźnika `ActivityIndicator`.",
-      "reviewedHash": "fe762920cc419d4731e7e4d5d560227e0f4bc350b154d9a026a50cb64b7d3710"
+      "description": "Jedna produkcyjna prezentacja base/removing/error/success recovery. Tłumaczenia z native fallback7locale, pełne ostrzeżenia/partial failure/hold3s i callback zakończenia animacji200ms; bez learner opaque code. Nie wykonuje operacji storage. Od 11.12.2026 (UI-37, UI-35): każdy stan (success, removing, error, base) ma własny układ; błąd używa `ErrorState` z akcją hold-to-retry, usuwanie — wskaźnika `ActivityIndicator`. Od 11.12.2026 (wieczór): zmiana tekstu tytułu błędu usuwania na „We couldn’t remove the data”; układy stanów bez zmian.",
+      "reviewedHash": "dc9fefd1376bfa16086d853ef024e5e6b51781d64d605fb2ed0ec41c2e196567"
     },
     "patternly/src/content/application/contentPreparationRecovery.test.ts": {
-      "description": "Test kontraktu i regresji UI-STARTUP-REPAIR-01; weryfikuje właściwego ownera lub czystą granicę preview, bez claimu runtime. Asercje dopasowane do UI-36: selektor `unavailableActiveAbandon` i nowy komunikat „Some questions in your unfinished session are no longer available”. Od 11.12.2026 (UI-37): asercje źródła dla rozdzielonych układów success/removing/failed/base i dwóch etykiet dostępności („Remove unavailable data”, „Hold to retry removal”).",
-      "reviewedHash": "590d7a6242669f34f11913c503960419c9cddebf82ff6aaaf4b947dd15bf985c"
+      "description": "Test kontraktu i regresji UI-STARTUP-REPAIR-01; weryfikuje właściwego ownera lub czystą granicę preview, bez claimu runtime. Asercje dopasowane do UI-36: selektor `unavailableActiveAbandon` i nowy komunikat „Some questions in your unfinished session are no longer available”. Od 11.12.2026 (UI-37): asercje źródła dla rozdzielonych układów success/removing/failed/base i dwóch etykiet dostępności („Remove unavailable data”, „Hold to retry removal”). Od 11.12.2026 (wieczór): asercja tytułu błędu usuwania danych dopasowana do nowego brzmienia „We couldn’t remove the data”.",
+      "reviewedHash": "57086b2c85ef688e77715c6ab4a6aa09bd5296cfcd4069478312f8abb56718e5"
     },
     "patternly/src/content/application/recoveryDeviceLocale.test.ts": {
       "description": "Test kontraktu i regresji UI-STARTUP-REPAIR-01; weryfikuje właściwego ownera lub czystą granicę preview, bez claimu runtime.",
@@ -2566,8 +2566,8 @@
       "reviewedHash": "307f35e5931072133c71c3e6c112f19dcee5e48efa03589009de128672c4d334"
     },
     "patternly/src/content/application/startupPreparationSurfaces.tsx": {
-      "description": "Jedna czysta prezentacja loading/unavailable/profile transition/unavailable active F01. Ekran unavailable może pokazać kod diagnostyczny pod opisem; renderery wybierają secondary opis, produkcyjni ownerzy zachowują realne callbacki, preview podaje inert RAM actions. Od 10.12.2026 (UI-36, O7): `UnavailableActiveSurface` bez stanu confirming — Try again (primary) nad Abandon (secondary, kolor danger), tytuł „We can’t open this session”; Abandon wywołuje `presentAbandonUnavailableSessionDialog`. Ekran ładowania profilu ma logo tylko przy starcie (`transition`). Od 11.12.2026 (UI-35): ekran unavailable używa `ErrorState` (zastępuje `EmptyState fill` z 10.12), przyjmuje `reassurance`, a kod diagnostyczny trafia do małego druku (`footnote`), nie do opisu.",
-      "reviewedHash": "1c3d1a9894dd8793fc9a13128527886163becd15d19a4b5a0a8c91e9b70acfa5"
+      "description": "Jedna czysta prezentacja loading/unavailable/profile transition/unavailable active F01. Ekran unavailable może pokazać kod diagnostyczny pod opisem; renderery wybierają secondary opis, produkcyjni ownerzy zachowują realne callbacki, preview podaje inert RAM actions. Od 10.12.2026 (UI-36, O7): `UnavailableActiveSurface` bez stanu confirming — Try again (primary) nad Abandon (secondary, kolor danger), tytuł „We can’t open this session”; Abandon wywołuje `presentAbandonUnavailableSessionDialog`. Ekran ładowania profilu ma logo tylko przy starcie (`transition`). Od 11.12.2026 (UI-35): ekran unavailable używa `ErrorState` (zastępuje `EmptyState fill` z 10.12), przyjmuje `reassurance`, a kod diagnostyczny trafia do małego druku (`footnote`), nie do opisu. Od 11.12.2026 (wieczór): porzucenie niedostępnej aktywnej sesji pyta w arkuszu `SettingsBottomSheet` (treść z `abandonUnavailableSessionCopy`; „Keep session” zamyka, „Abandon session” zamyka arkusz i wywołuje `onConfirm`), bez `Alert.alert`.",
+      "reviewedHash": "083bf0d3c0b999530b7528b04d53feea9add71c8b6eb6cbdbdb48f75d11d33e0"
     },
     "patternly/src/features/home/homeTabLargeText.test.ts": {
       "description": "Test kontraktu i regresji UI-STARTUP-REPAIR-01; weryfikuje właściwego ownera lub czystą granicę preview, bez claimu runtime.",
@@ -2578,40 +2578,40 @@
       "reviewedHash": "69e00a4fdf1c29079af3753af3a3ea3df4b4b9f2de676427a0128d01019b567c"
     },
     "patternly/src/features/home/tabs/HomeTab.tsx": {
-      "description": "Oblicza rekomendację i status Home, w tym exact resume reason; główna karta używa HomeDecisionCard, a wspólny handler primary obsługuje też akcję dotkniętą na natywnym pierwszym ekranie. Korzysta z podsumowania historii zamiast surowych prób i kolejki review. PLAN-STALE-ARTIFACT (03.12.2026): plan przypięty do wycofanego banku (none + review_updated_plan) ma główną kartę „Review updated plan” zamiast błędu pakietu. Zaległa powtórka (`homePractice.kind = \"due\"`, każda ścieżka certyfikacyjna bez gotowego planu) podaje liczbę pytań (`home.review.dueNow`); plan przypięty do wycofanego banku pokazuje przegląd planu, gdy nie ma rekomendacji praktyki. Szczegół planu dopisuje zdanie o egzaminie próbnym w ostatnich 14 dniach (`homePlan.purpose.examRehearsal`). Plan proponujący Mixed Practice (APP #43) pokazuje powód tej propozycji. Od 10.12.2026 (D-T2): status dnia planu przez `homePlanDayStatusCopy` — po godzinie slotu „zaplanowano na HH:MM — nadal możliwe dziś”; „Set goal” w onboardingu to wariant secondary. Od 11.12.2026 (UI-38): niewznawialna sesja podaje powód w osobnej linii i akcję dopasowaną do powodu — odmowa Premium: „Review Premium access”; niezweryfikowane Premium: „Reconnect to verify…” i Try again; podpis sesji bez powodu.",
-      "reviewedHash": "299ab6a4b97aba8657cc5821e1fb03aee3c6ee50b005d9744357ff1d3ef62fb5"
+      "description": "Oblicza rekomendację i status Home, w tym exact resume reason; główna karta używa HomeDecisionCard, a wspólny handler primary obsługuje też akcję dotkniętą na natywnym pierwszym ekranie. Korzysta z podsumowania historii zamiast surowych prób i kolejki review. PLAN-STALE-ARTIFACT (03.12.2026): plan przypięty do wycofanego banku (none + review_updated_plan) ma główną kartę „Review updated plan” zamiast błędu pakietu. Zaległa powtórka (`homePractice.kind = \"due\"`, każda ścieżka certyfikacyjna bez gotowego planu) podaje liczbę pytań (`home.review.dueNow`); plan przypięty do wycofanego banku pokazuje przegląd planu, gdy nie ma rekomendacji praktyki. Szczegół planu dopisuje zdanie o egzaminie próbnym w ostatnich 14 dniach (`homePlan.purpose.examRehearsal`). Plan proponujący Mixed Practice (APP #43) pokazuje powód tej propozycji. Od 10.12.2026 (D-T2): status dnia planu przez `homePlanDayStatusCopy` — po godzinie slotu „zaplanowano na HH:MM — nadal możliwe dziś”; „Set goal” w onboardingu to wariant secondary. Od 11.12.2026 (UI-38): niewznawialna sesja podaje powód w osobnej linii i akcję dopasowaną do powodu — odmowa Premium: „Review Premium access”; niezweryfikowane Premium: „Reconnect to verify…” i Try again; podpis sesji bez powodu. Od 11.12.2026 (wieczór): UI-42 (D3): Dziś pokazuje, co robić teraz — bez Overview, focus i Recent activity (te są w Postępie; zapisana akcja `open_practice_topic`/`open_activity` daje powiadomienie); karta planu przez `homePlanCardCopy` (tytuł, linia szczegółu i opcjonalna notatka; UI-10); „Your learning starts here” tylko gdy nie ma planu do pokazania; ikona toru w nagłówku; skeleton bez etykiet sekcji.",
+      "reviewedHash": "41c12129b28e51d0ae133cf393a940997fe3439639cbe91cf809158d7efb93f1"
     },
     "patternly/src/locales/de/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”. Od 10.12.2026 (wieczór, UI-23/UI-36/UI-04/D-T): nowe klucze wyniku sesji (nagłówek „do przeglądu” z odmianą, wynik procentowy, „Review mistakes”, filtry listy odpowiedzi, powitanie pierwszej sesji), okna porzucenia niedostępnej sesji, wyjaśnienie terminów słownika (Explain term, Related terms), „{{mode}} is in progress” i status „zaplanowano — nadal możliwe dziś”; usunięto klucze starego ekranu aktywnej niedostępnej sesji, konfliktu sesji, rozwijanego przeglądu i metryk wyniku. Od 11.12.2026 (UI-35, UI-41): przeredagowane teksty ekranów błędów, usunięte nieużywane klucze opisów; brzmienia prawne bez zmian.",
-      "reviewedHash": "c937efe011a2a68d789e6b5deaf78f417d3917ee24dcf2c2c7a4841396ba43b7"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”. Od 10.12.2026 (wieczór, UI-23/UI-36/UI-04/D-T): nowe klucze wyniku sesji (nagłówek „do przeglądu” z odmianą, wynik procentowy, „Review mistakes”, filtry listy odpowiedzi, powitanie pierwszej sesji), okna porzucenia niedostępnej sesji, wyjaśnienie terminów słownika (Explain term, Related terms), „{{mode}} is in progress” i status „zaplanowano — nadal możliwe dziś”; usunięto klucze starego ekranu aktywnej niedostępnej sesji, konfliktu sesji, rozwijanego przeglądu i metryk wyniku. Od 11.12.2026 (UI-35, UI-41): przeredagowane teksty ekranów błędów, usunięte nieużywane klucze opisów; brzmienia prawne bez zmian. Od 11.12.2026 (wieczór): nowe klucze arkuszy i okien UI-55 oraz konfliktu sesji („Session in progress”, „End and start new”), usuwania celu („Delete this goal?”, „Keep goal”, „Goal options”, „Goal active”), bloków roadmapy tematów i rekomendacji kolejności („Recommended after…”, „Continue anyway”), dowodów Postępu z liczbami mnogimi (`progressEvidence.*`), „Your progress and activity will appear in Progress after your first session.”; usunięto klucze Overview i starych akcji celu (Edit/Pause/Resume goal).",
+      "reviewedHash": "988d44ef5d905cff359a4f3ef82c9d696e2f0ab083a36b84126414c5a3295534"
     },
     "patternly/src/locales/en/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”. Od 10.12.2026 (wieczór, UI-23/UI-36/UI-04/D-T): nowe klucze wyniku sesji (nagłówek „do przeglądu” z odmianą, wynik procentowy, „Review mistakes”, filtry listy odpowiedzi, powitanie pierwszej sesji), okna porzucenia niedostępnej sesji, wyjaśnienie terminów słownika (Explain term, Related terms), „{{mode}} is in progress” i status „zaplanowano — nadal możliwe dziś”; usunięto klucze starego ekranu aktywnej niedostępnej sesji, konfliktu sesji, rozwijanego przeglądu i metryk wyniku. Od 11.12.2026 (UI-35, UI-41): przeredagowane teksty ekranów błędów, usunięte nieużywane klucze opisów; brzmienia prawne bez zmian.",
-      "reviewedHash": "8b0675e85609d7f79eaf264f0a64a128dce3b8e3b57804cdbc0cda14c304e17c"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”. Od 10.12.2026 (wieczór, UI-23/UI-36/UI-04/D-T): nowe klucze wyniku sesji (nagłówek „do przeglądu” z odmianą, wynik procentowy, „Review mistakes”, filtry listy odpowiedzi, powitanie pierwszej sesji), okna porzucenia niedostępnej sesji, wyjaśnienie terminów słownika (Explain term, Related terms), „{{mode}} is in progress” i status „zaplanowano — nadal możliwe dziś”; usunięto klucze starego ekranu aktywnej niedostępnej sesji, konfliktu sesji, rozwijanego przeglądu i metryk wyniku. Od 11.12.2026 (UI-35, UI-41): przeredagowane teksty ekranów błędów, usunięte nieużywane klucze opisów; brzmienia prawne bez zmian. Od 11.12.2026 (wieczór): nowe klucze arkuszy i okien UI-55 oraz konfliktu sesji („Session in progress”, „End and start new”), usuwania celu („Delete this goal?”, „Keep goal”, „Goal options”, „Goal active”), bloków roadmapy tematów i rekomendacji kolejności („Recommended after…”, „Continue anyway”), dowodów Postępu z liczbami mnogimi (`progressEvidence.*`), „Your progress and activity will appear in Progress after your first session.”; usunięto klucze Overview i starych akcji celu (Edit/Pause/Resume goal).",
+      "reviewedHash": "aa60669a4079482deeb59013ee5442bcdf5ddae4dfd85ea6278c8ea117c730b9"
     },
     "patternly/src/locales/es/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”. Od 10.12.2026 (wieczór, UI-23/UI-36/UI-04/D-T): nowe klucze wyniku sesji (nagłówek „do przeglądu” z odmianą, wynik procentowy, „Review mistakes”, filtry listy odpowiedzi, powitanie pierwszej sesji), okna porzucenia niedostępnej sesji, wyjaśnienie terminów słownika (Explain term, Related terms), „{{mode}} is in progress” i status „zaplanowano — nadal możliwe dziś”; usunięto klucze starego ekranu aktywnej niedostępnej sesji, konfliktu sesji, rozwijanego przeglądu i metryk wyniku. Od 11.12.2026 (UI-35, UI-41): przeredagowane teksty ekranów błędów, usunięte nieużywane klucze opisów; brzmienia prawne bez zmian.",
-      "reviewedHash": "743926b72b016ed746d196aa27b5460153114805d15d8c6621e6305e68230c39"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”. Od 10.12.2026 (wieczór, UI-23/UI-36/UI-04/D-T): nowe klucze wyniku sesji (nagłówek „do przeglądu” z odmianą, wynik procentowy, „Review mistakes”, filtry listy odpowiedzi, powitanie pierwszej sesji), okna porzucenia niedostępnej sesji, wyjaśnienie terminów słownika (Explain term, Related terms), „{{mode}} is in progress” i status „zaplanowano — nadal możliwe dziś”; usunięto klucze starego ekranu aktywnej niedostępnej sesji, konfliktu sesji, rozwijanego przeglądu i metryk wyniku. Od 11.12.2026 (UI-35, UI-41): przeredagowane teksty ekranów błędów, usunięte nieużywane klucze opisów; brzmienia prawne bez zmian. Od 11.12.2026 (wieczór): nowe klucze arkuszy i okien UI-55 oraz konfliktu sesji („Session in progress”, „End and start new”), usuwania celu („Delete this goal?”, „Keep goal”, „Goal options”, „Goal active”), bloków roadmapy tematów i rekomendacji kolejności („Recommended after…”, „Continue anyway”), dowodów Postępu z liczbami mnogimi (`progressEvidence.*`), „Your progress and activity will appear in Progress after your first session.”; usunięto klucze Overview i starych akcji celu (Edit/Pause/Resume goal).",
+      "reviewedHash": "76e328df41f88609c0b43cb9dc882a087565ff459633502fb48ff70a9e68bdca"
     },
     "patternly/src/locales/et/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”. Od 10.12.2026 (wieczór, UI-23/UI-36/UI-04/D-T): nowe klucze wyniku sesji (nagłówek „do przeglądu” z odmianą, wynik procentowy, „Review mistakes”, filtry listy odpowiedzi, powitanie pierwszej sesji), okna porzucenia niedostępnej sesji, wyjaśnienie terminów słownika (Explain term, Related terms), „{{mode}} is in progress” i status „zaplanowano — nadal możliwe dziś”; usunięto klucze starego ekranu aktywnej niedostępnej sesji, konfliktu sesji, rozwijanego przeglądu i metryk wyniku. Od 11.12.2026 (UI-35, UI-41): przeredagowane teksty ekranów błędów, usunięte nieużywane klucze opisów; brzmienia prawne bez zmian.",
-      "reviewedHash": "e32ae4b954c59d15fe02f06dfbfc179616931300cbd08ebaa249be564ace64b0"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”. Od 10.12.2026 (wieczór, UI-23/UI-36/UI-04/D-T): nowe klucze wyniku sesji (nagłówek „do przeglądu” z odmianą, wynik procentowy, „Review mistakes”, filtry listy odpowiedzi, powitanie pierwszej sesji), okna porzucenia niedostępnej sesji, wyjaśnienie terminów słownika (Explain term, Related terms), „{{mode}} is in progress” i status „zaplanowano — nadal możliwe dziś”; usunięto klucze starego ekranu aktywnej niedostępnej sesji, konfliktu sesji, rozwijanego przeglądu i metryk wyniku. Od 11.12.2026 (UI-35, UI-41): przeredagowane teksty ekranów błędów, usunięte nieużywane klucze opisów; brzmienia prawne bez zmian. Od 11.12.2026 (wieczór): nowe klucze arkuszy i okien UI-55 oraz konfliktu sesji („Session in progress”, „End and start new”), usuwania celu („Delete this goal?”, „Keep goal”, „Goal options”, „Goal active”), bloków roadmapy tematów i rekomendacji kolejności („Recommended after…”, „Continue anyway”), dowodów Postępu z liczbami mnogimi (`progressEvidence.*`), „Your progress and activity will appear in Progress after your first session.”; usunięto klucze Overview i starych akcji celu (Edit/Pause/Resume goal).",
+      "reviewedHash": "84652aa30da5522bf0f7bcae3f495b6c1d592d7a10e7153e2d1c3c2edcdcc2f3"
     },
     "patternly/src/locales/fr/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”. Od 10.12.2026 (wieczór, UI-23/UI-36/UI-04/D-T): nowe klucze wyniku sesji (nagłówek „do przeglądu” z odmianą, wynik procentowy, „Review mistakes”, filtry listy odpowiedzi, powitanie pierwszej sesji), okna porzucenia niedostępnej sesji, wyjaśnienie terminów słownika (Explain term, Related terms), „{{mode}} is in progress” i status „zaplanowano — nadal możliwe dziś”; usunięto klucze starego ekranu aktywnej niedostępnej sesji, konfliktu sesji, rozwijanego przeglądu i metryk wyniku. Od 11.12.2026 (UI-35, UI-41): przeredagowane teksty ekranów błędów, usunięte nieużywane klucze opisów; brzmienia prawne bez zmian.",
-      "reviewedHash": "4dbf304ab59b00f83f4110c0970cf1399d6056f47a9a1a0dbac5b787faf3cf6d"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”. Od 10.12.2026 (wieczór, UI-23/UI-36/UI-04/D-T): nowe klucze wyniku sesji (nagłówek „do przeglądu” z odmianą, wynik procentowy, „Review mistakes”, filtry listy odpowiedzi, powitanie pierwszej sesji), okna porzucenia niedostępnej sesji, wyjaśnienie terminów słownika (Explain term, Related terms), „{{mode}} is in progress” i status „zaplanowano — nadal możliwe dziś”; usunięto klucze starego ekranu aktywnej niedostępnej sesji, konfliktu sesji, rozwijanego przeglądu i metryk wyniku. Od 11.12.2026 (UI-35, UI-41): przeredagowane teksty ekranów błędów, usunięte nieużywane klucze opisów; brzmienia prawne bez zmian. Od 11.12.2026 (wieczór): nowe klucze arkuszy i okien UI-55 oraz konfliktu sesji („Session in progress”, „End and start new”), usuwania celu („Delete this goal?”, „Keep goal”, „Goal options”, „Goal active”), bloków roadmapy tematów i rekomendacji kolejności („Recommended after…”, „Continue anyway”), dowodów Postępu z liczbami mnogimi (`progressEvidence.*`), „Your progress and activity will appear in Progress after your first session.”; usunięto klucze Overview i starych akcji celu (Edit/Pause/Resume goal).",
+      "reviewedHash": "7e390632a9c3383508a9bc0631daee70d6d0bb2cf399f3cc31d1e52f571c9be6"
     },
     "patternly/src/locales/it/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”. Od 10.12.2026 (wieczór, UI-23/UI-36/UI-04/D-T): nowe klucze wyniku sesji (nagłówek „do przeglądu” z odmianą, wynik procentowy, „Review mistakes”, filtry listy odpowiedzi, powitanie pierwszej sesji), okna porzucenia niedostępnej sesji, wyjaśnienie terminów słownika (Explain term, Related terms), „{{mode}} is in progress” i status „zaplanowano — nadal możliwe dziś”; usunięto klucze starego ekranu aktywnej niedostępnej sesji, konfliktu sesji, rozwijanego przeglądu i metryk wyniku. Od 11.12.2026 (UI-35, UI-41): przeredagowane teksty ekranów błędów, usunięte nieużywane klucze opisów; brzmienia prawne bez zmian.",
-      "reviewedHash": "fe28542bd0c84008bab3982cdc50426d011fbc9f4e1c5c53a18234ae21884d90"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; recovery zachowuje ostrzeżenia i rozróżnione działania. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”. Od 10.12.2026 (wieczór, UI-23/UI-36/UI-04/D-T): nowe klucze wyniku sesji (nagłówek „do przeglądu” z odmianą, wynik procentowy, „Review mistakes”, filtry listy odpowiedzi, powitanie pierwszej sesji), okna porzucenia niedostępnej sesji, wyjaśnienie terminów słownika (Explain term, Related terms), „{{mode}} is in progress” i status „zaplanowano — nadal możliwe dziś”; usunięto klucze starego ekranu aktywnej niedostępnej sesji, konfliktu sesji, rozwijanego przeglądu i metryk wyniku. Od 11.12.2026 (UI-35, UI-41): przeredagowane teksty ekranów błędów, usunięte nieużywane klucze opisów; brzmienia prawne bez zmian. Od 11.12.2026 (wieczór): nowe klucze arkuszy i okien UI-55 oraz konfliktu sesji („Session in progress”, „End and start new”), usuwania celu („Delete this goal?”, „Keep goal”, „Goal options”, „Goal active”), bloków roadmapy tematów i rekomendacji kolejności („Recommended after…”, „Continue anyway”), dowodów Postępu z liczbami mnogimi (`progressEvidence.*`), „Your progress and activity will appear in Progress after your first session.”; usunięto klucze Overview i starych akcji celu (Edit/Pause/Resume goal).",
+      "reviewedHash": "63c88eafb0ebbf9022630ba70c15da927d5637c36d53434dfd73f4e3c0b589f3"
     },
     "patternly/src/locales/pl/common.json": {
-      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; historia ACM używa „prawie” dla partial bez zmiany legacy etykiety „Częściowo poprawne”. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”. Od 10.12.2026 (wieczór, UI-23/UI-36/UI-04/D-T): nowe klucze wyniku sesji (nagłówek „do przeglądu” z odmianą, wynik procentowy, „Review mistakes”, filtry listy odpowiedzi, powitanie pierwszej sesji), okna porzucenia niedostępnej sesji, wyjaśnienie terminów słownika (Explain term, Related terms), „{{mode}} is in progress” i status „zaplanowano — nadal możliwe dziś”; usunięto klucze starego ekranu aktywnej niedostępnej sesji, konfliktu sesji, rozwijanego przeglądu i metryk wyniku. Od 11.12.2026 (UI-35, UI-41): przeredagowane teksty ekranów błędów, usunięte nieużywane klucze opisów; brzmienia prawne bez zmian.",
-      "reviewedHash": "5c3b778ac916b3234ca04151879a7006a164340fb66a857cb6d5c9143dfd4ab4"
+      "description": "Wspólne tłumaczenia interfejsu. F01 ma meaningful fallbacki i tytuł niedostępnego profilu; historia ACM używa „prawie” dla partial bez zmiany legacy etykiety „Częściowo poprawne”. Dodano etykiety Explain, rodzin tematów i ograniczeń ACM; komunikat o niezaładowanej ścieżce nie odwołuje się już do połączenia. ERR-01 (02.12.2026): teksty ekranów awarii (globalny, sesja, Dzisiaj, Postęp). I18N-01 (04.12.2026): dodane brakujące klucze używane w kodzie (Postęp, egzamin, symulacja Design, cel, nawigacja). Prowadzenie nauki 04.12.2026: powtórki na Dzisiaj, karty wyniku sesji (powrót do powtórki, słabe tematy), wyjaśnienie wybranej błędnej opcji, lista gotowości egzaminu i powód Mixed Practice. Od 10.12.2026 klucze „Discard changes?”, „Discard” i „What you entered in this form will be lost.” (ochrona zamknięcia formularza); usunięto nieużywane „Choose which track appears in Activity.” i „Choose an optional target date.”. Od 10.12.2026 (wieczór, UI-23/UI-36/UI-04/D-T): nowe klucze wyniku sesji (nagłówek „do przeglądu” z odmianą, wynik procentowy, „Review mistakes”, filtry listy odpowiedzi, powitanie pierwszej sesji), okna porzucenia niedostępnej sesji, wyjaśnienie terminów słownika (Explain term, Related terms), „{{mode}} is in progress” i status „zaplanowano — nadal możliwe dziś”; usunięto klucze starego ekranu aktywnej niedostępnej sesji, konfliktu sesji, rozwijanego przeglądu i metryk wyniku. Od 11.12.2026 (UI-35, UI-41): przeredagowane teksty ekranów błędów, usunięte nieużywane klucze opisów; brzmienia prawne bez zmian. Od 11.12.2026 (wieczór): nowe klucze arkuszy i okien UI-55 oraz konfliktu sesji („Session in progress”, „End and start new”), usuwania celu („Delete this goal?”, „Keep goal”, „Goal options”, „Goal active”), bloków roadmapy tematów i rekomendacji kolejności („Recommended after…”, „Continue anyway”), dowodów Postępu z liczbami mnogimi (`progressEvidence.*`), „Your progress and activity will appear in Progress after your first session.”; usunięto klucze Overview i starych akcji celu (Edit/Pause/Resume goal).",
+      "reviewedHash": "19486b9c36261901a758dac2153fc7c47bb3a81464d8223dd23bed248bd91470"
     },
     "patternly/src/navigation/loadingStateOwnership.test.ts": {
-      "description": "Test kontraktu i regresji UI-STARTUP-REPAIR-01; weryfikuje właściwego ownera lub czystą granicę preview, bez claimu runtime. Asercje akceptują wariant `EmptyState fill`. Od 10.12.2026 (D-T3, O7): test oczekuje 22 powierzchni ładowania; przejście profilu po logowaniu bez logo, start aplikacji z logo. Od 11.12.2026: asercja błędu odczytu Home sprawdza `ErrorState` zamiast `EmptyState fill`.",
-      "reviewedHash": "746e4e70d83685579492455971ba0be5399d3d7ce0550e7af44c2617a0866bd5"
+      "description": "Test kontraktu i regresji UI-STARTUP-REPAIR-01; weryfikuje właściwego ownera lub czystą granicę preview, bez claimu runtime. Asercje akceptują wariant `EmptyState fill`. Od 10.12.2026 (D-T3, O7): test oczekuje 22 powierzchni ładowania; przejście profilu po logowaniu bez logo, start aplikacji z logo. Od 11.12.2026: asercja błędu odczytu Home sprawdza `ErrorState` zamiast `EmptyState fill`. Od 11.12.2026 (wieczór): szkielet roadmapy tematów odzwierciedla listę blokową (nagłówki bloków i pełnoszerokie wiersze); szkielet Dziś bez etykiet sekcji.",
+      "reviewedHash": "f50ab1c32b11334ad9134a96bf400bf8bdb9d5455bab9607bca3700ddfacaa72"
     },
     "patternly/src/navigation/startupLoadingSurface.test.ts": {
       "description": "Test kontraktu i regresji UI-STARTUP-REPAIR-01; weryfikuje właściwego ownera lub czystą granicę preview, bez claimu runtime. Od 11.12.2026: asercja ekranu niedostępności sprawdza `ErrorState`.",
@@ -2693,8 +2693,8 @@
       "description": "Wycentrowany wspólny stan unavailable. Dotychczasowy muted opis jest domyślny; tylko dwa renderery F01 wybierają descriptionTone secondary dla czytelnego tekstu14pt. Bez store i działań domeny. Od 10.12.2026 opcja `fill`: jedyna treść ekranu, wyśrodkowana w dostępnej wysokości z akcją na pełną szerokość; centrowanie wyłączone od skali czcionki 1,3 (`EMPTY_STATE_FILL_MAX_FONT_SCALE`). Od 11.12.2026 (UI-35): dodatkowe sloty `icon`, `children` (przed akcją), `footer` (po akcji), `actionTestID` i `titleSize` (`status` lub `heading`); baza dla `ErrorState`."
     },
     "patternly/src/content/application/startupPreparationSurfaces.test.ts": {
-      "reviewedHash": "07e3e4f247097bd3e077c0e89e734ca2066b46be9a33c70e891b0566bd9e2a45",
-      "description": "Test lub kontrolowane narzędzie lokalnego RECHECK F01; zakres i dowody w osobnym prompcie, bez runtime/release PASS. Asercja akceptuje wariant `EmptyState fill` w dwóch rendererach F01. Od 10.12.2026 (UI-36): jeden renderer F01 z `EmptyState fill`; testy kolejności Try again (primary) nad Abandon (secondary, kolor danger), nagłówka oraz okna potwierdzenia („Keep session” preferowane, „Abandon session” destrukcyjne). Od 11.12.2026 (UI-35): ekran unavailable renderuje dokładnie jeden `ErrorState` (bez `EmptyState`); `ErrorState` używa tonu secondary; kod diagnostyczny w `footnote`."
+      "reviewedHash": "8945f97211d5200e821f419d8aa032044c189f627fa7ffafcb608faf448085cc",
+      "description": "Test lub kontrolowane narzędzie lokalnego RECHECK F01; zakres i dowody w osobnym prompcie, bez runtime/release PASS. Asercja akceptuje wariant `EmptyState fill` w dwóch rendererach F01. Od 10.12.2026 (UI-36): jeden renderer F01 z `EmptyState fill`; testy kolejności Try again (primary) nad Abandon (secondary, kolor danger), nagłówka oraz okna potwierdzenia („Keep session” preferowane, „Abandon session” destrukcyjne). Od 11.12.2026 (UI-35): ekran unavailable renderuje dokładnie jeden `ErrorState` (bez `EmptyState`); `ErrorState` używa tonu secondary; kod diagnostyczny w `footnote`. Od 11.12.2026 (wieczór): testy dopasowane do arkusza potwierdzenia porzucenia niedostępnej sesji (`SettingsBottomSheet` z „Keep session” i „Abandon session”) zamiast natywnego okna."
     },
     "patternly/scripts/qa/captureStartupReady.mjs": {
       "reviewedHash": "2348c659275b306395e3dae3459e8a4cbe34b97cf035778155c310b64f2d828d",
@@ -2846,14 +2846,14 @@
       "reviewedHash": "9087530a14ab4be55f875b0d4f95cee1caa03916ed4599b4cc4accc92f636ea7"
     },
     "patternly/src/features/practice/ApproachChallengeScreen.tsx": {
-      "description": "Dedicated ACM setup, paired-stage session, recovery and history. Explicit session history is read-only and independent of settings hydration; saved-content failures render a safe unavailable state, and filter settings do not alter an open/resumed session. Leaving an active session is guarded with pause/end exits and review opens an independent route. Source mapping does not claim native UI behavior. Od 10.12.2026 wybór rodzin używa znacznika `marker=\"checkbox\"`, a stany niedostępności `EmptyState fill`. Od 10.12.2026 (UI-23): akcja przeglądu wyniku otwiera listę odpowiedzi ACM (`APPROACH_CHALLENGE_ANSWER_LIST`) z wybranym filtrem, a nie pojedynczy przegląd. Od 11.12.2026 (UI-35): ekrany niedostępności używają `ErrorState` zamiast `EmptyState fill`; treść i akcje bez zmian.",
+      "description": "Dedicated ACM setup, paired-stage session, recovery and history. Explicit session history is read-only and independent of settings hydration; saved-content failures render a safe unavailable state, and filter settings do not alter an open/resumed session. Leaving an active session is guarded with pause/end exits and review opens an independent route. Source mapping does not claim native UI behavior. Od 10.12.2026 wybór rodzin używa znacznika `marker=\"checkbox\"`, a stany niedostępności `EmptyState fill`. Od 10.12.2026 (UI-23): akcja przeglądu wyniku otwiera listę odpowiedzi ACM (`APPROACH_CHALLENGE_ANSWER_LIST`) z wybranym filtrem, a nie pojedynczy przegląd. Od 11.12.2026 (UI-35): ekrany niedostępności używają `ErrorState` zamiast `EmptyState fill`; treść i akcje bez zmian. Od 11.12.2026 (wieczór): wynik ACM używa wspólnych `SessionResultOverview` i `SessionResultActions` w przyklejonej stopce (`approachChallengeResultProps`); reszta bez zmian.",
       "flow": "Sesja, odpowiedź i trwały wynik",
-      "reviewedHash": "8e777fbf7afda0335f067087431c2764d0ff6943bd90243003baf73b3ef83474"
+      "reviewedHash": "c2c83c582bc4479e3471a3a817a752652ef9763a0a1e67a26d931555138fb202"
     },
     "patternly/src/features/practice/approachChallengeNavigation.test.ts": {
-      "description": "Testy przekierowania/wznowienia ACM po sprawdzeniu identity, track i mode sesji oraz odrębnej trasy; ERR-01: trasa renderuje ekran w granicy błędów sesji. Od 10.12.2026 (UI-23): test osobnej, tylko-historycznej trasy listy odpowiedzi ACM otwieranej z wyniku (filtr przekazywany do przeglądu).",
+      "description": "Testy przekierowania/wznowienia ACM po sprawdzeniu identity, track i mode sesji oraz odrębnej trasy; ERR-01: trasa renderuje ekran w granicy błędów sesji. Od 10.12.2026 (UI-23): test osobnej, tylko-historycznej trasy listy odpowiedzi ACM otwieranej z wyniku (filtr przekazywany do przeglądu). Od 11.12.2026 (wieczór): asercja dopasowana do przekazywania `onReview` jako pola `resultProps`; zachowanie bez zmian.",
       "flow": "Start aplikacji i nawigacja",
-      "reviewedHash": "a12a231dddb368e2167417395c9eb57da3015f377e6ede145626d4279c51d42d"
+      "reviewedHash": "ca1f840775ffaa192199d72903afd9699dc5ba766316f39c08c3e4c08c040f26"
     },
     "patternly-content/config/approach-challenge-registries/coding-interview-dsa-problem-solving.json": {
       "description": "Rejestr 21 rodzin ACM z regułami dostępności i oczekiwanym pokryciem dla coding-interview-dsa-problem-solving: 472 zadania / 944 pytania (Free 16, Premium 456), wersja rejestru acm-explanations-2026-11-01-v1-qa-2026-12-04-titles (czytelne tytuły metod zamiast wewnętrznych id, CONTENT #31/#42). Wersja rejestru od 08.12.2026: acm-explanations-2026-11-01-v1-qa-2026-12-08-no-option-explanation; sourceSha256 pozycji odświeżone po usunięciu wyjaśnień opcji.",
@@ -3036,8 +3036,8 @@
       "reviewedHash": "b59fa433a8816392b6c0a339333535ca77e70e0250b301fc261efee5bc36af7e"
     },
     "patternly/src/components/SettingsBottomSheet.render.test.mjs": {
-      "description": "Test renderu arkusza ustawień na atrapach hosta (Animated, PanResponder, Alert): sprawdza zachowanie `dismissGuard` — pytanie o odrzucenie niezapisanych zmian i obsługę przeciągania. Kod testu, bez dowodu z urządzenia.",
-      "reviewedHash": "0e041674a09802ca7de0006dc403477b5078d3c977f3e7e05dd17f64f26c4a1b"
+      "description": "Test renderu arkusza ustawień na atrapach hosta (Animated, PanResponder, Alert): sprawdza zachowanie `dismissGuard` — pytanie o odrzucenie niezapisanych zmian i obsługę przeciągania. Kod testu, bez dowodu z urządzenia. Od 11.12.2026 (wieczór): testy `dismissGuard` obejmują pytanie „Discard changes?” w samym arkuszu (bez natywnego alertu, UI-55) oraz dotknięcie tła przy widocznej klawiaturze, które zamyka ją od razu i nie przełącza potwierdzenia drugim dotknięciem.",
+      "reviewedHash": "277c5057477884a37696abb2cbdcaeaa347151e8eede7684aacea63d75ce2ff1"
     },
     "patternly/scripts/qa/diffGuard.mjs": {
       "description": "Strażnik zmian dla autonomicznej pracy: sprawdza gałąź względem bazy pod kątem reguł ścieżek (teksty prawne, treść banków, konfiguracja wydania, CI, pliki env/poświadczeń, Bruma, `.obsidian`) i wzorców sekretów; FAIL daje kod wyjścia 1, WARN nie. Uruchamia go koordynator przed scaleniem.",
@@ -3048,8 +3048,8 @@
       "reviewedHash": "f396792c402ff4df1512d7a3cbedcf592a1a4ba1891d645ac96b7ee22a02c98c"
     },
     "patternly/scripts/qa/uiReview/uiReview.mjs": {
-      "description": "Zestaw przeglądu UI na symulatorze iOS: zamek jednej sesji, `reset`, deterministyczne stany (`guest-*`, `track:<id>`, `account-premium`), zrzuty jasny/ciemny do prywatnego katalogu `.agent/private`, start Metro i stosu lokalnego; kody wyjścia 3 (zamek) i 4 (obcy proces na porcie). Od 10.12.2026 (wieczór) nowe stany: `guest-session-complete`, `guest-adoption-keep`, `guest-adoption-active-session` (wymagają lokalnego stosu; rejestrują konto po opróżnieniu lokalnego emulatora Auth 127.0.0.1:19099) i `guest-legal-complaint`; opcja `shot --hold <testID> [--hold-ms]` robi zrzut z przytrzymanym przyciskiem hold-to-confirm (limit 2 s, bo przycisk potwierdza po 3 s); `reset` odświeża kanoniczne JSON w pakiecie aplikacji. Od 11.12.2026: stan `guest-backend-diagnostics` (UI-34); globalne opcje `--metro-port <n>` (Metro startuje z katalogu tego checkoutu, więc zestaw działa z worktree) i `--allow-linked-node-modules`; `help`/`--help` drukuje opis.",
-      "reviewedHash": "b0f1ed11d5f351a829a3e87b9577cfac142ac937eda27a1df14883ce1ef4f04d"
+      "description": "Zestaw przeglądu UI na symulatorze iOS: zamek jednej sesji, `reset`, deterministyczne stany (`guest-*`, `track:<id>`, `account-premium`), zrzuty jasny/ciemny do prywatnego katalogu `.agent/private`, start Metro i stosu lokalnego; kody wyjścia 3 (zamek) i 4 (obcy proces na porcie). Od 10.12.2026 (wieczór) nowe stany: `guest-session-complete`, `guest-adoption-keep`, `guest-adoption-active-session` (wymagają lokalnego stosu; rejestrują konto po opróżnieniu lokalnego emulatora Auth 127.0.0.1:19099) i `guest-legal-complaint`; opcja `shot --hold <testID> [--hold-ms]` robi zrzut z przytrzymanym przyciskiem hold-to-confirm (limit 2 s, bo przycisk potwierdza po 3 s); `reset` odświeża kanoniczne JSON w pakiecie aplikacji. Od 11.12.2026: stan `guest-backend-diagnostics` (UI-34); globalne opcje `--metro-port <n>` (Metro startuje z katalogu tego checkoutu, więc zestaw działa z worktree) i `--allow-linked-node-modules`; `help`/`--help` drukuje opis. Od 11.12.2026 (wieczór): opis ograniczenia stanu `account-premium` w nagłówku narzędzia: to fixture uprawnienia z backendu, nie zakup w sklepie, więc nie służy do oceny odnowienia ani zarządzania subskrypcją.",
+      "reviewedHash": "ec538c53bd0bce3d0c06d78f8e859a39754e8023d16001e2da66c522db74f6ee"
     },
     "patternly/scripts/qa/uiReview/uiReview.test.mjs": {
       "description": "Testy czystych funkcji zestawu uiReview: parsowanie argumentów, rejestr stanów, ścieżki zrzutów, zamek i motywy. Bez uruchamiania symulatora. Dodane przypadki: nowe stany i ich kolejność, argumenty `--hold`/`--hold-ms`, adres czyszczenia lokalnego emulatora Auth i wybór środka elementu z hierarchii Maestro. Od 11.12.2026: testy stanu `guest-backend-diagnostics`, `extractGlobalOptions` (`--metro-port`, `--allow-linked-node-modules`), adresu dev clienta i `helpText`.",
@@ -3140,16 +3140,16 @@
       "reviewedHash": "5849b515ec89e6dcf6fe413e0a26ac9a3c7f83883b5ae200b93191ab850941e2"
     },
     "patternly/src/features/home/homePlanDayStatus.test.ts": {
-      "description": "Testy statusu dnia planu przed i po godzinie slotu. Od 11.12.2026: przypadek, że porzucona sesja z odpowiedziami daje `endedEarly`, a bez odpowiedzi zostaje `skipped` (`buildHomeDay`).",
-      "reviewedHash": "1e71b929d252972613ac1b33b41a04001b4583c1aa66c313dc189f41fbb1e87b"
+      "description": "Testy statusu dnia planu przed i po godzinie slotu. Od 11.12.2026: przypadek, że porzucona sesja z odpowiedziami daje `endedEarly`, a bez odpowiedzi zostaje `skipped` (`buildHomeDay`). Od 11.12.2026 (wieczór): status planu karty Dziś idzie przez `homePlanCardCopy`, a Postęp nie powtarza dnia (D3); tytuł dnia zakończonego wcześniej brzmi „Last session ended early” (PL „Ostatnia sesja zakończona wcześniej”).",
+      "reviewedHash": "f5cdb19104177a3032f64bf8911c66b32ddf0d89523f3c0774651ecf1449f2e8"
     },
     "patternly/src/features/home/learningPlanScheduleDays.ts": {
       "description": "Dni tygodnia z slotów harmonogramu planu w kolejności tygodnia; przegląd propozycji pokazuje je zamiast `preferredDays` celu (D-T1).",
       "reviewedHash": "866f93a181ae82fa92772ad254fa4014b87c4da8a604687f564dd57620949105"
     },
     "patternly/src/features/home/learningPlanScheduleDays.test.ts": {
-      "description": "Testy wyboru i kolejności dni z harmonogramu.",
-      "reviewedHash": "be0561514e06e6ca005220285134ab9e00cb2bf523d7066d8520a1f40615cabb"
+      "description": "Testy wyboru i kolejności dni z harmonogramu. Od 11.12.2026 (wieczór): dni przeglądu czytane z harmonogramu przez `learningPlanProposalReview.ts`, bez `preferredDays`.",
+      "reviewedHash": "c74ecbcb08c24eeb9d45032cb580b045a3a15071d7ac12376b872db76b499544"
     },
     "patternly/src/features/account/activeSessionAdoptionBlock.ts": {
       "description": "UI-04: model ekranu „synchronizacja konta zablokowana otwartą sesją Gościa” — podsumowanie sesji (ścieżka, tryb, odpowiedzi/długość), akcje Resume i End oraz okno potwierdzenia zakończenia; kończenie nie kasuje prób ani wyniku.",
@@ -3184,16 +3184,16 @@
       "reviewedHash": "800912411f0863ebba20272045e05387a92fb50c2ab8a5f548b1c9da67654ed5"
     },
     "patternly/src/content/application/abandonUnavailableSessionDialog.ts": {
-      "description": "UI-36: natywne okno potwierdzenia porzucenia niedostępnej sesji; „Keep session” jest preferowane i anulujące, „Abandon session” destrukcyjne, a linia skutku mówi, że odpowiedzi zostają w historii, bez wznowienia.",
-      "reviewedHash": "5c52281aa499ea94e3d61238bc38a2a79c33ff6573b2ed232b87ce35a5ae4c8a"
+      "description": "UI-36: natywne okno potwierdzenia porzucenia niedostępnej sesji; „Keep session” jest preferowane i anulujące, „Abandon session” destrukcyjne, a linia skutku mówi, że odpowiedzi zostają w historii, bez wznowienia. Od 11.12.2026 (wieczór): plik dostarcza już tylko treść (`abandonUnavailableSessionCopy`: tytuł „Abandon this session?”, „Keep session” jako główna akcja, „Abandon session” destrukcyjna, linia skutku); potwierdzenie jest arkuszem `SettingsBottomSheet` w `startupPreparationSurfaces.tsx` (W13), nie natywnym oknem.",
+      "reviewedHash": "db3e04fe02c4378e95e9e738e8089f29acbfe173bb1a28d1328a570f2b0e9aaa"
     },
     "patternly/src/features/practice/activeSessionConflict.ts": {
-      "description": "UI-25/UI-36: wykrywanie konfliktu aktywnej sesji Algorithms, cel wznowienia (praktyka, symulacja, Home) i `openPracticeSessionOrAskAboutConflict` — okno Resume/End przed wejściem na trasę sesji, wspólne dla huba i konfiguracji.",
-      "reviewedHash": "c4ed519f4f8f1d586ffae8f51e06d1eb51fda6bb776b33cd88e4a4173b6e08c3"
+      "description": "UI-25/UI-36: wykrywanie konfliktu aktywnej sesji Algorithms, cel wznowienia (praktyka, symulacja, Home) i `openPracticeSessionOrAskAboutConflict` — okno Resume/End przed wejściem na trasę sesji, wspólne dla huba i konfiguracji. Od 11.12.2026 (wieczór): konflikt dotyczy aktywnej sesji dowolnego toru (nie tylko Algorithms): `resolveConflictResumeTarget` buduje dokładną trasę wznowienia (praktyka, symulacja, egzamin certyfikacyjny, Design, inaczej Home toru), `conflictSessionLabel` nazywa tor, a `resumeConflictingSession` najpierw ustawia tor sesji jako aktywny. Okno Resume / End and start new / Cancel idzie przez `showSheetDialog`; „End and start new” kończy dokładną sesję (`abandonConflictingTrainingSession`) i otwiera trasę dopiero po sukcesie.",
+      "reviewedHash": "e6bacf3492faac43ae03a3bc05f8350d6663ab36733c9260964b535c6852f028"
     },
     "patternly/src/features/practice/activeSessionConflict.test.ts": {
-      "description": "Testy bramki konfliktu: wykrycie, cele wznowienia i przebieg okna.",
-      "reviewedHash": "4570e4b5cddeb41c12a0a978ffaf956204c10193268f835044b28436818852ca"
+      "description": "Testy bramki konfliktu: wykrycie, cele wznowienia i przebieg okna. Od 11.12.2026 (wieczór): testy obejmują konflikt między torami (cel wznowienia innego toru, etykieta z nazwą toru), `resumeConflictingSession` oraz `openPracticeSessionOrAskAboutConflict` z abandonem dowolnej sesji.",
+      "reviewedHash": "c9c37157e5d5e659285800dacd0f52209d40da632ddfbca6f83092c1a6951984"
     },
     "patternly/src/features/practice/answerReviewModel.ts": {
       "description": "UI-23: model listy przeglądu odpowiedzi — wiersze z numerem i plakietkami wyniku, filtr „All”/„To revisit”, normalizacja filtru i kolejność Previous/Next w obrębie otwartej listy.",
@@ -3216,8 +3216,8 @@
       "reviewedHash": "87e7bbb2e91c64d120b294eac3deb78379c9b174e90ecd7de1ea68d04640d857"
     },
     "patternly/src/theme/primaryActionPlacement.architecture.test.ts": {
-      "description": "Test architektury UI-30/D10: reguły umiejscowienia akcji głównej (stopka przyklejona przy jednej akcji i krótkiej treści, jeden wypełniony primary na ekran). Od 11.12.2026: spis ekranów dopisuje `GuestPrivacyRequestOpenScreen` i `AccountSecurityScreen`; zaktualizowany powód wyjątku dla `GuestPrivacyRequestsScreen` (UI-29).",
-      "reviewedHash": "ab315c1acbe3356b6c8bfe95b224212f22e14566d6cd7025250b2c38ca4fa7a5"
+      "description": "Test architektury UI-30/D10: reguły umiejscowienia akcji głównej (stopka przyklejona przy jednej akcji i krótkiej treści, jeden wypełniony primary na ekran). Od 11.12.2026: spis ekranów dopisuje `GuestPrivacyRequestOpenScreen` i `AccountSecurityScreen`; zaktualizowany powód wyjątku dla `GuestPrivacyRequestsScreen` (UI-29). Od 11.12.2026 (wieczór): spis ekranów ze stopką przyklejoną rozszerzony o ResultScreen (O14 W7), NotificationSettingsScreen, LearningPlanEditorScreen i LearningPlanProposalScreen; usunięte wyjątki „do UI-13/UI-28” i „do UI-23”.",
+      "reviewedHash": "f644a07e3cfd7022ef2efd72c791bbde692b87e6e9cf5fbee43c25a799d3d33d"
     },
     "patternly-content/scripts/content-audit/cert-quality/presample-scan.mjs": {
       "description": "Mechaniczny skan przed próbką 100/300: spójność feedbacku z opcjami i kluczem, odwołania do liter opcji, śmieci z narzędzi, kopie pól w szczegółach (WARN); kod wyjścia 1 przy błędach.",
@@ -3307,9 +3307,9 @@
       "reviewedHash": "d49e4669fc19063967b5d790a39afb931cebf42af914e89795bcf616ee52e59d"
     },
     "patternly/src/features/account/accountEntryLayout.test.ts": {
-      "description": "UI-43: testy źródła — logowanie, rejestracja, odzyskiwanie i reset dzielą układ z akcją główną w przyklejonej stopce, przycisk rejestracji zachowuje styl primary także wyłączony, linki drugorzędne używają jednego stylu `AuthLink`.",
+      "description": "UI-43: testy źródła — logowanie, rejestracja, odzyskiwanie i reset dzielą układ z akcją główną w przyklejonej stopce, przycisk rejestracji zachowuje styl primary także wyłączony, linki drugorzędne używają jednego stylu `AuthLink`. Od 11.12.2026 (wieczór): W10: blok formularza jest wyśrodkowany w pionie między nagłówkiem a przyklejoną akcją (`authScreen: justifyContent center`); W9: logowanie zawsze ma wyjście — wcześniejszy ekran, a bez niego powitanie pierwszego startu.",
       "flow": "Konto, Gość i synchronizacja",
-      "reviewedHash": "22615ddaaca5a74290823cdf740a3f492ca06b8fdb47dc27dcf3121f04cc38e7"
+      "reviewedHash": "63daa1a1a6054b44a8d3ef2e40f617cdd506febeaf5d11ca5219549d8e10e903"
     },
     "patternly/src/features/home/GuestPrivacyRequestOpenScreen.tsx": {
       "description": "UI-29: drugie zadanie zgłoszenia prywatności Gościa — otwarcie istniejącego zgłoszenia (Request ID, kod, status) z niezmienionymi wywołaniami backendu, szkicem z `guestPrivacyDraft`, przyklejoną stopką i startem od kodu po świeżym zgłoszeniu (`justSubmitted`). Trasa `PRIVACY_REQUEST_OPEN`.",
@@ -3322,9 +3322,9 @@
       "reviewedHash": "b2155e558295f9b61193fc0de0de3623943c59a4e0aa0b3b7f0d2aae40aaf608"
     },
     "patternly/src/features/home/premiumResumeCard.test.ts": {
-      "description": "UI-38: testy karty wznowienia — odmowa Premium podaje powód w osobnej linii i prowadzi do Premium, niezweryfikowane Premium daje Try again, `HomeDecisionCard` renderuje `reason`, podgląd odzwierciedla etykiety, nieaktualna odmowa znika po przyznaniu Premium.",
+      "description": "UI-38: testy karty wznowienia — odmowa Premium podaje powód w osobnej linii i prowadzi do Premium, niezweryfikowane Premium daje Try again, `HomeDecisionCard` renderuje `reason`, podgląd odzwierciedla etykiety, nieaktualna odmowa znika po przyznaniu Premium. Od 11.12.2026 (wieczór): linia karty bez powodu wznowienia niesie opcjonalną notatkę karty planu (`homePlanCopy?.note`).",
       "flow": "Start aplikacji i nawigacja",
-      "reviewedHash": "4d6d45785338c32edd0f67cf620f3c0c2252c13aca9e5e2c9ce769fb34ccf920"
+      "reviewedHash": "d30c6fb6d173603b35398ead9c55491bace9c45ffc7c535309801581bed7365f"
     },
     "patternly/src/features/premium/PremiumPurchaseView.render.test.mjs": {
       "description": "UI-26: renderowane testy `PremiumPurchaseView` — Gość (jedna akcja logowania), konto bez Premium (zakup jako jedyna akcja główna), zakupy niedostępne (jeden komunikat), Premium aktywne (zarządzanie jako główna akcja); klucze układu we wszystkich językach. Od 11.12.2026 (UI-FIX-E2): asercje tytułu `SettingsGroup` — „premiumAlreadySubscribed” gdy zakupy niedostępne, brak tytułu przy aktywnym Premium.",
@@ -3344,8 +3344,8 @@
       "reviewedHash": "bc6a0af698a0b376486bfc1b010406a6c68225dbcc3012f062d37acff316c686"
     },
     "patternly/scripts/qa/deviceUiTests/Tests/Scenarios.swift": {
-      "description": "Scenariusze XCUITest dla Gościa na urządzeniu: start, arkusz skargi (UI-08), dialog konfliktu (UI-25), wynik i odpowiedzi (UI-23), Dziś po godzinie slotu (DOC-7) oraz edycja harmonogramu → Dziś (D-T2).",
-      "reviewedHash": "148b0dda01b4fb578fee7f5ccd901669f716819f02459de0772fdd566ee93652"
+      "description": "Scenariusze XCUITest dla Gościa na urządzeniu: start, arkusz skargi (UI-08), dialog konfliktu (UI-25), wynik i odpowiedzi (UI-23), Dziś po godzinie slotu (DOC-7) oraz edycja harmonogramu → Dziś (D-T2). Od 11.12.2026 (wieczór): scenariusz D-T2 jest idempotentny (dotyka dnia tylko gdy nie jest wybrany; `isSelected` z `accessibilityState.selected`) i obsługuje edytor harmonogramu ze wspólną godziną oraz przełącznikiem „Different time per day” (UI-09).",
+      "reviewedHash": "72ae816042634eddd51fabd411f1ae2e425d0609d4f14ed32fa19fd0125ede41"
     },
     "patternly/scripts/qa/deviceUiTests/Tests/Support.swift": {
       "description": "Klasa bazowa `DeviceCase` XCUITest: dołączanie zrzutów i drzew UI, wyszukiwanie elementów po identyfikatorze lub prefiksie, tap/scroll z oczekiwaniem, `ensureHome`.",
@@ -3358,6 +3358,72 @@
     "patternly/scripts/qa/uiReview/flows/state-guest-backend-diagnostics.yaml": {
       "description": "Flow stanu `guest-backend-diagnostics`: Ustawienia → Developer verification → Backend diagnostics (stopka UI-34, profil smoke).",
       "reviewedHash": "930c82788a2ab37f51a847345b8c8b5629297358b842735632f5f7b3b1bfb569"
+    },
+    "patternly/src/components/SheetDialog.tsx": {
+      "description": "UI-55: globalne `showSheetDialog(title, message, buttons)` — zamiennik `Alert.alert` o tym samym kształcie przycisków; kolejka próśb, `SheetDialogHost` (montowany raz w `RegularApplicationRoot`) pokazuje je jako `SettingsBottomSheet`, a bez hosta (fixture, testy) wraca do natywnego alertu. Zamknięcie tła wykonuje akcję cancel; brak przycisków daje „Close”.",
+      "reviewedHash": "132fc5555dc55e126682bc240d04391e6ff931ceb422a0fe27f21aff605d2e41"
+    },
+    "patternly/src/components/sheetDialogButtons.ts": {
+      "description": "Czysty układ przycisków arkusza (UI-55, W13): akcja główna to przycisk `isPreferred`, przy akcji destrukcyjnej „keep/cancel”, inaczej pierwsza zwykła; pozostałe zwykłe są secondary, destrukcyjna secondary z czerwonym tekstem (bez czerwonego tła), a cancel niebędący główną — cichy ostatni przycisk (ghost).",
+      "reviewedHash": "fa6b70650ee23c3e2aa29d88e4804d978af2ec2f17c24160d7c2993e275dc720"
+    },
+    "patternly/src/features/home/WeekdayPicker.tsx": {
+      "description": "Jedyny wielokrotny wybór dni tygodnia (UI-09): `WeekdayPicker` — siatka 4+3 chipów z krótkimi etykietami, wypełnienie `primary` dla wybranych, błąd jako ramka; `WeekdayChips` — chipy tylko do odczytu (podsumowanie celu, przegląd planu); `WEEKDAY_SHORT_LABEL_KEYS`/`WEEKDAY_LABEL_KEYS` to klucze etykiet. Reguły (minimum dni, sloty) zostają u wywołującego; używany w formularzu celu i edytorze harmonogramu.",
+      "flow": "Cel, plan i postęp",
+      "reviewedHash": "b71af68d60036204c07489969e823afad7fcf52b45e70a1326b045a09cee1284"
+    },
+    "patternly/src/features/practice/topicIcons.ts": {
+      "description": "UI-54: stała, danowa mapa tematu roadmapy na ikonę (`TOPIC_ICONS`, `topicIconFor(trackId, topicId)`); ikona opisuje temat, a status Premium pokazuje odznaka; nieznany temat dostaje neutralną ikonę `TOPIC_ICON_FALLBACK`.",
+      "flow": "Sesja, odpowiedź i trwały wynik",
+      "reviewedHash": "8bc13e202472a6d73c7f858fb205d588c66eb95c2f2c3327e68c3ecc4e841c43"
+    },
+    "patternly/src/features/practice/topicRoadmapLayout.ts": {
+      "description": "Czysty układ listy tematów: grupowanie w bloki według rodzaju węzła (`buildTopicRoadmapSections`), tytuły prawdziwych wymagań wstępnych (`prerequisiteTitles`), `applyPremiumAccess` (dostępny temat Premium staje się zwykłym wyborem) oraz `resolveTopicSelection` (D4): Premium prowadzi do paywalla, niezakończone wcześniejsze tematy tylko rekomendują kolejność.",
+      "flow": "Sesja, odpowiedź i trwały wynik",
+      "reviewedHash": "aacb3782e1f63bd04f8b20f72c8c378b3dfcaf530027edd5487fa31eacaae88b"
+    },
+    "patternly/src/features/practice/dimensionTitle.ts": {
+      "description": "Tytuł wymiaru pytania (UI-17): etykieta banku powtarzająca identyfikator jest pokazywana po humanizacji (`humanizeDimension`), dopóki bank nie nazwie wymiaru.",
+      "flow": "Sesja, odpowiedź i trwały wynik",
+      "reviewedHash": "34544c93d9e35d81d937a1d2f859ca2b730f0da4c21c8bbbdb9bba0bc917a6dd"
+    },
+    "patternly/src/application/learningPlan/goalDeletion.ts": {
+      "description": "UI-18 (D2, decyzja właściciela 10.12.2026): fizyczne usunięcie celu toru (`deleteGoal`) — pod blokadą lokalnych zapisów kończy dziennik oczekującej mutacji, odmawia podczas przejścia konta (`GoalDeletionBlockedError`), usuwa parę cel/plan, przywraca zaproszenie onboardingu, oznacza dane konta do synchronizacji (tombstony) i wyłącza przypomnienia toru. Historia nauki zostaje; wynik mówi, czy przypomnienia wyczyszczono.",
+      "flow": "Cel, plan i postęp",
+      "reviewedHash": "5da50f51405215261d681e63b88b904f326dd6b69f8411af8c92c30e8b431fbb"
+    },
+    "patternly/src/preferences/deleteGoal.ts": {
+      "description": "UI-18: `deleteGoalOnDevice` — domyślne zależności usuwania celu na urządzeniu (platforma powiadomień Expo) dla ekranów.",
+      "flow": "Cel, plan i postęp",
+      "reviewedHash": "9ead27bdce4e322ec429d0b4aa4d749de36fb86839cfb6f37a7ba74c5b84cb12"
+    },
+    "patternly/src/storage/repositories/goalPlanDeletionRepository.ts": {
+      "description": "UI-18: `deleteGoalPlanPair` usuwa wyłącznie klucze celu i planu toru pod blokadami zapisu kanonicznego; plan idzie pierwszy, więc przerwanie zostawia cel bez planu (zwykły stan przed akceptacją), nigdy plan bez celu. Próby, sesje, wyniki, powtórki i piny treści pozostają.",
+      "flow": "Konto, Gość i synchronizacja",
+      "reviewedHash": "23c9a34fcb0e9dfa43c4e15a8beeed35e479a92f342445b6f88ce66efa986036"
+    },
+    "patternly/src/application/practice/abandonConflictingSession.ts": {
+      "description": "W5: kończy dokładną aktywną sesję blokującą nowy start, w dowolnym torze — zwykłe porzucenie (zmienia tylko status, próby i odpowiedzi zostają); sesję z zegarem pierwszoplanowym najpierw zapisuje, a nic nie kończy, gdy aktywna jest już inna sesja (`active_session_conflict`).",
+      "flow": "Sesja, odpowiedź i trwały wynik",
+      "reviewedHash": "1ded261ee2f11d748c5c067c9fdd64ba27870d1af65c6a4e8cd1db47067801ef"
+    },
+    "patternly/src/domain/tracks/trackTopicNames.ts": {
+      "description": "Nazwy tematów dla ośmiu torów, których metadane roadmapy nie są w paczce treści (UI-49, D6): `TRACK_TOPIC_NAMES`, `findTrackTopicName`, `humanizeTopicId`. To treść, nie tekst interfejsu — nie jest tłumaczona; tymczasowy dom danych do przeniesienia do konfiguracji toru w CONTENT.",
+      "reviewedHash": "34484d8b3508c2db48e01025e7e03de8381a7cb20345e323636655637905dd17"
+    },
+    "patternly/src/features/home/planGuidanceCopy.ts": {
+      "description": "Czyste teksty planu: jeden stan „No forecast yet” dla Dziś i Postępu (`hasNoForecast`, `visibleGuidanceFacts`), karta planu na Dziś (`homePlanCardCopy`: tytuł, szczegół, opcjonalna notatka; UI-10) oraz wiersze rozdziałów Postępu w kolejności ścieżki nauki (`planChapterRows`, `collapsedChapterRows` — pięć wierszy od rozdziału w toku).",
+      "flow": "Cel, plan i postęp",
+      "reviewedHash": "7010a0a38089505de141372fab2b55c6497e19d01ab6ccccf0e57ef983ff9bd4"
+    },
+    "patternly/src/features/home/tabs/progressEvidenceCopy.ts": {
+      "description": "Teksty dowodów Postępu z liczbami budowane z pól strukturalnych (liczby mnogie i tłumaczenia przez klucze `progressEvidence.*`): wiersz węzła toru, bieżący focus i trend skuteczności; projekcja nadal ma angielskie zdania dla logów i testów.",
+      "flow": "Cel, plan i postęp",
+      "reviewedHash": "77dee62eb2a96ea7e577da81797701ef3debb1e79d88b88fb7a5c30a177e178b"
+    },
+    "patternly/src/components/SectionLabel.tsx": {
+      "description": "UI-42: jedna etykieta sekcji głównych zakładek (Dziś, Postęp, Practice, Ustawienia) — token `typography.sectionLabel`, kolor wyciszony, opcjonalny link po prawej (np. „View all activity”); tytuły ekranów z podtytułem zostają przy `SectionHeader`.",
+      "reviewedHash": "6c5a61b4ff996993a600316b1821d7db6292ee05037533c13199dfb9429b52ff"
     }
   },
   "flows": [
@@ -3370,7 +3436,7 @@
         "patternly/src/application/bootstrap",
         "patternly/src/preferences"
       ],
-      "reviewedDigest": "04f3944b762a59053a4ad44ba82ea48a5c2e34d79fe8204d4368ad33af36d1f2"
+      "reviewedDigest": "2da07cbacdcabf7075037f8b196f1ffb803cb63403606b5b69253e536f50894d"
     },
     {
       "name": "Konto, Gość i synchronizacja",
@@ -3382,7 +3448,7 @@
         "patternly-backend/src/modules/users",
         "patternly-backend/src/modules/progress"
       ],
-      "reviewedDigest": "826f1909bba984c1d51eefc0dac5a88f4bbb499b96bbea04dcd194e4ea36afb2"
+      "reviewedDigest": "5402c55a9ab6ed45846805573d08597c7178ca314c500227ef5de2bec16498a4"
     },
     {
       "name": "Treść od producenta do sesji",
@@ -3394,7 +3460,7 @@
         "patternly/scripts/syncBundledContentRelease",
         "patternly/scripts/releaseManifest.test.mjs"
       ],
-      "reviewedDigest": "0ea5b8f91a39f3072805f6d0343c0d1e2f570ff4621801d38459e039cae1ddb9"
+      "reviewedDigest": "04a1ae9fd47db08c2615332fb38cc4f5142734071a0eeca17155ae84f9cd4dd3"
     },
     {
       "name": "Sesja, odpowiedź i trwały wynik",
@@ -3444,7 +3510,7 @@
         "patternly/scripts/qa/persist13-start-cutpoint-seed.yaml",
         "patternly/scripts/qa/persist13-start-recovery.yaml"
       ],
-      "reviewedDigest": "0d267dae6792d634777c48dfe60ed98c9d2627066526d338a2496e4748f661ec"
+      "reviewedDigest": "6b41f88b92c9820af90edb832cdac3c755e509cf1f428fecc9521532b97e8e64"
     },
     {
       "name": "Cel, plan i postęp",
@@ -3455,7 +3521,7 @@
         "patternly/src/preferences",
         "patternly-content/config/curricula"
       ],
-      "reviewedDigest": "f82b52a389c86725971554300d61ab51975fea9292ef4456d603c223700f71ad"
+      "reviewedDigest": "323e2a54c0e3027dc26dc47fc1600f44b7358f64e4eedf5b354fe8574c24fd2f"
     },
     {
       "name": "Premium i zakup",
@@ -3466,7 +3532,7 @@
         "patternly-backend/src/modules/billing",
         "patternly-backend/src/modules/entitlements"
       ],
-      "reviewedDigest": "f216075dae55f707d6af70f786a62eb761e7551a706d0a6f06131883cf12deb8"
+      "reviewedDigest": "a19b7f5a64d5f6f37caa29ee1d54b247dd1d516170c22b41940868c862a606b2"
     },
     {
       "name": "Dane, prywatność i zgłoszenia",
