@@ -327,12 +327,12 @@ test("representative Home, Settings, setup, session, and result routes keep cano
   assert.match(source("src/features/practice/AlgorithmsScopeSelectionScreen.tsx"), /state\.kind === "unavailable"[\s\S]*?<Screen backAction=\{\{ destinationLabel: navigation\.canGoBack\(\) \? undefined : t\("Today"\), onPress: \(\) => goBackOrHome\(navigation\) \}\} edges=\{\["top"\]\}>[\s\S]*?onActionPress=\{\(\) => goBackOrHome\(navigation\)\}/);
   assert.match(session, /return \([\s\S]*<Screen[\s\S]*footer=/);
   assert.match(result, /<Screen/);
-  assert.match(result, /<Screen edges=\{\["top", "bottom"\]\}>/);
+  assert.match(result, /<Screen edges=\{\["top", "bottom"\]\} footer=\{<SessionResultActions \{\.\.\.resultProps\} actionsPlacement="footer" \/>\} footerVariant="sticky">/);
   assert.match(result, /<SessionResultOverview/);
-  assert.match(result, /configurationTestID=\{runtimeSelectors\.summary\.configuration\(result\.sessionId, result\.configuration\.actualLength, result\.configuration\.feedbackTiming\)\}/);
+  assert.match(result, /configurationTestID: runtimeSelectors\.summary\.configuration\(result\.sessionId, result\.configuration\.actualLength, result\.configuration\.feedbackTiming\),/);
   assert.doesNotMatch(result, /result\.feedbackItems\.map/);
-  assert.match(result, /review=\{feedbackAvailable \? \{ onPress: \(filter\) => navigation\.navigate\(ROUTES\.ALGORITHMS_PRACTICE_ANSWER_LIST/);
-  assert.match(result, /secondaryNote=\{configurationNote \?/);
+  assert.match(result, /review: feedbackAvailable \? \{ onPress: \(filter\) => navigation\.navigate\(ROUTES\.ALGORITHMS_PRACTICE_ANSWER_LIST/);
+  assert.match(result, /secondaryNote: configurationNote \?/);
   assert.doesNotMatch(result, /<ScrollView|summaryShell|summaryContent|statsCard|summaryFooter|SummaryStat|reviewBanner/);
   assert.match(rootNavigator, /name=\{ROUTES\.ALGORITHMS_PRACTICE_SUMMARY\}[\s\S]*?options=\{\{ headerShown: false, title: t\("Session result"\) \}\}/);
   assert.doesNotMatch(result, /scoreLine|pointsEarned|points\)/);

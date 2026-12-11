@@ -24,14 +24,14 @@ test("practice summary reloads the immutable result and runner navigation requir
 
   assert.match(summary, /await getAlgorithmsPracticeSummaryProjection\(capturedRequestKey\)/);
   assert.match(summary, /<SessionResultOverview/);
-  assert.match(summary, /rootTestID=\{runtimeSelectors\.summary\.root\(result\.sessionId\)\}/);
+  assert.match(summary, /rootTestID: runtimeSelectors\.summary\.root\(result\.sessionId\)/);
   assert.doesNotMatch(summary, /<View style=\{styles\.result\} testID=\{runtimeSelectors\.summary\.root/);
   assert.match(summary, /runtimeSelectors\.summary\.backToPractice\(result\.sessionId\)/);
   assert.match(summary, /runtimeSelectors\.summary\.configuration\(result\.sessionId, result\.configuration\.actualLength, result\.configuration\.feedbackTiming\)/);
   // UI-23: the result only navigates to the separate answer list; nothing expands inline.
   assert.doesNotMatch(summary, /result\.feedbackItems\.map|showReview|setShowReview|expanded|ALGORITHMS_PRACTICE_REVIEW/);
   assert.doesNotMatch(summary, /PracticeFeedbackBlock|PracticeResponseControls/);
-  assert.match(summary, /review=\{feedbackAvailable \? \{ onPress: \(filter\) => navigation\.navigate\(ROUTES\.ALGORITHMS_PRACTICE_ANSWER_LIST, \{ sessionId: result\.sessionId, filter \}\)/);
+  assert.match(summary, /review: feedbackAvailable \? \{ onPress: \(filter\) => navigation\.navigate\(ROUTES\.ALGORITHMS_PRACTICE_ANSWER_LIST, \{ sessionId: result\.sessionId, filter \}\)/);
   assert.doesNotMatch(summary, /itemId=\{`\$\{result\.sessionId\}:\$\{item\.occurrenceId\}`\}/);
   assert.doesNotMatch(summary, /missedCount|scoreLine|pointsEarned|points\)/);
   const verifiedCompletion = session.slice(session.indexOf("async function applyCompletionResult"), session.indexOf("async function retryOrRecoverCompletion"));

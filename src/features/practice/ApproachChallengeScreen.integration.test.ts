@@ -193,7 +193,7 @@ const approachChallengeScreen = loadComponent("./ApproachChallengeScreen.tsx", {
   "react-native": native,
   "@react-navigation/native": { usePreventRemove: (enabled: boolean, callback: (event: any) => void) => { removalGuard = { enabled, callback }; } },
   "react-i18next": { useTranslation: () => ({ t: interpolation }) },
-  "../../components": components,
+  "../../components": { ...components, ...sharedOverview },
   "../../preferences": preferencesProvider,
   "../../theme": { spacing: {}, typography: { body: {}, bodyStrong: {} } },
   "../../constants": { ROUTES: { PRACTICE_HUB: "PracticeHub", HOME: "Home", ACTIVITY: "Activity", APPROACH_CHALLENGE: "ApproachChallenge", APPROACH_CHALLENGE_ANSWER_LIST: "ApproachChallengeAnswerList", APPROACH_CHALLENGE_REVIEW: "ApproachChallengeReview" } },
