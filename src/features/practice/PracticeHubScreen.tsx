@@ -2,11 +2,12 @@ import { captureProfileReadFence } from "../../application/profileReadFence";
 import { loadActiveTrainingSession, selectActiveTrack } from "../../application/learningReadModels";
 import { abandonConflictingTrainingSession } from "../../application/practice/abandonConflictingSession";
 import { openPracticeSessionOrAskAboutConflict, resumeConflictingSession } from "./activeSessionConflict";
+import { useActiveSessionConflictSheet } from "./ActiveSessionConflictSheet";
 import { getTrackIconName } from "../../components/trackIcon";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import {
   Badge,
@@ -139,6 +140,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
   const styles = useThemedStyles(createStyles);
   const { colors: palette } = useAppPreferences();
   const { t } = useTranslation("common");
+  const conflictSheet = useActiveSessionConflictSheet();
   const account = usePatternlyAccount();
   const { fontScale } = useWindowDimensions();
   const largeText = fontScale >= 1.3;
@@ -264,7 +266,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
     const open = () => navigation.navigate(ROUTES.PRACTICE_SESSION, params);
     void openPracticeSessionOrAskAboutConflict({
       abandonActiveSession: abandonConflictingTrainingSession,
-      alert: (title, message, buttons) => Alert.alert(title, message, buttons.map((button) => ({ ...button }))),
+      alert: conflictSheet.alert,
       loadActiveSession: async () => {
         const assertProfile = captureProfileReadFence();
         const active = await loadActiveTrainingSession();
@@ -584,6 +586,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
 
       </Screen>
       <AppBottomNavigation activeId="practice" navigation={navigation} />
+      {conflictSheet.sheet}
     </View>
   );
 }

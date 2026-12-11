@@ -88,7 +88,8 @@ export function presentActiveSessionConflictDialog(input: Readonly<{
   const { alert, t, active, requestedModeTitle } = input;
   const activeTitle = conflictSessionLabel(active, t, input.requestedTrackId);
   alert(
-    t("{{mode}} is in progress", { mode: activeTitle }),
+    // W11: the title stays generic; the session and its track are named once, in the message.
+    t("Session in progress"),
     t("This ends the active {{mode}} session. You won't be able to resume it. Your saved answers remain available.", { mode: activeTitle }),
     [
       { text: t("Resume {{mode}}", { mode: activeTitle }), isPreferred: true, onPress: input.onResume },

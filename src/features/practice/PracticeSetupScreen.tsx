@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useIsFocused } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import { Button, Card, ChoiceRow, EmptyState, ErrorState, Icon, Screen, ScreenHeader, SectionHeader, SkeletonShape, useSkeletonGlassMotion } from "../../components";
 import { ROUTES } from "../../constants/routes";
@@ -12,6 +12,7 @@ import type { RootStackParamList } from "../../navigation/types";
 import { loadActiveTrainingSession, selectActiveTrack } from "../../application/learningReadModels";
 import { abandonConflictingTrainingSession } from "../../application/practice/abandonConflictingSession";
 import { openPracticeSessionOrAskAboutConflict, resumeConflictingSession } from "./activeSessionConflict";
+import { useActiveSessionConflictSheet } from "./ActiveSessionConflictSheet";
 import { contentPackageRuntimeOwner } from "../../application/contentPackageRuntimeOwner";
 import { usePatternlyAccount } from "../../application/account/AccountSessionProvider";
 import { listAvailablePremiumNodeOffers } from "../../content/application/premiumNodeOfferAccess";
@@ -189,6 +190,7 @@ export function PracticeSetupLoadingSkeleton({ mode }: Readonly<{ mode?: Canonic
 export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenProps) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation("common");
+  const conflictSheet = useActiveSessionConflictSheet();
   const isFocused = useIsFocused();
   const focusEpochRef = useRef(0);
   useEffect(() => {
@@ -447,7 +449,7 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
     const open = () => navigation.navigate(ROUTES.PRACTICE_SESSION, params);
     void openPracticeSessionOrAskAboutConflict({
       abandonActiveSession: abandonConflictingTrainingSession,
-      alert: (title, message, buttons) => Alert.alert(title, message, buttons.map((button) => ({ ...button }))),
+      alert: conflictSheet.alert,
       loadActiveSession: loadActiveTrainingSession,
       open,
       params,
@@ -603,6 +605,7 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
           <Button disabled={premiumOfferBusyId !== null} loading={premiumOfferBusyId !== null} onPress={startSession} testID={runtimeSelectors.practice.startSession()}>{t("Start session")}</Button>
         </View> : null}
       </Screen>
+      {conflictSheet.sheet}
     </View>
   );
 }

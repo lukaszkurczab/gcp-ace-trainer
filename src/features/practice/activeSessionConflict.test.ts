@@ -105,7 +105,8 @@ const azSession = (extra: Record<string, unknown> = {}) => ({ ...session("certif
 test("W5: a paused session of another track is named by its mode and track, never by a placeholder", async () => {
   const result = await runGuard(azSession());
   assert.equal(result.alerts, 1);
-  assert.equal(result.titles[0], "Focus Practice (Azure Administrator AZ-104) is in progress");
+  // W11: the sheet title stays generic; the session is named once, in the message.
+  assert.equal(result.titles[0], "Session in progress");
   assert.equal(conflictSessionLabel(azSession(), t, AZ_104), "Focus Practice");
   for (const modeId of ["certification-mixed-practice", "certification-exam-simulation", "design-interview-learn-framework"]) {
     assert.doesNotMatch(sessionModeTitle(modeId), /another learning session/);
@@ -126,7 +127,7 @@ test("W5: the reverse direction (Algorithms session active, Certification start)
   let title = "";
   await openPracticeSessionOrAskAboutConflict({
     abandonActiveSession: async () => { calls.push("abandon"); },
-    alert: (shown) => { title = shown; },
+    alert: (_title, message) => { title = message; },
     loadActiveSession: async () => session(ALGORITHM_MODE_IDS.learnApproach),
     open: () => calls.push("open"),
     params: { mode: "certification-focus-practice", trackId: AZ_104 } as never,
@@ -134,7 +135,7 @@ test("W5: the reverse direction (Algorithms session active, Certification start)
     t,
   });
   assert.deepEqual(calls, []);
-  assert.equal(title, "Learn Approach (Coding Interview) is in progress");
+  assert.match(title, /^This ends the active Learn Approach \(Coding Interview\) session\./u);
   assert.equal(isActiveSessionConflict(azSession(), "certification-focus-practice", AZ_104), false);
 });
 

@@ -77,7 +77,7 @@ function harness(trackId: TrackId, admit: () => Promise<PremiumSessionAdmission>
     setDesignAdmissionRequest: (value: unknown) => { context.designAdmissionRequest = value; },
     setExamAdmissionPending: () => {}, setExamAccessUnavailable: () => {},
     setCodingAdmissionPending: () => {}, setCodingAccessUnavailable: () => {},
-    openPracticeSessionOrAskAboutConflict, resumeConflictingSession, abandonConflictingTrainingSession: async () => undefined, selectActiveTrack: async () => undefined, Alert: { alert: () => undefined }, t: (key: string) => key,
+    openPracticeSessionOrAskAboutConflict, resumeConflictingSession, abandonConflictingTrainingSession: async () => undefined, selectActiveTrack: async () => undefined, conflictSheet: { alert: () => undefined, sheet: null }, t: (key: string) => key,
     ROUTES, ALGORITHM_MODE_IDS, buildPracticeSessionConfig, getGeneralPracticeReviewSource,
     isDesignInterviewModeId, requiresPremiumProductMode, resolveCertificationExamAccess, contentPackageRuntimeOwner,
     getProductSimulationModeConfig, getAlgorithmsInterviewSimulationEntry,
