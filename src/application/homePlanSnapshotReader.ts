@@ -57,6 +57,8 @@ export type HomePlanDay = Readonly<{
   date: string;
   day: GoalDay;
   status: HomePlanDayStatus;
+  /** True for a "skipped" day on which the learner answered at least one question before the session ended early; label only, the schedule is unchanged. */
+  endedEarly?: boolean;
   slot: LearningPlan["slots"][number] | null;
   /** True when today is scheduled, the slot start time has passed in the plan timezone and nothing was finished yet; the session stays possible until midnight. */
   slotTimePassed: boolean;
@@ -410,7 +412,7 @@ export class HomePlanSnapshotReader {
     const focusMode = choice.kind === "coverage" ? resolved.track.getMode("certification-focus-practice") : null;
 
     let day: HomePlanDay;
-    try { day = buildHomeDay(plan, today, matchingSessions, instant); }
+    try { day = buildHomeDay(plan, today, matchingSessions, instant, attempts); }
     catch { return unavailable(trackId, "calculation_error"); }
     if (plan.schemaVersion === 1 && day.slot && nextMode.requestedLengths.includes(day.slot.sessionLength)) nextSessionLength = day.slot.sessionLength;
     try {
@@ -575,7 +577,7 @@ function optionalEqual(value: Record<string, unknown>, nested: Record<string, un
   return (direct === undefined || direct === expected) && (nestedValue === undefined || nestedValue === expected);
 }
 
-function buildHomeDay(plan: LearningPlan, today: string, sessions: readonly TrainingSession[], instant: string): HomePlanDay {
+export function buildHomeDay(plan: LearningPlan, today: string, sessions: readonly TrainingSession[], instant: string, attempts: readonly Pick<TrainingAttempt<unknown>, "sessionId">[] = []): HomePlanDay {
   const day = dayForDate(today);
   const slot = plan.slots.find((candidate) => candidate.day === day) ?? null;
   const terminal = sessions
@@ -585,7 +587,8 @@ function buildHomeDay(plan: LearningPlan, today: string, sessions: readonly Trai
   const skipped = terminal.find((session) => session.status === "abandoned");
   const status: HomePlanDayStatus = completed ? "completed" : skipped ? "skipped" : slot ? "scheduled" : "rest";
   const slotTimePassed = status === "scheduled" && slot !== null && localDateForInstant(instant, plan.timezone) === today && localTimeForInstant(instant, plan.timezone) >= slot.localTime;
-  return Object.freeze({ date: today, day, status, slot, slotTimePassed, terminalSessionId: completed?.id ?? skipped?.id ?? null });
+  const endedEarly = status === "skipped" && terminal.some((session) => session.status === "abandoned" && attempts.some((attempt) => attempt.sessionId === session.id));
+  return Object.freeze({ date: today, day, status, ...(endedEarly ? { endedEarly: true } : {}), slot, slotTimePassed, terminalSessionId: completed?.id ?? skipped?.id ?? null });
 }
 
 function deduplicateById<T extends { id: string }>(values: readonly T[], source: string): readonly T[] | null {

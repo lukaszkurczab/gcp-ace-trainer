@@ -5,7 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import {
   EMULATOR_PROJECT, FLOWS, HOLD_MS_DEFAULT, HOLD_MS_MAX, PREREQUISITES, STATE_REGISTRY, TRACK_IDS, authEmulatorClearUrl, failTail, flowEnv,
-  holdFlowYaml, holdPoint, UsageError, acquireLock, lockHeld, parseArgs, releaseLock, resolveState, shotPath, targetDate, themesFor,
+  holdFlowYaml, holdPoint, UsageError, DEFAULT_METRO_PORT, DEV_CLIENT_URL, devClientUrl, extractGlobalOptions, helpText, metroStateKey, nodeModulesStatus, parseMetroPort, acquireLock, lockHeld, parseArgs, releaseLock, resolveState, shotPath, targetDate, themesFor,
 } from "./uiReview.mjs";
 
 const tmpLock = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), "uir-test-")), "lock");
@@ -174,4 +174,62 @@ test("guest-session-complete opens the DSA session and answers it to the full re
   assert.match(flow, /patternly:session:continue/);
   assert.doesNotMatch(flow, /End and view summary|session:leave/, "the session completes in full, it is never ended early");
   assert.match(flow, /extendedWaitUntil:[\s\S]*?patternly:summary:root/);
+});
+
+test("global options: --metro-port and --allow-linked-node-modules are stripped from anywhere in argv", () => {
+  const g = extractGlobalOptions(["--metro-port", "8082", "with-lock", "state", "guest-clean", "--then", "shot", "a", "--allow-linked-node-modules"], {});
+  assert.equal(g.metroPort, 8082);
+  assert.equal(g.allowLinkedNodeModules, true);
+  assert.deepEqual(g.argv, ["with-lock", "state", "guest-clean", "--then", "shot", "a"]);
+  assert.equal(extractGlobalOptions(["shot", "a", "--metro-port=8090"], {}).metroPort, 8090);
+});
+
+test("global options: default port 8081, env PATTERNLY_METRO_PORT, flag wins, bad values rejected", () => {
+  assert.equal(extractGlobalOptions(["reset"], {}).metroPort, DEFAULT_METRO_PORT);
+  assert.equal(DEFAULT_METRO_PORT, 8081);
+  assert.equal(extractGlobalOptions(["reset"], { PATTERNLY_METRO_PORT: "8083" }).metroPort, 8083);
+  assert.equal(extractGlobalOptions(["reset", "--metro-port", "8084"], { PATTERNLY_METRO_PORT: "8083" }).metroPort, 8084);
+  for (const bad of ["abc", "80", "70000", "", undefined]) assert.throws(() => parseMetroPort(bad), UsageError);
+  assert.throws(() => extractGlobalOptions(["reset", "--metro-port"], {}), UsageError);
+  assert.throws(() => extractGlobalOptions(["reset"], { PATTERNLY_METRO_PORT: "x" }), UsageError);
+});
+
+test("dev client URL carries the Metro port; the default is unchanged", () => {
+  assert.equal(DEV_CLIENT_URL, "com.lkurczab.patternly://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081");
+  assert.equal(devClientUrl(8082), "com.lkurczab.patternly://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8082");
+  assert.equal(metroStateKey(8081), "metro");
+  assert.equal(metroStateKey(8082), "metro:8082");
+});
+
+test("nodeModulesStatus detects a node_modules symlinked outside the checkout", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "uir-nm-"));
+  const own = path.join(tmp, "own"); const other = path.join(tmp, "other"); const linked = path.join(tmp, "linked"); const none = path.join(tmp, "none");
+  for (const d of [own, other, linked, none]) fs.mkdirSync(d);
+  fs.mkdirSync(path.join(own, "node_modules")); fs.mkdirSync(path.join(other, "node_modules"));
+  fs.symlinkSync(path.join(other, "node_modules"), path.join(linked, "node_modules"));
+  assert.equal(nodeModulesStatus(own).linked, false);
+  assert.equal(nodeModulesStatus(linked).linked, true);
+  assert.equal(nodeModulesStatus(linked).real, fs.realpathSync(path.join(other, "node_modules")));
+  assert.deepEqual([nodeModulesStatus(none).exists, nodeModulesStatus(none).linked], [false, false]);
+});
+
+test("help text documents the worktree options and the first-start screen", () => {
+  const h = helpText();
+  assert.match(h, /--metro-port <n>/);
+  assert.match(h, /--allow-linked-node-modules/);
+  assert.match(h, /node_modules/);
+  assert.match(h, /Cannot open data on this device/);
+  assert.doesNotMatch(h, /^#!/);
+  assert.ok(h.startsWith("UI-review toolkit"));
+});
+
+test("register flows close the iOS Strong Password sheet before typing the password", () => {
+  for (const f of ["account-register.yaml", "state-account-premium.yaml"]) {
+    const y = fs.readFileSync(path.join(FLOWS, f), "utf8");
+    assert.ok(y.indexOf("dismiss-strong-password.yaml") > y.indexOf("E2E_EMAIL"), `${f}: dismiss after the email`);
+    assert.ok(y.indexOf("dismiss-strong-password.yaml") < y.indexOf("type-password.yaml"), `${f}: dismiss before type-password`);
+  }
+  const d = fs.readFileSync(path.join(FLOWS, "dismiss-strong-password.yaml"), "utf8");
+  assert.match(d, /point: "91%,58%"/);
+  assert.match(d, /assertVisible:\s+id: "account-register-terms-checkbox"/);
 });

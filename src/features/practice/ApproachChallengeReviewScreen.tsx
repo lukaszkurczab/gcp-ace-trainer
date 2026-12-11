@@ -48,7 +48,7 @@ export function ApproachChallengeReviewScreen({ navigation, route }: Props) {
   const headerAction = <BackLink destinationLabel={t("Answer review")} onPress={back} />;
   if (read.key !== key || read.kind === "pending") return <SessionShell headerAction={headerAction} modeLabel={t("Answer review")}><ActivityIndicator accessibilityLabel={t("Loading review…")} /></SessionShell>;
   if (read.kind !== "ready") return <SessionShell headerAction={headerAction} modeLabel={t("Answer review")}><ErrorState fill={false} title={t("Session result unavailable")} description={t("This session or its saved content is unavailable. Your saved answers have not been changed.")} actionLabel={t("Back to results")} onActionPress={back} /></SessionShell>;
-  // Previous/Next walk the list the problem was opened from; the position stays the problem's place in the session.
+  // Previous/Next walk the list the problem was opened from; the position counts within that list.
   const sequence = reviewNavigationSequence(read.detail.problems, filter, current, entry => entry.stages[0].occurrenceId, entry => entry.stages.some(stage => isToRevisitOutcome(stage.result?.kind)));
   const index = read.detail.problems.findIndex(problem => problem.stages[0].occurrenceId === current);
   const problem = read.detail.problems[index]!;
@@ -56,8 +56,8 @@ export function ApproachChallengeReviewScreen({ navigation, route }: Props) {
   const previous = sequence[sequenceIndex - 1];
   const next = sequence[sequenceIndex + 1];
   return <SessionShell key={current} headerAction={headerAction} modeLabel={t("Answer review")}
-    position={{ label: `${index + 1} / ${read.detail.problems.length}`, accessibilityLabel: t("Problem {{number}}", { number: index + 1 }) }}
-    progress={(index + 1) / read.detail.problems.length}
+    position={{ label: `${sequenceIndex + 1} / ${sequence.length}`, accessibilityLabel: t("Problem {{number}}", { number: sequenceIndex + 1 }) }}
+    progress={(sequenceIndex + 1) / sequence.length}
     rootTestID={`acm-review-${sessionId}-${current}`}
     actionBar={<View style={styles.actions}>
       <Button disabled={!previous} onPress={() => { if (previous) setCurrent(previous.stages[0].occurrenceId); }} variant="secondary" style={styles.action}>{t("Previous")}</Button>

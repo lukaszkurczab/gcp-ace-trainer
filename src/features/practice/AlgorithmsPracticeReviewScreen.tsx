@@ -111,8 +111,8 @@ export function AlgorithmsPracticeReviewScreen({ navigation, route }: Props) {
       key={item.occurrenceId}
       headerAction={headerAction}
       modeLabel={t("Answer review")}
-      position={{ label: `${item.ordinal} / ${result.totalOccurrences}`, accessibilityLabel: `${t("Question")} ${item.ordinal} / ${result.totalOccurrences}` }}
-      progress={item.ordinal / result.totalOccurrences}
+      position={{ label: `${index + 1} / ${sequence.length}`, accessibilityLabel: `${t("Question")} ${index + 1} / ${sequence.length}` }}
+      progress={(index + 1) / sequence.length}
       rootTestID={runtimeSelectors.practiceReview.root(sessionId, item.occurrenceId)}
       actionBar={(
         <View style={styles.actions}>
