@@ -99,7 +99,7 @@ export function EncryptedStorageRecoverySurface({ canRetry, onContinue, onRemove
           )}
           description={t("Some local data may already have been removed. You can retry removal or return to the recovery options.")}
           fill={false}
-          title={t("Unavailable data removal could not be completed")}
+          title={t("We couldn’t remove the data")}
         />
       </View>
     );

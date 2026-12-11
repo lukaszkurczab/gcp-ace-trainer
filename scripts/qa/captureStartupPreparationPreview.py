@@ -42,7 +42,7 @@ def expected_texts(scene, locale, root):
         return [common['Session in progress'],common['Practice'],plan['Premium access required'] if denied else common['Reconnect to verify Premium access, then try again.'],common['Review Premium access' if denied else 'Try again']]
     elif scene=='recovery-success': keys=['Unavailable data removed','The local data that couldn’t be opened has been removed. Account data saved in the cloud was not changed.','Continue']
     elif scene=='recovery-removing': keys=['Removing unavailable data','Unsent sessions and guest progress are being removed. Account data saved in the cloud will remain.','Keep Patternly open while this finishes.']
-    elif scene=='recovery-error': keys=['Unavailable data removal could not be completed','Some local data may already have been removed. You can retry removal or return to the recovery options.','Hold to retry removal','Return']
+    elif scene=='recovery-error': keys=['We couldn’t remove the data','Some local data may already have been removed. You can retry removal or return to the recovery options.','Hold to retry removal','Return']
     elif scene.startswith('recovery-'):
         keys=['Data on this device can’t be opened','The key protecting local data is missing. Try again. If the key cannot be recovered, you can remove the unavailable data from this device.']
         # Brand is not a translation key.
