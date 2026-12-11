@@ -66,29 +66,44 @@ export function homePlanCardCopy(input: Readonly<{
   return { title, detail: detailParts.join(" · "), note };
 }
 
+/**
+ * Where a chapter stands (owner report 11.12.2026: "0 of 26 chapters complete" next to a bare "40/40" read as a bug).
+ * Volume is only the first requirement: once the answers are in, the row names the requirement that still blocks it.
+ */
+export type PlanChapterState = "complete" | "building" | "coverage" | "accuracy" | "accuracy_unmeasured";
+
 export type PlanChapterRow = Readonly<{
   nodeId: string;
   title: string;
   complete: boolean;
+  state: PlanChapterState;
   /** Answers that count toward the chapter, capped at the requirement. */
   answered: number;
   required: number;
   access: "free" | "available" | "locked" | "unavailable";
-  /** Why a chapter with enough answers is not complete yet, or why access is unknown. */
+  /** The requirement that blocks a chapter whose answers are in ("Accuracy 60% · needs 80%"); null while building or complete. */
+  blocker: string | null;
+  /** Bar fill (0..1) toward the requirement the row is about: answers, correct answers or accuracy. */
+  progress: number;
+  /** What to do next for a blocked chapter, or why access is unknown. */
   note: string | null;
 }>;
 
 type CompletionChapter = Readonly<{
   nodeId: string;
   status: "in_progress" | "completed";
+  reason: "minimum_attempts_unmet" | "coverage_unmet" | "quality_unmet" | null;
   qualifyingAttemptCount: number;
   requiredAttemptCount: number;
   remainingAttemptCount: number;
   coverageDeficit: number;
-  qualityRequirementUnmet: boolean | null;
+  coverage: readonly Readonly<{ requiredCorrectQuestionCount: number; latestCorrectQuestionCount: number; deficit: number }>[];
+  rollingWindowSize: number;
+  qualityThreshold: number;
+  quality: number | null;
 }>;
 
-/** UI-11: chapters of the completion rule as rows (title, answers counter, Premium badge, optional note). */
+/** UI-11: chapters of the completion rule as rows (title, status, Premium badge, optional blocker and next step). */
 export function planChapterRows(input: Readonly<{
   chapters: readonly CompletionChapter[];
   chapterAccess: readonly Readonly<{ nodeId: string; access: PlanChapterRow["access"] }>[];
@@ -105,22 +120,74 @@ export function planChapterRows(input: Readonly<{
     .map(({ chapter }) => chapter);
   return ordered.map((chapter) => {
     const access = input.chapterAccess.find((entry) => entry.nodeId === chapter.nodeId)?.access ?? "unavailable";
-    const complete = chapter.status === "completed";
-    const note = complete ? null
-      : chapter.coverageDeficit > 0 ? input.t("Required topic questions remaining: {{count}}", { count: chapter.coverageDeficit })
-        : chapter.qualityRequirementUnmet === true ? input.t("Recent chapter accuracy is below the required level")
-          : chapter.qualityRequirementUnmet === null && chapter.remainingAttemptCount === 0 ? input.t("Recent accuracy is not yet measurable")
-            : access === "unavailable" ? input.t("Premium access unavailable") : null;
+    const answered = Math.min(chapter.qualifyingAttemptCount, chapter.requiredAttemptCount);
+    const required = chapter.requiredAttemptCount;
+    const state = chapterState(chapter);
+    const status = chapterStatusCopy(chapter, state, input.t);
     return {
       nodeId: chapter.nodeId,
       title: input.titleOf(chapter.nodeId) ?? input.tCommon("Domain metadata unavailable"),
-      complete,
-      answered: Math.min(chapter.qualifyingAttemptCount, chapter.requiredAttemptCount),
-      required: chapter.requiredAttemptCount,
+      complete: state === "complete",
+      state,
+      answered,
+      required,
       access,
-      note,
+      blocker: status.blocker,
+      progress: status.progress ?? (required > 0 ? answered / required : 0),
+      note: status.note ?? (state === "building" && access === "unavailable" ? input.t("Premium access unavailable") : null),
     };
   });
+}
+
+/** The rule's own reason decides the state; the row never re-derives completion. */
+function chapterState(chapter: CompletionChapter): PlanChapterState {
+  if (chapter.status === "completed") return "complete";
+  if (chapter.reason === "coverage_unmet") return "coverage";
+  if (chapter.reason === "quality_unmet") return chapter.quality === null ? "accuracy_unmeasured" : "accuracy";
+  return "building";
+}
+
+function chapterStatusCopy(chapter: CompletionChapter, state: PlanChapterState, t: Translate): Readonly<{ blocker: string | null; note: string | null; progress: number | null }> {
+  if (state === "complete") return { blocker: null, note: null, progress: 1 };
+  if (state === "coverage") {
+    const requiredCorrect = chapter.coverage.reduce((sum, unit) => sum + unit.requiredCorrectQuestionCount, 0);
+    const perTopic = chapter.coverage[0]?.requiredCorrectQuestionCount ?? 0;
+    return {
+      blocker: t("planOutlook.chapter.coverage", { count: chapter.coverageDeficit }),
+      note: t("planOutlook.chapter.coverageNext", { count: perTopic }),
+      progress: requiredCorrect > 0 ? (requiredCorrect - chapter.coverageDeficit) / requiredCorrect : 0,
+    };
+  }
+  if (state === "accuracy") {
+    const quality = chapter.quality ?? 0;
+    return {
+      blocker: t("planOutlook.chapter.accuracy", { accuracy: Math.round(quality * 100), target: Math.round(chapter.qualityThreshold * 100) }),
+      note: t("planOutlook.chapter.accuracyNext", { count: chapter.rollingWindowSize }),
+      progress: chapter.qualityThreshold > 0 ? quality / chapter.qualityThreshold : 0,
+    };
+  }
+  if (state === "accuracy_unmeasured") {
+    return {
+      blocker: t("planOutlook.chapter.accuracyUnmeasured"),
+      note: t("planOutlook.chapter.accuracyUnmeasuredNext", { count: Math.max(1, chapter.rollingWindowSize - chapter.qualifyingAttemptCount) }),
+      progress: chapter.rollingWindowSize > 0 ? chapter.qualifyingAttemptCount / chapter.rollingWindowSize : 0,
+    };
+  }
+  return { blocker: null, note: null, progress: null };
+}
+
+/**
+ * One short line under "X of Y chapters complete": how many unfinished chapters already have all their answers and
+ * wait on accuracy or on correct answers, so a full answer count never reads as a finished chapter. Null when none do.
+ */
+export function chapterWaitingSummary(rows: readonly Pick<PlanChapterRow, "state">[], t: Translate): string | null {
+  const accuracy = rows.filter((row) => row.state === "accuracy" || row.state === "accuracy_unmeasured").length;
+  const coverage = rows.filter((row) => row.state === "coverage").length;
+  const parts = [
+    accuracy > 0 ? t("planOutlook.waiting.accuracy", { count: accuracy }) : null,
+    coverage > 0 ? t("planOutlook.waiting.coverage", { count: coverage }) : null,
+  ].filter((part): part is string => part !== null);
+  return parts.length === 0 ? null : parts.join(" · ");
 }
 
 /** Collapsed chapter list: the first chapters still to finish, in learning order. */
