@@ -1308,8 +1308,8 @@
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly/src/features/account/AccountSecurityScreen.tsx": {
-      "description": "Ekrany e-maila/hasła, ponownego uwierzytelnienia eksportu i prywatności oraz usuwania konta. Stały BackLink poza scrollem zamyka klawiaturę i odwołuje autoryzację usunięcia przed powrotem. Wycofana ścieżka recovery jest jawnie niedostępna. Pola formularza mają kolor placeholdera `palette.textMuted` (10.12.2026). Od 10.12.2026 (wieczór) pola formularza mają ramkę `palette.controlBorder`, a placeholder `palette.textSecondary`. Od 11.12.2026 (UI-47): pola formularzy zmiany e-maila/hasła i usuwania konta są komponentem `SecurityField` z `PasswordVisibilityButton` i wymogiem 8 znaków pod nowym hasłem; zgodnie z konwencjami logowania.",
-      "reviewedHash": "e3f149dd0917df42fa2939992720b7cbec0dd4e4ab830ee7795a98ce887be563",
+      "description": "Ekrany e-maila/hasła, ponownego uwierzytelnienia eksportu i prywatności oraz usuwania konta. Stały BackLink poza scrollem zamyka klawiaturę i odwołuje autoryzację usunięcia przed powrotem. Wycofana ścieżka recovery jest jawnie niedostępna. Pola formularza mają kolor placeholdera `palette.textMuted` (10.12.2026). Od 10.12.2026 (wieczór) pola formularza mają ramkę `palette.controlBorder`, a placeholder `palette.textSecondary`. Od 11.12.2026 (UI-47): pola formularzy zmiany e-maila/hasła i usuwania konta są komponentem `SecurityField` z `PasswordVisibilityButton` i wymogiem 8 znaków pod nowym hasłem; zgodnie z konwencjami logowania. Od 11.12.2026 (UI-FIX-E2): w zmianie e-maila pole aktualnego hasła jest pierwsze (przed nowym adresem), jak w zmianie hasła; usuwanie konta i eksport zachowują dotychczasowy układ.",
+      "reviewedHash": "1a438d9ffb971e338749f18581fa9c887b43733fd26d9fba01637b576aa5ae0b",
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly/src/features/practice/PracticeSetupScreen.tsx": {
@@ -1328,8 +1328,8 @@
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/premium/PremiumPurchaseScreen.tsx": {
-      "description": "Zakup i restore Premium oraz jawna dostępność sklepu. Nieautoryzowany lokalny Gość ma istniejące przejście do AccountEntry opisane signedOutAccount; zmiana etykiety nie zmienia dostępu lub dopuszczenia zakupu. Równoległy WIP opisany statycznie, bez odbioru tego zakresu produktu. Od 11.12.2026 (UI-26): stany ekranu rozdzielone — `loadBlock`, `statusNotice` (jeden komunikat na przyczynę), akcja główna zależy od stanu (zakup, zarządzanie przy aktywnej subskrypcji), wiersze restore/manage/refresh/szczegóły w `SettingsGroup` z `ListRow`. Brzmienie tekstów prawnych bez zmian.",
-      "reviewedHash": "f8644c3465f21da91177329b54c23ec78f7da7cdaf1caab3050c3825d9105782",
+      "description": "Zakup i restore Premium oraz jawna dostępność sklepu. Nieautoryzowany lokalny Gość ma istniejące przejście do AccountEntry opisane signedOutAccount; zmiana etykiety nie zmienia dostępu lub dopuszczenia zakupu. Równoległy WIP opisany statycznie, bez odbioru tego zakresu produktu. Od 11.12.2026 (UI-26): stany ekranu rozdzielone — `loadBlock`, `statusNotice` (jeden komunikat na przyczynę), akcja główna zależy od stanu (zakup, zarządzanie przy aktywnej subskrypcji), wiersze restore/manage/refresh/szczegóły w `SettingsGroup` z `ListRow`. Brzmienie tekstów prawnych bez zmian. Od 11.12.2026 (UI-FIX-E2): nagłówek grupy „Already subscribed?” jest ukryty przy aktywnym Premium (`hasSubscription`); grupa wierszy restore/manage/refresh pozostaje.",
+      "reviewedHash": "5442fa4bebb60c2b39b75ce3d8f031a222f623a87b868e5222160a937a9f172e",
       "flow": "Premium i zakup"
     },
     "patternly/src/infrastructure/runtime/EnvironmentGate.tsx": {
@@ -3327,9 +3327,9 @@
       "reviewedHash": "4d6d45785338c32edd0f67cf620f3c0c2252c13aca9e5e2c9ce769fb34ccf920"
     },
     "patternly/src/features/premium/PremiumPurchaseView.render.test.mjs": {
-      "description": "UI-26: renderowane testy `PremiumPurchaseView` — Gość (jedna akcja logowania), konto bez Premium (zakup jako jedyna akcja główna), zakupy niedostępne (jeden komunikat), Premium aktywne (zarządzanie jako główna akcja); klucze układu we wszystkich językach.",
+      "description": "UI-26: renderowane testy `PremiumPurchaseView` — Gość (jedna akcja logowania), konto bez Premium (zakup jako jedyna akcja główna), zakupy niedostępne (jeden komunikat), Premium aktywne (zarządzanie jako główna akcja); klucze układu we wszystkich językach. Od 11.12.2026 (UI-FIX-E2): asercje tytułu `SettingsGroup` — „premiumAlreadySubscribed” gdy zakupy niedostępne, brak tytułu przy aktywnym Premium.",
       "flow": "Premium i zakup",
-      "reviewedHash": "d8d250128ea8158a8b817f9782fb84357d7749af332fce34bcb11e98b2c11ad5"
+      "reviewedHash": "8b4707408c58232c94e697b321df62d652a048287a7d3f5521ee7805ab46c426"
     },
     "patternly/scripts/qa/deviceUiTests/.gitignore": {
       "description": "Ignoruje generowany `DeviceUITests.xcodeproj/` i `results/` sterownika XCUITest.",
@@ -3382,7 +3382,7 @@
         "patternly-backend/src/modules/users",
         "patternly-backend/src/modules/progress"
       ],
-      "reviewedDigest": "96d8c1e9a705c7a912ffef809e98750450510a89ed94623d1e47f9da3918c1bb"
+      "reviewedDigest": "826f1909bba984c1d51eefc0dac5a88f4bbb499b96bbea04dcd194e4ea36afb2"
     },
     {
       "name": "Treść od producenta do sesji",
@@ -3466,7 +3466,7 @@
         "patternly-backend/src/modules/billing",
         "patternly-backend/src/modules/entitlements"
       ],
-      "reviewedDigest": "5b61bb5af127c16785e5469371f3d946c3244272b290a04c16de6b08039d39a9"
+      "reviewedDigest": "f216075dae55f707d6af70f786a62eb761e7551a706d0a6f06131883cf12deb8"
     },
     {
       "name": "Dane, prywatność i zgłoszenia",
