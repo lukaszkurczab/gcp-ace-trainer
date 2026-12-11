@@ -11,7 +11,7 @@ test("practice screens turn unsupported package, topic, and mode reads into exit
 
   assert.match(hub, /try \{[\s\S]*?getTrackDisplay\(activeTrackId\)[\s\S]*?getCanonicalFreePracticeNodeId\(activeTrack\.id\)[\s\S]*?\} catch \(error\) \{[\s\S]*?renderUnavailable\(/);
   assert.match(roadmap, /try \{[\s\S]*?getTrackDisplay\(activeTrackId\)[\s\S]*?buildTopicRoadmapNodes\([\s\S]*?\} catch \(error\) \{[\s\S]*?renderUnavailable\(/);
-  assert.match(roadmap, /if \(route\.params\?\.topicId !== undefined && !topics\.some\(\(topic\) => topic\.id === route\.params\?\.topicId && topic\.status !== "locked"\)\) \{[\s\S]*?return renderUnavailable\(t\("This topic is not included in your free content\."\)\)/);
+  assert.match(roadmap, /if \(route\.params\?\.topicId !== undefined && !topics\.some\(\(topic\) => topic\.id === route\.params\?\.topicId && topic\.status !== "locked"\)\) \{[\s\S]*?return renderUnavailable\(t\("This topic is not included in your free content\."\), undefined, undefined, true\)/);
   assert.match(setup, /if \(route\.params\?\.topicId !== undefined && route\.params\.topicId !== canonicalNodeId && !v3UnitRoute && !selectedPremiumOffer\) \{[\s\S]*?return renderUnavailable\(t\("This topic is not included in your free content\."\)/);
   assert.match(setup, /if \(route\.params\?\.premiumOfferId !== undefined && !selectedPremiumOffer\) \{[\s\S]*?return renderUnavailable/);
   assert.match(setup, /if \(selectedPremiumOffer && !selectedPremiumOfferIdentityMatches\) \{[\s\S]*?return renderUnavailable/);

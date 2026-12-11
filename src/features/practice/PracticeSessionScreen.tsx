@@ -32,7 +32,7 @@ import {
 import { TrainingApplicationFailure, type PracticeDurableOperationState } from "../../application/trainingLifecycle";
 import { describeOperationalFailure } from "../../application/operationalDiagnostics";
 import { loadActiveTrainingSession } from "../../application/learningReadModels";
-import { Button, EmptyState, ErrorState, Screen } from "../../components";
+import { Button, ErrorState, Screen } from "../../components";
 import { getTrackRegistration } from "../../domain";
 import { ROUTES } from "../../constants";
 import { CODING_INTERVIEW_TRACK_ID, type TrainingSession } from "../../domain";
@@ -258,10 +258,10 @@ export function PracticeSessionScreen({ navigation, route, additionalResponseRen
   }, [localResponse, slaPhase, slaOwner, slaOperation]);
 
   if (!algorithmsMode) {
-    return <Screen backAction={{ destinationLabel: t("Practice"), onPress: () => navigation.navigate(ROUTES.PRACTICE_HUB) }} edges={["top", "bottom"]}><EmptyState fill title={t("Certification Practice unavailable")} description={t(certificationUnavailableDescription)} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
+    return <Screen backAction={{ destinationLabel: t("Practice"), onPress: () => navigation.navigate(ROUTES.PRACTICE_HUB) }} edges={["top", "bottom"]}><ErrorState title={t("Certification Practice unavailable")} description={t(certificationUnavailableDescription)} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
   }
   if (algorithmsMode === ALGORITHM_MODE_IDS.interviewSimulation) {
-    return <Screen backAction={{ destinationLabel: t("Practice"), onPress: () => navigation.navigate(ROUTES.PRACTICE_HUB) }} edges={["top", "bottom"]}><EmptyState fill title={t("Interview Simulation unavailable")} description={t("This session cannot be opened as Interview Simulation.")} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
+    return <Screen backAction={{ destinationLabel: t("Practice"), onPress: () => navigation.navigate(ROUTES.PRACTICE_HUB) }} edges={["top", "bottom"]}><ErrorState title={t("Interview Simulation unavailable")} description={t("This session cannot be opened as Interview Simulation.")} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
   }
   if (!state) return <PracticeSessionSurface exit={{ kind: "none" }} isFinalPosition={false} onAbandon={noop} onChoicePress={noop} onComplexityValuePress={noop} onConfirmLeave={noop} onDismissExit={noop} onOrderingMove={noop} onRequestLeave={noop} phase="preparing" />;
   if (state.kind === "active_session_conflict") {
@@ -304,7 +304,7 @@ export function PracticeSessionScreen({ navigation, route, additionalResponseRen
       renderer: projection.interaction,
     }) : projection.interaction;
   if (!activeRendererBindings.has(responseControl.interactionType)) {
-    return <Screen backAction={{ destinationLabel: t("Practice"), onPress: () => navigation.navigate(ROUTES.PRACTICE_HUB) }} edges={["top", "bottom"]}><EmptyState fill title={t("Practice interaction unavailable")} description={t("This practice interaction is not available in this version.")} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
+    return <Screen backAction={{ destinationLabel: t("Practice"), onPress: () => navigation.navigate(ROUTES.PRACTICE_HUB) }} edges={["top", "bottom"]}><ErrorState title={t("Practice interaction unavailable")} description={t("This practice interaction is not available in this version.")} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
   }
   const effectiveLocalResponse = resolvePracticeLocalResponse(localResponse, responseControl);
   const committedPrimaryAction = completionFailure ? null : getPracticePrimaryAction({ feedbackTiming: feedbackTiming(projection.session.configurationSnapshot.feedbackMode), hasLocalResponse: (builtinControl ? effectiveLocalResponse !== null : interactionResponseComplete) && (!frozenPracticeResponse || retryFrozenResponse), isFinalPosition: projection.position.current === projection.position.total, phase });

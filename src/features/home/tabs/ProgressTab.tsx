@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Polyline } from "react-native-svg";
 
-import { Button, Card, EmptyState, Icon, IconTile, InfoBlock, ProgressBar, SkeletonShape, useSkeletonGlassMotion } from "../../../components";
+import { Button, Card, ErrorState, Icon, IconTile, InfoBlock, ProgressBar, SkeletonShape, useSkeletonGlassMotion } from "../../../components";
 import type { ProgressEvidenceModel } from "../../../application/learningPlan/progressReadProjection";
 import type { ActivitySessionRecord } from "../../../application/activityReadModels";
 import type { GuidanceAction } from "../../../application/learningPlan";
@@ -135,7 +135,7 @@ export function ProgressTab({
   const styles = useThemedStyles(createStyles);
   const { colors: palette, locale } = useAppPreferences();
   const { t } = useTranslation("common");
-  if (evidence === null || evidenceError) return <EmptyState title={`${t("Progress")} · ${t("Unavailable")}`} description={t("Try again")} actionLabel={t("Try again")} onActionPress={onRetryHomePlan} />;
+  if (evidence === null || evidenceError) return <ErrorState actionLabel={t("Try again")} description={t("We couldn't load your Patternly data. Check your connection and try again.")} fill={false} onActionPress={onRetryHomePlan} title={`${t("Progress")} · ${t("Unavailable")}`} />;
   const model = presentProgressEvidence(evidence, { activeTrackId: activeTrack.id, activityRecords }, evidence.capturedAt);
   const focus = model.algorithmsProgress?.currentFocus;
   const planPresentation = buildProgressPlanPresentationModel({ snapshot: homePlan, activeTrackId: activeTrack.id, locale });

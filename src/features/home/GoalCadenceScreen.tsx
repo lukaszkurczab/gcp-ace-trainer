@@ -7,12 +7,12 @@ import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput,
 import {
   Button,
   ChoiceRow,
-  EmptyState,
   Icon,
   Screen,
   SkeletonShape,
   SettingsBottomSheet,
   useSkeletonGlassMotion,
+  ErrorState,
 } from "../../components";
 import { describeOperationalFailure } from "../../application/operationalDiagnostics";
 import { captureProfileReadFence } from "../../application/profileReadFence";
@@ -366,7 +366,7 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
         backAction={{ destinationLabel: backDestinationLabel, onPress: handleBack }}
         scroll={false}
       >
-        <EmptyState fill
+        <ErrorState
           actionLabel={readFailed ? t("Try again") : undefined}
           onActionPress={readFailed ? () => setReadRevision((revision) => revision + 1) : undefined}
           description={t(loadError ?? "Goal data is unavailable.")}

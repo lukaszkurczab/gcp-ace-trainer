@@ -128,7 +128,7 @@ export function BackendDiagnosticsScreen() {
   const title = runState.status === "passed" ? text.passed : runState.status === "failed" ? text.failed : runState.status === "running" ? text.running : text.title;
   const tone = runState.status === "passed" ? "success" : runState.status === "failed" ? "warning" : "neutral";
   return (
-    <Screen>
+    <Screen footer={<Button loading={runState.status === "running"} onPress={() => { void runChecks(); }} style={styles.footerButton} testID="backend-e2e-rerun">{text.rerun}</Button>} footerVariant="sticky">
       <View style={styles.container} testID="backend-e2e-screen">
         <InfoBlock body={text.body} icon={<Text maxFontSizeMultiplier={2} style={styles.icon}>↔</Text>} testID="backend-e2e-status" title={title} tone={tone} />
         <View style={styles.results}>
@@ -139,7 +139,6 @@ export function BackendDiagnosticsScreen() {
           ))}
         </View>
         {runState.status === "passed" ? <Text maxFontSizeMultiplier={2} style={styles.summary} testID="backend-e2e-summary">{text.summary}</Text> : null}
-        <Button loading={runState.status === "running"} onPress={() => { void runChecks(); }} testID="backend-e2e-rerun" variant="secondary">{text.rerun}</Button>
       </View>
     </Screen>
   );
@@ -196,7 +195,8 @@ const polishCopy = {
 } as const;
 
 const createStyles = (palette: AppColors) => StyleSheet.create({
-  container: { gap: spacing.lg },
+  container: { flexGrow: 1, gap: spacing.lg, justifyContent: "center" },
+  footerButton: { width: "100%" },
   failed: { ...typography.small, color: palette.danger },
   icon: { color: palette.primary, fontSize: 22, fontWeight: "700" },
   passed: { ...typography.small, color: palette.success },

@@ -37,7 +37,7 @@ function fixture(initial = projection()) {
     if (name === 'react-i18next') return { useTranslation: () => ({ t: text => text }) };
     if (name === 'react-native') return { AppState: { addEventListener: () => ({ remove() {} }) } };
     if (name === '../../application/operationalDiagnostics') return { describeOperationalFailure: (_cause, text) => text };
-    if (name === '../../components') return { Screen: 'Screen', EmptyState: 'EmptyState', Button: 'Button' };
+    if (name === '../../components') return { Screen: 'Screen', EmptyState: 'EmptyState', ErrorState: 'ErrorState', Button: 'Button' };
     if (name === '../../constants') return { ROUTES: { PRACTICE_SESSION: 'PracticeSession', RESULT: 'Result', PRACTICE_HUB: 'Hub' } };
     if (name === '../../tracks/certification') return { isCertificationPracticeModeId: () => true, getCertificationMode: () => ({ title: 'Practice' }) };
     if (name === '../../domain') return { getTrackRegistration: () => ({ familyId: 'certification' }) };
@@ -56,7 +56,7 @@ function fixture(initial = projection()) {
   return {
     async mount() { await act(async () => { tree = create(element()); }); },
     surface: () => tree.root.findByType('Surface').props,
-    error: () => tree.root.findAllByType('EmptyState')[0]?.props,
+    error: () => (tree.root.findAllByType('ErrorState')[0] ?? tree.root.findAllByType('EmptyState')[0])?.props,
     calls: () => calls, completeCalls: () => completeCalls, replacements, spans,
     async select() { await act(async () => this.surface().onChoicePress('a')); },
     async press() { await act(async () => this.surface().onPrimaryAction()); },

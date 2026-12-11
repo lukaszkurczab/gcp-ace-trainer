@@ -4,7 +4,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
-import { Button, Card, ChoiceRow, EmptyState, Icon, Screen, ScreenHeader, SectionHeader, SkeletonShape, useSkeletonGlassMotion } from "../../components";
+import { Button, Card, ChoiceRow, EmptyState, ErrorState, Icon, Screen, ScreenHeader, SectionHeader, SkeletonShape, useSkeletonGlassMotion } from "../../components";
 import { ROUTES } from "../../constants/routes";
 import { CODING_INTERVIEW_TRACK_ID, getTrackDisplay } from "../../domain";
 import { goBackOrHome } from "../../navigation/goBackOrHome";
@@ -256,10 +256,13 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
     description: string,
     actionLabel = t("Back to practice"),
     onActionPress = () => goBackOrHome(navigation),
+    notice = false,
   ) {
     return (
       <Screen backAction={{ destinationLabel: navigation.canGoBack() ? undefined : t("Today"), onPress: () => goBackOrHome(navigation) }} edges={["top", "bottom"]}>
-        <EmptyState fill actionLabel={actionLabel} onActionPress={onActionPress} title={t("Practice setup is unavailable")} description={description} />
+        {notice
+          ? <EmptyState fill actionLabel={actionLabel} onActionPress={onActionPress} title={t("Practice setup is unavailable")} description={description} />
+          : <ErrorState actionLabel={actionLabel} onActionPress={onActionPress} title={t("Practice setup is unavailable")} description={description} />}
       </Screen>
     );
   }
@@ -290,15 +293,15 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
     expectedArtifactSha256 === selectedPremiumOffer.artifactSha256;
   const pinnedArtifact = selectedPremiumOfferIdentityMatches ? selectedPremiumOffer : undefined;
   if (selectedPremiumOffer && !selectedPremiumOfferIdentityMatches) {
-    return renderUnavailable(t("This learning plan uses a different content package. Review the plan before starting."));
+    return renderUnavailable(t("This learning plan uses a different content package. Review the plan before starting."), undefined, undefined, true);
   }
   if (!selectedPremiumOffer && ((route.params?.expectedContentVersion !== undefined && route.params.expectedContentVersion !== canonicalTrack.contentVersion) ||
     (expectedArtifactSha256 !== undefined && expectedArtifactSha256 !== canonicalTrack.artifactSha256))) {
-    return renderUnavailable(t("This learning plan uses a different content package. Review the plan before starting."));
+    return renderUnavailable(t("This learning plan uses a different content package. Review the plan before starting."), undefined, undefined, true);
   }
   if (route.params?.mentalUnitId !== undefined && (route.params.mode !== "certification-focus-practice" ||
     !route.params.mentalUnitId.trim() || route.params.expectedContentVersion !== canonicalTrack.contentVersion || route.params.expectedArtifactSha256 !== canonicalTrack.artifactSha256)) {
-    return renderUnavailable(t("This recommended practice scope is no longer available for the current content package."));
+    return renderUnavailable(t("This recommended practice scope is no longer available for the current content package."), undefined, undefined, true);
   }
   const canonicalNodeMode = canonicalTrack.modes.find((mode) => mode.selection.kind === "node");
   const canonicalNodeId = canonicalNodeMode?.selection.kind === "node"
@@ -310,13 +313,13 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
   const v3UnitRoute = routedUnitChapter?.nodeId === route.params?.topicId;
   const premiumUnitRoute = v3UnitRoute && route.params?.topicId !== canonicalNodeId;
   if (route.params?.topicId !== undefined && route.params.topicId !== canonicalNodeId && !v3UnitRoute && !selectedPremiumOffer) {
-    return renderUnavailable(t("This topic is not included in your free content."));
+    return renderUnavailable(t("This topic is not included in your free content."), undefined, undefined, true);
   }
   const premiumAccess = premiumUnitRoute || selectedPremiumOffer ? account.readCurrentPremiumAccess() : "allowed";
   if ((premiumUnitRoute || selectedPremiumOffer) && premiumAccess !== "allowed") {
     return renderUnavailable(premiumAccess === "denied"
       ? t("This required exam topic needs Premium access.")
-      : t("Premium access is currently unavailable. Check your account and try again."));
+      : t("Premium access is currently unavailable. Check your account and try again."), undefined, undefined, premiumAccess === "denied");
   }
   const requestedMode = route.params?.mode ?? canonicalTrack.modes[0]?.modeId;
   if (typeof requestedMode !== "string") return renderUnavailable(t("This practice mode is unavailable."));
@@ -338,7 +341,7 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
     hasReviewEvidence: readState.hasReviewEvidence,
     reviewSource: route.params?.reviewSource,
     hasReviewItemRefs: (route.params?.reviewItemRefs?.length ?? 0) > 0,
-  })) return renderUnavailable(t("There are no questions to review right now."));
+  })) return renderUnavailable(t("There are no questions to review right now."), undefined, undefined, true);
   const certificationTrack = activeTrack.familyId === "certification";
   const diagnosticBaseline = certificationTrack && selectedMode === "certification-diagnostic-baseline";
   const focusPractice = certificationTrack && selectedMode === "certification-focus-practice";
@@ -359,9 +362,9 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
     const orderedUnits = [...new Set(exactFocusPool.map((question) => question.mentalUnitId))];
     const unitIndex = orderedUnits.indexOf(route.params.mentalUnitId);
     if (!focusPractice || focusMode.selection.kind !== "node" || scopedPool.length < scopedMode.minimumActualLength) {
-      return renderUnavailable(t("This recommended practice scope does not have enough available questions."));
+      return renderUnavailable(t("This recommended practice scope does not have enough available questions."), undefined, undefined, true);
     }
-    if (unitIndex < 0) return renderUnavailable(t("This recommended learning unit is unavailable in the current content package."));
+    if (unitIndex < 0) return renderUnavailable(t("This recommended learning unit is unavailable in the current content package."), undefined, undefined, true);
     recommendedFocusUnitNumber = unitIndex + 1;
     recommendedFocusQuestionCount = scopedPool.length;
   }

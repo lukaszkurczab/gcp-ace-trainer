@@ -17,7 +17,8 @@
  *         guest-progress-empty (Progress tab, no data), track:<trackId>, account-premium,
  *         guest-adoption-keep (guest + finished session registers the account, stops on "Keep your guest progress?"; needs stack),
  *         guest-adoption-active-session (guest + OPEN session registers, stops on "Account sync needs attention"; needs stack),
- *         guest-legal-complaint (Settings > Legal > Service complaint, footer UI-30)
+ *         guest-legal-complaint (Settings > Legal > Service complaint, footer UI-30),
+ *         guest-backend-diagnostics (Settings > Developer verification > Backend diagnostics, footer UI-34; smoke profile)
  * shot --hold <testID> [--hold-ms 1500]: presses and holds the element (Maestro swipe with equal start/end, so the hold-to-confirm
  *   button does not confirm) and grabs the frame with simctl while the press is down. --hold-ms 300..2000 = time from press to frame.
  *   The element must be on screen (reach it with a state first). The saved PNG is the held frame, one per theme.
@@ -109,6 +110,8 @@ export const STATE_REGISTRY = Object.freeze({
   "guest-adoption-active-session": { flow: "state-guest-adoption-active-session.yaml", needsStack: true },
   // Guest -> Settings -> Legal -> Service complaint (footer, UI-30).
   "guest-legal-complaint": { flow: "state-guest-legal-complaint.yaml", needsStack: false },
+  // Guest -> Settings -> Developer verification -> Backend diagnostics (footer, UI-34). Smoke profile only; without the stack the checks fail, which still shows the layout.
+  "guest-backend-diagnostics": { flow: "state-guest-backend-diagnostics.yaml", needsStack: false },
 });
 
 /** Lower states a composite state runs (in order) after reset and before its own flow. */

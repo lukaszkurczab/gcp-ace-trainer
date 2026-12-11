@@ -594,7 +594,7 @@ test("corrupt preferences show setup unavailable and a separate warning on saved
   const settle = async () => { for (let index = 0; index < 8; index += 1) await Promise.resolve(); };
   try {
     await act(async () => { tree = create(render()); storage.notifyProfileStorageReady(); await settle(); });
-    assert.equal(tree!.root.findAllByType("EmptyState").some((state: TestHostNode) => state.props.title === "Approach Challenge settings unavailable"), true);
+    assert.equal(tree!.root.findAllByType("ErrorState").some((state: TestHostNode) => state.props.title === "Approach Challenge settings unavailable"), true);
 
     screenFacade.getApproachChallengeDetailedHistory = async (sessionId?: string) => historyDetail(sessionId ?? "saved-session-43");
     await act(async () => { tree!.update(render("saved-session-43")); await settle(); });

@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { Badge, EmptyState, Icon, Screen, ScreenHeader, SkeletonShape, useSkeletonGlassMotion } from "../../components";
+import { Badge, EmptyState, ErrorState, Icon, Screen, ScreenHeader, SkeletonShape, useSkeletonGlassMotion } from "../../components";
 import type { AnswerReviewFilter } from "../../navigation/types";
 import { useThemedStyles } from "../../preferences";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
@@ -35,7 +35,7 @@ export function AnswerReviewList({ context, filter, onBack, onFilterChange, root
   }
   if (state.kind === "unavailable" || state.rows.length === 0) {
     const description = state.kind === "unavailable" ? state.description : t("No answers were submitted.");
-    return <Screen backAction={backAction} edges={["top", "bottom"]}><EmptyState fill title={t("Answer review is unavailable")} description={description} actionLabel={t("Back to results")} onActionPress={onBack} /></Screen>;
+    return <Screen backAction={backAction} edges={["top", "bottom"]}><ErrorState title={t("Answer review is unavailable")} description={description} actionLabel={t("Back to results")} onActionPress={onBack} /></Screen>;
   }
 
   const toRevisitCount = state.rows.filter(rowNeedsRevisit).length;
