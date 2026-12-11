@@ -175,7 +175,6 @@
   "Reinsert disabled": "Reinserimento disattivato",
   "Reinsert missed items": "Reinserisci gli elementi errati",
   "Reinsert one missed item later in this session. Missed Coding Interview items are always saved to the Review queue.": "Reinserisci più avanti in questa sessione una domanda con una risposta errata o parziale. Le domande dei colloqui di programmazione con risposte errate o parziali vengono sempre salvate nella coda dei ripassi.",
-  "Select a topic to practice in": "Seleziona un argomento da esercitare in",
   "Start": "Inizia",
   "Back": "Indietro",
   "Review queue": "Coda dei ripassi",
@@ -582,7 +581,6 @@
   "Loading topics…": "Caricamento degli argomenti…",
   "Choose a topic for this session.": "Scegli un argomento per questa sessione.",
   "Choose a skill for this session.": "Scegli una competenza per questa sessione.",
-  "Your answers help us suggest what to practice next.": "Le tue risposte ci aiutano a suggerirti cosa esercitare in seguito.",
   "Practice questions from this topic.": "Esercitati con le domande di questo argomento.",
   "Check your knowledge of {{topic}} with 40 questions.": "Verifica le tue conoscenze su {{topic}} con 40 domande.",
   "Set up your session for {{topic}}.": "Configura la sessione su {{topic}}.",
@@ -1087,5 +1085,12 @@
   "Back to Today": "Torna a Oggi",
   "We couldn’t show this screen.": "Non siamo riusciti a mostrare questa schermata.",
   "Your saved progress is safe on this device.": "I tuoi progressi salvati sono al sicuro su questo dispositivo.",
-  "We couldn’t load your activity": "Non siamo riusciti a caricare la tua attività"
+  "We couldn’t load your activity": "Non siamo riusciti a caricare la tua attività",
+  "Foundations": "Fondamenti",
+  "Approaches": "Approcci",
+  "Patterns": "Pattern",
+  "Strategy selection": "Scelta della strategia",
+  "Pattern contrasts": "Confronti tra pattern",
+  "Mixed practice": "Pratica mista",
+  "Current": "Attuale"
 }

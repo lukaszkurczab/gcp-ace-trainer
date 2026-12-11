@@ -175,7 +175,6 @@
   "Reinsert disabled": "Ponowne wstawianie wyłączone",
   "Reinsert missed items": "Ponów pominięte zadanie",
   "Reinsert one missed item later in this session. Missed Coding Interview items are always saved to the Review queue.": "Ponów jedno błędne zadanie później w tej sesji. Błędne zadania z Algorytmów zawsze trafiają do kolejki powtórek.",
-  "Select a topic to practice in": "Wybierz temat do ćwiczeń w ścieżce",
   "Start": "Rozpocznij",
   "Back": "Wróć",
   "Review queue": "Kolejka powtórek",
@@ -582,7 +581,6 @@
   "Loading topics…": "Wczytujemy tematy…",
   "Choose a topic for this session.": "Wybierz temat tej sesji.",
   "Choose a skill for this session.": "Wybierz umiejętność do przećwiczenia.",
-  "Your answers help us suggest what to practice next.": "Twoje odpowiedzi pomagają nam podpowiedzieć, co ćwiczyć dalej.",
   "Practice questions from this topic.": "Przećwicz pytania z tego tematu.",
   "Check your knowledge of {{topic}} with 40 questions.": "Sprawdź swoją wiedzę: {{topic}}. Odpowiedz na 40 pytań.",
   "Set up your session for {{topic}}.": "Ustaw sesję dla tematu: {{topic}}.",
@@ -1087,5 +1085,12 @@
   "Back to Today": "Wróć do widoku Dzisiaj",
   "We couldn’t show this screen.": "Nie udało się wyświetlić tego ekranu.",
   "Your saved progress is safe on this device.": "Zapisany postęp jest bezpieczny na tym urządzeniu.",
-  "We couldn’t load your activity": "Nie udało się wczytać aktywności"
+  "We couldn’t load your activity": "Nie udało się wczytać aktywności",
+  "Foundations": "Podstawy",
+  "Approaches": "Podejścia",
+  "Patterns": "Wzorce",
+  "Strategy selection": "Wybór strategii",
+  "Pattern contrasts": "Porównania wzorców",
+  "Mixed practice": "Ćwiczenia mieszane",
+  "Current": "Bieżące"
 }

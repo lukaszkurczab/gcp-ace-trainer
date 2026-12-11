@@ -175,7 +175,6 @@
   "Reinsert disabled": "Reinsert disabled",
   "Reinsert missed items": "Reinsert missed items",
   "Reinsert one missed item later in this session. Missed Coding Interview items are always saved to the Review queue.": "Reinsert one missed item later in this session. Missed Coding Interview items are always saved to the Review queue.",
-  "Select a topic to practice in": "Select a topic to practice in",
   "Start": "Start",
   "Back": "Back",
   "Review queue": "Review queue",
@@ -583,7 +582,6 @@
   "Loading topics…": "Loading topics…",
   "Choose a topic for this session.": "Choose a topic for this session.",
   "Choose a skill for this session.": "Choose a skill for this session.",
-  "Your answers help us suggest what to practice next.": "Your answers help us suggest what to practice next.",
   "Practice questions from this topic.": "Practice questions from this topic.",
   "Check your knowledge of {{topic}} with 40 questions.": "Check your knowledge of {{topic}} with 40 questions.",
   "Set up your session for {{topic}}.": "Set up your session for {{topic}}.",
@@ -1087,5 +1085,12 @@
   "Back to Today": "Back to Today",
   "We couldn’t show this screen.": "We couldn’t show this screen.",
   "Your saved progress is safe on this device.": "Your saved progress is safe on this device.",
-  "We couldn’t load your activity": "We couldn’t load your activity"
+  "We couldn’t load your activity": "We couldn’t load your activity",
+  "Foundations": "Foundations",
+  "Approaches": "Approaches",
+  "Patterns": "Patterns",
+  "Strategy selection": "Strategy selection",
+  "Pattern contrasts": "Pattern contrasts",
+  "Mixed practice": "Mixed practice",
+  "Current": "Current"
 }

@@ -149,12 +149,11 @@ test("bootstrap, roadmap, and setup own their phase or screen loading geometry",
 
 
   const roadmap = source("src/features/practice/TopicRoadmapScreen.tsx");
-  assertLocalSkeletonDefinition("src/features/practice/TopicRoadmapScreen.tsx", "TopicRoadmapLoadingSkeleton", /accessibilityLabel=\{t\("Loading topic roadmap"\)\}/, ["roadmapLoadingCanvas", "roadmapLoadingCircle", "roadmapLoadingVerticalConnector"]);
+  assertLocalSkeletonDefinition("src/features/practice/TopicRoadmapScreen.tsx", "TopicRoadmapLoadingSkeleton", /accessibilityLabel=\{t\("Loading topic roadmap"\)\}/, ["roadmapLoadingSectionTitle", "roadmapLoadingRow", "roadmapLoadingCircle"]);
   assert.match(roadmap, /<TopicRoadmapLoadingSkeleton \/>[\s\S]*?<AppBottomNavigation activeId="practice"/);
-  assert.match(roadmap, /styles\.roadmapLoadingNode, split \? styles\.roadmapLoadingSplitNode/);
-  assert.match(roadmap, /roadmapLoadingSplitNode:\s*\{[\s\S]*?flex:\s*1,[\s\S]*?minWidth:\s*0/);
-  assert.doesNotMatch(roadmap, /styles\.splitNode\b/);
-  assert.match(roadmap, /node:\s*\{[\s\S]*?maxWidth:\s*144/);
+  // The skeleton mirrors the sectioned topic list: block headings and full-width rows.
+  assert.match(roadmap, /roadmapLoadingRowCopy:\s*\{[\s\S]*?flex:\s*1,[\s\S]*?minWidth:\s*0/);
+  assert.match(roadmap, /nodeCopy:\s*\{[\s\S]*?flex:\s*1,[\s\S]*?minWidth:\s*0/);
   assert.doesNotMatch(roadmap, /readState\.requestKey !== requestKey \|\| readState\.kind === "pending"[\s\S]*?<LoadingState/);
 
   const setup = source("src/features/practice/PracticeSetupScreen.tsx");

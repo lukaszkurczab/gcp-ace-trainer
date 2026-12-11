@@ -175,7 +175,6 @@
   "Reinsert disabled": "Erneutes Einfügen deaktiviert",
   "Reinsert missed items": "Falsch beantwortete Fragen erneut einfügen",
   "Reinsert one missed item later in this session. Missed Coding Interview items are always saved to the Review queue.": "Füge eine falsch beantwortete Frage später in dieser Einheit erneut ein. Falsch beantwortete Fragen aus dem technischen Vorstellungsgespräch werden immer in der Wiederholungsliste gespeichert.",
-  "Select a topic to practice in": "Wähle ein Thema zum Üben aus",
   "Start": "Starten",
   "Back": "Zurück",
   "Review queue": "Wiederholungsliste",
@@ -581,7 +580,6 @@
   "Loading topics…": "Themen werden geladen …",
   "Choose a topic for this session.": "Wähle ein Thema für diese Einheit.",
   "Choose a skill for this session.": "Wähle eine Fähigkeit für diese Einheit.",
-  "Your answers help us suggest what to practice next.": "Deine Antworten helfen uns dabei, passende nächste Übungen vorzuschlagen.",
   "Practice questions from this topic.": "Fragen zu diesem Thema üben.",
   "Check your knowledge of {{topic}} with 40 questions.": "Teste dein Wissen zu {{topic}} mit 40 Fragen.",
   "Set up your session for {{topic}}.": "Richte deine Einheit für {{topic}} ein.",
@@ -1087,5 +1085,12 @@
   "Back to Today": "Zurück zu Heute",
   "We couldn’t show this screen.": "Wir konnten diesen Bildschirm nicht anzeigen.",
   "Your saved progress is safe on this device.": "Dein gespeicherter Fortschritt ist auf diesem Gerät sicher.",
-  "We couldn’t load your activity": "Wir konnten deine Aktivität nicht laden"
+  "We couldn’t load your activity": "Wir konnten deine Aktivität nicht laden",
+  "Foundations": "Grundlagen",
+  "Approaches": "Ansätze",
+  "Patterns": "Muster",
+  "Strategy selection": "Strategiewahl",
+  "Pattern contrasts": "Mustervergleiche",
+  "Mixed practice": "Gemischtes Üben",
+  "Current": "Aktuell"
 }
