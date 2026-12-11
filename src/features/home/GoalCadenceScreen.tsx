@@ -442,20 +442,23 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
         )}
         style={styles.screenContent}
       >
-        <View style={styles.header}>
-          <View style={styles.titleBlock}>
-            <Text maxFontSizeMultiplier={2} style={styles.title}>{t("Set learning rhythm for this track")}</Text>
-            <View style={styles.trackContext}>
-              <View style={styles.trackAccent} />
-              <Text maxFontSizeMultiplier={2} style={styles.trackLabel}>{t(track.shortTitle)}</Text>
-            </View>
-            {editing ? null : (
-              <View style={styles.statusRow}>
-                <View style={[styles.statusBadge, goal?.status === "paused" ? styles.pausedBadge : null]}><Text maxFontSizeMultiplier={2} style={styles.statusBadgeLabel}>{t(goal?.status === "paused" ? "Paused" : "Active")}</Text></View>
+        {editing ? (
+          <View style={styles.header}>
+            <View style={styles.titleBlock}>
+              <Text maxFontSizeMultiplier={2} style={styles.title}>{t("Set learning rhythm for this track")}</Text>
+              <View style={styles.trackContext}>
+                <View style={styles.trackAccent} />
+                <Text maxFontSizeMultiplier={2} style={styles.trackLabel}>{t(track.shortTitle)}</Text>
               </View>
-            )}
+            </View>
           </View>
-        </View>
+        ) : (
+          // UI-15: a short title and the track name once, as its subtitle; the goal state lives in the "Goal active" switch.
+          <View style={styles.header}>
+            <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.title}>{t("Learning rhythm")}</Text>
+            <Text maxFontSizeMultiplier={2} style={styles.summaryTrack}>{t(track.shortTitle)}</Text>
+          </View>
+        )}
 
         {editing ? (
           <CreateGoalForm
@@ -480,11 +483,11 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
             goal={current}
             reminderState={{ acceptedPlan, draft: false, matchesTrack: notificationSettings.trackId === trackId, loading: notificationSettings.loading, status: notificationSettings.status }}
             locale={locale}
+            onOpenReminders={() => navigation.navigate(ROUTES.NOTIFICATION_SETTINGS, { source: "settings" })}
             onTogglePause={() => { void togglePause(); }}
             palette={palette}
             pausing={saving}
             t={t}
-            tNotifications={tNotifications}
           />
         )}
         {saveError ? <Text accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.error} testID={reminderErrorKind ? runtimeSelectors.notifications.error(reminderErrorKind) : undefined}>{t(saveError)}</Text> : null}
@@ -643,17 +646,17 @@ function CreateGoalForm({ dateInput, locale, onChangeDate, onSelectGoalType, onS
   );
 }
 
-function ActiveGoalSummary({ canPause, goal, locale, onTogglePause, palette, pausing, reminderState, t, tNotifications }: Readonly<{
+function ActiveGoalSummary({ canPause, goal, locale, onOpenReminders, onTogglePause, palette, pausing, reminderState, t }: Readonly<{
   /** Pause and resume need an accepted plan pair (`transitionGoalPlanStatus`). */
   canPause: boolean;
   goal: GoalRecord;
   locale: AppLocale;
+  onOpenReminders: () => void;
   onTogglePause: () => void;
   palette: AppColors;
   pausing: boolean;
   reminderState: ReminderPresentationState;
   t: (value: string) => string;
-  tNotifications: (value: string) => string;
 }>) {
   const styles = useThemedStyles(createStyles);
   const copy = GOAL_COPY[goal.goalType];
@@ -681,8 +684,19 @@ function ActiveGoalSummary({ canPause, goal, locale, onTogglePause, palette, pau
             </View>
           ) : <Text maxFontSizeMultiplier={2} style={styles.summaryValue}>{t("Choose at least one practice day.")}</Text>}
         </View>
-        <View style={styles.summaryDivider} />
-        <ReminderDraft preferredDays={goal.preferredDays} state={reminderState} t={t} tNotifications={tNotifications} />
+        {/* UI-15: one "Reminders: On/Off" row instead of a draft card that repeated the preferred days. Reminders exist only for an accepted plan of the active track. */}
+        {reminderState.acceptedPlan && reminderState.matchesTrack && !reminderState.loading ? (
+          <>
+            <View style={styles.summaryDivider} />
+            <Pressable accessibilityRole="button" onPress={onOpenReminders} style={({ pressed }) => [styles.summarySwitchRow, pressed ? styles.menuRowPressed : null]} testID={runtimeSelectors.goalSummary.reminders()}>
+              <Text maxFontSizeMultiplier={2} style={[styles.summaryValue, styles.summarySwitchLabel]}>{t("Reminders")}</Text>
+              <View style={styles.summaryLinkValue}>
+                <Text maxFontSizeMultiplier={2} style={styles.summaryLinkValueLabel}>{t(reminderState.status === "synced" ? "On" : "Off")}</Text>
+                <Icon color={palette.textSecondary} name="chevron-right" size={18} />
+              </View>
+            </Pressable>
+          </>
+        ) : null}
         {canPause ? (
           <>
             <View style={styles.summaryDivider} />
@@ -850,10 +864,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   trackAccent: { alignSelf: "stretch", backgroundColor: palette.primary, borderRadius: radius.pill, width: 3 },
   trackContext: { alignItems: "center", backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.lg, borderWidth: 1, flexDirection: "row", gap: spacing.md, padding: spacing.lg },
   trackLabel: { color: palette.textPrimary, flexShrink: 1, fontSize: 20, fontWeight: "600", lineHeight: 28 },
-  statusBadge: { backgroundColor: palette.success, borderRadius: radius.md, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
-  pausedBadge: { backgroundColor: palette.warning },
-  statusBadgeLabel: { color: palette.onPrimary, fontSize: 11, fontWeight: "700", lineHeight: 14 },
-  statusRow: { alignItems: "center", flexDirection: "row" },
+  summaryTrack: { ...typography.body, color: palette.textSecondary },
   form: { gap: 28 },
   formSection: { gap: spacing.sm },
   minutesChoices: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
@@ -887,6 +898,8 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   dayBadgeLabel: { color: palette.primary, fontSize: 12, fontWeight: "500", lineHeight: 15 },
   summarySwitchRow: { alignItems: "center", flexDirection: "row", gap: spacing.md, justifyContent: "space-between", minHeight: 44 },
   summarySwitchLabel: { flexShrink: 1 },
+  summaryLinkValue: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
+  summaryLinkValueLabel: { ...typography.body, color: palette.textSecondary },
   headerAction: { alignItems: "center", justifyContent: "center", minHeight: 44, minWidth: 44, paddingHorizontal: spacing.xs },
   headerActionLabel: { ...typography.bodyStrong, color: palette.primary },
   error: { color: palette.danger, fontSize: 13, lineHeight: 18 },

@@ -37,13 +37,13 @@ test("goal cadence is a reachable root route backed by the canonical repository"
   assert.doesNotMatch(screen, /No preferred days/);
   assert.doesNotMatch(screen, /stepper|onSetWeeklyTarget|Weekly cadence|Sessions per week|Decrease sessions per week|Increase sessions per week/);
   assert.match(screen, /<ReminderDraft preferredDays=\{selectedDays\} state=\{reminderState\} t=\{t\} tNotifications=\{tNotifications\} \/>/);
-  assert.match(screen, /<ReminderDraft preferredDays=\{goal\.preferredDays\} state=\{reminderState\} t=\{t\} tNotifications=\{tNotifications\} \/>/);
+  assert.doesNotMatch(screen, /<ReminderDraft preferredDays=\{goal\.preferredDays\}/);
   assert.match(screen, /testID="goal-reminder-draft"/);
   assert.match(screen, /Accept a learning plan first\./);
   assert.match(screen, /Choose exact reminder times next\./);
   assert.match(screen, /Then you can turn reminders on\./);
   assert.match(screen, /!state\.acceptedPlan \?/);
-  assert.doesNotMatch(screen, /onOpenNotifications|ROUTES\.NOTIFICATION_SETTINGS|goal-summary-reminders/);
+  assert.doesNotMatch(screen, /onOpenNotifications|goal-summary-reminders/);
   assert.doesNotMatch(screen, /Managed in notification settings|Notification settings/);
   assert.match(screen, /status === "paused"/);
   assert.match(screen, /header: \{ gap: spacing\.sm \}/);
@@ -52,7 +52,7 @@ test("goal cadence is a reachable root route backed by the canonical repository"
   assert.match(screen, /trackContext: \{[^}]*backgroundColor: palette\.surface[^}]*borderRadius: radius\.lg[^}]*padding: spacing\.lg/);
   assert.match(screen, /trackAccent: \{[^}]*backgroundColor: palette\.primary[^}]*width: 3/);
   assert.match(screen, /trackLabel: \{[^}]*flexShrink: 1[^}]*fontSize: 20[^}]*lineHeight: 28/);
-  assert.match(screen, /editing \? null : \([\s\S]*?statusRow/);
+  assert.doesNotMatch(screen, /statusRow|statusBadge|pausedBadge/);
   assert.doesNotMatch(screen, /styles\.trackDot|styles\.description/);
   assert.match(screen, /summaryCard:[\s\S]*?gap: 14[\s\S]*?padding: spacing\.lg/);
   assert.match(screen, /summaryDivider:[\s\S]*?height: StyleSheet\.hairlineWidth/);
@@ -96,20 +96,19 @@ test("UI-16 the goal summary has one button, Edit in the header and pause as a s
   assert.doesNotMatch(screen, /centerAction/);
 });
 
-test("active goal summary keeps the reminder draft noninteractive", () => {
-  const summary = screen.slice(screen.indexOf("function ActiveGoalSummary"), screen.indexOf("function isCreatedProposal"));
-  assert.match(summary, /<ReminderDraft preferredDays=\{goal\.preferredDays\} state=\{reminderState\} t=\{t\} tNotifications=\{tNotifications\} \/>/);
-  assert.match(summary, /reminderStatusCopy\(state\)/);
+test("UI-15 the goal summary shows the track once, no Active badge and one Reminders On/Off row", () => {
+  const summary = screen.slice(screen.indexOf("function ActiveGoalSummary"), screen.indexOf("function GoalOptionsSheet"));
+  assert.match(screen, /\) : \(\s*\/\/ UI-15[^\n]*\n\s*<View style=\{styles\.header\}>\s*<Text accessibilityRole="header" maxFontSizeMultiplier=\{2\} style=\{styles\.title\}>\{t\("Learning rhythm"\)\}<\/Text>\s*<Text maxFontSizeMultiplier=\{2\} style=\{styles\.summaryTrack\}>\{t\(track\.shortTitle\)\}<\/Text>/);
+  assert.doesNotMatch(summary, /ReminderDraft|Reminder draft|trackContext/);
+  assert.match(summary, /reminderState\.acceptedPlan && reminderState\.matchesTrack && !reminderState\.loading \?/);
+  assert.match(summary, /onPress=\{onOpenReminders\}[\s\S]*?testID=\{runtimeSelectors\.goalSummary\.reminders\(\)\}[\s\S]*?t\("Reminders"\)[\s\S]*?t\(reminderState\.status === "synced" \? "On" : "Off"\)/);
+  assert.match(screen, /onOpenReminders=\{\(\) => navigation\.navigate\(ROUTES\.NOTIFICATION_SETTINGS, \{ source: "settings" \}\)\}/);
   assert.match(screen, /useNotificationSettings\(reminderCopy\)/);
   assert.match(screen, /await notificationSettings\.refresh\(\)/);
-  assert.doesNotMatch(summary, /onOpenNotifications|goal-summary-reminders/);
-  assert.doesNotMatch(screen, /summaryReminderRowLarge|summaryReminderLabelLarge|summaryReminderActionLarge|summaryLink/);
+  assert.doesNotMatch(summary, /\bsuccess\b|\bwarning\b/, "goal state is not coloured as a result (D10)");
 });
 
-test("goal status and selected day labels use onPrimary on filled backgrounds", () => {
-  assert.match(screen, /statusBadge: \{ backgroundColor: palette\.success,/);
-  assert.match(screen, /pausedBadge: \{ backgroundColor: palette\.warning \}/);
-  assert.match(screen, /statusBadgeLabel: \{ color: palette\.onPrimary,/);
+test("selected day labels use onPrimary on filled backgrounds", () => {
   assert.match(screen, /dayButtonSelected: \{ backgroundColor: palette\.primary,/);
   assert.match(screen, /dayLabelSelected: \{ color: palette\.onPrimary \}/);
 });
@@ -151,7 +150,7 @@ test("preferred-day shortcuts preserve domain ids and translate every EN/PL labe
   }
 
   const goalForm = screen.slice(screen.indexOf("function CreateGoalForm"), screen.indexOf("function ActiveGoalSummary"));
-  const activeGoalSummary = screen.slice(screen.indexOf("function ActiveGoalSummary"));
+  const activeGoalSummary = screen.slice(screen.indexOf("function ActiveGoalSummary"), screen.indexOf("function GoalOptionsSheet"));
   assert.match(goalForm, /selectedDays\.includes\(day\)/);
   assert.match(goalForm, /\{t\(DAY_SHORT_LABELS\[day\]\)\}/);
   assert.match(activeGoalSummary, /\{t\(DAY_SHORT_LABELS\[day\]\)\}/);
@@ -161,7 +160,7 @@ test("preferred-day shortcuts preserve domain ids and translate every EN/PL labe
   assert.doesNotMatch(screen.slice(screen.indexOf("async function save()"), screen.indexOf("async function createAndOpenPlan")), /persistGoal|reconcileDeviceReminder/);
 });
 
-test("goal reminders are a read-only preferred-day draft in both create and active summary", () => {
+test("goal reminders are a read-only preferred-day draft in the goal form", () => {
   const required = [
     "Reminder draft",
     "Accept a learning plan first.",
@@ -180,7 +179,10 @@ test("goal reminders are a read-only preferred-day draft in both create and acti
   const reminderDraft = screen.slice(screen.indexOf("function ReminderDraft"), screen.indexOf("function reminderStatusCopy"));
   assert.match(reminderDraft, /reminderSteps\.map\(\(step, index\) => \([\s\S]*?index === 1 \? \([\s\S]*?accessible accessibilityLabel=\{step\.replace\(\/\\n\/gu, " "\)\}[\s\S]*?accessibilityElementsHidden[\s\S]*?step\.split\("\\n"\)\.map\(\(fragment\) => \([\s\S]*?<Text key=\{fragment\} maxFontSizeMultiplier=\{2\} style=\{styles\.reminderDetail\}>\{fragment\}<\/Text>[\s\S]*?\)\)[\s\S]*?\) : \([\s\S]*?\{step\}[\s\S]*?\)\)/);
   assert.doesNotMatch(reminderDraft, /numberOfLines|onTextLayout|reminder-layout-probe/);
-  assert.doesNotMatch(screen, /onOpenNotifications|ROUTES\.NOTIFICATION_SETTINGS/, "goal screen must not navigate to global notification settings");
+  const goalForm = screen.slice(screen.indexOf("function CreateGoalForm"), screen.indexOf("function ActiveGoalSummary"));
+  assert.doesNotMatch(goalForm, /onOpenNotifications|ROUTES\.NOTIFICATION_SETTINGS/, "the goal form must not navigate to notification settings");
+  // UI-15: only the accepted-plan summary links its one Reminders row to Settings → Reminders.
+  assert.equal(screen.match(/ROUTES\.NOTIFICATION_SETTINGS/g)?.length, 1);
 });
 
 test("the reminder-time instruction preserves its full translation across authored fragments", () => {

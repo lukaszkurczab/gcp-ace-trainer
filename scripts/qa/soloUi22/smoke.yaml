@@ -23,5 +23,6 @@ appId: com.lkurczab.patternly.sec03
 - assertVisible: "Try again"
 - takeScreenshot: 06-cadence-error
 - tapOn: "Try again"
-- assertVisible: "Set learning rhythm for this track"
+- assertVisible:
+    id: "patternly:goal:root"
 - takeScreenshot: 07-cadence-success
