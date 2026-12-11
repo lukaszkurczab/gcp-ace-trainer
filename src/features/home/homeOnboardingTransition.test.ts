@@ -39,7 +39,7 @@ test("the first Home visit replaces repeated empty metrics with one honest next-
   assert.match(homeTab, /hasActiveSession \|\| isFirstUse \? undefined/);
   assert.match(homeTab, /Your learning starts here/);
   assert.match(homeTab, /Complete your first session to see progress and activity here\./);
-  assert.match(homeTab, /isFirstUse && !showGoalInvitation/);
+  assert.match(homeTab, /const showFirstUse = isFirstUse && !showGoalInvitation && !homePlanReady && reviewHomePlan === null && secondaryPlan === null;/);
   assert.match(homeTab, /\{!isFirstUse \? <View style=\{styles\.overviewSection\}/);
   assert.match(homeTab, /firstUseState:\s*\{[\s\S]*?backgroundColor: palette\.surface/);
 });
