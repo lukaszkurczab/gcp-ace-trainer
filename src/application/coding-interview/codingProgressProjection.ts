@@ -1,7 +1,8 @@
 import { completionAttemptIdentity } from "../../domain/learning/packageCompletionRule";
 import { learningUnitInCurrentCatalog, type LearningUnitIdentity } from "../../domain/learning/mentalUnitEvidence";
 import { CODING_INTERVIEW_TRACK_ID, isActiveReviewQueueEntry, manualRequestIdForEntry, type ReviewQueueEntry, type TrainingAttempt } from "../../domain";
-import { ALGORITHM_MODE_IDS, type AlgorithmModeId } from "../../tracks/coding-interview";
+import { ALGORITHM_MODE_IDS, ALGORITHM_ROADMAP, type AlgorithmModeId } from "../../tracks/coding-interview";
+import { humanizeTopicId } from "../../domain/tracks/trackTopicNames";
 import type { TrainingCatalog, TrainingQuestionSummary } from "../trainingLifecycle/contracts";
 import { overallScoreCredit } from "../canonical/overallScoreCredit";
 import { classifyTrainingAttemptMode } from "../../tracks/coding-interview/domain/algorithmModes";
@@ -113,7 +114,7 @@ function buildCanonicalProgressFacts(
     const criticalRemediationDueCount = counts?.criticalRemediation ?? 0;
     const due = counts?.due ?? 0;
     const status: CanonicalNodeProgress["status"] = due > 0 ? "review_due" : practiced > 0 ? "practicing" : "not_started";
-    return { uniquePracticedItemCount: practiced, itemCount: units.size, label: nodeId, nodeId, status, itemCoveragePercent: units.size ? Math.round(practiced / units.size * 100) : 0, dueReviewCount: due, remediationDueCount, criticalRemediationDueCount };
+    return { uniquePracticedItemCount: practiced, itemCount: units.size, label: codingTopicLabel(nodeId), nodeId, status, itemCoveragePercent: units.size ? Math.round(practiced / units.size * 100) : 0, dueReviewCount: due, remediationDueCount, criticalRemediationDueCount };
   });
   const active = nodeProgress.find((node) => node.uniquePracticedItemCount > 0) ?? nodeProgress[0] ?? { nodeId: "", label: "", itemCount: 0 };
   return { activeRoadmapNode: { id: active.nodeId, label: active.label }, contentVersion, correctCount: current.filter((a) => a.result.kind === "correct").length, incorrectCount: current.filter((a) => a.result.kind === "incorrect").length, partialCount: current.filter((a) => a.result.kind === "partial").length, itemsCompleted: practicedIds.size, roadmapNodesStarted: nodeProgress.filter((node) => node.uniquePracticedItemCount > 0).length, nodeProgress };
@@ -565,3 +566,8 @@ function formatAlgorithmsReviewQueueCopy(dueCount: number, totalCount: number, m
   return `${dueCopy}.`;
 }
 
+
+/** Learner-facing roadmap label; a node outside the bundled roadmap still never shows its identifier. */
+function codingTopicLabel(nodeId: string): string {
+  return ALGORITHM_ROADMAP.nodes.find((node) => node.id === nodeId)?.label ?? humanizeTopicId(nodeId);
+}

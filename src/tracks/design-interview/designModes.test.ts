@@ -12,7 +12,7 @@ test("Design session mode titles match the learner-facing journey", () => {
 
 test("Design result names its exact package topic and exposes missing mapping", () => {
   const t = (value: string) => value;
-  assert.equal(formatSessionTopic("backend-system-design-interview", "requirements_capacity_and_architecture_decomposition", t), "Requirements Capacity And Architecture Decomposition");
+  assert.equal(formatSessionTopic("backend-system-design-interview", "requirements_capacity_and_architecture_decomposition", t), "Requirements and capacity");
   assert.equal(formatSessionTopic("backend-system-design-interview", undefined, t), "Unavailable");
   assert.equal(formatSessionTopic("backend-system-design-interview", "BESD-C01", t), "Unavailable");
 });

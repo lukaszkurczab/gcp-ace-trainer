@@ -11,7 +11,7 @@ export function formatPracticeTopicDetail(
 ): string {
   switch (detail.kind) {
     case "authored":
-      return detail.description;
+      return detail.description ?? "";
     case "algorithm-progress":
       return [
         detail.description,

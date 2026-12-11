@@ -21,7 +21,7 @@ test("GCP practice topic comes from its node mode after the diagnostic-first mod
   const topics = buildTopicRoadmapNodes({ activeTrackId: trackId, trainingAttempts: [] });
   assert.equal(topics.filter((topic) => topic.status === "current").length, 1);
   assert.equal(topics.find((topic) => topic.status === "current")?.id, freeNodeId);
-  assert.ok(topics.filter((topic) => topic.id !== freeNodeId).every((topic) => topic.status === "locked"));
+  assert.ok(topics.filter((topic) => topic.id !== freeNodeId).every((topic) => topic.status === "premium" && topic.label === "Premium"));
 });
 
 test("Certification Exam Simulation is offered only for a validated prepared profile", async () => {

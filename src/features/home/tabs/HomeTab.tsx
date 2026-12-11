@@ -1,5 +1,5 @@
 import { HomeDecisionCard, createHomeDecisionStyles } from "./HomeDecisionCard";
-import { homePlanDayStatusCopy } from "../homePlanDayStatus";
+import { homePlanCardCopy } from "../planGuidanceCopy";
 import type { HomePracticeProjection } from "../../../application/homePracticeProjection";
 import { markStartup } from "../../../infrastructure/diagnostics/startupTrace";
 import { getTrackIconName } from "../../../components/trackIcon";
@@ -8,7 +8,6 @@ import { useTranslation } from "react-i18next";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 
 import { Button, Card, Icon, SkeletonShape, useSkeletonGlassMotion } from "../../../components";
-import { FRONTEND_SYSTEM_DESIGN_INTERVIEW_TRACK_ID } from "../../../domain";
 import type { TrackDisplay, TrainingSession } from "../../../domain";
 import type { CodingInterviewDashboard } from "../../../application/coding-interview";
 import type { GuidanceAction } from "../../../application/learningPlan";
@@ -25,7 +24,6 @@ import {
   formatPracticeTopicDetail,
   formatPracticeTopicTitle,
 } from "../../practice/practiceFlowPresentation";
-import { localizeHomePlanArea } from "../homePlanUiContract";
 import { MAIN_TAB_ITEMS } from "../shellModel";
 import type { FirstScreenTodayView } from "../../../application/bootstrap/firstScreenRecord";
 import type { FirstScreenTodayAction } from "../../../application/bootstrap/firstScreenHandover";
@@ -186,6 +184,7 @@ export function HomeTab({
   const planPlacement = homePlanPlacement({ hasActiveSession, hasPracticeRecommendation: Boolean(singleCaseRecommendation || dueReviewRecommendation), planKind: homePlan?.kind, planNeedsReview });
   const secondaryPlan = planPlacement === "secondary" && homePlan?.kind === "ready" ? homePlan : null;
   const secondaryPlanPresentation = secondaryPlan ? presentTargetDateGuidance({ guidance: secondaryPlan.guidance, locale, timezone: secondaryPlan.plan.timezone }) : null;
+  const secondaryPlanCopy = secondaryPlan && secondaryPlanPresentation ? homePlanCardCopy({ plan: secondaryPlan, guidance: secondaryPlanPresentation, t: tPlan, tCommon: t }) : null;
   const readyHomePlan = planPlacement === "primary" && homePlan?.kind === "ready" ? homePlan : null;
   const homePlanReady = readyHomePlan !== null;
   const homePlanUnavailable = planPlacement === "primary" && homePlan?.kind === "unavailable";
@@ -199,6 +198,8 @@ export function HomeTab({
     : reviewHomePlan
       ? presentTargetDateGuidance({ guidance: reviewHomePlan.guidance, locale, timezone: "UTC" })
       : null;
+  // UI-10: the plan card says what to do today in a title, one detail line and an optional note.
+  const homePlanCopy = homePlanPresentation && readyHomePlan ? homePlanCardCopy({ plan: readyHomePlan, guidance: homePlanPresentation, t: tPlan, tCommon: t }) : null;
   const isReviewRecommendation = recommendation?.action.kind === "start_supported_mode" &&
     recommendation.action.evidenceSources !== undefined;
   const isRecommendationSettingsAction = !hasActiveSession && !homePlanReady && !homePlanUnavailable && reviewHomePlan === null && recommendation !== undefined;
@@ -207,7 +208,9 @@ export function HomeTab({
     : undefined;
   const decisionTitle = hasActiveSession
     ? "Session in progress"
-    : homePlanPresentation && (readyHomePlan || reviewHomePlan)
+    : homePlanCopy
+      ? homePlanCopy.title
+      : homePlanPresentation && reviewHomePlan
       ? homePlanPresentation.stateLabel
       : homePlanUnavailable
         ? tPlan("Home plan unavailable")
@@ -216,21 +219,8 @@ export function HomeTab({
       : recommendation?.title ?? formatPracticeTopicTitle(model.heroTitle, t);
   const decisionDetail = hasActiveSession
     ? t(modeLabel(activeSession.modeId))
-    : homePlanPresentation && readyHomePlan
-      ? readyHomePlan.guidance.home.primary.kind === "access_premium"
-        ? tPlan("Premium access is required to continue covering the remaining exam topics.")
-        : tPlan("homePlan.todayDetail", {
-        area: localizeHomePlanArea(readyHomePlan, t),
-        count: readyHomePlan.session.sessionLength,
-        message: [homePlanPresentation.message,
-          readyHomePlan.session.purpose === "exam_rehearsal" ? tPlan("homePlan.purpose.examRehearsal", { count: readyHomePlan.session.daysToTarget ?? 0 }) : null,
-          readyHomePlan.session.purpose === "interleaved" ? tPlan("homePlan.purpose.interleaved") : null,
-          readyHomePlan.chapterAccess.some((chapter) => chapter.access === "locked") ? tPlan("A Premium chapter is locked but remains required to complete this track.") : null,
-          readyHomePlan.chapterAccess.some((chapter) => chapter.access === "unavailable") ? tPlan("Premium chapter access could not be verified. The chapter remains required.") : null,
-        ].filter(Boolean).join(" "),
-        reviews: readyHomePlan.dueReviewCount,
-        status: homePlanDayStatusCopy(readyHomePlan.day, tPlan),
-        })
+    : homePlanCopy
+      ? homePlanCopy.detail
       : homePlanPresentation && reviewHomePlan
         ? homePlanPresentation.message
       : homePlanUnavailable
@@ -245,7 +235,7 @@ export function HomeTab({
   const premiumResumeUnverified = hasActiveSession && resumeUnavailableReason === "premium_entitlement_unavailable";
   const decisionReason = premiumResumeDenied
     ? tPlan("Premium access required")
-    : premiumResumeUnverified ? t("Reconnect to verify Premium access, then try again.") : undefined;
+    : premiumResumeUnverified ? t("Reconnect to verify Premium access, then try again.") : homePlanCopy?.note ?? undefined;
   const decisionLabel = premiumResumeDenied
     ? "Review Premium access"
     : premiumResumeUnverified
@@ -254,21 +244,22 @@ export function HomeTab({
     ? "Resume session"
     : homePlanPresentation?.primaryLabel ?? (homePlanUnavailable ? tPlan("Try again") : recommendation?.primaryLabel ?? model.primaryLabel);
   const isCodingInterviewTrack = activeTrack.id === "coding-interview-dsa-problem-solving";
-  const isFrontendTrack = activeTrack.id === FRONTEND_SYSTEM_DESIGN_INTERVIEW_TRACK_ID;
   const decisionIcon = homePlanUnavailable
     ? "alert-triangle"
     : homePlanPresentation?.tone === "danger"
       ? "alert-triangle"
       : homePlanPresentation
         ? "route"
-        : recommendation?.icon ?? (isFrontendTrack ? getTrackIconName(activeTrack.id) : isCodingInterviewTrack ? "route" : "cloud");
+        : recommendation?.icon ?? getTrackIconName(activeTrack.id);
   const decisionTone = homePlanUnavailable || recommendation?.enabled === false ? "muted" : "primary";
   const decisionEnabled = homePlanUnavailable || homePlanReady || reviewHomePlan !== null || recommendation?.enabled !== false;
   const recentAttemptModeId = history.recentAttemptModeId;
   const overview = history.overview;
   const isFirstUse = !hasActiveSession && history.isEmpty;
+  // UI-10: "Your learning starts here" only while Today has no plan to show instead.
+  const showFirstUse = isFirstUse && !showGoalInvitation && !homePlanReady && reviewHomePlan === null && secondaryPlan === null;
 
-  const trackIcon = isFrontendTrack ? getTrackIconName(activeTrack.id) : isCodingInterviewTrack ? "code-brackets" : "cloud";
+  const trackIcon = getTrackIconName(activeTrack.id);
   const renderedTitle = (homePlanReady || reviewHomePlan) && homePlanPresentation ? decisionTitle : t(decisionTitle);
   const renderedPrimaryLabel = homePlanReady || homePlanUnavailable || reviewHomePlan ? decisionLabel : t(decisionLabel);
   const renderedSecondary = hasActiveSession || isFirstUse ? null : { label: t(isRecommendationSettingsAction ? "Manage settings" : "Choose another topic"), chevron: !isRecommendationSettingsAction };
@@ -286,9 +277,9 @@ export function HomeTab({
         muted: decisionTone === "muted",
         secondary: renderedSecondary ? { ...renderedSecondary, action: "secondary" } : null,
       },
-      secondaryPlan: secondaryPlan && secondaryPlanPresentation ? {
-        title: secondaryPlanPresentation.stateLabel,
-        detail: tPlan("homePlan.todayDetail", { area: localizeHomePlanArea(secondaryPlan, t), count: secondaryPlan.session.sessionLength, message: secondaryPlanPresentation.message, reviews: secondaryPlan.dueReviewCount, status: homePlanDayStatusCopy(secondaryPlan.day, tPlan) }),
+      secondaryPlan: secondaryPlanCopy && secondaryPlanPresentation ? {
+        title: secondaryPlanCopy.title,
+        detail: secondaryPlanCopy.detail,
         button: { label: secondaryPlanPresentation.primaryLabel, action: "secondary_plan" },
       } : null,
       goalInvitation: showGoalInvitation ? {
@@ -297,7 +288,7 @@ export function HomeTab({
         primary: { label: t("Set a goal"), action: "goal_set" },
         notNow: { label: t("Not now"), action: "goal_not_now" },
       } : null,
-      firstUse: isFirstUse && !showGoalInvitation ? { title: t("Your learning starts here"), detail: t("Complete your first session to see progress and activity here.") } : null,
+      firstUse: showFirstUse ? { title: t("Your learning starts here"), detail: t("Complete your first session to see progress and activity here.") } : null,
       overview: isFirstUse ? null : {
         label: t("Overview"),
         rows: overview.map((metric) => ({ label: t(metric.label), value: t(metric.value, { count: metric.count, dueCount: metric.dueCount, manualCount: metric.manualCount }) })),
@@ -314,7 +305,7 @@ export function HomeTab({
     };
   // Every rendered string below depends on these values; `t` changes with the language.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onFirstScreenView, t, tPlan, activeTrack, trackIcon, decisionIcon, renderedTitle, decisionDetail, renderedPrimaryLabel, decisionEnabled, decisionTone, renderedSecondary?.label, renderedSecondary?.chevron, secondaryPlan, secondaryPlanPresentation, showGoalInvitation, goalInvitationAudience, isFirstUse, overview, model.heroTitle, recentAttemptModeId]);
+  }, [onFirstScreenView, t, tPlan, activeTrack, trackIcon, decisionIcon, renderedTitle, decisionDetail, renderedPrimaryLabel, decisionEnabled, decisionTone, renderedSecondary?.label, renderedSecondary?.chevron, secondaryPlanCopy, secondaryPlanPresentation, showGoalInvitation, goalInvitationAudience, showFirstUse, isFirstUse, overview, model.heroTitle, recentAttemptModeId]);
   useEffect(() => {
     if (firstScreenView && onFirstScreenView && !dashboardError) onFirstScreenView(firstScreenView);
   }, [firstScreenView, onFirstScreenView, dashboardError]);
@@ -413,7 +404,7 @@ export function HomeTab({
         >
           <View style={styles.trackContextCopy}>
             <View style={styles.trackIconContainer}>
-              <Icon color={palette.primary} name={isFrontendTrack ? getTrackIconName(activeTrack.id) : isCodingInterviewTrack ? "code-brackets" : "cloud"} size={22} />
+              <Icon color={palette.primary} name={trackIcon} size={22} />
             </View>
             <Text maxFontSizeMultiplier={2} style={styles.focusTitle} testID={runtimeSelectors.home.trackCard(activeTrack.id)}>
               {t(activeTrack.shortTitle)}
@@ -466,9 +457,9 @@ export function HomeTab({
 
           onPrimary={runPrimary}
       />
-      {secondaryPlan && secondaryPlanPresentation ? <Card style={styles.decisionCard}>
-        <Text maxFontSizeMultiplier={2} style={styles.decisionTitle}>{secondaryPlanPresentation.stateLabel}</Text>
-        <Text maxFontSizeMultiplier={2} style={styles.decisionDetail}>{tPlan("homePlan.todayDetail", { area: localizeHomePlanArea(secondaryPlan, t), count: secondaryPlan.session.sessionLength, message: secondaryPlanPresentation.message, reviews: secondaryPlan.dueReviewCount, status: homePlanDayStatusCopy(secondaryPlan.day, tPlan) })}</Text>
+      {secondaryPlan && secondaryPlanCopy && secondaryPlanPresentation ? <Card style={styles.decisionCard}>
+        <Text maxFontSizeMultiplier={2} style={styles.decisionTitle}>{secondaryPlanCopy.title}</Text>
+        <Text maxFontSizeMultiplier={2} style={styles.decisionDetail}>{secondaryPlanCopy.detail}</Text>
         <Button variant="secondary" onPress={() => onHomePlanAction(secondaryPlan.guidance.home.primary)}>{secondaryPlanPresentation.primaryLabel}</Button>
       </Card> : null}
       {planPlacement === "secondary" && homePlan?.kind === "unavailable" ? <Card><Text style={styles.decisionTitle}>{tPlan("Home plan unavailable")}</Text><Text style={styles.decisionDetail}>{tPlan(`homePlan.unavailable.${homePlan.reason}`)}</Text><Button variant="secondary" onPress={onRetryHomePlan}>{tPlan("Try again")}</Button></Card> : null}
@@ -506,7 +497,7 @@ export function HomeTab({
           ) : null}
         </Card>
       ) : null}
-      {isFirstUse && !showGoalInvitation ? (
+      {showFirstUse ? (
         <View style={styles.firstUseState}>
           <View style={styles.firstUseIcon}>
             <Icon color={palette.accentTeal} name="route" size={20} />

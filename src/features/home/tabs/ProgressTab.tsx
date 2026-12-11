@@ -140,6 +140,8 @@ export function ProgressTab({
   const focus = model.algorithmsProgress?.currentFocus;
   const planPresentation = buildProgressPlanPresentationModel({ snapshot: homePlan, activeTrackId: activeTrack.id, locale });
   const planOffersGoalSetup = Boolean(onHomePlanAction) && planPresentation.kind !== "unavailable" && planPresentation.primaryAction?.kind === "set_goal";
+  // D10: one primary action per screen — when the plan card leads with "Set a goal", the empty-state action is secondary.
+  const emptyStateActionVariant = planOffersGoalSetup ? "secondary" : "primary";
   const focusTitle = focus?.title ?? model.performanceScores[0]?.label ?? activeTrack.shortTitle;
   const focusDescription = focus ? undefined : model.performanceScores[0]?.description;
   const focusProgress = focus?.showProgress ? focus.progressPercent : model.performanceScores[0]?.percent ?? 0;
@@ -171,39 +173,46 @@ export function ProgressTab({
 
       {activeTrack.familyId === "certification" ? <ReadinessChecklistSection trackId={activeTrack.id} homePlan={homePlan} activityRecords={activityRecords} evidence={evidence} /> : null}
 
-      <View style={[styles.weekSection, compactProgressLayout ? styles.emptyWeekSection : null]}>
-        <Text maxFontSizeMultiplier={2} style={styles.sectionLabel}>{t("This week")}</Text>
-        <Card style={[styles.weekCard, compactProgressLayout ? styles.emptyWeekCard : null]}>
-          <View style={styles.weekHeader}>
-            <View style={styles.weekCopy}>
-              <Text accessibilityLiveRegion="polite" maxFontSizeMultiplier={2} style={styles.weekTitle}>{weeklyActivity.kind === "ready" ? t("progress.week.completedSessions", { count: weeklyActivity.completedSessionCount }) : t("progress.week.unavailable")}</Text>
-              <Text maxFontSizeMultiplier={2} style={styles.weekDetail}>{t("progress.week.selectedTrack")}</Text>
+      {model.hasData ? (
+        <View style={[styles.weekSection, compactProgressLayout ? styles.emptyWeekSection : null]}>
+          <Text maxFontSizeMultiplier={2} style={styles.sectionLabel}>{t("This week")}</Text>
+          <Card style={[styles.weekCard, compactProgressLayout ? styles.emptyWeekCard : null]}>
+            <View style={styles.weekHeader}>
+              <View style={styles.weekCopy}>
+                <Text accessibilityLiveRegion="polite" maxFontSizeMultiplier={2} style={styles.weekTitle}>{weeklyActivity.kind === "ready" ? t("progress.week.completedSessions", { count: weeklyActivity.completedSessionCount }) : t("progress.week.unavailable")}</Text>
+                <Text maxFontSizeMultiplier={2} style={styles.weekDetail}>{t("progress.week.selectedTrack")}</Text>
+              </View>
             </View>
-          </View>
-          {model.reviewQueueCount > 0 ? <Text maxFontSizeMultiplier={2} style={styles.weekAction}>{t(model.reviewQueueCopy, model.reviewQueueCopyParams)}</Text> : null}
-          {onOpenGoal && !planOffersGoalSetup ? <Pressable accessibilityRole="button" accessibilityLabel={t(goal ? "Manage learning goal" : "Set a learning goal")} onPress={onOpenGoal} style={({ pressed }) => [styles.weekGoalAction, pressed ? styles.pressed : null]} testID={runtimeSelectors.progress.goal()}><Text maxFontSizeMultiplier={2} style={styles.weekAction}>{t(goal ? "Manage goal" : "Set a goal")}</Text></Pressable> : null}
-        </Card>
-      </View>
+            {model.reviewQueueCount > 0 ? <Text maxFontSizeMultiplier={2} style={styles.weekAction}>{t(model.reviewQueueCopy, model.reviewQueueCopyParams)}</Text> : null}
+            {onOpenGoal && !planOffersGoalSetup ? <Pressable accessibilityRole="button" accessibilityLabel={t(goal ? "Manage learning goal" : "Set a learning goal")} onPress={onOpenGoal} style={({ pressed }) => [styles.weekGoalAction, pressed ? styles.pressed : null]} testID={runtimeSelectors.progress.goal()}><Text maxFontSizeMultiplier={2} style={styles.weekAction}>{t(goal ? "Manage goal" : "Set a goal")}</Text></Pressable> : null}
+          </Card>
+        </View>
+      ) : null}
 
       {!model.hasData ? (
         <>
         <View style={styles.emptyProgressState}>
           <View style={styles.emptyProgressIcon}>
-            <Text maxFontSizeMultiplier={2} style={styles.emptyProgressGlyph}>⫶</Text>
+            <Icon color={palette.primary} name="progress" size={24} />
           </View>
           <Text maxFontSizeMultiplier={2} style={styles.emptyProgressTitle}>{t(model.emptyState.title)}</Text>
           <Text maxFontSizeMultiplier={2} style={styles.emptyProgressDescription}>{t(model.emptyState.description)}</Text>
           {model.algorithmsProgress && onProgressAction ? (
-            <Button labelStyle={styles.emptyProgressActionLabel} onPress={() => onProgressAction(model.algorithmsProgress!.priority.primaryAction)} style={styles.emptyProgressAction}>
+            <Button onPress={() => onProgressAction(model.algorithmsProgress!.priority.primaryAction)} variant={emptyStateActionVariant}>
               {t("Open Practice")}
             </Button>
           ) : model.emptyState.reviewAction && model.reviewAction && onProgressAction ? (
-            <Button labelStyle={styles.emptyProgressActionLabel} onPress={() => onProgressAction(model.reviewAction!)} style={styles.emptyProgressAction}>
+            <Button onPress={() => onProgressAction(model.reviewAction!)} variant={emptyStateActionVariant}>
               {t(model.reviewActionLabel)}
             </Button>
           ) : onOpenPractice ? (
-            <Button labelStyle={styles.emptyProgressActionLabel} onPress={onOpenPractice} style={styles.emptyProgressAction}>
+            <Button onPress={onOpenPractice} variant={emptyStateActionVariant}>
               {t("Open Practice")}
+            </Button>
+          ) : null}
+          {onOpenGoal && !planOffersGoalSetup ? (
+            <Button onPress={onOpenGoal} testID={runtimeSelectors.progress.goal()} variant="ghost">
+              {t(goal ? "Manage goal" : "Set a goal")}
             </Button>
           ) : null}
           {onOpenActivity && model.activity.length === 0 ? (
@@ -781,11 +790,8 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   emptyWeekSection: { gap: 8 },
   emptyProgressState: { alignItems: "center", gap: 16, paddingBottom: 40, paddingHorizontal: spacing.lg, paddingTop: 40 },
   emptyProgressIcon: { alignItems: "center", backgroundColor: palette.surface, borderRadius: 20, height: 48, justifyContent: "center", width: 48 },
-  emptyProgressGlyph: { color: palette.primary, fontSize: 24, lineHeight: 29 },
   emptyProgressTitle: { color: palette.textPrimary, fontSize: 16, fontWeight: "600", lineHeight: 20, textAlign: "center" },
   emptyProgressDescription: { color: palette.textSecondary, fontSize: 14, lineHeight: 20, maxWidth: 280, textAlign: "center" },
-  emptyProgressAction: { backgroundColor: palette.primary, borderColor: palette.primary, borderRadius: radius.xxl, minWidth: 0, paddingHorizontal: 24, paddingVertical: 12 },
-  emptyProgressActionLabel: { color: palette.onPrimary, fontSize: 14, fontWeight: "600", lineHeight: 18 },
   sectionTitle: { ...typography.bodyStrong, color: palette.textPrimary },
   activityGroup: { gap: spacing.xs },
   activityGroupLabel: { color: palette.textMuted, fontSize: 11, fontWeight: "600", letterSpacing: 0.8, lineHeight: 13, textTransform: "uppercase" },

@@ -5,6 +5,10 @@ appId: com.lkurczab.patternly
 - runFlow: dismiss-toast.yaml
 - tapOn:
     id: "patternly:home:guest-goal-onboarding:set-goal"
+- extendedWaitUntil:
+    visible:
+      id: "patternly:goal:root"
+    timeout: 15000
 - runFlow: settle.yaml
 - tapOn:
     id: "patternly:goal:type:prepare_for_an_interview"
