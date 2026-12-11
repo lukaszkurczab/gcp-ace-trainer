@@ -2,7 +2,8 @@ import { useTranslation } from "react-i18next";
 import { useIsFocused } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { showSheetDialog } from "../../components/SheetDialog";
 
 import { Button, Card, ChoiceRow, EmptyState, ErrorState, Icon, Screen, ScreenHeader, SectionHeader, SkeletonShape, useSkeletonGlassMotion } from "../../components";
 import { ROUTES } from "../../constants/routes";
@@ -448,7 +449,7 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
     if (activeTrack.id !== CODING_INTERVIEW_TRACK_ID) { open(); return; }
     void openPracticeSessionOrAskAboutConflict({
       abandonActiveSession: abandonAlgorithmsSession,
-      alert: (title, message, buttons) => Alert.alert(title, message, buttons.map((button) => ({ ...button }))),
+      alert: (title, message, buttons) => showSheetDialog(title, message, buttons),
       loadActiveSession: loadActiveTrainingSession,
       open,
       params,

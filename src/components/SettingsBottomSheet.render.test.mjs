@@ -33,6 +33,7 @@ vm.runInNewContext(code, { module, exports: module.exports, require: name => {
   if (name === 'react-i18next') return { useTranslation: () => ({ t: key => key }) };
   if (name === 'react-native-safe-area-context') return { useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }) };
   if (name.includes('preferences')) return { useThemedStyles: () => ({}) };
+  if (name === './Button') return { Button: props => React.createElement('Button', props, props.children) };
   if (name.endsWith('/theme')) return { radius: {}, spacing: { lg: 24 }, typography: {} };
   return require(name);
 } });
@@ -132,24 +133,36 @@ test('dragging the region past the threshold closes the sheet; a short drag spri
   }
 });
 
-test('a dismiss guard with unsaved changes asks before backdrop, back, escape or drag drop the draft', async () => {
+test('a dismiss guard with unsaved changes asks inside the sheet before backdrop, back, escape or drag drop the draft', async () => {
   let closed = 0;
   let discarded = 0;
   alerts.length = 0;
   const tree = await render({ dismissGuard: { hasUnsavedChanges: true, onDiscard: () => { discarded += 1; } }, onClose: () => { closed += 1; } });
+  const confirmOf = () => tree.root.findAll(node => node.props.testID === 'settings-bottom-sheet-discard');
   try {
     layout(tree, 400);
-    tree.root.findByProps({ testID: 'settings-bottom-sheet-backdrop' }).props.onPress();
-    tree.root.findByType('Modal').props.onRequestClose();
-    sheetOf(tree).props.onAccessibilityEscape();
-    drag(tree, 200);
+    for (const dismiss of [
+      () => tree.root.findByProps({ testID: 'settings-bottom-sheet-backdrop' }).props.onPress(),
+      () => tree.root.findByType('Modal').props.onRequestClose(),
+      () => sheetOf(tree).props.onAccessibilityEscape(),
+      () => drag(tree, 200),
+    ]) {
+      await act(async () => { dismiss(); });
+      assert.equal(confirmOf().length, 1, 'the sheet itself asks');
+      assert.ok(texts(tree.root).includes('Discard changes?'), 'the title becomes the question');
+      assert.ok(texts(tree.root).includes('What you entered in this form will be lost.'));
+      await act(async () => { tree.root.findByProps({ testID: 'settings-bottom-sheet-keep-editing' }).props.onPress(); });
+      assert.equal(confirmOf().length, 0, 'Keep editing returns to the form');
+    }
     assert.equal(closed, 0, 'nothing closes silently');
-    assert.equal(alerts.length, 4);
+    assert.equal(alerts.length, 0, 'no native alert and no second modal');
     assert.equal(translateYOf(tree).value, 0, 'the dragged sheet returns while the user decides');
-    const { buttons, title } = alerts[0];
-    assert.equal(title, 'Discard changes?');
-    assert.equal(JSON.stringify(buttons.map(button => [button.text, button.style])), JSON.stringify([['Keep editing', 'cancel'], ['Discard', 'destructive']]));
-    buttons[1].onPress();
+    assert.ok(tree.root.findAllByType('Body').length === 1, 'the form stays mounted while the user decides');
+    await act(async () => { tree.root.findByProps({ testID: 'settings-bottom-sheet-backdrop' }).props.onPress(); });
+    const discard = tree.root.findByProps({ testID: 'settings-bottom-sheet-discard-confirm' });
+    assert.equal(discard.props.variant, 'secondary', 'Discard is not the main action');
+    assert.match(readFileSync('src/components/SettingsBottomSheet.tsx', 'utf8'), /labelStyle=\{styles\.dangerLabel\}[^\n]*settings-bottom-sheet-discard-confirm/, 'Discard has the danger label colour');
+    await act(async () => { discard.props.onPress(); });
     assert.equal(discarded, 1);
     assert.equal(closed, 1);
   } finally {

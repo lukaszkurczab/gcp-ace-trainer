@@ -6,7 +6,8 @@ import { getTrackIconName } from "../../components/trackIcon";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { showSheetDialog } from "../../components/SheetDialog";
 
 import {
   Badge,
@@ -266,7 +267,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
     if (!isCodingInterviewTrack) { open(); return; }
     void openPracticeSessionOrAskAboutConflict({
       abandonActiveSession: abandonAlgorithmsSession,
-      alert: (title, message, buttons) => Alert.alert(title, message, buttons.map((button) => ({ ...button }))),
+      alert: (title, message, buttons) => showSheetDialog(title, message, buttons),
       loadActiveSession: async () => {
         const assertProfile = captureProfileReadFence();
         const active = await loadActiveTrainingSession();

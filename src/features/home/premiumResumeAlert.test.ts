@@ -19,6 +19,6 @@ test("Home explains Premium denial and unavailable access only for typed resume 
   assert.match(catchBlock, /"Your session and saved answers are preserved\. Premium access is required to resume\."/);
   assert.match(catchBlock, /"Your session and saved answers are preserved\. Premium access could not be verified\. Try again\."/);
   assert.match(catchBlock, /return;/);
-  assert.match(catchBlock, /Alert\.alert\("Recommendation unavailable", describeOperationalFailure\(error, "The recommended session could not be opened\."\)\)/);
+  assert.match(catchBlock, /showSheetDialog\(tLearningPlan\("Recommendation unavailable"\), describeOperationalFailure\(error, "The recommended session could not be opened\."\)\)/);
   assert.doesNotMatch(catchBlock, /error\.(?:message|stack)/);
 });
