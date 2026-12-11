@@ -9,6 +9,7 @@ import {
   Button,
   Card,
   EmptyState,
+  ErrorState,
   Icon,
   Screen,
   SkeletonShape,
@@ -141,12 +142,12 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
     );
   }
 
-  function renderUnavailable(description: string, actionLabel = t("Back to practice"), onActionPress = navigateBackToPractice) {
+  function renderUnavailable(description: string, actionLabel = t("Back to practice"), onActionPress = navigateBackToPractice, notice = false) {
     return (
       <View style={styles.shell}>
         <Screen backAction={{ destinationLabel: route.params?.returnToSetup ? t("Practice setup") : t("Practice"), onPress: navigateBackToPractice }} edges={["top", "bottom"]}>
 
-          <EmptyState fill actionLabel={actionLabel} onActionPress={onActionPress} title={t("Topic roadmap is unavailable")} description={description} />
+          {notice ? <EmptyState fill actionLabel={actionLabel} onActionPress={onActionPress} title={t("Topic roadmap is unavailable")} description={description} /> : <ErrorState actionLabel={actionLabel} onActionPress={onActionPress} title={t("Topic roadmap is unavailable")} description={description} />}
         </Screen>
         <AppBottomNavigation activeId="practice" navigation={navigation} />
       </View>
@@ -174,14 +175,14 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
     return renderUnavailable(describeOperationalFailure(error, t("Practice data is unavailable.")));
   }
   if (route.params?.topicId !== undefined && !topics.some((topic) => topic.id === route.params?.topicId && topic.status !== "locked")) {
-    return renderUnavailable(t("This topic is not included in your free content."));
+    return renderUnavailable(t("This topic is not included in your free content."), undefined, undefined, true);
   }
   const rows = buildRoadmapRows(topics);
   const returningPremiumSelection = route.params?.returnToSetup === true && route.params.setupDraft?.premiumOfferId !== undefined;
   const currentPremiumOffer = returningPremiumSelection && route.params?.setupDraft
     ? findMatchingPremiumSetupOffer(route.params.setupDraft, listAvailablePremiumNodeOffers(activeTrack.id))
     : undefined;
-  if (returningPremiumSelection && !currentPremiumOffer) return renderUnavailable(t("This learning plan uses a different content package. Review the plan before starting."));
+  if (returningPremiumSelection && !currentPremiumOffer) return renderUnavailable(t("This learning plan uses a different content package. Review the plan before starting."), undefined, undefined, true);
   const resolvedSelectedTopicId = returningPremiumSelection
     ? topics.some((topic) => topic.id === selectedTopicId && topic.status !== "locked") ? selectedTopicId : undefined
     : getSelectableTopicId(topics, selectedTopicId);

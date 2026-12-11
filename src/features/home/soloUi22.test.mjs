@@ -24,7 +24,7 @@ const guidance = {
   facts: { requiredPace: { kind: 'numeric', value: 4, unit: 'questions_per_week' }, actualPace: { kind: 'numeric', value: 5, unit: 'questions_per_week' }, forecast: { kind: 'date', value: '2026-11-10' }, target: { kind: 'date', value: '2026-11-15' } },
 };
 // 475b1e5b: HomeTab renders its decision panel through HomeDecisionCard (title/detail props).
-const tags = Object.fromEntries(['HomeDecisionCard','Fragment','View','Text','Pressable','Button','Card','Icon','Screen','EmptyState','IconButton','KeyboardAvoidingView','SettingsBottomSheet','CreateGoalForm','ActiveGoalSummary','GoalLoadingSkeleton','MistakesReviewView','MistakesLoadingSkeleton','SectionList','SectionHeader','Badge','ReviewQueueDetail','ReviewPresentationRow'].map(name => [name, name]));
+const tags = Object.fromEntries(['HomeDecisionCard','Fragment','View','Text','Pressable','Button','Card','Icon','Screen','EmptyState','ErrorState','IconButton','KeyboardAvoidingView','SettingsBottomSheet','CreateGoalForm','ActiveGoalSummary','GoalLoadingSkeleton','MistakesReviewView','MistakesLoadingSkeleton','SectionList','SectionHeader','Badge','ReviewQueueDetail','ReviewPresentationRow'].map(name => [name, name]));
 const common = {
   ...tags, runtimeSelectors, createStyles: () => ({}), useThemedStyles: () => ({}),
   useRef: current => ({ current }), markStartup: () => {},
@@ -91,9 +91,9 @@ function screen(kind, ports = {}) {
   function errorAction(element) {
     if (kind === 'review') {
       const view = subject('src/features/review/MistakesReviewView.tsx', 'MistakesReviewView', { ...common, useMemo: fn => fn() });
-      return nodes(view(element.props)).find(node => node.type === 'EmptyState' && node.props.actionLabel);
+      return nodes(view(element.props)).find(node => ['EmptyState', 'ErrorState'].includes(node.type) && node.props.actionLabel);
     }
-    return nodes(element).find(node => node.type === 'EmptyState' && node.props.actionLabel);
+    return nodes(element).find(node => ['EmptyState', 'ErrorState'].includes(node.type) && node.props.actionLabel);
   }
   return { hooks, fence, render, errorAction, props, ready: element => kind === 'review' ? element.props.model !== null : nodes(element).some(node => ['CreateGoalForm', 'ActiveGoalSummary'].includes(node.type)) };
 }

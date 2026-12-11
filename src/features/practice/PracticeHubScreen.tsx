@@ -13,6 +13,7 @@ import {
   Button,
   Card,
   EmptyState,
+  ErrorState,
   Icon,
   IconTile,
   InfoBlock,
@@ -168,12 +169,13 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
     actionLabel = t("Back"),
     onActionPress = () => goBackOrHome(navigation),
     title = t("Practice is unavailable"),
+    notice = false,
   ) {
     return (
       <View style={styles.shell}>
         <Screen backAction={{ destinationLabel: navigation.canGoBack() ? undefined : t("Today"), onPress: () => goBackOrHome(navigation) }} edges={["top"]} style={styles.screenContent}>
 
-          <EmptyState fill actionLabel={actionLabel} onActionPress={onActionPress} title={title} description={description} />
+          {notice ? <EmptyState fill actionLabel={actionLabel} onActionPress={onActionPress} title={title} description={description} /> : <ErrorState actionLabel={actionLabel} onActionPress={onActionPress} title={title} description={description} />}
         </Screen>
         <AppBottomNavigation activeId="practice" navigation={navigation} />
       </View>
@@ -208,6 +210,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
       t("Choose another topic"),
       () => navigation.navigate(ROUTES.TOPIC_ROADMAP, { topicId: canonicalNodeId, trackId: activeTrack.id }),
       requestedTopicTitle,
+      true,
     );
   }
   const isCodingInterviewTrack = activeTrack.id === "coding-interview-dsa-problem-solving";

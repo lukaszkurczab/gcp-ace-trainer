@@ -19,7 +19,7 @@ import {
 } from "../../application/certification";
 import { describeOperationalFailure } from "../../application/operationalDiagnostics";
 import { certificationQuestionPresentation } from "../../application/certification/certificationQuestionPresentation";
-import { Button, EmptyState, FlagToggle, Screen, SettingsDialog, SkeletonShape, useSkeletonGlassMotion } from "../../components";
+import { Button, EmptyState, ErrorState, FlagToggle, Screen, SettingsDialog, SkeletonShape, useSkeletonGlassMotion } from "../../components";
 import { ROUTES } from "../../constants";
 import type { CanonicalQuestionResponse } from "../../content/canonical";
 import { ExamFormatFamiliarization } from "./ExamFormatFamiliarization";
@@ -387,7 +387,7 @@ export function ExamScreen({ navigation, route }: Props) {
     return <Screen edges={["top", "bottom"]}><EmptyState fill title={t("Another session is active")} description={t("The expected Cloud exam is no longer the active session.")} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
   }
   if (readState.kind === "error") {
-    return <Screen edges={["top", "bottom"]}><EmptyState fill title={t("Exam unavailable")} description={readState.reason} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
+    return <Screen edges={["top", "bottom"]}><ErrorState title={t("Exam unavailable")} description={readState.reason} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
   }
   if (readState.kind === "refresh_error") {
     return <Screen edges={["top", "bottom"]}>
@@ -402,7 +402,7 @@ export function ExamScreen({ navigation, route }: Props) {
   const resolutionRequired = isExamResolutionRequired(projection);
   const deadline = projection.session.configurationSnapshot.timerDeadlineAt;
   if (typeof deadline !== "string") {
-    return <Screen edges={["top", "bottom"]}><EmptyState fill title={t("Exam unavailable")} description={t("The immutable exam deadline is unavailable.")} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
+    return <Screen edges={["top", "bottom"]}><ErrorState title={t("Exam unavailable")} description={t("The immutable exam deadline is unavailable.")} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
   }
   const remainingMs = Math.max(0, Date.parse(deadline) - Date.parse(projection.now));
   const remainingMinutes = Math.floor(remainingMs / 60_000);
@@ -419,7 +419,7 @@ export function ExamScreen({ navigation, route }: Props) {
   const unansweredCount = projection.total - answered.size;
   const renderer = (projection.interaction.model as { renderer?: ExamResponseRenderer }).renderer;
   if (!renderer || !["choice_single", "choice_multiple", "decision_matrix"].includes(projection.interaction.interactionType)) {
-    return <Screen edges={["top", "bottom"]}><EmptyState fill title={t("Exam unavailable")} description={t("This exam question type is unavailable.")} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
+    return <Screen edges={["top", "bottom"]}><ErrorState title={t("Exam unavailable")} description={t("This exam question type is unavailable.")} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
   }
 
   return (

@@ -24,7 +24,7 @@ test("Practice setup reads the review queue and gates Start on review evidence",
   const screen = readFileSync(new URL("./PracticeSetupScreen.tsx", import.meta.url), "utf8");
   assert.match(screen, /usePracticeReadModel\(\{[\s\S]*?includeReviews: practiceSetupNeedsReviewRead\(route\.params\?\.mode\),[\s\S]*?\}\)/u);
   assert.match(screen, /isPracticeSetupReviewEvidenceMissing\(\{[\s\S]*?hasReviewEvidence: readState\.hasReviewEvidence/u);
-  assert.match(screen, /renderUnavailable\(t\("There are no questions to review right now\."\)\)/u);
+  assert.match(screen, /renderUnavailable\(t\("There are no questions to review right now\."\), undefined, undefined, true\)/u);
 });
 
 test("only review-mode setups read the review queue", () => {
