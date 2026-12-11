@@ -217,6 +217,7 @@ export const runtimeSelectors = Object.freeze({
     save: () => selector("goal", "save"),
     dateInput: () => selector("goal", "date-input"),
     dateError: () => selector("goal", "date-error"),
+    fieldError: (field: "minutes" | "days") => selector("goal", "field-error", field),
     goalType: (goalType: string) => selector("goal", "type", goalType),
     day: (day: string) => selector("goal", "day", day),
   }),

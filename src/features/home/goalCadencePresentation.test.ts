@@ -124,8 +124,9 @@ test("proposal creation uses the canonical coordinator without temporary diagnos
 });
 
 test("budget choices update the selected per-track minutes without diagnostic event state", () => {
-  assert.match(screen, /onSelectMinutes=\{setMinutesPerStudyDay\}/);
-  assert.match(screen, /const validValue = \/\^\\d\{1,4\}\$\/u\.test\(value\)[\s\S]*?onSelectMinutes\(validValue\)/);
+  assert.match(screen, /onSelectMinutes=\{selectMinutes\}/);
+  assert.match(screen, /function selectMinutes\(value: number \| null\): void \{\s*setMinutesPerStudyDay\(value\);/);
+  assert.match(screen, /onChangeText=\{\(value\) => onSelectMinutes\(parseCustomMinutes\(value\)\)\}/);
   assert.doesNotMatch(screen, /BudgetDiagnostic|goal-budget-diagnostic|onBudgetTextChange/);
 });
 
