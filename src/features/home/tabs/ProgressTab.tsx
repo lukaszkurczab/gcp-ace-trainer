@@ -140,6 +140,8 @@ export function ProgressTab({
   const focus = model.algorithmsProgress?.currentFocus;
   const planPresentation = buildProgressPlanPresentationModel({ snapshot: homePlan, activeTrackId: activeTrack.id, locale });
   const planOffersGoalSetup = Boolean(onHomePlanAction) && planPresentation.kind !== "unavailable" && planPresentation.primaryAction?.kind === "set_goal";
+  // D10: one primary action per screen — when the plan card leads with "Set a goal", the empty-state action is secondary.
+  const emptyStateActionVariant = planOffersGoalSetup ? "secondary" : "primary";
   const focusTitle = focus?.title ?? model.performanceScores[0]?.label ?? activeTrack.shortTitle;
   const focusDescription = focus ? undefined : model.performanceScores[0]?.description;
   const focusProgress = focus?.showProgress ? focus.progressPercent : model.performanceScores[0]?.percent ?? 0;
@@ -196,15 +198,15 @@ export function ProgressTab({
           <Text maxFontSizeMultiplier={2} style={styles.emptyProgressTitle}>{t(model.emptyState.title)}</Text>
           <Text maxFontSizeMultiplier={2} style={styles.emptyProgressDescription}>{t(model.emptyState.description)}</Text>
           {model.algorithmsProgress && onProgressAction ? (
-            <Button onPress={() => onProgressAction(model.algorithmsProgress!.priority.primaryAction)}>
+            <Button onPress={() => onProgressAction(model.algorithmsProgress!.priority.primaryAction)} variant={emptyStateActionVariant}>
               {t("Open Practice")}
             </Button>
           ) : model.emptyState.reviewAction && model.reviewAction && onProgressAction ? (
-            <Button onPress={() => onProgressAction(model.reviewAction!)}>
+            <Button onPress={() => onProgressAction(model.reviewAction!)} variant={emptyStateActionVariant}>
               {t(model.reviewActionLabel)}
             </Button>
           ) : onOpenPractice ? (
-            <Button onPress={onOpenPractice}>
+            <Button onPress={onOpenPractice} variant={emptyStateActionVariant}>
               {t("Open Practice")}
             </Button>
           ) : null}
