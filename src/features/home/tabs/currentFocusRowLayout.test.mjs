@@ -14,3 +14,9 @@ test('Current focus link stays on one line next to a wrapping title', () => {
   assert.match(title, /minWidth: 0/);
   assert.match(block('focusRow'), /alignItems: "center"/);
 });
+
+test("Guided Practice recommendation on Today uses translated plain copy, not 'mental units' jargon (W6)", () => {
+  const source = readFileSync(new URL("../../../application/coding-interview/codingHomeRecommendation.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /mental units/u);
+  assert.match(source, /detail: "Practice questions from this topic\.",/u);
+});
