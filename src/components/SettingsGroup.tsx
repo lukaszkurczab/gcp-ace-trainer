@@ -10,7 +10,7 @@ type SettingsGroupProps = {
   children: ReactNode;
   dividers?: boolean;
   titleGap?: number;
-  title: string;
+  title?: string;
 };
 
 export function SettingsGroup({ children, dividers = false, title, titleGap = spacing.xs }: SettingsGroupProps) {
@@ -18,10 +18,10 @@ export function SettingsGroup({ children, dividers = false, title, titleGap = sp
   const rows = Children.toArray(children);
   return (
     <View style={[styles.group, { gap: titleGap }]}>
-      <Text maxFontSizeMultiplier={2} style={styles.title}>{title}</Text>
+      {title ? <Text maxFontSizeMultiplier={2} style={styles.title}>{title}</Text> : null}
       <View style={[styles.rows, dividers ? styles.dividedRows : null]}>
         {rows.map((row, index) => (
-          <Fragment key={`${title}-${index}`}>
+          <Fragment key={`${title ?? "group"}-${index}`}>
             {dividers && index > 0 ? <View style={styles.divider} /> : null}
             {row}
           </Fragment>
