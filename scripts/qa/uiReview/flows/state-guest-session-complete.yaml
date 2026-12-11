@@ -1,8 +1,9 @@
 appId: com.lkurczab.patternly
-# Precondition: session open (first question visible). Answers every question with its first option until the
-# session completes in full and the result screen shows (UI-23 "Session complete", outcome-led headline).
-# The default guest session (Learn Approach) is single choice; a non-choice question would stop the loop and
-# the final wait fails with a screenshot instead of a wrong state.
+# Precondition: session open (first question visible). Answers every question until the session completes in
+# full and the result screen shows (UI-23 "Session complete", outcome-led headline). Single/multiple choice:
+# first option. Multi-field (complexity) questions: one value in every dimension group - the first value of the
+# first group (index 0) and the last value of the last group (index -1); groups are single-select per dimension.
+# An unsupported question type would stop the loop and the final wait fails with a screenshot.
 ---
 - repeat:
     while:
@@ -13,7 +14,32 @@ appId: com.lkurczab.patternly
       - runFlow:
           when:
             visible:
-              id: "patternly:session:submit:.*"
+              id: "patternly:session:complexity-value:.*"
+          commands:
+            - scrollUntilVisible:
+                element:
+                  id: "patternly:session:complexity-value:.*"
+                  index: 0
+                direction: DOWN
+                centerElement: true
+                timeout: 15000
+            - tapOn:
+                id: "patternly:session:complexity-value:.*"
+                index: 0
+            - scrollUntilVisible:
+                element:
+                  id: "patternly:session:complexity-value:.*"
+                  index: -1
+                direction: DOWN
+                centerElement: true
+                timeout: 15000
+            - tapOn:
+                id: "patternly:session:complexity-value:.*"
+                index: -1
+      - runFlow:
+          when:
+            visible:
+              id: "patternly:session:option:.*"
           commands:
             - scrollUntilVisible:
                 element:
@@ -25,6 +51,16 @@ appId: com.lkurczab.patternly
             - tapOn:
                 id: "patternly:session:option:.*"
                 index: 0
+      - runFlow:
+          when:
+            visible:
+              id: "patternly:session:submit:.*"
+          commands:
+            - scrollUntilVisible:
+                element:
+                  id: "patternly:session:submit:.*"
+                direction: DOWN
+                timeout: 15000
             - tapOn:
                 id: "patternly:session:submit:.*"
             - runFlow: settle.yaml
