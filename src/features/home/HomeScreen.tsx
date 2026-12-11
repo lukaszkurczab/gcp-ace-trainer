@@ -807,7 +807,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               onChooseTopic={() => navigation.navigate(ROUTES.TOPIC_ROADMAP, {
                 trackId: activeTrack.id,
               })}
-              onOpenActivity={() => navigation.navigate(ROUTES.ACTIVITY)}
               onOpenSettings={() => handleHomeTabChange("settings")}
               onSetGoal={() => navigation.navigate(ROUTES.GOAL_CADENCE, { returnTo: "home", trackId: activeTrack.id })}
               onRecommendationAction={(action) => { void handleRecommendationAction(action); }}

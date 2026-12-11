@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Polyline } from "react-native-svg";
 
-import { Button, Card, ErrorState, Icon, IconTile, InfoBlock, ProgressBar, SkeletonShape, useSkeletonGlassMotion } from "../../../components";
+import { Button, Card, ErrorState, Icon, IconTile, InfoBlock, ProgressBar, SectionLabel, SkeletonShape, useSkeletonGlassMotion } from "../../../components";
 import type { ProgressEvidenceModel } from "../../../application/learningPlan/progressReadProjection";
 import type { ActivitySessionRecord } from "../../../application/activityReadModels";
 import type { GuidanceAction } from "../../../application/learningPlan";
@@ -175,7 +175,7 @@ export function ProgressTab({
 
       {model.hasData ? (
         <View style={[styles.weekSection, compactProgressLayout ? styles.emptyWeekSection : null]}>
-          <Text maxFontSizeMultiplier={2} style={styles.sectionLabel}>{t("This week")}</Text>
+          <SectionLabel title={t("This week")} />
           <Card style={[styles.weekCard, compactProgressLayout ? styles.emptyWeekCard : null]}>
             <View style={styles.weekHeader}>
               <View style={styles.weekCopy}>
@@ -226,7 +226,7 @@ export function ProgressTab({
       ) : (
         <>
           <View style={styles.section}>
-            <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Current focus")}</Text>
+            <SectionLabel title={t("Current focus")} />
             <Card style={styles.focusCard}>
               <Text maxFontSizeMultiplier={2} style={styles.focusTitle}>{t(focusTitle)}</Text>
               {focusDescription ? <Text maxFontSizeMultiplier={2} style={styles.focusEvidenceDetail}>{t(focusDescription)}</Text> : null}
@@ -268,7 +268,7 @@ export function ProgressTab({
           ) : null}
 
           {showNeedsAttention ? <View style={styles.section}>
-              <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Needs attention")}</Text>
+              <SectionLabel title={t("Needs attention")} />
               {model.reviewQueueCount > 0 ? (
                 <Card style={styles.attentionCard}>
                   <View style={styles.attentionTitleRow}>
@@ -352,7 +352,7 @@ function ProgressPlanSection({ model, onAction, onRetry }: Readonly<{
 
   return (
     <View style={styles.planSection} testID={runtimeSelectors.progressPlan.root()}>
-      <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Target outlook")}</Text>
+      <SectionLabel title={t("Target outlook")} />
       <Card style={styles.planCard} testID={runtimeSelectors.targetDateGuidance.root("progress")}>
         <View pointerEvents="none" style={[styles.planStatusRail, { backgroundColor: planToneColor(model.guidance.tone, palette) }]} />
         <View testID={runtimeSelectors.targetDateGuidance.state("progress", model.guidance.state)}>
@@ -434,14 +434,7 @@ function ActivitySection({ items, locale, onOpenActivity, onOpenActivityItem }: 
   const groups = ["Today", "Yesterday", "This week", "Earlier"] as const;
   return (
     <View style={styles.section} testID={runtimeSelectors.progress.activitySection()}>
-      <View style={styles.sectionHeading}>
-        <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Recent activity")}</Text>
-        {onOpenActivity ? (
-          <Pressable accessibilityRole="button" onPress={onOpenActivity} style={({ pressed }) => [styles.activityHeaderAction, pressed ? styles.pressed : null]} testID={runtimeSelectors.progress.activity()}>
-            <Text maxFontSizeMultiplier={2} style={styles.activityLink}>{t("View all activity")}</Text>
-          </Pressable>
-        ) : null}
-      </View>
+      <SectionLabel action={onOpenActivity ? { label: t("View all activity"), onPress: onOpenActivity, testID: runtimeSelectors.progress.activity() } : undefined} title={t("Recent activity")} />
       {items.length > 0 ? groups.map((group) => {
         const groupItems = items.filter((item) => item.group === group);
         if (groupItems.length === 0) return null;
@@ -516,11 +509,11 @@ function AlgorithmsEvidenceSection({
   const trackNodes = showAllTrackNodes ? model.trackNodes : model.trackNodes.slice(0, 4);
   return (
     <View style={styles.section}>
-      <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Effectiveness trend")}</Text>
+      <SectionLabel title={t("Effectiveness trend")} />
       <Text maxFontSizeMultiplier={2} style={styles.trendCopy}>{t(model.effectivenessTrend.copy)}</Text>
       {model.effectivenessTrend.available ? <TrendChart points={model.effectivenessTrend.points} /> : null}
 
-      <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Across this track")}</Text>
+      <SectionLabel title={t("Across this track")} />
       <View style={styles.trackEvidenceCard}>
         {trackNodes.map((node, index) => (
           <View key={node.id} style={[styles.trackEvidenceRow, index === trackNodes.length - 1 ? styles.trackEvidenceRowLast : null]} testID={runtimeSelectors.progress.node(node.id)}>
@@ -598,7 +591,7 @@ function PerformanceEvidenceSection({ scores, trackFamily }: Readonly<{ scores: 
   const largeTextLayout = fontScale >= 1.8;
   return (
     <View style={styles.section}>
-      <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Performance evidence")}</Text>
+      <SectionLabel title={t("Performance evidence")} />
       {scores.length > 0 ? scores.map((score) => <Card key={score.id} style={styles.evidenceRow}><View style={[styles.evidenceRowHeader, largeTextLayout ? styles.evidenceRowHeaderLargeText : null]}><IconTile name={trackFamily === "certification" ? "cloud" : "route"} tone="info" /><View style={styles.roadmapCopy}><Text maxFontSizeMultiplier={2} style={styles.roadmapTitle}>{t(score.label)}</Text>{score.description ? <Text maxFontSizeMultiplier={2} style={styles.evidenceDetail}>{t(score.description)}</Text> : null}<Text maxFontSizeMultiplier={2} style={styles.evidenceDetail}>{t(score.detail ?? `${score.correct}/${score.total} correct`)}</Text></View><Text maxFontSizeMultiplier={2} style={styles.evidencePercent}>{score.percent}%</Text></View><ProgressBar progress={score.percent / 100} tone="primary" /></Card>) : <Card style={styles.emptyEvidenceCard}><Text maxFontSizeMultiplier={2} style={styles.roadmapTitle}>{t("No evidence yet")}</Text><Text maxFontSizeMultiplier={2} style={styles.evidenceDetail}>{t("Complete a focused session to build track-aware evidence here.")}</Text></Card>}
     </View>
   );
@@ -785,14 +778,12 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   planFactLarge: { flexBasis: "auto", minWidth: "100%", width: "100%" },
   planFactLabel: { color: palette.textMuted, fontSize: 11, fontWeight: "600", letterSpacing: 0.5, lineHeight: 16, textTransform: "uppercase" },
   planFactValue: { color: palette.textPrimary, fontSize: 14, lineHeight: 20 },
-  sectionLabel: { color: palette.textPrimary, fontSize: 12, fontWeight: "600", lineHeight: 19 },
   weekSection: { gap: 10 },
   emptyWeekSection: { gap: 8 },
   emptyProgressState: { alignItems: "center", gap: 16, paddingBottom: 40, paddingHorizontal: spacing.lg, paddingTop: 40 },
   emptyProgressIcon: { alignItems: "center", backgroundColor: palette.surface, borderRadius: 20, height: 48, justifyContent: "center", width: 48 },
   emptyProgressTitle: { color: palette.textPrimary, fontSize: 16, fontWeight: "600", lineHeight: 20, textAlign: "center" },
   emptyProgressDescription: { color: palette.textSecondary, fontSize: 14, lineHeight: 20, maxWidth: 280, textAlign: "center" },
-  sectionTitle: { ...typography.bodyStrong, color: palette.textPrimary },
   activityGroup: { gap: spacing.xs },
   activityGroupLabel: { color: palette.textMuted, fontSize: 11, fontWeight: "600", letterSpacing: 0.8, lineHeight: 13, textTransform: "uppercase" },
   activityRows: { backgroundColor: palette.surface, borderRadius: 14, overflow: "hidden" },
@@ -813,8 +804,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   weekAction: { color: palette.primary, fontSize: 12, fontWeight: "500", lineHeight: 18 },
   weekGoalAction: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center" },
   section: { gap: 10 },
-  sectionHeading: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, justifyContent: "space-between" },
-  activityHeaderAction: { justifyContent: "center", maxWidth: "100%", minHeight: 44 },
   activityLink: { color: palette.primary, fontSize: 13, fontWeight: "600", lineHeight: 18 },
   focusCard: { ...shadows.none, backgroundColor: palette.surface, borderColor: palette.border, borderRadius: 14, gap: spacing.md, padding: spacing.lg },
   focusTitle: { color: palette.textPrimary, fontSize: 16, fontWeight: "600" },

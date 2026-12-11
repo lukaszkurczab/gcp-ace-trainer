@@ -28,7 +28,6 @@ import { MAIN_TAB_ITEMS } from "../shellModel";
 import type { FirstScreenTodayView } from "../../../application/bootstrap/firstScreenRecord";
 import type { FirstScreenTodayAction } from "../../../application/bootstrap/firstScreenHandover";
 
-
 type HomeTabProps = {
   activeTrack: TrackDisplay;
   homePractice: HomePracticeProjection | null;
@@ -40,7 +39,6 @@ type HomeTabProps = {
   onChangeTrack: () => void;
   onChooseTopic: () => void;
   onDismissGoalOnboarding: () => Promise<void>;
-  onOpenActivity: () => void;
   onOpenSettings: () => void;
   onSetGoal: () => void;
   onRecommendationAction: (action: HomeRecommendationAction) => void;
@@ -61,16 +59,11 @@ type HomeTabProps = {
   onFirstScreenActionSettled?: (notice: boolean) => void;
 };
 
-type HomeActionKey = "focus" | "activity";
-type HomeActionWidths = Readonly<Record<HomeActionKey, number>>;
-type HomeActionMeasurements = Readonly<{ key: string; widths: HomeActionWidths }>;
-
 export function HomeLoadingSkeleton() {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation("common");
   const { fontScale } = useWindowDimensions();
   const textScale = Math.min(fontScale, 2);
-  const largeLayout = fontScale >= 1.8;
   const motion = useSkeletonGlassMotion();
 
   return (
@@ -99,31 +92,6 @@ export function HomeLoadingSkeleton() {
           </View>
           <SkeletonShape motion={motion} style={[styles.homeLoadingAction, { minHeight: 48 * textScale }]} />
         </View>
-        <View style={styles.homeLoadingSection}>
-          <SkeletonShape motion={motion} style={[styles.homeLoadingLine, styles.homeLoadingSectionLabel, { height: 12 * textScale }]} />
-          <View style={styles.homeLoadingOverview}>
-            {[0, 1, 2].map((row) => (
-              <View key={row} style={[styles.homeLoadingOverviewRow, largeLayout ? styles.homeLoadingOverviewRowLarge : null]}>
-                <SkeletonShape motion={motion} style={[styles.homeLoadingLine, styles.homeLoadingOverviewLabel, { height: 14 * textScale }]} />
-                <SkeletonShape motion={motion} style={[styles.homeLoadingLine, styles.homeLoadingOverviewValue, { height: 14 * textScale }]} />
-              </View>
-            ))}
-          </View>
-        </View>
-        <View style={styles.homeLoadingSection}>
-          <SkeletonShape motion={motion} style={[styles.homeLoadingLine, styles.homeLoadingSectionLabelShort, { height: 12 * textScale }]} />
-          <View style={[styles.homeLoadingFocusRow, largeLayout ? styles.homeLoadingFocusRowLarge : null]}>
-            <SkeletonShape motion={motion} style={[styles.homeLoadingLine, styles.homeLoadingFocusTitle, { height: 16 * textScale }]} />
-            <SkeletonShape motion={motion} style={[styles.homeLoadingLine, styles.homeLoadingFocusAction, { height: 16 * textScale }]} />
-          </View>
-        </View>
-        <View style={styles.homeLoadingSection}>
-          <SkeletonShape motion={motion} style={[styles.homeLoadingLine, styles.homeLoadingSectionLabel, { height: 12 * textScale }]} />
-          <View style={styles.homeLoadingActivityRow}>
-            <SkeletonShape motion={motion} style={[styles.homeLoadingLine, styles.homeLoadingActivityTitle, { height: 15 * textScale }]} />
-            <SkeletonShape motion={motion} style={[styles.homeLoadingLine, styles.homeLoadingActivityAction, { height: 15 * textScale }]} />
-          </View>
-        </View>
       </View>
     </View>
   );
@@ -140,7 +108,6 @@ export function HomeTab({
   onChangeTrack,
   onChooseTopic,
   onDismissGoalOnboarding,
-  onOpenActivity,
   onOpenSettings,
   onSetGoal,
   onRecommendationAction,
@@ -159,18 +126,12 @@ export function HomeTab({
   const usableLayoutMeasured = useRef(false);
   const styles = useThemedStyles(createStyles);
   const { colors: palette, locale } = useAppPreferences();
-  const { i18n, t } = useTranslation("common");
+  const { t } = useTranslation("common");
   const { t: tPlan } = useTranslation("learningPlan");
-  const { fontScale, width } = useWindowDimensions();
+  const { fontScale } = useWindowDimensions();
   const largeText = fontScale >= 1.3;
-  const actionMeasurementKey = `${i18n.resolvedLanguage ?? i18n.language}:${fontScale}:${width}`;
-  const [actionMeasurements, setActionMeasurements] = useState<HomeActionMeasurements>({ key: "", widths: { activity: 0, focus: 0 } });
   const [goalOnboardingError, setGoalOnboardingError] = useState<string | null>(null);
   const [savingGoalOnboarding, setSavingGoalOnboarding] = useState(false);
-  const actionWidths = actionMeasurements.key === actionMeasurementKey
-    ? actionMeasurements.widths
-    : { activity: 0, focus: 0 };
-  const actionWidth = Math.max(actionWidths.focus, actionWidths.activity);
   const dueReviewRecommendation: import("./homeTabModel").HomeRecommendationModel | null = homePractice?.kind === "due"
     ? { action: { kind: "start_certification_due_review", trackId: homePractice.trackId }, title: "Review weak areas", detail: t("home.review.dueNow", { count: homePractice.dueCount }), enabled: true, icon: "practice", label: "Start review", primaryLabel: "Start review", tone: "primary" } : null;
   const singleCaseRecommendation: import("./homeTabModel").HomeRecommendationModel | null = homePractice?.kind === "case"
@@ -253,8 +214,6 @@ export function HomeTab({
         : recommendation?.icon ?? getTrackIconName(activeTrack.id);
   const decisionTone = homePlanUnavailable || recommendation?.enabled === false ? "muted" : "primary";
   const decisionEnabled = homePlanUnavailable || homePlanReady || reviewHomePlan !== null || recommendation?.enabled !== false;
-  const recentAttemptModeId = history.recentAttemptModeId;
-  const overview = history.overview;
   const isFirstUse = !hasActiveSession && history.isEmpty;
   // UI-10: "Your learning starts here" only while Today has no plan to show instead.
   const showFirstUse = isFirstUse && !showGoalInvitation && !homePlanReady && reviewHomePlan === null && secondaryPlan === null;
@@ -288,24 +247,17 @@ export function HomeTab({
         primary: { label: t("Set a goal"), action: "goal_set" },
         notNow: { label: t("Not now"), action: "goal_not_now" },
       } : null,
-      firstUse: showFirstUse ? { title: t("Your learning starts here"), detail: t("Complete your first session to see progress and activity here.") } : null,
-      overview: isFirstUse ? null : {
-        label: t("Overview"),
-        rows: overview.map((metric) => ({ label: t(metric.label), value: t(metric.value, { count: metric.count, dueCount: metric.dueCount, manualCount: metric.manualCount }) })),
-      },
-      focus: isFirstUse ? null : { label: t("Current focus"), title: formatPracticeTopicTitle(model.heroTitle, t), button: { label: t("Open Practice"), action: "open_practice_topic" } },
-      activity: isFirstUse ? null : {
-        label: t("Recent activity"),
-        title: recentAttemptModeId ? t(modeLabel(recentAttemptModeId)) : null,
-        empty: t("No activity yet"),
-        button: { label: t("View activity"), action: "open_activity" },
-      },
+      firstUse: showFirstUse ? { title: t("Your learning starts here"), detail: t("Your progress and activity will appear in Progress after your first session.") } : null,
+      // UI-42 (D3): Today shows what to do now; overview, focus and recent activity live on Progress.
+      overview: null,
+      focus: null,
+      activity: null,
       tabs: MAIN_TAB_ITEMS.map((item) => ({ id: item.id, label: t(item.label), icon: item.icon })),
       loading: t("Loading Today"),
     };
   // Every rendered string below depends on these values; `t` changes with the language.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onFirstScreenView, t, tPlan, activeTrack, trackIcon, decisionIcon, renderedTitle, decisionDetail, renderedPrimaryLabel, decisionEnabled, decisionTone, renderedSecondary?.label, renderedSecondary?.chevron, secondaryPlanCopy, secondaryPlanPresentation, showGoalInvitation, goalInvitationAudience, showFirstUse, isFirstUse, overview, model.heroTitle, recentAttemptModeId]);
+  }, [onFirstScreenView, t, tPlan, activeTrack, trackIcon, decisionIcon, renderedTitle, decisionDetail, renderedPrimaryLabel, decisionEnabled, decisionTone, renderedSecondary?.label, renderedSecondary?.chevron, secondaryPlanCopy, secondaryPlanPresentation, showGoalInvitation, goalInvitationAudience, showFirstUse]);
   useEffect(() => {
     if (firstScreenView && onFirstScreenView && !dashboardError) onFirstScreenView(firstScreenView);
   }, [firstScreenView, onFirstScreenView, dashboardError]);
@@ -341,8 +293,9 @@ export function HomeTab({
       case "primary": return decisionEnabled ? runPrimary : null;
       case "secondary": return renderedSecondary ? (isRecommendationSettingsAction ? onOpenSettings : onChooseTopic) : null;
       case "change_track": return onChangeTrack;
-      case "open_practice_topic": return isFirstUse ? null : onChooseTopic;
-      case "open_activity": return isFirstUse ? null : onOpenActivity;
+      // UI-42 (D3): Today no longer offers these; a record written before the change gets the notice.
+      case "open_practice_topic": return null;
+      case "open_activity": return null;
       case "goal_set": return showGoalInvitation ? onSetGoal : null;
       case "goal_not_now": return showGoalInvitation ? () => { void dismissGoalOnboarding(); } : null;
       case "secondary_plan": return secondaryPlan ? () => onHomePlanAction(secondaryPlan.guidance.home.primary) : null;
@@ -360,15 +313,6 @@ export function HomeTab({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firstScreenAction]);
 
-  function recordActionWidth(key: HomeActionKey, width: number): void {
-    setActionMeasurements((current) => {
-      const widths = current.key === actionMeasurementKey ? current.widths : { activity: 0, focus: 0 };
-      return current.key === actionMeasurementKey && widths[key] === width
-        ? current
-        : { key: actionMeasurementKey, widths: { ...widths, [key]: width } };
-    });
-  }
-
   async function dismissGoalOnboarding(): Promise<void> {
     if (savingGoalOnboarding) return;
     setSavingGoalOnboarding(true);
@@ -384,7 +328,8 @@ export function HomeTab({
 
   return (
     <Fragment key={fontScale}>
-      <View style={styles.pageIntro}>
+      {/* `home-overview` stays the Today anchor of the QA navigation flows. */}
+      <View style={styles.pageIntro} testID="home-overview">
         <Text maxFontSizeMultiplier={2} style={styles.pageTitle}>{t("Today")}</Text>
         <Pressable
           accessibilityRole="button"
@@ -504,60 +449,10 @@ export function HomeTab({
           </View>
           <View style={styles.firstUseCopy}>
             <Text maxFontSizeMultiplier={2} style={styles.firstUseTitle}>{t("Your learning starts here")}</Text>
-            <Text maxFontSizeMultiplier={2} style={styles.firstUseDetail}>{t("Complete your first session to see progress and activity here.")}</Text>
+            <Text maxFontSizeMultiplier={2} style={styles.firstUseDetail}>{t("Your progress and activity will appear in Progress after your first session.")}</Text>
           </View>
         </View>
       ) : null}
-      {!isFirstUse ? <View style={styles.overviewSection} testID="home-overview">
-        <Text maxFontSizeMultiplier={2} style={styles.sectionLabel}>{t("Overview")}</Text>
-        {overview.map((metric, index) => (
-          <View key={metric.label} style={[styles.overviewRow, largeText ? styles.overviewRowLargeText : null, index < overview.length - 1 ? styles.overviewRowDivider : null]} accessibilityLabel={`${t(metric.label)}: ${t(metric.value, { count: metric.count, dueCount: metric.dueCount, manualCount: metric.manualCount })}`}>
-            <Text maxFontSizeMultiplier={2} style={[styles.overviewLabel, largeText ? styles.overviewLabelLargeText : null]}>{t(metric.label)}</Text>
-            <Text maxFontSizeMultiplier={2} style={[styles.overviewValue, largeText ? styles.overviewValueLargeText : null]}>{t(metric.value, { count: metric.count, dueCount: metric.dueCount, manualCount: metric.manualCount })}</Text>
-          </View>
-        ))}
-      </View> : null}
-      {!isFirstUse ? <View style={styles.detailSection}>
-        <Text maxFontSizeMultiplier={2} style={styles.sectionLabel}>{t("Current focus")}</Text>
-        <View style={[styles.focusRow, largeText ? styles.focusRowLargeText : null]}>
-          <Text maxFontSizeMultiplier={2} style={styles.currentFocusTitle}>{formatPracticeTopicTitle(model.heroTitle, t)}</Text>
-          <View key={`focus-action-${actionMeasurementKey}`} style={[styles.actionWidthWrapper, actionWidth > 0 ? { width: actionWidth } : null]}>
-            <View onLayout={({ nativeEvent }) => recordActionWidth("focus", nativeEvent.layout.width)} style={styles.measuredControl}>
-              <Button
-                labelStyle={styles.focusActionLabel}
-                onPress={onChooseTopic}
-                style={styles.measuredAction}
-                variant="ghost"
-              >
-                {t("Open Practice")}
-              </Button>
-            </View>
-          </View>
-        </View>
-      </View> : null}
-      {!isFirstUse ? <View style={styles.detailSection}>
-        <Text maxFontSizeMultiplier={2} style={styles.sectionLabel}>{t("Recent activity")}</Text>
-        <View style={[styles.activityRow, largeText ? styles.activityRowLargeText : null]}>
-          {recentAttemptModeId ? (
-            <View style={styles.activityCopy}>
-              <Text maxFontSizeMultiplier={2} style={styles.activityTitle}>{t(modeLabel(recentAttemptModeId))}</Text>
-            </View>
-          ) : (
-            <Text maxFontSizeMultiplier={2} style={styles.activityEmpty}>{t("No activity yet")}</Text>
-          )}
-          <View key={`activity-action-${actionMeasurementKey}`} style={[styles.actionWidthWrapper, actionWidth > 0 ? { width: actionWidth } : null]}>
-            <Pressable
-              accessibilityRole="button"
-              onLayout={({ nativeEvent }) => recordActionWidth("activity", nativeEvent.layout.width)}
-              onPress={onOpenActivity}
-              style={({ pressed }) => [styles.activityAction, styles.measuredAction, pressed ? styles.pressed : null]}
-              testID={runtimeSelectors.home.activity()}
-            >
-              <Text maxFontSizeMultiplier={2} style={styles.activityActionText}>{t("View activity")}</Text>
-            </Pressable>
-          </View>
-        </View>
-      </View> : null}
     </Fragment>
   );
 }
@@ -624,78 +519,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     borderRadius: radius.button,
     width: "100%",
   },
-  homeLoadingSection: {
-    gap: spacing.sm,
-  },
-  homeLoadingSectionLabel: {
-    width: "29%",
-  },
-  homeLoadingSectionLabelShort: {
-    width: "25%",
-  },
-  homeLoadingOverview: {
-    gap: spacing.xs,
-  },
-  homeLoadingOverviewRow: {
-    alignItems: "center",
-    borderBottomColor: palette.border,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    flexDirection: "row",
-    gap: spacing.sm,
-    justifyContent: "space-between",
-    minHeight: 42,
-    paddingVertical: spacing.xs,
-  },
-  homeLoadingOverviewRowLarge: {
-    alignItems: "flex-start",
-    flexDirection: "column",
-    gap: spacing.xxs,
-    justifyContent: "center",
-  },
-  homeLoadingOverviewLabel: {
-    maxWidth: "62%",
-    width: "62%",
-  },
-  homeLoadingOverviewValue: {
-    width: "27%",
-  },
-  homeLoadingFocusRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.sm,
-    justifyContent: "space-between",
-  },
-  homeLoadingFocusRowLarge: {
-    alignItems: "flex-start",
-    flexDirection: "column",
-    gap: spacing.xs,
-  },
-  homeLoadingFocusTitle: {
-    width: "54%",
-  },
-  homeLoadingFocusAction: {
-    width: "24%",
-  },
-  homeLoadingActivityRow: {
-    alignItems: "center",
-    backgroundColor: palette.surface,
-    borderColor: palette.border,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    flexDirection: "row",
-    gap: spacing.sm,
-    justifyContent: "space-between",
-    minHeight: 64,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-  homeLoadingActivityTitle: {
-    maxWidth: "64%",
-    width: "64%",
-  },
-  homeLoadingActivityAction: {
-    width: "22%",
-  },
   pageIntro: {
     gap: 18,
   },
@@ -740,16 +563,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     fontWeight: "600",
     lineHeight: 18,
   },
-
-
-
-
-
-
-
-
-
-
 
   firstUseState: {
     alignItems: "flex-start",
@@ -805,132 +618,11 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     color: palette.danger,
     textAlign: "center",
   },
-  overviewSection: {
-    gap: 2,
-  },
-  sectionLabel: {
-    color: palette.textMuted,
-    fontSize: 13,
-    fontWeight: "700",
-    letterSpacing: 0.5,
-    lineHeight: 16,
-    textTransform: "uppercase",
-  },
-  overviewRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.sm,
-    paddingVertical: 10,
-  },
-  overviewRowLargeText: {
-    alignItems: "flex-start",
-    flexDirection: "column",
-    gap: spacing.xxs,
-  },
-  overviewRowDivider: {
-    borderBottomColor: palette.border,
-    borderBottomWidth: 1,
-  },
-  overviewLabel: {
-    color: palette.textSecondary,
-    flex: 1,
-    fontSize: 14,
-    lineHeight: 22,
-    minWidth: 0,
-  },
-  overviewLabelLargeText: {
-    flex: 0,
-  },
-  overviewValue: {
-    ...typography.bodyStrong,
-    color: palette.textPrimary,
-    flexShrink: 1,
-    textAlign: "right",
-  },
-  overviewValueLargeText: {
-    alignSelf: "stretch",
-    textAlign: "left",
-  },
 
-
-  detailSection: {
-    gap: spacing.sm,
-  },
-  focusRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.md,
-    justifyContent: "space-between",
-  },
-  focusRowLargeText: {
-    alignItems: "stretch",
-    flexDirection: "column",
-    gap: spacing.sm,
-  },
-  actionWidthWrapper: {
-    alignSelf: "center",
-  },
-  measuredControl: {
-    alignSelf: "center",
-  },
-  measuredAction: {
-    alignSelf: "center",
-  },
   focusTitle: {
     ...typography.heading,
     color: palette.textPrimary,
     flexShrink: 1,
     minWidth: 0,
-  },
-  currentFocusTitle: {
-    color: palette.textPrimary,
-    flex: 1,
-    fontSize: 15,
-    fontWeight: "500",
-    lineHeight: 18,
-    minWidth: 0,
-  },
-  focusActionLabel: {
-    color: palette.primary,
-    fontSize: 13,
-    lineHeight: 18,
-  },
-  activityRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.md,
-    justifyContent: "space-between",
-    minHeight: 44,
-  },
-  activityRowLargeText: {
-    alignItems: "stretch",
-    flexDirection: "column",
-    gap: spacing.sm,
-  },
-  activityCopy: {
-    flex: 1,
-    gap: spacing.xxs,
-  },
-  activityTitle: {
-    color: palette.textPrimary,
-    fontSize: 14,
-    fontWeight: "500",
-    lineHeight: 18,
-  },
-  activityEmpty: {
-    ...typography.small,
-    color: palette.textSecondary,
-  },
-  activityAction: {
-    alignItems: "center",
-    flexShrink: 0,
-    minHeight: 44,
-    paddingHorizontal: spacing.xs,
-  },
-  activityActionText: {
-    color: palette.primary,
-    fontSize: 13,
-    fontWeight: "600",
-    lineHeight: 18,
   },
 });

@@ -329,6 +329,14 @@ export const typography = {
     lineHeight: 22,
     fontWeight: "400",
   },
+  /** UI-42: the one section header style on the main tabs (Today, Progress, Practice, Settings); render it through `SectionLabel`. */
+  sectionLabel: {
+    fontSize: 13,
+    lineHeight: 16,
+    fontWeight: "700",
+    letterSpacing: 0.5,
+    textTransform: "uppercase",
+  },
   caption: {
     fontSize: 11,
     lineHeight: 15,

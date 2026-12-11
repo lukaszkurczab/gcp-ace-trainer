@@ -38,9 +38,10 @@ test("the first Home visit replaces repeated empty metrics with one honest next-
   assert.match(homeTab, /const isFirstUse = !hasActiveSession && history\.isEmpty/);
   assert.match(homeTab, /hasActiveSession \|\| isFirstUse \? undefined/);
   assert.match(homeTab, /Your learning starts here/);
-  assert.match(homeTab, /Complete your first session to see progress and activity here\./);
+  assert.match(homeTab, /Your progress and activity will appear in Progress after your first session\./);
   assert.match(homeTab, /const showFirstUse = isFirstUse && !showGoalInvitation && !homePlanReady && reviewHomePlan === null && secondaryPlan === null;/);
-  assert.match(homeTab, /\{!isFirstUse \? <View style=\{styles\.overviewSection\}/);
+  // UI-42 (D3): Today has no overview, focus or recent-activity sections; those live on Progress.
+  assert.doesNotMatch(homeTab, /styles\.overviewSection|t\("Overview"\)|t\("Recent activity"\)|t\("Current focus"\)/);
   assert.match(homeTab, /firstUseState:\s*\{[\s\S]*?backgroundColor: palette\.surface/);
 });
 

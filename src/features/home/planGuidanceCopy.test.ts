@@ -69,7 +69,7 @@ test("UI-10: a plan that needs another action keeps the state label and its sing
   assert.equal(premium.title, t("Premium access required"));
 });
 
-test("UI-10: one shared no-forecast rule for the plan guidance", () => {
+test("UI-10: one shared no-forecast rule (Progress follows in UI-11)", () => {
   assert.equal(hasNoForecast({ state: "unavailable" }), true);
   assert.equal(hasNoForecast({ state: "on_track" }), false);
   const facts = [{ key: "requiredPace", label: "a", value: "x" }, { key: "target", label: "b", value: "y" }];
@@ -78,4 +78,13 @@ test("UI-10: one shared no-forecast rule for the plan guidance", () => {
   const home = readFileSync("src/features/home/tabs/HomeTab.tsx", "utf8");
   assert.match(home, /from "\.\.\/planGuidanceCopy"/);
   assert.doesNotMatch(home, /homePlan\.todayDetail|\.filter\(Boolean\)\.join\(" "\)/);
+});
+
+test("UI-42 (D3): Today has no Overview, Current focus or Recent activity sections and keeps its actions", () => {
+  const home = readFileSync("src/features/home/tabs/HomeTab.tsx", "utf8");
+  assert.doesNotMatch(home, /t\("Overview"\)|t\("Current focus"\)|t\("Recent activity"\)|t\("View activity"\)/);
+  for (const action of ["onChangeTrack", "onChooseTopic", "onSetGoal", "onHomePlanAction", "onRetryHomePlan", "onRecommendationAction", "onStartLearning"]) {
+    assert.match(home, new RegExp(`${action}[\\s\\S]*?\\)`), action);
+  }
+  assert.match(home, /<HomeDecisionCard/);
 });

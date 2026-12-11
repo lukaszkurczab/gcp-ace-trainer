@@ -14,7 +14,6 @@ test("passive runtime selectors are attached to visible content rather than cont
   assert.match(home, /onPress: isRecommendationSettingsAction \? onOpenSettings : onChooseTopic/);
   assert.match(home, /t\(isRecommendationSettingsAction \? "Manage settings" : "Choose another topic"\)/);
   assert.match(home, /hasActiveSession \|\| isFirstUse \? undefined/);
-  assert.match(home, /t\("Open Practice"\)/);
   assert.doesNotMatch(home, /<Card[^>]*testID=\{runtimeSelectors\.home\.trackCard/);
   assert.match(feedback, /<View style=\{styles\.reasonPanel\} testID=\{runtimeSelectors\.session\.result\(itemId, feedback\.result\)\}>/);
   assert.doesNotMatch(feedback, /styles\.result\b|formatFeedbackResult/);
@@ -39,10 +38,6 @@ test("Home uses the approved compact presentation without changing recommendatio
   assert.match(decision, /decisionCard:[\s\S]*?borderColor:\s*palette\.navigation\.active[\s\S]*?borderRadius:\s*22/);
   assert.match(decision, /decisionHeading:\s*\{[\s\S]*?alignItems:\s*"flex-start"/);
   assert.match(decision, /decisionIconTile:[\s\S]*?backgroundColor:\s*palette\.surfaceInput[\s\S]*?height:\s*44[\s\S]*?width:\s*44/);
-  assert.match(home, /overviewSection:\s*\{[\s\S]*?gap:\s*2/);
-  assert.match(home, /overview\.map\(\(metric, index\)[\s\S]*?index < overview\.length - 1 \? styles\.overviewRowDivider : null/);
-  assert.match(home, /overviewRowDivider:[\s\S]*?borderBottomWidth:\s*1/);
-  assert.match(home, /focusActionLabel:\s*\{[\s\S]*?color:\s*palette\.primary[\s\S]*?lineHeight:\s*18/);
   assert.match(decision, /startButton:[\s\S]*?minHeight:\s*49/);
   assert.doesNotMatch(home, /attempt\.result\.kind/);
   assert.match(home, /<HomeDecisionCard[\s\S]*?primaryTestID=\{resumeSessionId[\s\S]*?runtimeSelectors\.resume\.continue\(resumeSessionId\)/);
@@ -66,7 +61,7 @@ test("progress, simulation, and simulation summary selectors use canonical ident
   assert.match(review, /runtimeSelectors\.practiceReview\.root\(result\.sessionId, item\.occurrenceId\)/);
   assert.match(progress, /screenTitle:\s*\{[\s\S]*\.\.\.typography\.title/);
   assert.match(progress, /root:\s*\{\s*gap:\s*28\s*\}/);
-  assert.match(progress, /<View style=\{\[styles\.weekSection,[\s\S]*?<Text maxFontSizeMultiplier=\{2\} style=\{styles\.sectionLabel\}>/);
+  assert.match(progress, /<View style=\{\[styles\.weekSection,[\s\S]*?<SectionLabel title=\{t\("This week"\)\} \/>/);
   assert.match(progress, /weekSection:\s*\{\s*gap:\s*10\s*\}/);
   assert.match(progress, /!model\.hasData \? \([\s\S]*?t\(model\.emptyState\.title\)[\s\S]*?t\(model\.emptyState\.description\)[\s\S]*?Open Practice/);
   assert.doesNotMatch(progress, /emptyProgressScreenTitle/);
@@ -81,7 +76,6 @@ test("progress, simulation, and simulation summary selectors use canonical ident
   assert.match(progress, /weekTitle:\s*\{[\s\S]*?fontSize:\s*14[\s\S]*?fontWeight:\s*"500"/);
   assert.match(progress, /focusTitle:\s*\{[\s\S]*?fontSize:\s*16[\s\S]*?fontWeight:\s*"600"/);
   assert.match(progress, /focusStatus:\s*\{[\s\S]*?fontSize:\s*12[\s\S]*?fontWeight:\s*"500"[\s\S]*?lineHeight:\s*18/);
-  assert.match(progress, /sectionLabel:\s*\{\s*color:\s*palette\.textPrimary[\s\S]*?fontSize:\s*12/);
   assert.match(progress, /focusEvidenceDetail:\s*\{\s*color:\s*palette\.primary/);
   assert.match(progress, /attentionActionLabel:\s*\{\s*color:\s*palette\.primary[\s\S]*?fontSize:\s*13/);
   assert.match(progress, /focus \? \([\s\S]*?focus\.statusLabel[\s\S]*?focus\.practicedLabel[\s\S]*?\) : hasFocusEvidence/);

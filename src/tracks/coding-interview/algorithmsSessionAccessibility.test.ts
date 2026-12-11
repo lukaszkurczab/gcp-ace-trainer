@@ -214,7 +214,8 @@ test("Practice Hub retains its mode layout and canonical ownership", () => {
   assert.match(practiceHub, /heroActions:\s*\{[\s\S]*?gap:\s*spacing\.lg/);
   assert.match(practiceHub, /cardRail:\s*\{[\s\S]*?height:\s*44[\s\S]*?top:\s*19/);
   assert.match(practiceHub, /sectionHeader:\s*\{[\s\S]*?paddingTop:\s*6/);
-  assert.match(practiceHub, /sectionTitle:\s*\{[\s\S]*?fontSize:\s*13[\s\S]*?fontWeight:\s*"700"[\s\S]*?lineHeight:\s*16[\s\S]*?textTransform:\s*"uppercase"/);
+  // UI-42: the section header is the shared SectionLabel (typography.sectionLabel: 13/16, 700, uppercase).
+  assert.match(practiceHub, /<SectionLabel title=\{t\("More ways to practice"\)\} \/>/);
   assert.doesNotMatch(practiceHub, /<SectionHeader/);
   assert.doesNotMatch(practiceHub, /<Icon color=\{palette\.primary\} name="chevron-right" size=\{16\}/);
   assert.match(practiceHub, /modeList:\s*\{[\s\S]*?borderRadius:\s*18[\s\S]*?backgroundColor:\s*palette\.elevatedSurface/);

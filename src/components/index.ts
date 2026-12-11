@@ -25,6 +25,7 @@ export * from "./ReviewUnavailableSurface";
 export * from "./Screen";
 export * from "./ScreenHeader";
 export * from "./SectionHeader";
+export * from "./SectionLabel";
 export * from "./SkeletonShape";
 export * from "./SessionResultOverview";
 export * from "./SettingsGroup";

@@ -35,7 +35,7 @@ function App() {
       {failed ? <Text>Fixture catalog unavailable</Text> : !ready ? <Text>Preparing fixture catalog</Text> : <Screen>
         {panel === 'Home' ? <HomeTab activeTrack={activeTrack} activeSession={null} homePractice={{ kind: "none" }} algorithmsDashboard={null} dashboardError={null}
           homePlan={null} history={projectHomeHistorySummary({ trackId: activeTrack.id, trainingAttempts: [], reviewQueueItems: [], now: "2026-10-15T12:00:00.000Z" })} showGoalInvitation={false} goalInvitationAudience="guest"
-          onChangeTrack={noop} onChooseTopic={noop} onDismissGoalOnboarding={async () => unavailable()} onOpenActivity={noop} onOpenSettings={() => setPanel('Settings')}
+          onChangeTrack={noop} onChooseTopic={noop} onDismissGoalOnboarding={async () => unavailable()} onOpenSettings={() => setPanel('Settings')}
           onSetGoal={noop} onRecommendationAction={noop} onHomePlanAction={noop} onRetryHomePlan={noop} onStartLearning={noop} />
           : panel === 'Progress' ? <ProgressTab activeTrack={activeTrack} activityRecords={[]} evidence={projectProgressEvidence({ activeTrackId: activeTrack.id, trainingAttempts: [], reviewQueueItems: [], now: "2026-10-15T12:00:00.000Z" })}
             onChangeTrack={noop} onOpenActivity={noop} onOpenPractice={noop} onOpenGoal={noop} />
