@@ -790,7 +790,6 @@
   "Hold to retry removal": "Mantén pulsado para reintentar la eliminación",
   "Hold for at least 3 seconds, then release. Releasing early cancels.": "Mantén pulsado durante al menos 3 segundos y luego suelta. Si sueltas antes, se cancelará.",
   "Removing unavailable data": "Eliminando los datos no disponibles",
-  "Removing…": "Eliminando…",
   "Removing unavailable data permanently deletes unsent sessions and Guest progress stored only on this device.": "Eliminar los datos no disponibles borrará permanentemente las sesiones sin enviar y el progreso de invitado guardados solo en este dispositivo.",
   "Unsent sessions and guest progress are being removed. Account data saved in the cloud will remain.": "Se están eliminando las sesiones no enviadas y el progreso de invitado. Los datos de la cuenta guardados en la nube se conservarán.",
   "Keep Patternly open while this finishes.": "Mantén Patternly abierto hasta que termine.",

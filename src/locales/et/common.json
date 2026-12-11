@@ -790,7 +790,6 @@
   "Hold to retry removal": "Uuesti proovimiseks hoia all",
   "Hold for at least 3 seconds, then release. Releasing early cancels.": "Hoia vähemalt 3 sekundit all ja lase siis lahti. Varem lahtilaskmine katkestab toimingu.",
   "Removing unavailable data": "Avamatute andmete eemaldamine",
-  "Removing…": "Eemaldamine…",
   "Removing unavailable data permanently deletes unsent sessions and Guest progress stored only on this device.": "Kättesaamatute andmete eemaldamine kustutab jäädavalt saatmata sessioonid ja külalise edenemise, mis on salvestatud ainult selles seadmes.",
   "Unsent sessions and guest progress are being removed. Account data saved in the cloud will remain.": "Saatmata sessioonid ja külaliskasutaja edenemisandmed eemaldatakse. Pilve salvestatud kontoandmed säilivad.",
   "Keep Patternly open while this finishes.": "Hoia Patternly avatuna, kuni toiming lõpeb.",

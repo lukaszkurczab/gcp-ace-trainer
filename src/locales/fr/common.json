@@ -790,7 +790,6 @@
   "Hold to retry removal": "Maintenir pour réessayer la suppression",
   "Hold for at least 3 seconds, then release. Releasing early cancels.": "Maintenez pendant au moins 3 secondes, puis relâchez. Un relâchement anticipé annule l’opération.",
   "Removing unavailable data": "Suppression des données indisponibles",
-  "Removing…": "Suppression…",
   "Removing unavailable data permanently deletes unsent sessions and Guest progress stored only on this device.": "La suppression des données indisponibles effacera définitivement les sessions non envoyées et la progression de l’invité enregistrées uniquement sur cet appareil.",
   "Unsent sessions and guest progress are being removed. Account data saved in the cloud will remain.": "Les sessions non envoyées et la progression de l’invité sont en cours de suppression. Les données du compte enregistrées dans le cloud seront conservées.",
   "Keep Patternly open while this finishes.": "Laissez Patternly ouvert jusqu’à la fin de l’opération.",

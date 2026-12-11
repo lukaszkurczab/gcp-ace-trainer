@@ -789,7 +789,6 @@
   "Hold to retry removal": "Gedrückt halten, um das Entfernen erneut zu versuchen",
   "Hold for at least 3 seconds, then release. Releasing early cancels.": "Halte mindestens 3 Sekunden gedrückt und lasse dann los. Wenn du früher loslässt, wird der Vorgang abgebrochen.",
   "Removing unavailable data": "Nicht verfügbare Daten werden entfernt",
-  "Removing…": "Wird entfernt …",
   "Removing unavailable data permanently deletes unsent sessions and Guest progress stored only on this device.": "Das Entfernen nicht verfügbarer Daten löscht nicht gesendete Einheiten und den Gastfortschritt, die nur auf diesem Gerät gespeichert sind, dauerhaft.",
   "Unsent sessions and guest progress are being removed. Account data saved in the cloud will remain.": "Nicht gesendete Einheiten und der Gastfortschritt werden entfernt. In der Cloud gespeicherte Kontodaten bleiben erhalten.",
   "Keep Patternly open while this finishes.": "Lass Patternly geöffnet, bis der Vorgang abgeschlossen ist.",

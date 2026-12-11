@@ -791,7 +791,6 @@
   "Hold to retry removal": "Hold to retry removal",
   "Hold for at least 3 seconds, then release. Releasing early cancels.": "Hold for at least 3 seconds, then release. Releasing early cancels.",
   "Removing unavailable data": "Removing unavailable data",
-  "Removing…": "Removing…",
   "Removing unavailable data permanently deletes unsent sessions and Guest progress stored only on this device.": "Removing unavailable data permanently deletes unsent sessions and Guest progress stored only on this device.",
   "Unsent sessions and guest progress are being removed. Account data saved in the cloud will remain.": "Unsent sessions and guest progress are being removed. Account data saved in the cloud will remain.",
   "Keep Patternly open while this finishes.": "Keep Patternly open while this finishes.",
