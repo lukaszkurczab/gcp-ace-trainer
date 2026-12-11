@@ -27,6 +27,11 @@ import EyeOffIcon from "../assets/icons/eye-off.svg";
 import FlagIcon from "../assets/icons/flag.svg";
 import FlagFilledIcon from "../assets/icons/flag-filled.svg";
 import GlobeIcon from "../assets/icons/globe.svg";
+import NetworkIcon from "../assets/icons/network.svg";
+import KeyIcon from "../assets/icons/key.svg";
+import LayersIcon from "../assets/icons/layers.svg";
+import GitBranchIcon from "../assets/icons/git-branch.svg";
+import DollarIcon from "../assets/icons/dollar.svg";
 import GridIcon from "../assets/icons/grid.svg";
 import HomeIcon from "../assets/icons/home.svg";
 import InfoCircleIcon from "../assets/icons/info-circle.svg";
@@ -76,6 +81,11 @@ export type IconName =
   | "flag"
   | "flag-filled"
   | "globe"
+  | "network"
+  | "key"
+  | "layers"
+  | "git-branch"
+  | "dollar"
   | "grid"
   | "home"
   | "info-circle"
@@ -130,6 +140,11 @@ const icons: Record<IconName, ComponentType<SvgProps>> = {
   flag: FlagIcon,
   "flag-filled": FlagFilledIcon,
   globe: GlobeIcon,
+  network: NetworkIcon,
+  key: KeyIcon,
+  layers: LayersIcon,
+  "git-branch": GitBranchIcon,
+  dollar: DollarIcon,
   grid: GridIcon,
   home: HomeIcon,
   "info-circle": InfoCircleIcon,
