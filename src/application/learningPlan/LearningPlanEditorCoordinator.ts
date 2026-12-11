@@ -11,7 +11,7 @@ import {
   type TrackId,
   type AcceptedTargetSnapshot,
 } from "../../domain";
-import { GOAL_DAY_IDS } from "../../domain/goals/goalContracts";
+import { GOAL_DAY_IDS, normalizeGoalRecord } from "../../domain/goals/goalContracts";
 import { requireGoalPolicy } from "../../domain/tracks/trackGoalPolicies";
 import {
   LearningPlanProposalCoordinator,
@@ -404,6 +404,11 @@ export class LearningPlanEditorCoordinator {
       }
     }
 
+    // O14 W1 (one source of truth): an accepted plan whose edited days differ
+    // from the goal's preferred days is saved together with the goal, so the
+    // goal summary, Home and the next proposal all read the schedule's days.
+    const scheduledGoal = session.source.kind === "accepted_plan" ? goalForSchedule(goal.record, session.slots) : null;
+    if (scheduledGoal && currentPlan) return this.commitScheduleWithGoal(session, goal, currentPlan, scheduledGoal, pending);
     const plan = pending ?? this.buildPlan(session, goal, currentPlan);
     if (!plan) return stale("plan");
     return withLocalLearningWriteOperation(async () => {
@@ -582,6 +587,53 @@ export class LearningPlanEditorCoordinator {
     }
   }
 
+  /**
+   * Accepted-plan edit that also changes the goal's days: one journaled
+   * goal+plan pair write (the same owner as proposal acceptance and pause), so
+   * the plan never points at a goal revision with other days.
+   */
+  private async commitScheduleWithGoal(session: InternalSession, goal: GoalSnapshot, currentPlan: LearningPlanSnapshot, scheduledGoal: GoalSnapshot["record"], pending: LearningPlan | undefined): Promise<LearningPlanEditorCommitResult> {
+    const built = pending ?? this.buildPlan(session, goal, currentPlan);
+    if (!built) return stale("plan");
+    const plan: LearningPlan = pending ?? Object.freeze({
+      ...built,
+      // The pair owner derives both revisions from storage; build them the same way so a retry can recognise its own write.
+      // `goalForSchedule` returns a goal only when its days change, so the pair write always advances the goal revision.
+      goalRevision: goal.revision + 1,
+      planRevision: currentPlan.revision + 1,
+      status: "accepted",
+    });
+    const trackId = session.trackId;
+    const expectedPlanStorageRevision = session.source.expectedPlanStorageRevision;
+    this.pendingPlans.set(session.editorId, plan);
+    try {
+      const committed = await this.dependencies.acceptGoalPlan({
+        proposalId: session.commandId,
+        trackId,
+        proposedGoal: scheduledGoal,
+        plan,
+        expectedGoalRevision: goal.revision,
+        expectedPlanStorageRevision,
+        identity: { kind: "accepted_plan_schedule_edit", source: session.source.identity, slots: session.slots },
+        createdAt: plan.updatedAt,
+        revalidate: () => {
+          if (this.sessions.get(session.editorId) !== session || !this.isCurrentScope(session.storageScope)) throw new StaleGoalRevisionError(goal.revision, null);
+          if (this.dependencies.readGoalSnapshot(trackId)?.revision !== goal.revision) throw new StaleGoalRevisionError(goal.revision, null);
+          if ((this.dependencies.loadLearningPlanSnapshot(trackId)?.revision ?? null) !== expectedPlanStorageRevision) throw new StaleLearningPlanStorageRevisionError(expectedPlanStorageRevision, null);
+          const context = this.dependencies.peekContentContext(trackId);
+          if (plan.contentVersion !== context.contentVersion || plan.artifactSha256 !== context.artifactSha256 || plan.timezone !== context.timezone) throw new StaleLearningPlanStorageRevisionError(expectedPlanStorageRevision, null);
+        },
+      });
+      if (!this.isCurrentScope(session.storageScope)) return stale("identity");
+      if (committed.goal.revision !== committed.plan.plan.goalRevision || !learningPlansEqual(committed.plan.plan, plan)) return frozen({ kind: "storage_error" });
+      this.sessions.delete(session.editorId);
+      this.pendingPlans.delete(session.editorId);
+      return frozen({ kind: "saved", snapshot: committed.plan });
+    } catch (error) {
+      return classifyCommitError(error);
+    }
+  }
+
   private buildPlan(session: InternalSession, goal: GoalSnapshot, currentPlan: LearningPlanSnapshot | null): LearningPlan | null {
     if (session.source.kind === "proposal") {
       const identity = session.source.identity as ProposalIdentity;
@@ -645,6 +697,16 @@ export class LearningPlanEditorCoordinator {
   private isCurrentScope(scope: object): boolean {
     try { return this.dependencies.readStorageScope() === scope; } catch { return false; }
   }
+}
+
+/** The goal with the schedule's days as preferred days, or null when the goal already has exactly those days or is not active. */
+function goalForSchedule(goal: GoalSnapshot["record"], slots: readonly PlanSlot[]): GoalSnapshot["record"] | null {
+  if (goal.status !== "active") return null;
+  const days = new Set(slots.map((slot) => slot.day));
+  const preferredDays = GOAL_DAY_IDS.filter((day) => days.has(day));
+  if (preferredDays.length === 0) return null;
+  if (preferredDays.length === goal.preferredDays.length && preferredDays.every((day, index) => goal.preferredDays[index] === day) && goal.weeklySessionTarget === preferredDays.length) return null;
+  return normalizeGoalRecord({ ...goal, preferredDays, weeklySessionTarget: preferredDays.length }, requireGoalPolicy(goal.trackId));
 }
 
 function isEditableProposal(result: LearningPlanProposalResult): result is Extract<LearningPlanProposalResult, { proposal: { outcome: ProposalOutcome } }> {

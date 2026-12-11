@@ -1,7 +1,7 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
-import { StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -19,7 +19,7 @@ import { useAppPreferences, useThemedStyles } from "../../preferences";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 import { radius, spacing, typography, type AppColors } from "../../theme";
 import { scheduleDaysOf } from "./learningPlanScheduleDays";
-import { pendingScheduleTimes, scheduleUsesSeparateTimes, sharedScheduleTime } from "./learningPlanEditorTimes";
+import { normalizeTypedTime, pendingScheduleTimes, scheduleUsesSeparateTimes, sharedScheduleTime } from "./learningPlanEditorTimes";
 import { WEEKDAY_LABEL_KEYS, WeekdayPicker } from "./WeekdayPicker";
 
 type Props = NativeStackScreenProps<RootStackParamList, typeof ROUTES.LEARNING_PLAN_EDITOR>;
@@ -76,7 +76,7 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
     let result = learningPlanEditorCoordinator.updateDays(editorId, trackId, days);
     if (result.kind === "updated" && !selected && !separateTimes) {
       // A day added in shared mode takes the shared time, not the coordinator's default slot time.
-      const applied = learningPlanEditorCoordinator.updateSlotTime(editorId, trackId, day, sharedDraft ?? sharedScheduleTime(state.session.slots, draftTimes));
+      const applied = learningPlanEditorCoordinator.updateSlotTime(editorId, trackId, day, normalizeTypedTime(sharedDraft ?? sharedScheduleTime(state.session.slots, draftTimes)));
       if (applied.kind === "updated") result = applied;
     }
     showMutation(result);
@@ -84,7 +84,7 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
 
   function updateTime(day: GoalDay, value: string): void {
     setDraftTimes((previous) => ({ ...previous, [day]: value }));
-    showMutation(learningPlanEditorCoordinator.updateSlotTime(editorId, trackId, day, value));
+    showMutation(learningPlanEditorCoordinator.updateSlotTime(editorId, trackId, day, normalizeTypedTime(value)));
   }
 
   function applyTimeToAllDays(value: string): void {
@@ -99,7 +99,7 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
 
   function updateSharedTime(value: string): void {
     setSharedDraft(value);
-    applyTimeToAllDays(value);
+    applyTimeToAllDays(normalizeTypedTime(value));
   }
 
   function changeSeparateTimes(next: boolean): void {
@@ -107,7 +107,7 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
     // Back to one time: every day takes the first day's time (its saved value if the typed one is incomplete).
     if (!next) {
       const first = state.session.slots[0];
-      const typed = sharedScheduleTime(state.session.slots, draftTimes);
+      const typed = normalizeTypedTime(sharedScheduleTime(state.session.slots, draftTimes));
       applyTimeToAllDays(first && !/^\d{2}:\d{2}$/u.test(typed) ? first.localTime : typed);
     }
     setDraftTimes({});
@@ -186,7 +186,9 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
 
   const session = state.session;
   const selectedDays = scheduleDaysOf(session.slots);
+  // O14 W2: like the goal form, the editor shrinks above the keyboard so the focused time chip stays visible (Android included).
   return (
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.keyboardAvoiding}>
     <Screen edges={["bottom"]} footer={<Button loading={busy} onPress={() => { void commit(); }} testID={runtimeSelectors.learningPlan.editorCommit()}>{t("Save schedule")}</Button>} footerVariant="sticky" header={header}>
       <View style={styles.root} testID={runtimeSelectors.learningPlan.editorRoot(editorId)}>
         <View testID={runtimeSelectors.learningPlan.editorState("ready")}><Text maxFontSizeMultiplier={2} style={styles.title}>{t("Edit schedule")}</Text></View>
@@ -215,13 +217,21 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
         </Card>
       </View>
     </Screen>
+    </KeyboardAvoidingView>
   );
 }
 
-/** Time as a chip (UI-09): HH:mm typed in place, text centred in the pill. */
+/**
+ * Time as a chip (UI-09): HH:mm typed in place, text centred in the pill.
+ * O14 W2: Android gets the number pad (its "numbers-and-punctuation" falls back to letters); digits like "930" become "09:30" when editing ends.
+ */
 function TimeChip({ accessibilityLabel, onChangeText, testID, value }: Readonly<{ accessibilityLabel: string; onChangeText(value: string): void; testID: string; value: string }>) {
   const styles = useThemedStyles(createStyles);
-  return <TextInput accessibilityLabel={accessibilityLabel} keyboardType="numbers-and-punctuation" maxFontSizeMultiplier={2} maxLength={5} onChangeText={onChangeText} placeholder="18:00" placeholderTextColor={styles.placeholder.color as string} returnKeyType="done" selectTextOnFocus style={styles.timeChip} testID={testID} value={value} />;
+  const finishEditing = () => {
+    const normalized = normalizeTypedTime(value);
+    if (normalized !== value) onChangeText(normalized);
+  };
+  return <TextInput accessibilityLabel={accessibilityLabel} keyboardType={Platform.OS === "android" ? "number-pad" : "numbers-and-punctuation"} maxFontSizeMultiplier={2} maxLength={5} onChangeText={onChangeText} onEndEditing={finishEditing} placeholder="18:00" placeholderTextColor={styles.placeholder.color as string} returnKeyType="done" selectTextOnFocus style={styles.timeChip} testID={testID} value={value} />;
 }
 
 function validationCopyKey(code: LearningPlanEditorValidationCode): string {
@@ -254,6 +264,7 @@ function SavedPlanView({ plan, t, busy, remindersPending, onEdit, onRetryReminde
 }
 
 const createStyles = (palette: AppColors) => StyleSheet.create({
+  keyboardAvoiding: { flex: 1 },
   root: { gap: spacing.lg },
   title: { ...typography.title, color: palette.textPrimary },
   body: { ...typography.body, color: palette.textSecondary },

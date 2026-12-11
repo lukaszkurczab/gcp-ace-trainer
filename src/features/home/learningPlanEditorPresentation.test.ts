@@ -48,7 +48,7 @@ test("UI-09: one shared time by default, per-day time chips behind a switch", ()
   assert.match(ready, /\{separateTimes \? session\.slots\.map\(\(slot\) => \([\s\S]*?tCommon\(WEEKDAY_LABEL_KEYS\[slot\.day\]\)\}<\/Text>[\s\S]*?testID=\{runtimeSelectors\.learningPlan\.editorTime\(slot\.day\)\}/);
   assert.doesNotMatch(screen, /t\("Local times"\)/);
   assert.match(screen, /pendingScheduleTimes\(\{ separateTimes, slots: state\.session\.slots, draftTimes, sharedDraft \}\)/, "commit applies typed times of the visible mode");
-  assert.match(screen, /!selected && !separateTimes\)[\s\S]*?updateSlotTime\(editorId, trackId, day, sharedDraft \?\? sharedScheduleTime/, "a day added in shared mode takes the shared time");
+  assert.match(screen, /!selected && !separateTimes\)[\s\S]*?updateSlotTime\(editorId, trackId, day, normalizeTypedTime\(sharedDraft \?\? sharedScheduleTime/, "a day added in shared mode takes the shared time");
 });
 
 test("UI-09: the time chip centres its text without an input lineHeight", () => {
@@ -68,4 +68,15 @@ test("UI-09: the header chevron is the only way back; no description under the t
   assert.match(saved, /footer=\{<Button loading=\{busy\} onPress=\{onEdit\} testID=\{runtimeSelectors\.learningPlan\.editSchedule\(\)\}>/);
   assert.match(saved, /styles\.pendingBlock[\s\S]*?editorReminderPending\(\)[\s\S]*?editorReminderRetry\(\)[\s\S]*?variant="secondary"/, "reminder retry sits with its warning in the content");
   assert.doesNotMatch(saved, /onBack/);
+});
+
+test("O14 W2: the time chip opens a number keyboard on Android, normalises typed digits, and the form avoids the keyboard", () => {
+  const chip = screen.slice(screen.indexOf("function TimeChip"), screen.indexOf("function validationCopyKey"));
+  assert.match(chip, /keyboardType=\{Platform\.OS === "android" \? "number-pad" : "numbers-and-punctuation"\}/);
+  assert.match(chip, /onEndEditing=\{finishEditing\}/);
+  assert.match(chip, /normalizeTypedTime\(value\)/);
+  assert.match(screen, /updateSlotTime\(editorId, trackId, day, normalizeTypedTime\(value\)\)/, "per-day typing applies the normalised time");
+  assert.match(screen, /applyTimeToAllDays\(normalizeTypedTime\(value\)\)/, "shared typing applies the normalised time");
+  const ready = screen.slice(screen.indexOf("const session = state.session;"), screen.indexOf("function TimeChip"));
+  assert.match(ready, /<KeyboardAvoidingView behavior=\{Platform\.OS === "ios" \? "padding" : "height"\} style=\{styles\.keyboardAvoiding\}>\s*<Screen edges=\{\["bottom"\]\}[\s\S]*?footerVariant="sticky"[\s\S]*?<\/Screen>\s*<\/KeyboardAvoidingView>/);
 });
