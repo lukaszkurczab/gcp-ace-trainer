@@ -1,7 +1,7 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -18,12 +18,13 @@ import type { RootStackParamList } from "../../navigation";
 import { useThemedStyles } from "../../preferences";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 import { radius, spacing, typography, type AppColors } from "../../theme";
+import { scheduleDaysOf } from "./learningPlanScheduleDays";
+import { WeekdayPicker } from "./WeekdayPicker";
 
 type Props = NativeStackScreenProps<RootStackParamList, typeof ROUTES.LEARNING_PLAN_EDITOR>;
 type EditorErrorSource = "commit" | "start-existing" | "mutation";
 type EditorState = { kind: "loading" } | { kind: "ready"; session: LearningPlanEditorSession } | { kind: "stale" } | { kind: "error"; source: EditorErrorSource; errorKind: "validation" | "storage"; message: string };
 
-const DAYS: readonly GoalDay[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const DAY_KEYS: Readonly<Record<GoalDay, string>> = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
 
 export function LearningPlanEditorScreen({ navigation, route }: Props) {
@@ -140,14 +141,14 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
   }
 
   const session = state.session;
-  const selectedDays = new Set(session.slots.map((slot) => slot.day));
+  const selectedDays = scheduleDaysOf(session.slots);
   return (
     <Screen edges={["bottom"]} footer={<View style={styles.footerActions}><Button loading={busy} onPress={() => { void commit(); }} testID={runtimeSelectors.learningPlan.editorCommit()}>{t("Save schedule")}</Button><Button onPress={goBack} variant="secondary">{t("Go back")}</Button></View>} footerVariant="sticky" header={header}>
       <View style={styles.root} testID={runtimeSelectors.learningPlan.editorRoot(editorId)}>
         <View testID={runtimeSelectors.learningPlan.editorState("ready")}><Text maxFontSizeMultiplier={2} style={styles.title}>{t("Edit schedule")}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{t("Choose days and set a local time for each day.")}</Text></View>
         <Card>
           <Text maxFontSizeMultiplier={2} style={styles.cardTitle}>{t("Days")}</Text>
-          <View style={styles.dayGrid}>{DAYS.map((day) => <Pressable accessibilityRole="button" accessibilityState={{ selected: selectedDays.has(day) }} key={day} onPress={() => toggleDay(day)} style={({ pressed }) => [styles.dayOption, selectedDays.has(day) ? styles.daySelected : null, pressed ? styles.pressed : null]} testID={runtimeSelectors.learningPlan.editorDay(day)}><Text maxFontSizeMultiplier={2} style={selectedDays.has(day) ? styles.daySelectedText : styles.dayText}>{t(DAY_KEYS[day])}</Text></Pressable>)}</View>
+          <WeekdayPicker onToggleDay={toggleDay} selectedDays={selectedDays} testIDForDay={runtimeSelectors.learningPlan.editorDay} />
         </Card>
         <Card>
           <Text maxFontSizeMultiplier={2} style={styles.cardTitle}>{t("Local times")}</Text>
@@ -178,12 +179,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   title: { ...typography.title, color: palette.textPrimary },
   body: { ...typography.body, color: palette.textSecondary },
   cardTitle: { ...typography.bodyStrong, color: palette.textPrimary, marginBottom: spacing.md },
-  dayGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  dayOption: { borderColor: palette.border, borderRadius: radius.md, borderWidth: 1, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  daySelected: { backgroundColor: palette.primary, borderColor: palette.primary },
-  dayText: { ...typography.small, color: palette.textPrimary },
-  daySelectedText: { ...typography.small, color: palette.onPrimary, fontWeight: "700" },
-  pressed: { opacity: 0.75 },
   slotRow: { alignItems: "center", borderTopColor: palette.effects.divider, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: "row", gap: spacing.md, justifyContent: "space-between", paddingVertical: spacing.sm },
   slotDay: { ...typography.bodyStrong, color: palette.textPrimary, flex: 1 },
   placeholder: { color: palette.textMuted },

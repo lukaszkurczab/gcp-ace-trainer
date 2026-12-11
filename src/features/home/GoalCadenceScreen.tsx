@@ -22,7 +22,6 @@ import { reconcileDeviceReminder, reminderNeedsAttention } from "../../preferenc
 import { ROUTES } from "../../constants/routes";
 import {
   createDefaultGoal,
-  GOAL_DAY_IDS,
   normalizeGoalRecord,
   normalizeGoalForExplicitSave,
   projectGoalTargetDate,
@@ -42,6 +41,7 @@ import { targetDatePickerValue, targetDateToLocalIso } from "./goalTargetDatePic
 import { GoalTargetDateCalendar } from "./GoalTargetDateCalendar";
 import { useRouteLifetime } from "./routeLifetime";
 import { goalScreenPersistedState } from "./goalScreenFreshness";
+import { WEEKDAY_SHORT_LABEL_KEYS, WeekdayPicker } from "./WeekdayPicker";
 import {
   clearGoalFormFieldError,
   firstInvalidGoalFormField,
@@ -62,26 +62,6 @@ const GOAL_COPY: Readonly<Record<GoalTemplateId, Readonly<{ detail: string; titl
 };
 
 const MINUTE_PRESETS: readonly number[] = [15, 30, 45, 60, 90];
-
-const DAY_LABELS: Readonly<Record<GoalDay, string>> = {
-  mon: "Monday",
-  tue: "Tuesday",
-  wed: "Wednesday",
-  thu: "Thursday",
-  fri: "Friday",
-  sat: "Saturday",
-  sun: "Sunday",
-};
-
-const DAY_SHORT_LABELS: Readonly<Record<GoalDay, string>> = {
-  mon: "Mon",
-  tue: "Tue",
-  wed: "Wed",
-  thu: "Thu",
-  fri: "Fri",
-  sat: "Sat",
-  sun: "Sun",
-};
 
 export function GoalLoadingSkeleton({ destinationLabel, onBack }: Readonly<{ destinationLabel?: string; onBack: () => void }>) {
   const styles = useThemedStyles(createStyles);
@@ -601,24 +581,7 @@ function CreateGoalForm({ dateInput, daysFieldRef, fieldErrors, locale, minutesF
 
       <View collapsable={false} ref={daysFieldRef} style={styles.formSection}>
         <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Preferred days")}</Text>
-        <View style={styles.daysRow}>
-          {GOAL_DAY_IDS.map((day) => {
-            const selected = selectedDays.includes(day);
-            return (
-              <Pressable
-                accessibilityLabel={t(DAY_LABELS[day])}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                key={day}
-                onPress={() => onToggleDay(day)}
-                style={[styles.dayButton, selected ? styles.dayButtonSelected : fieldErrors.days ? styles.dayButtonInvalid : styles.dayButtonUnselected]}
-                testID={runtimeSelectors.goal.day(day)}
-              >
-                <Text maxFontSizeMultiplier={2} style={[styles.dayLabel, selected ? styles.dayLabelSelected : null]}>{t(DAY_SHORT_LABELS[day])}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <WeekdayPicker invalid={Boolean(fieldErrors.days)} onToggleDay={onToggleDay} selectedDays={selectedDays} testIDForDay={runtimeSelectors.goal.day} />
         <FieldError label={t("Preferred days")} message={fieldErrors.days ? t(fieldErrors.days) : undefined} testID={runtimeSelectors.goal.fieldError("days")} />
       </View>
     </View>
@@ -656,7 +619,7 @@ function ActiveGoalSummary({ creatingPlan, goal, locale, onCreatePlan, onEdit, o
             <View style={styles.dayBadges}>
               {goal.preferredDays.map((day) => (
                 <View key={day} style={styles.dayBadge}>
-                  <Text maxFontSizeMultiplier={2} style={styles.dayBadgeLabel}>{t(DAY_SHORT_LABELS[day])}</Text>
+                  <Text maxFontSizeMultiplier={2} style={styles.dayBadgeLabel}>{t(WEEKDAY_SHORT_LABEL_KEYS[day])}</Text>
                 </View>
               ))}
             </View>
@@ -684,7 +647,7 @@ type ReminderPresentationState = Readonly<{
 
 function ReminderDraft({ preferredDays, state, t, tNotifications }: Readonly<{ preferredDays: readonly GoalDay[]; state: ReminderPresentationState; t: (value: string) => string; tNotifications: (value: string) => string }>) {
   const styles = useThemedStyles(createStyles);
-  const days = preferredDays.map((day) => t(DAY_SHORT_LABELS[day])).join(", ");
+  const days = preferredDays.map((day) => t(WEEKDAY_SHORT_LABEL_KEYS[day])).join(", ");
   const reminderSteps = [
     t("Accept a learning plan first."),
     t("Choose exact reminder times next."),
@@ -813,13 +776,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   choiceGroup: { gap: spacing.md },
   dateField: { alignItems: "flex-start", backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.lg, borderWidth: 1, gap: spacing.sm, padding: spacing.md },
   targetDateValue: { ...typography.bodyStrong, color: palette.textPrimary },
-  daysRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  dayButton: { alignItems: "center", borderRadius: 10, borderWidth: 1, flexBasis: "20%", flexGrow: 1, justifyContent: "center", minHeight: 44, minWidth: 44, paddingHorizontal: spacing.xs, paddingVertical: spacing.xs },
-  dayButtonSelected: { backgroundColor: palette.primary, borderColor: palette.primary },
-  dayButtonUnselected: { backgroundColor: palette.surface, borderColor: palette.border },
-  dayButtonInvalid: { backgroundColor: palette.surface, borderColor: palette.danger },
-  dayLabel: { color: palette.textSecondary, fontSize: 12, fontWeight: "700", textAlign: "center" },
-  dayLabelSelected: { color: palette.onPrimary },
   reminderDraft: { alignSelf: "stretch", backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.lg, borderWidth: 1, gap: spacing.xs, padding: spacing.md, width: "100%" },
   reminderTitle: { ...typography.bodyStrong, color: palette.textPrimary, flexShrink: 1 },
       reminderDetail: { ...typography.small, color: palette.textSecondary },

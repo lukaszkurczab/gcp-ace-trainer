@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const screen = readFileSync("src/features/home/GoalCadenceScreen.tsx", "utf8");
+const weekdayPicker = readFileSync("src/features/home/WeekdayPicker.tsx", "utf8");
 const calendar = readFileSync("src/features/home/GoalTargetDateCalendar.tsx", "utf8");
 const progress = readFileSync("src/features/home/tabs/ProgressTab.tsx", "utf8");
 const home = readFileSync("src/features/home/HomeScreen.tsx", "utf8");
@@ -106,14 +107,14 @@ test("goal status and selected day labels use onPrimary on filled backgrounds", 
   assert.match(screen, /statusBadge: \{ backgroundColor: palette\.success,/);
   assert.match(screen, /pausedBadge: \{ backgroundColor: palette\.warning \}/);
   assert.match(screen, /statusBadgeLabel: \{ color: palette\.onPrimary,/);
-  assert.match(screen, /dayButtonSelected: \{ backgroundColor: palette\.primary,/);
-  assert.match(screen, /dayLabelSelected: \{ color: palette\.onPrimary \}/);
+  assert.match(weekdayPicker, /daySelected: \{ backgroundColor: palette\.primary,/);
+  assert.match(weekdayPicker, /dayLabelSelected: \{ color: palette\.onPrimary \}/);
 });
 
 test("large text keeps every day choice tappable and reminder copy inside the card", () => {
-  assert.match(screen, /daysRow: \{[^}]*flexWrap: "wrap"/);
-  assert.match(screen, /dayButton: \{[^}]*flexBasis: "20%"[^}]*minHeight: 44[^}]*minWidth: 44/);
-  assert.doesNotMatch(screen, /dayButton: \{[^}]*\b(?:width|height): 44|dayButton: \{[^}]*\bheight: 36/);
+  assert.match(weekdayPicker, /grid: \{[^}]*flexWrap: "wrap"/);
+  assert.match(weekdayPicker, /day: \{[^}]*flexBasis: "20%"[^}]*minHeight: 44[^}]*minWidth: 44/);
+  assert.doesNotMatch(weekdayPicker, /day: \{[^}]*\b(?:width|height): 44|day: \{[^}]*\bheight: 36/);
   assert.match(screen, /reminderDraft: \{[^}]*width: "100%"/);
   assert.match(screen, /reminderDetail: \{ \.\.\.typography\.small, color: palette\.textSecondary \}/);
 });
@@ -144,14 +145,15 @@ test("preferred-day shortcuts preserve domain ids and translate every EN/PL labe
   for (const [day, [english, polish]] of Object.entries(expected)) {
     assert.equal(enCommon[english], english);
     assert.equal(plCommon[english], polish);
-    assert.match(screen, new RegExp(`\\b${day}: "${english}"`));
+    assert.match(weekdayPicker, new RegExp(`\\b${day}: "${english}"`));
   }
 
   const goalForm = screen.slice(screen.indexOf("function CreateGoalForm"), screen.indexOf("function ActiveGoalSummary"));
   const activeGoalSummary = screen.slice(screen.indexOf("function ActiveGoalSummary"));
-  assert.match(goalForm, /selectedDays\.includes\(day\)/);
-  assert.match(goalForm, /\{t\(DAY_SHORT_LABELS\[day\]\)\}/);
-  assert.match(activeGoalSummary, /\{t\(DAY_SHORT_LABELS\[day\]\)\}/);
+  assert.match(goalForm, /<WeekdayPicker invalid=\{Boolean\(fieldErrors\.days\)\} onToggleDay=\{onToggleDay\} selectedDays=\{selectedDays\} testIDForDay=\{runtimeSelectors\.goal\.day\} \/>/);
+  assert.match(weekdayPicker, /const selected = selectedDays\.includes\(day\)/);
+  assert.match(weekdayPicker, /\{t\(WEEKDAY_SHORT_LABEL_KEYS\[day\]\)\}/);
+  assert.match(activeGoalSummary, /\{t\(WEEKDAY_SHORT_LABEL_KEYS\[day\]\)\}/);
   assert.match(screen, /const preferredDays = togglePreferredDay\(currentDraft\.preferredDays, day\)/);
   assert.match(screen, /preferredDays, weeklySessionTarget: preferredDays\.length/);
   assert.match(screen, /createAndOpenPlan\(track\.id, nextGoal, minutesPerStudyDay\)/);
@@ -173,7 +175,7 @@ test("goal reminders are a read-only preferred-day draft in the active summary o
     }
   }
   assert.match(screen, /function ReminderDraft\(\{ preferredDays, state, t, tNotifications \}: Readonly/);
-  assert.match(screen, /const days = preferredDays\.map\(\(day\) => t\(DAY_SHORT_LABELS\[day\]\)\)\.join\(", "\)/);
+  assert.match(screen, /const days = preferredDays\.map\(\(day\) => t\(WEEKDAY_SHORT_LABEL_KEYS\[day\]\)\)\.join\(", "\)/);
   const reminderDraft = screen.slice(screen.indexOf("function ReminderDraft"), screen.indexOf("function reminderStatusCopy"));
   assert.match(reminderDraft, /reminderSteps\.map\(\(step, index\) => \([\s\S]*?index === 1 \? \([\s\S]*?accessible accessibilityLabel=\{step\.replace\(\/\\n\/gu, " "\)\}[\s\S]*?accessibilityElementsHidden[\s\S]*?step\.split\("\\n"\)\.map\(\(fragment\) => \([\s\S]*?<Text key=\{fragment\} maxFontSizeMultiplier=\{2\} style=\{styles\.reminderDetail\}>\{fragment\}<\/Text>[\s\S]*?\)\)[\s\S]*?\) : \([\s\S]*?\{step\}[\s\S]*?\)\)/);
   assert.doesNotMatch(reminderDraft, /numberOfLines|onTextLayout|reminder-layout-probe/);
