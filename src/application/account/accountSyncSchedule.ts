@@ -10,7 +10,8 @@ import { useSyncExternalStore } from "react";
  * quiz facade calls `requestAccountSync`, the account provider registers the
  * scheduler, and neither has to import the other.
  */
-export type AccountSyncReason = "session_finalized" | "app_background";
+/** `local_change`: a local commit outside a session (UI-18 goal deletion) that should reach the account soon. */
+export type AccountSyncReason = "session_finalized" | "app_background" | "local_change";
 
 /** Upper bound for the idle wait, so `sync_start` lands ≤ 1 s after `session_finalized`. */
 export const ACCOUNT_SYNC_IDLE_TIMEOUT_MS = 500;
@@ -63,7 +64,7 @@ export function createAccountSyncScheduler(dependencies: AccountSyncSchedulerDep
   const schedule = (reason: AccountSyncReason): void => {
     if (disposed) return;
     if (running) {
-      if (reason === "session_finalized") followUp = true;
+      if (reason !== "app_background") followUp = true;
       return;
     }
     if (reason === "app_background") {
