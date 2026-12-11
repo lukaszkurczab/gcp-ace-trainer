@@ -27,7 +27,7 @@ import { useRouteLifetime } from "./routeLifetime";
 
 type Props = NativeStackScreenProps<RootStackParamList, typeof ROUTES.LEARNING_PLAN_PROPOSAL>;
 type ViewState = { kind: "loading" } | LearningPlanProposalResult;
-type ProposalActionError = "accept-validation" | "accept-storage" | "accept-reminders-pending" | "open-proposal-storage" | "open-existing-storage";
+type ProposalActionError = "accept-validation" | "accept-storage" | "accept-reminders-pending" | "open-proposal-storage";
 
 function currentScopeMatches(expected: object): boolean {
   try { return readLearningPlanStorageScope() === expected; } catch { return false; }
@@ -132,9 +132,13 @@ export function LearningPlanProposalScreen({ navigation, route, runtime = produc
     try {
       const result = await runtime.accept(proposalId, trackId, notification);
       if (!lifetime.isCurrent()) return;
-      if (result.kind === "plan_saved_reminders_synced" || result.kind === "plan_saved_reminders_pending" || result.kind === "plan_saved_reminders_cleared") {
+      if (result.kind === "plan_saved_reminders_synced" || result.kind === "plan_saved_reminders_cleared") {
+        // Goal edit path (11.12.2026): an accepted plan returns to the goal summary, which shows the saved goal,
+        // its practice time and the reminders switch; one Back from there leads to where the goal was opened.
+        returnToGoal();
+      } else if (result.kind === "plan_saved_reminders_pending") {
         setAcceptedPlan(result.snapshot);
-        setActionError(result.kind === "plan_saved_reminders_pending" ? "accept-reminders-pending" : null);
+        setActionError("accept-reminders-pending");
       } else if (result.kind === "stale") {
         setActionError(null);
         setAcceptedPlan(null);
@@ -164,31 +168,15 @@ export function LearningPlanProposalScreen({ navigation, route, runtime = produc
     }
   }
 
-  async function editAcceptedPlan(): Promise<void> {
-    setUpdating(true);
-    setActionError(null);
-    const finish = lifetime.beginAction();
-    try {
-      const result = await runtime.startExistingEdit(trackId);
-      if (!lifetime.isCurrent()) {
-        if (result.kind === "ready") runtime.discardEditor(result.session.editorId);
-        return;
-      }
-      if (result.kind === "ready") {
-        navigation.navigate(ROUTES.LEARNING_PLAN_EDITOR, { editorId: result.session.editorId, trackId });
-      } else if (result.kind === "stale") {
-        setActionError(null);
-        setAcceptedPlan(null);
-        setState({ kind: "stale" });
-      } else {
-        setActionError("open-existing-storage");
-      }
-    } catch {
-      if (lifetime.isCurrent()) setActionError("open-existing-storage");
-    } finally {
-      if (lifetime.isCurrent()) setUpdating(false);
-      finish();
+  /** Back to the goal screen this proposal came from, or the goal screen in its place when it came from elsewhere (Today, Progress). */
+  function returnToGoal(): void {
+    if (runtime.exitFixture) {
+      runtime.exitFixture();
+      return;
     }
+    const routes = navigation.getState()?.routes ?? [];
+    if (routes[routes.length - 2]?.name === ROUTES.GOAL_CADENCE) navigation.goBack();
+    else navigation.replace(ROUTES.GOAL_CADENCE, { trackId, returnTo: "progress" });
   }
 
   const backDestinationLabel = navigation.canGoBack() ? undefined : tCommon("Today");
@@ -199,7 +187,7 @@ export function LearningPlanProposalScreen({ navigation, route, runtime = produc
     return <LearningPlanProposalLoadingSkeleton header={header} />;
   }
   if (acceptedPlan) {
-    return <PersistedPlanView plan={acceptedPlan.plan} track={tCommon(track.shortTitle)} t={t} tCommon={tCommon} updating={updating} actionError={actionError} onEdit={() => { void editAcceptedPlan(); }} onRetryReminders={() => { void retryReminders(); }} onBack={goBack} backDestinationLabel={backDestinationLabel} />;
+    return <PersistedPlanView plan={acceptedPlan.plan} track={tCommon(track.shortTitle)} t={t} tCommon={tCommon} updating={updating} actionError={actionError} onDone={returnToGoal} onRetryReminders={() => { void retryReminders(); }} onBack={returnToGoal} backDestinationLabel={backDestinationLabel} />;
   }
 
   if (state.kind === "stale") {
@@ -405,21 +393,22 @@ function PlanHeader({ subtitle, title, track, testID }: Readonly<{ subtitle?: st
   return <View style={styles.heading}><Text maxFontSizeMultiplier={2} style={styles.title} testID={testID}>{title}</Text><Text maxFontSizeMultiplier={2} style={styles.trackText}>{track}</Text>{subtitle ? <Text maxFontSizeMultiplier={2} style={styles.subtitle}>{subtitle}</Text> : null}</View>;
 }
 
-function PersistedPlanView({ plan, track, t, tCommon, updating, actionError, onEdit, onRetryReminders, onBack, backDestinationLabel }: Readonly<{
+function PersistedPlanView({ plan, track, t, tCommon, updating, actionError, onDone, onRetryReminders, onBack, backDestinationLabel }: Readonly<{
   plan: LearningPlan;
   track: string;
   t: Translate;
   tCommon: Translate;
   updating: boolean;
   actionError: ProposalActionError | null;
-  onEdit(): void;
+  onDone(): void;
   onRetryReminders(): void;
   onBack(): void;
   backDestinationLabel?: string;
 }>) {
   const styles = useThemedStyles(createStyles);
   return (
-    <Screen edges={["bottom"]} footer={<View style={styles.footerActions}><Button loading={updating} onPress={onEdit} testID={runtimeSelectors.learningPlan.editSchedule()}>{t("Edit schedule")}</Button>{actionError === "accept-reminders-pending" ? <Button loading={updating} onPress={onRetryReminders} testID={runtimeSelectors.learningPlan.retryReminders()} variant="secondary">{t("Retry reminders")}</Button> : null}</View>} footerVariant="sticky" header={<AppShellHeader backAction={{ destinationLabel: backDestinationLabel, onPress: onBack }} context={t("Learning plan")} placement="stack" />}>
+    // Goal edit path (11.12.2026): reached only while reminders are pending; "Done" returns to the goal (no second schedule edit here).
+    <Screen edges={["bottom"]} footer={<View style={styles.footerActions}>{actionError === "accept-reminders-pending" ? <Button loading={updating} onPress={onRetryReminders} testID={runtimeSelectors.learningPlan.retryReminders()}>{t("Retry reminders")}</Button> : null}<Button disabled={updating} onPress={onDone} testID={runtimeSelectors.learningPlan.done()} variant={actionError === "accept-reminders-pending" ? "secondary" : "primary"}>{t("Done")}</Button></View>} footerVariant="sticky" header={<AppShellHeader backAction={{ destinationLabel: backDestinationLabel, onPress: onBack }} context={t("Learning plan")} placement="stack" />}>
       <View style={styles.root} testID={runtimeSelectors.learningPlan.persisted()}>
         <PlanHeader subtitle={t("Saved learning plan")} title={t("Your learning rhythm")} track={track} />
         <Card testID={runtimeSelectors.learningPlan.state("accepted") }>
@@ -441,9 +430,7 @@ function PlanActionError({ kind, t }: Readonly<{ kind: ProposalActionError; t: T
       ? t("The plan could not be saved. Try again.")
       : kind === "accept-reminders-pending"
         ? t("The plan was saved, but reminders are pending. Try again.")
-      : kind === "open-proposal-storage"
-        ? t("The schedule editor could not be opened. Try again.")
-        : t("The saved plan could not be loaded. Try again.");
+      : t("The schedule editor could not be opened. Try again.");
   return <View accessibilityLiveRegion="assertive" accessibilityRole="alert" accessible><Card testID={runtimeSelectors.learningPlan.actionError(kind)} variant="warning"><Text maxFontSizeMultiplier={2} style={styles.body}>{copy}</Text></Card></View>;
 }
 

@@ -26,19 +26,13 @@ function ready(overrides = {}) {
   };
 }
 
-test('verified ready plan exposes existing edit action in all seven locales, independent of completion rule', () => {
+test('goal edit path: a verified ready plan has no standing schedule editor entry on Progress (one goal entry per surface)', () => {
   for (const locale of ['en', 'pl', 'de', 'es', 'fr', 'it', 'et']) {
-    const actions = [];
-    const rendered = renderProgressPlanSection(ready(), { locale, onAction: action => actions.push(action), fontScale: 2 });
-    const button = rendered.byTestId(selector);
-    assert.ok(button, `${locale}: missing saved schedule entry`);
-    assert.equal(button.type, 'Button');
-    assert.equal(rendered.textOf(button), rendered.i18n.t('Edit schedule', { ns: 'learningPlan' }));
-    assert.ok(rendered.i18n.exists('Edit schedule', { ns: 'learningPlan', lng: locale }));
+    const rendered = renderProgressPlanSection(ready(), { locale, onAction: () => {}, fontScale: 2 });
+    assert.equal(rendered.byTestId(selector), undefined, `${locale}: Progress repeats the schedule editor entry`);
+    assert.equal(rendered.text.includes(rendered.i18n.t('Edit schedule', { ns: 'learningPlan' })), false);
     assert.ok(rendered.byTestId('patternly:progress-plan:completion:unknown'));
     assert.ok(rendered.text.includes(rendered.i18n.t('The package’s full completion contract is unavailable.', { ns: 'learningPlan' })));
-    button.props.onPress();
-    assert.deepEqual(JSON.parse(JSON.stringify(actions)), [edit]);
   }
 });
 
@@ -72,35 +66,25 @@ test('no goal and no plan retain one explanation and their action without empty 
   }
 });
 
-test('existing editor/resume guidance actions are never duplicated', () => {
+test('contextual editor/resume guidance actions stay the only schedule actions', () => {
   for (const action of [edit, resume]) for (const position of ['primaryAction', 'secondaryAction']) {
-    const rendered = renderProgressPlanSection(ready({ [position]: action }), { onAction: () => {} });
+    const actions = [];
+    const rendered = renderProgressPlanSection(ready({ [position]: action }), { onAction: (next) => actions.push(next) });
     assert.equal(rendered.byTestId(selector), undefined);
-    assert.ok(rendered.byTestId(position === 'primaryAction' ? 'patternly:target-date-guidance:primary:progress' : 'patternly:target-date-guidance:secondary'));
+    const button = rendered.byTestId(position === 'primaryAction' ? 'patternly:target-date-guidance:primary:progress' : 'patternly:target-date-guidance:secondary');
+    assert.ok(button);
+    button.props.onPress();
+    assert.deepEqual(JSON.parse(JSON.stringify(actions)), [action]);
   }
 });
 
-test('absent/unavailable plan or absent handler does not expose the editor entry', () => {
+test('absent/unavailable plan never exposes an editor entry', () => {
   const none = ready({ kind: 'none', completion: { kind: 'unknown', reason: 'missing_rule' } });
   assert.equal(renderProgressPlanSection(none, { onAction: () => {} }).byTestId(selector), undefined);
   for (const reason of ['identity_mismatch', 'calculation_error', 'invalid_request']) {
     assert.equal(renderProgressPlanSection({ kind: 'unavailable', reason }, { onAction: () => {} }).byTestId(selector), undefined);
   }
   assert.equal(renderProgressPlanSection(ready()).byTestId(selector), undefined);
-});
-
-test('opening editor from Progress does not mutate model, active session or primary guidance', () => {
-  const activeSession = Object.freeze({ id: 'active:existing' });
-  const model = ready({ activeSession, primaryAction: null });
-  const before = JSON.stringify(model), actions = [];
-  const rendered = renderProgressPlanSection(model, { onAction: action => actions.push(action) });
-  const button = rendered.byTestId(selector);
-  assert.ok(button);
-  button.props.onPress();
-  assert.equal(JSON.stringify(model), before);
-  assert.equal(model.activeSession, activeSession);
-  assert.deepEqual(JSON.parse(JSON.stringify(actions)), [edit]);
-  assert.equal(rendered.byTestId('patternly:target-date-guidance:primary:progress'), undefined);
 });
 
 test('Progress chapter rows show missing metadata explicitly and keep curated titles first', () => {

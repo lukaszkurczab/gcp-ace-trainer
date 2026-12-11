@@ -128,7 +128,8 @@ test("seven locales have distinct reminder-draft and cancellation copy with no g
 
 test("goal summary reports canonical reminder state and proposal errors announce accessibly", () => {
   assert.match(goalScreen, /useNotificationSettings\(reminderCopy\)/);
-  assert.match(goalScreen, /t\(reminderState\.status === "synced" \? "On" : "Off"\)/);
+  assert.match(goalScreen, /getGoalReminderRowPresentation\(\{[\s\S]*?status: notificationSettings\.status,/);
+  assert.match(goalScreen, /value=\{reminderRow\.value\}/);
   assert.doesNotMatch(goalScreen, /activeReminderDetail|disabledReminderDetail|draftPlanReminderDetail/);
   assert.match(proposalScreen, /accessibilityLiveRegion="assertive" accessibilityRole="alert" accessible/);
 });

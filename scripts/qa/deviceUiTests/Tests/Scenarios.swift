@@ -125,7 +125,8 @@ final class Scenarios: DeviceCase {
             scrollTo(el("patternly:goal:save"))
             tap(el("patternly:goal:save"))
             tap(el("patternly:learning-plan:accept"), 40)
-            XCTAssertTrue(wait(el("patternly:learning-plan:state:accepted"), 40))
+            // Goal edit path (11.12.2026): accepting returns to the goal summary.
+            XCTAssertTrue(wait(el("patternly:goal:summary:edit"), 40))
             for _ in 0..<5 where !el("main-tab-bar-home").exists {
                 let b = el("patternly:navigation:back"); if b.exists { b.tap() }; sleep(1)
             }
@@ -142,16 +143,15 @@ final class Scenarios: DeviceCase {
     func test05_dt2_edit_schedule_then_today() {
         ensureHome()
         tap(el("main-tab-bar-progress"))
-        let edit = el("patternly:progress-plan:edit-schedule")
-        scrollTo(edit)
+        // Goal edit path (11.12.2026): Progress has one goal entry; the schedule is the goal screen's "Practice time" row.
+        let goal = el("patternly:progress:goal")
+        scrollTo(goal)
         dump("05a-progress")
-        tap(edit)
-        // Saved-plan view first when the editor opens from a persisted plan.
+        tap(goal)
+        let practiceTime = el("patternly:goal:summary:practice-time")
+        scrollTo(practiceTime)
+        tap(practiceTime)
         let ready = el("patternly:learning-plan:editor:state:ready")
-        if !wait(ready, 8) {
-            let again = el("patternly:learning-plan:edit-schedule")
-            if again.exists { again.tap() }
-        }
         XCTAssertTrue(wait(ready, 20), "editor not ready")
         dump("05b-editor")
         let days = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]

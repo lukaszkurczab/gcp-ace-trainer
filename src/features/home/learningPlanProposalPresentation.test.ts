@@ -51,7 +51,13 @@ test("proposal accepts through the plan/reminder runtime and preserves pending s
 test("proposal keeps explicit states, edit actions and localized copy", () => {
   for (const state of ["loading", "stale", "no_goal", "goal_paused", "package_error", "package_unavailable", "generator_error", "shortfall", "shortened", "ready"]) assert.match(screen, new RegExp(state));
   assert.match(screen, /runtime\.startProposalEdit\(proposalId, trackId\)/);
-  assert.match(screen, /runtime\.startExistingEdit\(trackId\)/);
+  // Goal edit path (11.12.2026): an accepted plan returns to the goal summary; the saved view stays only for pending reminders, with "Done".
+  assert.doesNotMatch(screen, /runtime\.startExistingEdit\(trackId\)|editAcceptedPlan/);
+  assert.match(screen, /result\.kind === "plan_saved_reminders_synced" \|\| result\.kind === "plan_saved_reminders_cleared"\) \{[\s\S]*?returnToGoal\(\);/);
+  assert.match(screen, /if \(routes\[routes\.length - 2\]\?\.name === ROUTES\.GOAL_CADENCE\) navigation\.goBack\(\);\s*else navigation\.replace\(ROUTES\.GOAL_CADENCE, \{ trackId, returnTo: "progress" \}\);/);
+  const persisted = screen.slice(screen.indexOf("function PersistedPlanView("), screen.indexOf("function PlanActionError"));
+  assert.match(persisted, /testID=\{runtimeSelectors\.learningPlan\.done\(\)\}/);
+  assert.doesNotMatch(persisted, /editSchedule|Edit schedule/);
   assert.match(screen, /runtimeSelectors\.learningPlan\.actionError\(kind\)/);
   assert.match(screen, /useTranslation\("learningPlan"\)/);
   assert.match(screen, /footerVariant="sticky"/);

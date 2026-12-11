@@ -22,10 +22,10 @@ test("editor commits through the runtime wrapper and keeps reminder retry visibl
   assert.match(screen, /editorReminderPending\(\)/);
   assert.match(screen, /editorReminderRetry\(\)/);
   assert.match(screen, /retryPlanReminders\(notification\)/);
-  assert.match(screen, /learningPlanEditorCoordinator\.startExistingEdit/);
-  assert.match(screen, /source === "start-existing"/);
-  assert.match(screen, /runtimeSelectors\.learningPlan\.editorRetry\("start-existing"\)/);
-  assert.match(screen, /The saved plan could not be loaded\. Try again\./);
+  // Goal edit path (11.12.2026): a saved schedule returns to where the editor opened; only pending reminders keep the saved view.
+  assert.match(screen, /if \(result\.kind === "plan_saved_reminders_synced" \|\| result\.kind === "plan_saved_reminders_cleared"\) \{\s*goBack\(\);\s*return;\s*\}/);
+  assert.match(screen, /if \(result\.kind === "plan_saved_reminders_pending"\) \{\s*setSavedPlan\(result\.snapshot\.plan\);\s*setSavedReminderPending\(true\);/);
+  assert.doesNotMatch(screen, /startExistingEdit|start-existing|editSavedPlan/, "the saved view no longer reopens the editor");
   assert.match(screen, /setSavedPlan\(null\)[\s\S]*setState\(\{ kind: "stale" \}\)/);
   assert.match(screen, /useTranslation\("learningPlan"\)/);
   assert.doesNotMatch(coordinator, /validation_error[^\n]*message/);
@@ -65,7 +65,8 @@ test("UI-09: the header chevron is the only way back; no description under the t
   assert.match(screen, /footer=\{<Button loading=\{busy\} onPress=\{\(\) => \{ void commit\(\); \}\} testID=\{runtimeSelectors\.learningPlan\.editorCommit\(\)\}>\{t\("Save schedule"\)\}<\/Button>\} footerVariant="sticky"/);
   assert.match(screen, /footer=\{retry \?\? undefined\} footerVariant="sticky"/);
   const saved = screen.slice(screen.indexOf("function SavedPlanView"), screen.indexOf("const createStyles"));
-  assert.match(saved, /footer=\{<Button loading=\{busy\} onPress=\{onEdit\} testID=\{runtimeSelectors\.learningPlan\.editSchedule\(\)\}>/);
+  assert.match(saved, /footer=\{<Button disabled=\{busy\} onPress=\{onDone\} testID=\{runtimeSelectors\.learningPlan\.done\(\)\}>\{t\("Done"\)\}<\/Button>\}/);
+  assert.doesNotMatch(saved, /Edit schedule|editSchedule/, "no second Edit schedule after saving");
   assert.match(saved, /styles\.pendingBlock[\s\S]*?editorReminderPending\(\)[\s\S]*?editorReminderRetry\(\)[\s\S]*?variant="secondary"/, "reminder retry sits with its warning in the content");
   assert.doesNotMatch(saved, /onBack/);
 });

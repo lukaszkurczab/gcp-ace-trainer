@@ -35,9 +35,11 @@ import { getGoalPolicy, requireGoalPolicy } from "../../domain/tracks/trackGoalP
 import { getTrackDisplay, isRegisteredTrackId, type TrackId } from "../../domain";
 import type { GoalCadenceReturnTo, RootStackParamList } from "../../navigation";
 import { useAppPreferences, useNotificationSettings, useThemedStyles, type AppLocale } from "../../preferences";
+import { getGoalReminderRowPresentation, type GoalReminderRowPresentation } from "../../preferences/notificationSettingsPresentation";
 import { radius, spacing, typography, type AppColors } from "../../theme";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 import type { LearningPlanReminderFailure, LearningPlanReminderResult } from "../../application/notificationPreferences";
+import type { LearningPlan } from "../../domain";
 import { targetDatePickerValue, targetDateToLocalIso } from "./goalTargetDatePicker";
 import { GoalTargetDateCalendar } from "./GoalTargetDateCalendar";
 import { useRouteLifetime } from "./routeLifetime";
@@ -133,6 +135,10 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
   const [acceptedPlan, setAcceptedPlan] = useState(false);
   const [draft, setDraft] = useState<GoalRecord | null>(null);
   const [minutesPerStudyDay, setMinutesPerStudyDay] = useState<number | null>(null);
+  // Saved values the edit form starts from; Cancel restores them (goal edit path, 11.12.2026).
+  const [savedMinutesPerStudyDay, setSavedMinutesPerStudyDay] = useState<number | null>(null);
+  const [planSlots, setPlanSlots] = useState<LearningPlan["slots"]>([]);
+  const [openDatePickerOnEdit, setOpenDatePickerOnEdit] = useState(false);
   const [dateInput, setDateInput] = useState("");
   const [loadError, setLoadError] = useState<string | null>(null);
   const [readFailed, setReadFailed] = useState(false);
@@ -154,13 +160,49 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
   const returnTo: GoalCadenceReturnTo = route.params?.returnTo ?? "progress";
   const context = t(returnTo === "settings" ? "Settings" : returnTo === "home" ? "Today" : "Progress");
 
-  const handleBack = useCallback(() => {
+  // Editing a saved goal happens in place: Back and Cancel return to its summary, not out of the goal screen.
+  const editingSavedGoal = draft !== null && goal !== null;
+  const cancelEdit = useCallback(() => {
+    setDraft(null);
+    setDateInput(goal?.targetDate ?? "");
+    setMinutesPerStudyDay(savedMinutesPerStudyDay);
+    setOpenDatePickerOnEdit(false);
+    setSaveError(null);
+    setFieldErrors({});
+    setErrorFocus(null);
+  }, [goal, savedMinutesPerStudyDay]);
+
+  const leaveScreen = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
       return;
     }
     navigation.navigate(ROUTES.HOME, { initialTab: returnTo });
   }, [navigation, returnTo]);
+
+  const handleBack = useCallback(() => {
+    if (editingSavedGoal) {
+      cancelEdit();
+      return;
+    }
+    leaveScreen();
+  }, [cancelEdit, editingSavedGoal, leaveScreen]);
+
+  // The Android back button and the iOS edge swipe follow the header: while a saved goal is being edited they cancel the edit.
+  const cancelEditRef = useRef(cancelEdit);
+  cancelEditRef.current = cancelEdit;
+  const editingSavedGoalRef = useRef(editingSavedGoal);
+  editingSavedGoalRef.current = editingSavedGoal;
+  useEffect(() => {
+    navigation.setOptions({ gestureEnabled: !editingSavedGoal });
+  }, [editingSavedGoal, navigation]);
+  useEffect(() => navigation.addListener("beforeRemove", (event) => {
+    if (!editingSavedGoalRef.current) return;
+    const type = event.data.action.type;
+    if (type !== "GO_BACK" && type !== "POP") return;
+    event.preventDefault();
+    cancelEditRef.current();
+  }), [navigation]);
 
   useEffect(() => {
     let active = true;
@@ -197,6 +239,9 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
           setDateInput(savedGoal?.targetDate ?? "");
           const loadedMinutes = savedPlan?.plan.schemaVersion === 2 ? savedPlan.plan.minutesPerStudyDay : null;
           setMinutesPerStudyDay(loadedMinutes);
+          setSavedMinutesPerStudyDay(loadedMinutes);
+          setPlanSlots(savedPlan?.plan.status === "accepted" ? savedPlan.plan.slots : []);
+          setOpenDatePickerOnEdit(false);
           setLoading(false);
         }
       } catch (error) {
@@ -242,9 +287,36 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
 
   const track = useMemo(() => trackId ? getTrackDisplay(trackId) : null, [trackId]);
   const editing = draft !== null;
+  const reminderRow = getGoalReminderRowPresentation({
+    acceptedPlan,
+    busy: notificationSettings.busy,
+    error: notificationSettings.error,
+    goalPaused: goal?.status === "paused",
+    loading: notificationSettings.loading,
+    matchesTrack: notificationSettings.trackId === trackId,
+    pending: notificationSettings.pending,
+    permission: notificationSettings.permission,
+    planReady: notificationSettings.planReady,
+    status: notificationSettings.status,
+  });
   const current = draft ?? goal;
   const goalPolicy = track ? getGoalPolicy(track.id) : null;
   const templates = goalPolicy?.validGoalTemplateIds ?? [];
+
+  function startEdit(openDatePicker = false): void {
+    if (!current) return;
+    setDraft({ ...current, preferredDays: [...current.preferredDays] });
+    setOpenDatePickerOnEdit(openDatePicker);
+    setSaveError(null);
+    setFieldErrors({});
+  }
+
+  async function toggleReminders(next: boolean): Promise<void> {
+    setSaveError(null);
+    setReminderErrorKind(null);
+    if (next) await notificationSettings.enableReminders();
+    else await notificationSettings.disableReminders();
+  }
 
   function updateDraft(update: (currentDraft: GoalRecord) => GoalRecord): void {
     setDraft((currentDraft) => currentDraft ? update(currentDraft) : currentDraft);
@@ -412,7 +484,7 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
       await deleteGoalOnDevice(trackId, reminderCopy);
       if (!lifetime.isCurrent()) return;
       setGoalSheet(null);
-      handleBack();
+      leaveScreen();
     } catch {
       if (!lifetime.isCurrent()) return;
       setGoalSheet(null);
@@ -459,10 +531,9 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
             {tLearningPlan("Review your learning plan")}
           </Button>
         ) : (
-          // UI-16: the summary's only button sits in the sticky footer (D10). O14 W1: with an accepted plan it edits that plan's schedule; "Create plan" only when there is none.
-          acceptedPlan ? (
-            <Button disabled={goal?.status === "paused"} loading={creatingPlan} onPress={() => { void openExistingPlan(track.id); }} style={styles.footerButton} testID={runtimeSelectors.learningPlan.editSchedule()}>{tLearningPlan("Edit schedule")}</Button>
-          ) : (
+          // UI-16: the summary's only button sits in the sticky footer (D10), and only while there is no accepted plan.
+          // Goal edit path (11.12.2026): with an accepted plan the schedule is its own "Practice time" row, so the header "Edit" is the one edit action.
+          acceptedPlan ? undefined : (
             <Button disabled={goal?.status === "paused"} loading={creatingPlan} onPress={() => { void createAndOpenPlan(track.id); }} style={styles.footerButton} testID={runtimeSelectors.learningPlan.create()}>{t("Create plan")}</Button>
           )
         )}
@@ -472,7 +543,7 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
             {/* UI-16: editing is frequent, so it is a header action (iOS pattern), not a link under the main button. */}
             <Pressable
               accessibilityRole="button"
-              onPress={() => { setDraft({ ...current, preferredDays: [...current.preferredDays] }); setSaveError(null); setFieldErrors({}); }}
+              onPress={() => startEdit()}
               style={({ pressed }) => [styles.headerAction, pressed ? styles.menuRowPressed : null]}
               testID={runtimeSelectors.goalSummary.edit()}
             >
@@ -515,6 +586,7 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
             locale={locale}
             minutesFieldRef={minutesFieldRef}
             onChangeDate={setDateInput}
+            openDatePickerOnMount={openDatePickerOnEdit}
           onSelectGoalType={(goalType) => updateDraft((currentDraft) => ({ ...currentDraft, goalType }))}
             onSelectMinutes={selectMinutes}
             onToggleDay={toggleDay}
@@ -529,9 +601,14 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
           <ActiveGoalSummary
             canPause={acceptedPlan || current.status === "paused"}
             goal={current}
-            reminderState={{ acceptedPlan, matchesTrack: notificationSettings.trackId === trackId, loading: notificationSettings.loading, status: notificationSettings.status }}
+            minutesPerStudyDay={savedMinutesPerStudyDay}
+            planSlots={acceptedPlan ? planSlots : null}
+            reminderRow={reminderRow}
             locale={locale}
+            onEditTargetDate={() => startEdit(true)}
+            onOpenPracticeTime={goal?.status === "paused" || creatingPlan ? undefined : () => { void openExistingPlan(track.id); }}
             onOpenReminders={() => navigation.navigate(ROUTES.NOTIFICATION_SETTINGS, { source: "settings" })}
+            onToggleReminders={(next) => { void toggleReminders(next); }}
             onTogglePause={() => { void togglePause(); }}
             palette={palette}
             pausing={saving}
@@ -552,7 +629,7 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
   );
 }
 
-function CreateGoalForm({ dateInput, daysFieldRef, fieldErrors, locale, minutesFieldRef, onChangeDate, onSelectGoalType, onSelectMinutes, onToggleDay, palette, selectedDays, selectedGoalType, selectedMinutes, templates, t }: Readonly<{
+function CreateGoalForm({ dateInput, daysFieldRef, fieldErrors, locale, minutesFieldRef, onChangeDate, onSelectGoalType, onSelectMinutes, onToggleDay, openDatePickerOnMount = false, palette, selectedDays, selectedGoalType, selectedMinutes, templates, t }: Readonly<{
   dateInput: string;
   daysFieldRef: RefObject<View | null>;
   fieldErrors: GoalFormFieldErrors;
@@ -562,6 +639,8 @@ function CreateGoalForm({ dateInput, daysFieldRef, fieldErrors, locale, minutesF
   onSelectGoalType: (value: GoalTemplateId) => void;
   onSelectMinutes: (value: number | null) => void;
   onToggleDay: (value: GoalDay) => void;
+  /** Opened from the summary's date row: the form starts with the date sheet open. */
+  openDatePickerOnMount?: boolean;
   palette: AppColors;
   selectedDays: readonly GoalDay[];
   selectedGoalType: GoalTemplateId;
@@ -570,7 +649,7 @@ function CreateGoalForm({ dateInput, daysFieldRef, fieldErrors, locale, minutesF
   t: (value: string, options?: Record<string, unknown>) => string;
 }>) {
   const styles = useThemedStyles(createStyles);
-  const [datePickerVisible, setDatePickerVisible] = useState(false);
+  const [datePickerVisible, setDatePickerVisible] = useState(openDatePickerOnMount && selectedGoalType !== "learn_at_own_pace");
   const [pendingDate, setPendingDate] = useState(() => targetDatePickerValue(dateInput, new Date()));
 
   function openDatePicker(): void {
@@ -639,7 +718,11 @@ function CreateGoalForm({ dateInput, daysFieldRef, fieldErrors, locale, minutesF
       </View>
 
       {selectedGoalType === "learn_at_own_pace" ? (
-        <View style={styles.formSection}><Text maxFontSizeMultiplier={2} style={styles.sectionSubtitle}>{t("This goal type does not use a target date.")}</Text></View>
+        // Goal edit path (11.12.2026): the target date is not hidden without a way back; the self-paced goal says how to get one.
+        <View style={styles.formSection}>
+          <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Target date")}</Text>
+          <Text maxFontSizeMultiplier={2} style={styles.sectionSubtitle} testID="goal-target-date-self-paced">{t("Self-paced has no target date. Choose another goal above to set one.")}</Text>
+        </View>
       ) : (
         <View style={styles.formSection}>
           <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Target date")}</Text>
@@ -675,31 +758,41 @@ function CreateGoalForm({ dateInput, daysFieldRef, fieldErrors, locale, minutesF
   );
 }
 
-function ActiveGoalSummary({ canPause, goal, locale, onOpenReminders, onTogglePause, palette, pausing, reminderState, t }: Readonly<{
+function ActiveGoalSummary({ canPause, goal, locale, minutesPerStudyDay, onEditTargetDate, onOpenPracticeTime, onOpenReminders, onTogglePause, onToggleReminders, palette, pausing, planSlots, reminderRow, t }: Readonly<{
   /** Pause and resume need an accepted plan pair (`transitionGoalPlanStatus`). */
   canPause: boolean;
   goal: GoalRecord;
   locale: AppLocale;
+  minutesPerStudyDay: number | null;
+  onEditTargetDate: () => void;
+  /** Opens the accepted plan's schedule editor; undefined while that is not possible (paused goal, busy). */
+  onOpenPracticeTime?: () => void;
   onOpenReminders: () => void;
   onTogglePause: () => void;
+  onToggleReminders: (next: boolean) => void;
   palette: AppColors;
   pausing: boolean;
-  reminderState: ReminderPresentationState;
-  t: (value: string) => string;
+  /** Slots of the accepted plan, or null without one. */
+  planSlots: LearningPlan["slots"] | null;
+  reminderRow: GoalReminderRowPresentation;
+  t: (value: string, options?: Record<string, unknown>) => string;
 }>) {
   const styles = useThemedStyles(createStyles);
+  const { t: tNotifications } = useTranslation("notifications");
   const copy = GOAL_COPY[goal.goalType];
   const target = projectGoalTargetDate(goal);
   const targetLabel = target.meaning === "event" ? t("Event date") : target.meaning === "deadline" ? t("Target date") : target.meaning === "checkpoint" ? t("Checkpoint") : t("Target date");
   const targetValue = target.availability === "ignored_legacy" || target.availability === "not_applicable" ? t("Not applicable for this goal") : target.targetDate ? formatGoalDate(target.targetDate, locale) : t("No target date");
+  const practiceTime = planSlots ? sharedPracticeTime(planSlots) : null;
   return (
     <View style={styles.form} testID={runtimeSelectors.goal.root()}>
       <View style={styles.summaryCard}>
         <SummaryRow label={t("Goal")} value={t(copy.title)} />
         <View style={styles.summaryDivider} />
-        <SummaryRow label={targetLabel} value={targetValue} />
+        {/* Goal edit path (11.12.2026): the target is changed from its own row, which opens the form with the date sheet. */}
+        <SummaryLinkRow label={targetLabel} onPress={onEditTargetDate} palette={palette} testID={runtimeSelectors.goalSummary.targetDate()} value={targetValue} />
         <View style={styles.summaryDivider} />
-        <SummaryRow label={t("Sessions/week")} value={String(goal.weeklySessionTarget)} />
+        <SummaryRow label={t("Time per day")} value={minutesPerStudyDay === null ? t("Not set") : t("{{count}} min", { count: minutesPerStudyDay })} />
         <View style={styles.summaryDivider} />
         <View style={styles.summaryRow}>
           <Text maxFontSizeMultiplier={2} style={styles.summaryLabel}>{t("Preferred days")}</Text>
@@ -707,17 +800,36 @@ function ActiveGoalSummary({ canPause, goal, locale, onOpenReminders, onTogglePa
             <WeekdayChips days={goal.preferredDays} />
           ) : <Text maxFontSizeMultiplier={2} style={styles.summaryValue}>{t("Choose at least one practice day.")}</Text>}
         </View>
-        {/* UI-15: one "Reminders: On/Off" row instead of a draft card that repeated the preferred days. Reminders exist only for an accepted plan of the active track. */}
-        {reminderState.acceptedPlan && reminderState.matchesTrack && !reminderState.loading ? (
+        {planSlots ? (
           <>
             <View style={styles.summaryDivider} />
-            <Pressable accessibilityRole="button" onPress={onOpenReminders} style={({ pressed }) => [styles.summarySwitchRow, pressed ? styles.menuRowPressed : null]} testID={runtimeSelectors.goalSummary.reminders()}>
-              <Text maxFontSizeMultiplier={2} style={[styles.summaryValue, styles.summarySwitchLabel]}>{t("Reminders")}</Text>
-              <View style={styles.summaryLinkValue}>
-                <Text maxFontSizeMultiplier={2} style={styles.summaryLinkValueLabel}>{t(reminderState.status === "synced" ? "On" : "Off")}</Text>
-                <Icon color={palette.textSecondary} name="chevron-right" size={18} />
+            <SummaryLinkRow disabled={!onOpenPracticeTime} label={t("Practice time")} onPress={onOpenPracticeTime ?? noop} palette={palette} testID={runtimeSelectors.goalSummary.practiceTime()} value={practiceTime ?? t("Varies by day")} />
+          </>
+        ) : null}
+        {/* Goal edit path (11.12.2026): reminders are switched here with the same operations as Settings → Reminders. */}
+        {reminderRow.visible ? (
+          <>
+            <View style={styles.summaryDivider} />
+            <View style={styles.summaryRow}>
+              <View style={styles.summarySwitchRow}>
+                <Text maxFontSizeMultiplier={2} style={[styles.summaryValue, styles.summarySwitchLabel]}>{t("Reminders")}</Text>
+                <Switch
+                  accessibilityHint={reminderRow.captionKey ? tNotifications(reminderRow.captionKey) : undefined}
+                  accessibilityLabel={t("Reminders")}
+                  disabled={!reminderRow.enabled}
+                  onValueChange={onToggleReminders}
+                  testID={runtimeSelectors.goalSummary.reminders()}
+                  trackColor={{ false: palette.border, true: palette.primary }}
+                  value={reminderRow.value}
+                />
               </View>
-            </Pressable>
+              {reminderRow.captionKey ? <Text maxFontSizeMultiplier={2} style={styles.summaryCaption} testID={runtimeSelectors.goalSummary.remindersCaption()}>{tNotifications(reminderRow.captionKey)}</Text> : null}
+              {reminderRow.showSettingsLink ? (
+                <Pressable accessibilityRole="button" onPress={onOpenReminders} style={({ pressed }) => [styles.summaryInlineLink, pressed ? styles.menuRowPressed : null]} testID={runtimeSelectors.goalSummary.reminderSettings()}>
+                  <Text maxFontSizeMultiplier={2} style={styles.headerActionLabel}>{t("Reminder settings")}</Text>
+                </Pressable>
+              ) : null}
+            </View>
           </>
         ) : null}
         {canPause ? (
@@ -740,6 +852,15 @@ function ActiveGoalSummary({ canPause, goal, locale, onOpenReminders, onTogglePa
       </View>
     </View>
   );
+}
+
+function noop(): void {}
+
+/** One time when every practice day uses it, otherwise null ("Varies by day"). */
+function sharedPracticeTime(slots: LearningPlan["slots"]): string | null {
+  const first = slots[0];
+  if (!first) return null;
+  return slots.every((slot) => slot.localTime === first.localTime) ? first.localTime : null;
 }
 
 /**
@@ -775,13 +896,6 @@ function GoalOptionsSheet({ deleting, onClose, onConfirmDelete, onRequestDelete,
   );
 }
 
-type ReminderPresentationState = Readonly<{
-  acceptedPlan: boolean;
-  loading: boolean;
-  matchesTrack: boolean;
-  status: ReturnType<typeof useNotificationSettings>["status"];
-}>;
-
 function isCreatedProposal(result: LearningPlanProposalResult): result is Extract<LearningPlanProposalResult, { proposal: unknown }> {
   return "proposal" in result;
 }
@@ -804,6 +918,28 @@ function FieldError({ label, message, testID }: Readonly<{ label: string; messag
 function SummaryRow({ label, value }: Readonly<{ label: string; value: string }>) {
   const styles = useThemedStyles(createStyles);
   return <View style={styles.summaryRow}><Text maxFontSizeMultiplier={2} style={styles.summaryLabel}>{label}</Text><Text maxFontSizeMultiplier={2} style={styles.summaryValue}>{value}</Text></View>;
+}
+
+/** A summary row that opens the place where its value is changed (chevron, 44 pt target). */
+function SummaryLinkRow({ disabled = false, label, onPress, palette, testID, value }: Readonly<{ disabled?: boolean; label: string; onPress: () => void; palette: AppColors; testID: string; value: string }>) {
+  const styles = useThemedStyles(createStyles);
+  return (
+    <Pressable
+      accessibilityLabel={`${label}: ${value}`}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [styles.summaryLinkRow, pressed ? styles.menuRowPressed : null, disabled ? styles.summaryLinkRowDisabled : null]}
+      testID={testID}
+    >
+      <View style={styles.summaryLinkCopy}>
+        <Text maxFontSizeMultiplier={2} style={styles.summaryLabel}>{label}</Text>
+        <Text maxFontSizeMultiplier={2} style={styles.summaryValue}>{value}</Text>
+      </View>
+      <Icon color={palette.textSecondary} name="chevron-right" size={18} />
+    </Pressable>
+  );
 }
 
 function formatGoalDate(value: string, locale: AppLocale): string {
@@ -861,8 +997,11 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   summaryValue: { color: palette.textPrimary, fontSize: 14, fontWeight: "500", lineHeight: 18 },
   summarySwitchRow: { alignItems: "center", flexDirection: "row", gap: spacing.md, justifyContent: "space-between", minHeight: 44 },
   summarySwitchLabel: { flexShrink: 1 },
-  summaryLinkValue: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
-  summaryLinkValueLabel: { ...typography.body, color: palette.textSecondary },
+  summaryLinkRow: { alignItems: "center", flexDirection: "row", gap: spacing.md, justifyContent: "space-between", minHeight: 44 },
+  summaryLinkRowDisabled: { opacity: 0.5 },
+  summaryLinkCopy: { flex: 1, gap: spacing.xs },
+  summaryCaption: { ...typography.small, color: palette.textSecondary },
+  summaryInlineLink: { alignSelf: "flex-start", justifyContent: "center", minHeight: 44 },
   headerAction: { alignItems: "center", justifyContent: "center", minHeight: 44, minWidth: 44, paddingHorizontal: spacing.xs },
   headerActionLabel: { ...typography.bodyStrong, color: palette.primary },
   error: { color: palette.danger, fontSize: 13, lineHeight: 18 },
