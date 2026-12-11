@@ -24,6 +24,8 @@ type ScreenProps = {
   footer?: ReactNode;
   footerVariant?: "default" | "review" | "session" | "simulation" | "sticky";
   header?: ReactNode;
+  /** Compact actions at the right of the back row (UI-16/UI-18: "Edit" and the "⋯" menu). Needs `backAction`. */
+  headerAccessory?: ReactNode;
   scroll?: boolean;
   scrollFocus?: Readonly<{ key: string; target: RefObject<View | null> }>;
   style?: StyleProp<ViewStyle>;
@@ -36,7 +38,7 @@ type ScreenProps = {
  * - Only one filled `primary` button per screen; any other action is `secondary`/`ghost`.
  * - Do not repeat the screen title in an InfoBlock under ScreenHeader.
  */
-export function Screen({ automaticallyAdjustKeyboardInsets = false, ambient = true, ambientVariant = "default", backgroundColor, backAction, children, compact = false, edges = ["bottom"], footer, footerVariant = "default", header, scroll = true, scrollFocus, style }: ScreenProps) {
+export function Screen({ automaticallyAdjustKeyboardInsets = false, ambient = true, ambientVariant = "default", backgroundColor, backAction, children, compact = false, edges = ["bottom"], footer, footerVariant = "default", header, headerAccessory, scroll = true, scrollFocus, style }: ScreenProps) {
   const styles = useThemedStyles(createStyles);
   const { fontScale } = useWindowDimensions();
   const scrollRef = useRef<ScrollView>(null);
@@ -66,7 +68,12 @@ export function Screen({ automaticallyAdjustKeyboardInsets = false, ambient = tr
   return (
     <SafeAreaView edges={edges} style={[styles.safeArea, Platform.OS === "android" && edges.includes("top") ? styles.androidTopSpacing : null, backgroundColor ? { backgroundColor } : null, ambient ? styles.ambientSafeArea : null]}>
       {ambient ? <AmbientBackdrop variant={ambientVariant} /> : null}
-      {backAction ? <View key={`navigation:${fontScale}`} style={styles.navigation}><BackLink {...backAction} /></View> : null}
+      {backAction ? (
+        <View key={`navigation:${fontScale}`} style={[styles.navigation, headerAccessory ? styles.navigationWithAccessory : null]}>
+          {headerAccessory ? <View style={styles.navigationBack}><BackLink {...backAction} /></View> : <BackLink {...backAction} />}
+          {headerAccessory ? <View style={styles.navigationAccessory}>{headerAccessory}</View> : null}
+        </View>
+      ) : null}
       {header}
       {scroll ? (
         <ScrollView
@@ -105,6 +112,9 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     paddingTop: spacing.md,
     paddingBottom: SCREEN_NAVIGATION_PADDING_BOTTOM,
   },
+  navigationWithAccessory: { alignItems: "center", flexDirection: "row", gap: spacing.md, justifyContent: "space-between" },
+  navigationBack: { flexShrink: 1 },
+  navigationAccessory: { alignItems: "center", flexDirection: "row", gap: spacing.xs, marginLeft: "auto" },
   scrollContent: {
     flexGrow: 1,
     paddingBottom: spacing.lg

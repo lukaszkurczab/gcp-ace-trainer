@@ -104,3 +104,13 @@ test("T1.3 wiring: both practice finalization points request sync; provider regi
   assert.match(provider, /registerAccountSyncScheduler\(scheduler\.schedule\)/);
   assert.match(provider, /subscribeAppBackground\(\(\) => scheduler\.schedule\("app_background"\)\)/);
 });
+
+test("UI-18 a local change (goal deletion) during a running sync queues one follow-up", async () => {
+  const h = harness();
+  h.scheduler.schedule("local_change");
+  h.flushIdle();
+  h.scheduler.schedule("local_change");
+  assert.deepEqual(h.runs, ["local_change"]);
+  await h.settle(0);
+  assert.equal(h.deferred.length, 1, "the deleted goal is not left waiting for Today");
+});

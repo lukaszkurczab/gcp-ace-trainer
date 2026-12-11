@@ -41,3 +41,12 @@ export function dismissGoalOnboarding(trackId: TrackId): void {
     dismissedTrackIds: [...(current?.dismissedTrackIds ?? []), trackId],
   });
 }
+
+/** UI-18: a deleted goal brings the Today invitation back, as if the goal had never been set. */
+export function restoreGoalOnboarding(trackId: TrackId): void {
+  const current = readCanonicalJson(STORAGE_KEYS.GOAL_ONBOARDING_PREFERENCES, isGoalOnboardingPreferences);
+  if (!current?.dismissedTrackIds.includes(trackId)) return;
+  writeCanonicalJson(STORAGE_KEYS.GOAL_ONBOARDING_PREFERENCES, {
+    dismissedTrackIds: current.dismissedTrackIds.filter((candidate) => candidate !== trackId),
+  });
+}

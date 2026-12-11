@@ -26,7 +26,13 @@ test("notification settings renders only the accepted plan slots and follows the
   assert.match(screen, /const handleBack = useCallback\(\(\) => \{\s*if \(navigation\.canGoBack\(\)\) \{\s*navigation\.goBack\(\);\s*\} else \{\s*navigation\.replace\(ROUTES\.HOME, \{ initialTab: "settings" \}\);/);
   assert.match(screen, /<ScreenHeader title=\{t\("reminders"\)\} \/>/);
   assert.doesNotMatch(screen, /<ScreenHeader[^>]*context=/);
-  assert.doesNotMatch(screen, /source === "goal"|returnToGoal|ROUTES\.GOAL_CADENCE|TextInput|SettingsBottomSheet|separateTimes|commonTime|dayTimes|saveReminder/);
+  assert.doesNotMatch(screen, /source === "goal"|returnToGoal|TextInput|SettingsBottomSheet|separateTimes|commonTime|dayTimes|saveReminder/);
+  // UI-28: blocking states lead to the fix instead of a dead end; UI-13: a real settings button.
+  assert.match(screen, /navigation\.navigate\(ROUTES\.GOAL_CADENCE, \{ returnTo: "settings"/);
+  assert.match(screen, /navigation\.navigate\(ROUTES\.SELECT_TRACK\)/);
+  assert.match(screen, /Linking\.openSettings\(\)/);
+  assert.match(screen, /footerVariant="sticky"/);
+  assert.doesNotMatch(screen, /dayMon|<Pressable/);
   assert.match(navigation, /NotificationSettingsRouteParams = \{ source: "settings" \}/);
   assert.doesNotMatch(navigation, /returnToGoal|source: "goal"/);
   assert.doesNotMatch(hook, /savePracticeReminder|disablePracticeReminder|reconcilePracticeReminder|PracticeReminderDraft/);
@@ -111,8 +117,7 @@ test("seven locales have distinct reminder-draft and cancellation copy with no g
       assert.ok(copy[key]!.trim().length > 0, `${locale} empty ${key}`);
     }
     for (const key of ["activeReminderDetail", "disabledReminderDetail", "draftPlanReminderDetail", "reminderStatusUnavailableDetail"]) {
-      assert.equal(typeof copy[key], "string", `${locale} missing ${key}`);
-      assert.ok(copy[key]!.trim().length > 0, `${locale} empty ${key}`);
+      assert.equal(key in copy, false, `${locale} retained dead reminder-draft copy ${key}`);
     }
     assert.equal("backToGoal" in copy, false, `${locale} retained dead goal return copy`);
     assert.equal("goal" in copy, false, `${locale} retained dead goal context copy`);
@@ -123,9 +128,8 @@ test("seven locales have distinct reminder-draft and cancellation copy with no g
 
 test("goal summary reports canonical reminder state and proposal errors announce accessibly", () => {
   assert.match(goalScreen, /useNotificationSettings\(reminderCopy\)/);
-  assert.match(goalScreen, /state\.status === "synced"\) return "activeReminderDetail"/);
-  assert.match(goalScreen, /state\.status === "disabled"\) return "disabledReminderDetail"/);
-  assert.match(goalScreen, /state\.draft \? <Text[\s\S]*?draftPlanReminderDetail/);
+  assert.match(goalScreen, /t\(reminderState\.status === "synced" \? "On" : "Off"\)/);
+  assert.doesNotMatch(goalScreen, /activeReminderDetail|disabledReminderDetail|draftPlanReminderDetail/);
   assert.match(proposalScreen, /accessibilityLiveRegion="assertive" accessibilityRole="alert" accessible/);
 });
 
