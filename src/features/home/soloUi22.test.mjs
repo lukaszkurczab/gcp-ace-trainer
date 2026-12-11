@@ -24,7 +24,7 @@ const guidance = {
   facts: { requiredPace: { kind: 'numeric', value: 4, unit: 'questions_per_week' }, actualPace: { kind: 'numeric', value: 5, unit: 'questions_per_week' }, forecast: { kind: 'date', value: '2026-11-10' }, target: { kind: 'date', value: '2026-11-15' } },
 };
 // 475b1e5b: HomeTab renders its decision panel through HomeDecisionCard (title/detail props).
-const tags = Object.fromEntries(['HomeDecisionCard','Fragment','View','Text','Pressable','Button','Card','Icon','Screen','EmptyState','ErrorState','IconButton','KeyboardAvoidingView','SettingsBottomSheet','CreateGoalForm','ActiveGoalSummary','GoalLoadingSkeleton','MistakesReviewView','MistakesLoadingSkeleton','SectionList','SectionHeader','Badge','ReviewQueueDetail','ReviewPresentationRow'].map(name => [name, name]));
+const tags = Object.fromEntries(['HomeDecisionCard','Fragment','View','Text','Pressable','Button','Card','Icon','Screen','EmptyState','ErrorState','IconButton','KeyboardAvoidingView','SettingsBottomSheet','CreateGoalForm','ActiveGoalSummary','GoalOptionsSheet','GoalLoadingSkeleton','MistakesReviewView','MistakesLoadingSkeleton','SectionList','SectionHeader','Badge','ReviewQueueDetail','ReviewPresentationRow'].map(name => [name, name]));
 const common = {
   ...tags, runtimeSelectors, createStyles: () => ({}), useThemedStyles: () => ({}),
   useRef: current => ({ current }), markStartup: () => {},

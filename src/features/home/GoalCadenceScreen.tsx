@@ -8,6 +8,7 @@ import {
   Button,
   ChoiceRow,
   Icon,
+  IconButton,
   Screen,
   SkeletonShape,
   SettingsBottomSheet,
@@ -18,7 +19,7 @@ import { describeOperationalFailure } from "../../application/operationalDiagnos
 import { captureProfileReadFence } from "../../application/profileReadFence";
 import { learningPlanProposalCoordinator, type LearningPlanProposalResult } from "../../application/learningPlan";
 import { loadActiveTrackId, loadGoal, loadLearningPlan, persistGoalPlanStatus } from "../../application/learningReadModels";
-import { reconcileDeviceReminder, reminderNeedsAttention } from "../../preferences";
+import { deleteGoalOnDevice, reconcileDeviceReminder, reminderNeedsAttention } from "../../preferences";
 import { ROUTES } from "../../constants/routes";
 import {
   createDefaultGoal,
@@ -150,6 +151,9 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [creatingPlan, setCreatingPlan] = useState(false);
+  // UI-18: the "⋯" menu and the delete confirmation share one sheet, so no second modal opens over a closing one.
+  const [goalSheet, setGoalSheet] = useState<"menu" | "confirm_delete" | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const loadedPersistedState = useRef<Readonly<{ trackId: TrackId; state: string }> | null>(null);
   const returnTo: GoalCadenceReturnTo = route.params?.returnTo ?? "progress";
   const context = t(returnTo === "settings" ? "Settings" : returnTo === "home" ? "Today" : "Progress");
@@ -357,6 +361,25 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
     }
   }
 
+  async function confirmDelete(): Promise<void> {
+    if (!trackId) return;
+    setDeleting(true);
+    setSaveError(null);
+    setReminderErrorKind(null);
+    try {
+      await deleteGoalOnDevice(trackId, reminderCopy);
+      if (!lifetime.isCurrent()) return;
+      setGoalSheet(null);
+      handleBack();
+    } catch {
+      if (!lifetime.isCurrent()) return;
+      setGoalSheet(null);
+      setSaveError("The goal could not be deleted. Try again.");
+    } finally {
+      if (lifetime.isCurrent()) setDeleting(false);
+    }
+  }
+
   const backDestinationLabel = navigation.canGoBack() ? undefined : context;
   if (loading) return <GoalLoadingSkeleton destinationLabel={backDestinationLabel} onBack={handleBack} />;
   if (loadError || !track || !current) {
@@ -395,6 +418,14 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
           </Button>
         ) : null}
         footerVariant="sticky"
+        headerAccessory={editing ? undefined : (
+          <IconButton
+            accessibilityLabel={t("Goal options")}
+            icon="dots-horizontal"
+            onPress={() => setGoalSheet("menu")}
+            testID={runtimeSelectors.goalSummary.menu()}
+          />
+        )}
         style={styles.screenContent}
       >
         <View style={styles.header}>
@@ -443,6 +474,14 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
           />
         )}
         {saveError ? <Text accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.error} testID={reminderErrorKind ? runtimeSelectors.notifications.error(reminderErrorKind) : undefined}>{t(saveError)}</Text> : null}
+        <GoalOptionsSheet
+          deleting={deleting}
+          onClose={() => { if (!deleting) setGoalSheet(null); }}
+          onConfirmDelete={() => { void confirmDelete(); }}
+          onRequestDelete={() => setGoalSheet("confirm_delete")}
+          sheet={editing ? null : goalSheet}
+          t={t}
+        />
       </Screen>
     </KeyboardAvoidingView>
   );
@@ -639,6 +678,39 @@ function ActiveGoalSummary({ creatingPlan, goal, locale, onCreatePlan, onEdit, o
   );
 }
 
+/**
+ * UI-18: rare and destructive goal actions live only behind "⋯". Deleting asks once, says what goes
+ * (plan, reminders) and what stays (progress, history); "Keep goal" is the main action and only the
+ * delete action uses `danger` (D10), without a red fill.
+ */
+function GoalOptionsSheet({ deleting, onClose, onConfirmDelete, onRequestDelete, sheet, t }: Readonly<{
+  deleting: boolean;
+  onClose: () => void;
+  onConfirmDelete: () => void;
+  onRequestDelete: () => void;
+  sheet: "menu" | "confirm_delete" | null;
+  t: (value: string) => string;
+}>) {
+  const styles = useThemedStyles(createStyles);
+  const { colors: palette } = useAppPreferences();
+  return (
+    <SettingsBottomSheet closeLabel={t("Cancel")} onClose={onClose} title={t(sheet === "confirm_delete" ? "Delete this goal?" : "Goal options")} visible={sheet !== null}>
+      {sheet === "confirm_delete" ? (
+        <View style={styles.sheetActions}>
+          <Text maxFontSizeMultiplier={2} style={styles.sheetMessage}>{t("Your plan and scheduled reminders will be removed. Your progress and history stay.")}</Text>
+          <Button disabled={deleting} onPress={onClose} testID={runtimeSelectors.goalSummary.keep()}>{t("Keep goal")}</Button>
+          <Button disabled={deleting} labelStyle={styles.dangerLabel} loading={deleting} onPress={onConfirmDelete} testID={runtimeSelectors.goalSummary.confirmDelete()} variant="secondary">{t("Delete goal")}</Button>
+        </View>
+      ) : (
+        <Pressable accessibilityRole="button" onPress={onRequestDelete} style={({ pressed }) => [styles.menuRow, pressed ? styles.menuRowPressed : null]} testID={runtimeSelectors.goalSummary.delete()}>
+          <Icon color={palette.danger} name="trash" size={20} />
+          <Text maxFontSizeMultiplier={2} style={[styles.menuRowLabel, styles.dangerLabel]}>{t("Delete goal")}</Text>
+        </Pressable>
+      )}
+    </SettingsBottomSheet>
+  );
+}
+
 type ReminderPresentationState = Readonly<{
   acceptedPlan: boolean;
   draft: boolean;
@@ -789,5 +861,11 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   centerAction: { alignItems: "center", minHeight: 44, justifyContent: "center" },
   centerActionLabel: { ...typography.small, color: palette.textSecondary, fontWeight: "600" },
   error: { color: palette.danger, fontSize: 13, lineHeight: 18 },
+  sheetActions: { gap: spacing.md },
+  sheetMessage: { ...typography.body, color: palette.textSecondary },
+  menuRow: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 48, paddingVertical: spacing.sm },
+  menuRowPressed: { opacity: 0.6 },
+  menuRowLabel: { ...typography.bodyStrong, flexShrink: 1 },
+  dangerLabel: { color: palette.danger },
   footerButton: { width: "100%" },
 });

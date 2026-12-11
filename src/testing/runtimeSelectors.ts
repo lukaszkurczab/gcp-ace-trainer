@@ -266,6 +266,16 @@ export const runtimeSelectors = Object.freeze({
     notNow: () => selector("home", "guest-goal-onboarding", "not-now"),
     error: () => selector("home", "guest-goal-onboarding", "error"),
   }),
+  /** UI-16/UI-18 goal summary header actions, goal-active switch and the delete flow. */
+  goalSummary: Object.freeze({
+    edit: () => selector("goal", "summary", "edit"),
+    menu: () => selector("goal", "summary", "menu"),
+    activeSwitch: () => selector("goal", "summary", "active"),
+    reminders: () => selector("goal", "summary", "reminders"),
+    delete: () => selector("goal", "summary", "delete"),
+    keep: () => selector("goal", "summary", "delete-keep"),
+    confirmDelete: () => selector("goal", "summary", "delete-confirm"),
+  }),
   activity: Object.freeze({
     root: () => selector("activity", "root"),
     filter: () => selector("activity", "filter"),

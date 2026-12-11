@@ -18,6 +18,7 @@ export * from "./trainingSessionDraftRepository";
 export * from "./foregroundTimerRepository";
 export * from "./goalRepository";
 export * from "./learningPlanRepository";
+export * from "./goalPlanDeletionRepository";
 export * from "./goalOnboardingPreferenceRepository";
 export * from "./contentReportOutboxRepository";
 export * from "./contentIdentityUnavailableRepository";

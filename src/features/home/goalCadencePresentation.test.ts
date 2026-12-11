@@ -261,7 +261,9 @@ test("goal editing uses local keyboard avoidance while preserving the shared sti
 test("goal loading uses the shared named return action outside the busy content announcement", () => {
   assert.match(screen, /export function GoalLoadingSkeleton\(\{ destinationLabel, onBack \}/);
   assert.match(screen, /backAction=\{\{ destinationLabel, onPress: onBack \}\}/);
-  assert.doesNotMatch(screen, /IconButton|loadingContext|headerContext/);
+  const loadingSkeleton = screen.slice(screen.indexOf("export function GoalLoadingSkeleton"), screen.indexOf("export function GoalCadenceScreen"));
+  assert.doesNotMatch(loadingSkeleton, /IconButton/);
+  assert.doesNotMatch(screen, /loadingContext|headerContext/);
   assert.match(screen, /onPress: onBack/);
   assert.match(screen, /accessibilityRole="progressbar"[\s\S]*?accessibilityState=\{\{ busy: true \}\}/);
   assert.match(screen, /<View accessible=\{false\} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style=\{styles\.loadingShapes\}>/);
@@ -284,4 +286,18 @@ test("a reload after the persisted goal or plan changed also refreshes the remin
   // reloaded the saved goal but kept the reminder status read before
   // acceptance ("Set an active goal before enabling plan reminders").
   assert.match(screen, /useEffect\(\(\) => \{\s*if \(readRevision > 0\) void notificationSettings\.refresh\(\);\s*\}, \[readRevision\]\);/u);
+});
+
+test("UI-18 goal deletion sits behind the header menu and asks once before the physical delete", () => {
+  const optionsSheet = screen.slice(screen.indexOf("function GoalOptionsSheet"), screen.indexOf("type ReminderPresentationState"));
+  assert.match(screen, /headerAccessory=\{editing \? undefined : \(/);
+  assert.match(screen, /icon="dots-horizontal"[\s\S]*?onPress=\{\(\) => setGoalSheet\("menu"\)\}[\s\S]*?testID=\{runtimeSelectors\.goalSummary\.menu\(\)\}/);
+  assert.match(optionsSheet, /onPress=\{onRequestDelete\}[\s\S]*?testID=\{runtimeSelectors\.goalSummary\.delete\(\)\}/);
+  assert.match(optionsSheet, /Your plan and scheduled reminders will be removed\. Your progress and history stay\./);
+  // "Keep goal" is the main action; only the delete action uses danger, without a red fill (D10).
+  assert.match(optionsSheet, /<Button disabled=\{deleting\} onPress=\{onClose\} testID=\{runtimeSelectors\.goalSummary\.keep\(\)\}>\{t\("Keep goal"\)\}<\/Button>/);
+  assert.match(optionsSheet, /labelStyle=\{styles\.dangerLabel\}[\s\S]*?variant="secondary">\{t\("Delete goal"\)\}/);
+  assert.doesNotMatch(optionsSheet, /variant="destructive"/);
+  assert.match(screen, /await deleteGoalOnDevice\(trackId, reminderCopy\);[\s\S]*?handleBack\(\);/);
+  assert.match(screen, /sheet=\{editing \? null : goalSheet\}/);
 });
