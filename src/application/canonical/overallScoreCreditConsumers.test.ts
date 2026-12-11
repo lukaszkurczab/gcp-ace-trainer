@@ -8,7 +8,8 @@ const codingSimulation = readFileSync("src/features/simulation/AlgorithmsIntervi
 const progressModel = readFileSync("src/features/home/tabs/progressTabModel.ts", "utf8");
 
 test("result screens render validated overall credit rather than raw diagnostic points", () => {
-  assert.match(resultScreen, /points=\{displayedPoints\}/);
+  // W7 passes the overview props as one object (sticky footer); JSX attribute or object property both carry the validated credit.
+  assert.match(resultScreen, /points(?:=\{|: )displayedPoints\b/);
   assert.match(resultScreen, /summary\.certificationExam\.overallPointsEarned/);
   assert.match(resultScreen, /summary\.certificationPracticeOverallPoints/);
   assert.match(resultScreen, /const practiceReview = await getCertificationPracticeReviewProjection\(capturedRequestKey\)/);
