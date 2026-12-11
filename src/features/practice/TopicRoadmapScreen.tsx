@@ -43,7 +43,7 @@ import {
   type TopicRoadmapNodeModel,
 } from "./practiceFlowModel";
 import { findMatchingPremiumSetupOffer, resolvePracticeSetupTopicChoice } from "./practiceNavigation";
-import { buildTopicRoadmapSections } from "./topicRoadmapLayout";
+import { buildTopicRoadmapSections, prerequisiteTitles } from "./topicRoadmapLayout";
 import { topicTitleForNode } from "./trackRoadmapCatalog";
 import { usePracticeReadModel } from "./usePracticeReadModel";
 
@@ -306,6 +306,7 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
                   activeTrackId={activeTrackId}
                   key={topic.id}
                   onPress={() => selectTopic(topic)}
+                  prerequisites={prerequisiteTitles(topics, topic)}
                   selected={isTopicSelected(topic, resolvedSelectedTopicId)}
                   topic={topic}
                 />
@@ -343,6 +344,8 @@ function isTopicSelected(topic: TopicRoadmapNodeModel, selectedTopicId?: string)
 type RoadmapNodeProps = {
   activeTrackId: TrackId;
   onPress: () => void;
+  /** Titles of real prerequisites only; no marker is drawn without them. */
+  prerequisites: readonly string[];
   selected: boolean;
   topic: TopicRoadmapNodeModel;
 };
@@ -350,6 +353,7 @@ type RoadmapNodeProps = {
 function RoadmapNode({
   activeTrackId,
   onPress,
+  prerequisites,
   selected,
   topic,
 }: RoadmapNodeProps) {
@@ -360,7 +364,7 @@ function RoadmapNode({
 
   return (
     <Pressable
-      accessibilityLabel={`${topic.title}, ${t(topic.label)}`}
+      accessibilityLabel={[topic.title, t(topic.label), ...(prerequisites.length > 0 ? [t("Recommended after: {{topics}}", { topics: prerequisites.join(", ") })] : [])].join(", ")}
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
@@ -381,6 +385,11 @@ function RoadmapNode({
         <Text maxFontSizeMultiplier={2} style={styles.nodeTitle}>
           {topic.title}
         </Text>
+        {prerequisites.length > 0 ? (
+          <Text maxFontSizeMultiplier={2} style={styles.nodePrerequisites}>
+            {t("Recommended after: {{topics}}", { topics: prerequisites.join(", ") })}
+          </Text>
+        ) : null}
       </View>
       {premium ? <Badge label={t("Premium")} tone="info" /> : (
         <Text maxFontSizeMultiplier={2} style={[styles.nodeLabel, selected ? styles.nodeLabelSelected : null]}>
@@ -539,6 +548,10 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     flex: 1,
     gap: spacing.xs,
     minWidth: 0,
+  },
+  nodePrerequisites: {
+    ...typography.caption,
+    color: palette.textSecondary,
   },
   premiumOfferTitleRow: {
     alignItems: "center",

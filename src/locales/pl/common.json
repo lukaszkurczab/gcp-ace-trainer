@@ -1092,5 +1092,6 @@
   "Strategy selection": "Wybór strategii",
   "Pattern contrasts": "Porównania wzorców",
   "Mixed practice": "Ćwiczenia mieszane",
-  "Current": "Bieżące"
+  "Current": "Bieżące",
+  "Recommended after: {{topics}}": "Zalecane po: {{topics}}"
 }

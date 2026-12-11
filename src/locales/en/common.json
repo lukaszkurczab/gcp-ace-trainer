@@ -1092,5 +1092,6 @@
   "Strategy selection": "Strategy selection",
   "Pattern contrasts": "Pattern contrasts",
   "Mixed practice": "Mixed practice",
-  "Current": "Current"
+  "Current": "Current",
+  "Recommended after: {{topics}}": "Recommended after: {{topics}}"
 }

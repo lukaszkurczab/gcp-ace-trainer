@@ -1092,5 +1092,6 @@
   "Strategy selection": "Strateegia valik",
   "Pattern contrasts": "Mustrite võrdlused",
   "Mixed practice": "Segaharjutused",
-  "Current": "Praegune"
+  "Current": "Praegune",
+  "Recommended after: {{topics}}": "Soovitatav pärast: {{topics}}"
 }

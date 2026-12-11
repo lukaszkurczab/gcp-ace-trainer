@@ -5,7 +5,8 @@ import test from "node:test";
 import { contentPackageRuntimeOwner } from "../../application/contentPackageRuntimeOwner";
 import { CODING_INTERVIEW_TRACK_ID, LAUNCH_TRACK_IDS } from "../../domain";
 import { buildTopicRoadmapNodes, type TopicRoadmapNodeModel } from "./practiceFlowModel";
-import { buildTopicRoadmapSections, findUnfinishedEarlierTopics, resolveTopicSelection } from "./topicRoadmapLayout";
+import { buildTopicRoadmapSections, findUnfinishedEarlierTopics, prerequisiteTitles, resolveTopicSelection } from "./topicRoadmapLayout";
+import { ALGORITHM_ROADMAP } from "../../tracks/coding-interview";
 
 function topic(id: string, overrides: Partial<TopicRoadmapNodeModel> = {}): TopicRoadmapNodeModel {
   return { detail: { kind: "authored" }, id, label: "Current", prerequisiteNodeIds: [], progress: 0, status: "available", title: id, tone: "primary", ...overrides };
@@ -80,4 +81,14 @@ test("Choose topic draws no invented dependency lines and uses no off-palette ac
   assert.doesNotMatch(screen, /Connector|DotGrid|accentPurple/u);
   assert.doesNotMatch(screen, /"Locked"/u);
   assert.match(screen, /navigation\.navigate\(ROUTES\.PREMIUM_PURCHASE\)/u);
+});
+
+test("dependency markers appear only for real prerequisites in the data", () => {
+  const topics = [topic("a", { title: "Arrays" }), topic("b", { title: "Binary search", prerequisiteNodeIds: ["a", "unknown"] })];
+  assert.deepEqual(prerequisiteTitles(topics, topics[1]!), ["Arrays"]);
+  assert.deepEqual(prerequisiteTitles(topics, topics[0]!), []);
+  const coding = buildTopicRoadmapNodes({ activeTrackId: CODING_INTERVIEW_TRACK_ID, trainingAttempts: [] });
+  for (const item of coding) {
+    assert.deepEqual(item.prerequisiteNodeIds, ALGORITHM_ROADMAP.nodes.find((node) => node.id === item.id)!.prerequisiteNodeIds, item.id);
+  }
 });

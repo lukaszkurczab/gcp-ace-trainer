@@ -36,6 +36,14 @@ export function buildTopicRoadmapSections(topics: readonly TopicRoadmapNodeModel
   }));
 }
 
+/** Titles of a topic's real prerequisites, for the "Recommended after" marker; empty when the data has none. */
+export function prerequisiteTitles(topics: readonly TopicRoadmapNodeModel[], topic: TopicRoadmapNodeModel): string[] {
+  return topic.prerequisiteNodeIds.flatMap((nodeId) => {
+    const prerequisite = topics.find((candidate) => candidate.id === nodeId);
+    return prerequisite ? [prerequisite.title] : [];
+  });
+}
+
 function isUnfinished(topic: TopicRoadmapNodeModel): boolean {
   return topic.status !== "completed" && topic.progress < 1;
 }

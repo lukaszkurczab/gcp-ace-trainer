@@ -1092,5 +1092,6 @@
   "Strategy selection": "Choix de la stratégie",
   "Pattern contrasts": "Comparaisons de modèles",
   "Mixed practice": "Pratique mixte",
-  "Current": "En cours"
+  "Current": "En cours",
+  "Recommended after: {{topics}}": "Recommandé après : {{topics}}"
 }
