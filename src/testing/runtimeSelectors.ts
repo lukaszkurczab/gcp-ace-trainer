@@ -259,6 +259,8 @@ export const runtimeSelectors = Object.freeze({
     cancelRequest: () => selector("notifications", "cancel-request"),
     retry: () => selector("notifications", "retry"),
     openSettingsError: () => selector("notifications", "open-settings-error"),
+    openSettings: () => selector("notifications", "open-settings"),
+    fixAction: () => selector("notifications", "fix-action"),
   }),
   goalOnboarding: Object.freeze({
     root: () => selector("home", "guest-goal-onboarding", "root"),

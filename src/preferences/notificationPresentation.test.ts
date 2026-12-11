@@ -26,7 +26,13 @@ test("notification settings renders only the accepted plan slots and follows the
   assert.match(screen, /const handleBack = useCallback\(\(\) => \{\s*if \(navigation\.canGoBack\(\)\) \{\s*navigation\.goBack\(\);\s*\} else \{\s*navigation\.replace\(ROUTES\.HOME, \{ initialTab: "settings" \}\);/);
   assert.match(screen, /<ScreenHeader title=\{t\("reminders"\)\} \/>/);
   assert.doesNotMatch(screen, /<ScreenHeader[^>]*context=/);
-  assert.doesNotMatch(screen, /source === "goal"|returnToGoal|ROUTES\.GOAL_CADENCE|TextInput|SettingsBottomSheet|separateTimes|commonTime|dayTimes|saveReminder/);
+  assert.doesNotMatch(screen, /source === "goal"|returnToGoal|TextInput|SettingsBottomSheet|separateTimes|commonTime|dayTimes|saveReminder/);
+  // UI-28: blocking states lead to the fix instead of a dead end; UI-13: a real settings button.
+  assert.match(screen, /navigation\.navigate\(ROUTES\.GOAL_CADENCE, \{ returnTo: "settings"/);
+  assert.match(screen, /navigation\.navigate\(ROUTES\.SELECT_TRACK\)/);
+  assert.match(screen, /Linking\.openSettings\(\)/);
+  assert.match(screen, /footerVariant="sticky"/);
+  assert.doesNotMatch(screen, /dayMon|<Pressable/);
   assert.match(navigation, /NotificationSettingsRouteParams = \{ source: "settings" \}/);
   assert.doesNotMatch(navigation, /returnToGoal|source: "goal"/);
   assert.doesNotMatch(hook, /savePracticeReminder|disablePracticeReminder|reconcilePracticeReminder|PracticeReminderDraft/);

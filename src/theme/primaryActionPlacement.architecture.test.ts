@@ -11,6 +11,7 @@ const stickyFooterScreens = [
   "features/home/PrivacyRequestsScreen.tsx",
   "features/home/GuestPrivacyRequestOpenScreen.tsx",
   "features/account/AccountSecurityScreen.tsx",
+  "features/home/NotificationSettingsScreen.tsx",
 ];
 
 // Screens that keep their actions in the content, each with the reason. New screens with one main action must join the list above.
@@ -19,7 +20,6 @@ const contentActionExceptions: Readonly<Record<string, string>> = {
   "features/home/YourDataScreen.tsx": "action rows in a settings list, no single main action",
   "features/account/AccountEmailChangePendingScreen.tsx": "only a secondary 'return' action; the header already has back",
   "features/practice/PracticeHubScreen.tsx": "hub with many equal mode actions",
-  "features/home/NotificationSettingsScreen.tsx": "to UI-13/UI-28",
   "features/exam/ResultScreen.tsx": "to UI-23 (session summaries)",
 };
 
