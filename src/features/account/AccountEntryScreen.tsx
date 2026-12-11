@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import accountCopy from "../../locales/en/account.json";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
-  Alert,
   AppState,
   KeyboardAvoidingView,
   Linking,
@@ -20,6 +19,7 @@ import {
   type TextStyle,
   useWindowDimensions,
 } from "react-native";
+import { showSheetDialog } from "../../components/SheetDialog";
 import type { Edge } from "react-native-safe-area-context";
 import * as Google from "expo-auth-session/providers/google";
 import Constants from "expo-constants";
@@ -1080,7 +1080,7 @@ function AccountRecoveryScreen({
     });
   };
   const confirmEndSession = () => presentEndBlockingSessionDialog({
-    alert: (title, message, buttons) => Alert.alert(title, message, buttons.map((button) => ({ ...button }))),
+    alert: (title, message, buttons) => showSheetDialog(title, message, buttons),
     onEnd: endSession,
     t: tAccount,
   });

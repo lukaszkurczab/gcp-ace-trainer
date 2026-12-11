@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { ActivityIndicator, Alert, AppState, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, AppState, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { showSheetDialog } from "../../components/SheetDialog";
 import { useTranslation } from "react-i18next";
 import * as Crypto from "expo-crypto";
 
@@ -103,7 +104,7 @@ export function PremiumPurchaseScreen({ navigation }: Props) {
           void Linking.openURL(source.managementURL).catch(() => setManagementFailure("failure"));
         };
         if (sources.length > 1) {
-          Alert.alert(legalVariables.terms.premiumProductName[legalLocale], undefined, [
+          showSheetDialog(legalVariables.terms.premiumProductName[legalLocale], undefined, [
             ...sources.map((source) => ({ text: source.store === "APP_STORE" ? "Apple App Store" : "Google Play", onPress: () => openSource(source) })),
             { text: t("premiumCancelAction"), style: "cancel" as const },
           ]);

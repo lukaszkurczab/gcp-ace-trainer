@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { AccessibilityInfo, Alert, Animated, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Animated, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Button } from "./Button";
 import { radius, spacing, typography } from "../theme";
 import { useThemedStyles } from "../preferences/appPreferencesContext";
 import type { AppColors } from "../theme";
@@ -65,10 +66,12 @@ export function SettingsBottomSheet({ children, closeLabel, dismissGuard, intro,
   const reduceMotion = useReduceMotion();
   const translateY = useRef(new Animated.Value(0)).current;
   const sheetHeight = useRef(0);
-  const latest = useRef({ dismissGuard, onClose, reduceMotion, t });
-  latest.current = { dismissGuard, onClose, reduceMotion, t };
+  // UI-55: "Discard changes?" is asked inside this sheet (no native alert, no second modal over the sheet).
+  const [confirmingDiscard, setConfirmingDiscard] = useState(false);
+  const latest = useRef({ confirmingDiscard, dismissGuard, onClose, reduceMotion, t });
+  latest.current = { confirmingDiscard, dismissGuard, onClose, reduceMotion, t };
 
-  useEffect(() => { if (visible) translateY.setValue(0); }, [translateY, visible]);
+  useEffect(() => { if (visible) translateY.setValue(0); else setConfirmingDiscard(false); }, [translateY, visible]);
 
   const { requestDismiss, panHandlers } = useMemo(() => {
     function settle(): void {
@@ -76,13 +79,11 @@ export function SettingsBottomSheet({ children, closeLabel, dismissGuard, intro,
       else Animated.spring(translateY, { bounciness: 0, toValue: 0, useNativeDriver: true }).start();
     }
     function dismiss(): void {
-      const { dismissGuard: guard, onClose: close, t: translate } = latest.current;
+      const { confirmingDiscard: confirming, dismissGuard: guard, onClose: close } = latest.current;
+      if (confirming) { settle(); setConfirmingDiscard(false); return; }
       if (!guard?.hasUnsavedChanges) { close(); return; }
       settle();
-      Alert.alert(translate("Discard changes?"), translate("What you entered in this form will be lost."), [
-        { style: "cancel", text: translate("Keep editing") },
-        { onPress: () => { guard.onDiscard(); close(); }, style: "destructive", text: translate("Discard") },
-      ], { cancelable: true });
+      setConfirmingDiscard(true);
     }
     function release(dy: number, vy: number): void {
       if (!shouldDismissSheetDrag(dy, vy, sheetHeight.current)) { settle(); return; }
@@ -108,11 +109,21 @@ export function SettingsBottomSheet({ children, closeLabel, dismissGuard, intro,
         <Animated.View accessibilityViewIsModal onAccessibilityEscape={requestDismiss} onLayout={(event) => { sheetHeight.current = event.nativeEvent.layout.height; }} style={[styles.sheet, { transform: [{ translateY }] }]}>
           <View {...panHandlers} style={styles.dragRegion} testID="settings-bottom-sheet-drag-region">
             <View style={styles.handle} />
-            <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.title}>{title}</Text>
+            <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.title}>{confirmingDiscard ? t("Discard changes?") : title}</Text>
           </View>
           <ScrollView alwaysBounceVertical={false} contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]} keyboardShouldPersistTaps="handled" overScrollMode="never" showsVerticalScrollIndicator={false} style={styles.scroll}>
-            {intro ? <Text maxFontSizeMultiplier={2} style={styles.intro}>{intro}</Text> : null}
-            {children}
+            {confirmingDiscard ? (
+              <View style={styles.discard} testID="settings-bottom-sheet-discard">
+                <Text maxFontSizeMultiplier={2} style={styles.discardMessage}>{t("What you entered in this form will be lost.")}</Text>
+                <Button onPress={() => setConfirmingDiscard(false)} testID="settings-bottom-sheet-keep-editing">{t("Keep editing")}</Button>
+                <Button labelStyle={styles.dangerLabel} onPress={() => { setConfirmingDiscard(false); dismissGuard?.onDiscard(); onClose(); }} testID="settings-bottom-sheet-discard-confirm" variant="secondary">{t("Discard")}</Button>
+              </View>
+            ) : null}
+            {/* The form stays mounted while the user decides, so "Keep editing" returns to the same draft. */}
+            <View style={confirmingDiscard ? styles.hidden : styles.form}>
+              {intro ? <Text maxFontSizeMultiplier={2} style={styles.intro}>{intro}</Text> : null}
+              {children}
+            </View>
           </ScrollView>
         </Animated.View>
       </KeyboardAvoidingView>
@@ -142,4 +153,9 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   handle: { alignSelf: "center", backgroundColor: palette.bottomSheet.handle, borderRadius: radius.pill, height: 4, width: 44 },
   title: { ...typography.heading, color: palette.textPrimary },
   intro: { ...typography.small, color: palette.textSecondary },
+  form: { gap: spacing.md },
+  hidden: { display: "none" },
+  discard: { gap: spacing.md },
+  discardMessage: { ...typography.body, color: palette.textSecondary },
+  dangerLabel: { color: palette.danger },
 });

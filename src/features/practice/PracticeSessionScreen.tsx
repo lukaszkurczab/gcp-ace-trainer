@@ -3,7 +3,8 @@ import { usePreventRemove, type NavigationAction } from "@react-navigation/nativ
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Alert, AppState, StyleSheet, Text } from "react-native";
+import { AppState, StyleSheet, Text } from "react-native";
+import { showSheetDialog } from "../../components/SheetDialog";
 
 import {
   abandonAlgorithmsSession,
@@ -495,7 +496,7 @@ export function PracticeSessionScreen({ navigation, route, additionalResponseRen
 
   function confirmReplacement(session: TrainingSession) {
     const activeMode = isAlgorithmModeId(session.modeId) ? getAlgorithmMode(session.modeId).title : "another learning session";
-    Alert.alert(
+    showSheetDialog(
       t("End active session?"),
       t("This ends the active {{mode}} session. You won't be able to resume it. Your saved answers remain available.", { mode: t(activeMode) }),
       [
