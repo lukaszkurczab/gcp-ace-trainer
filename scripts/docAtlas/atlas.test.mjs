@@ -30,6 +30,10 @@ test('real Git worktree scan includes dirty/new files and classifies ignored bou
   put('patternly/private/evidence.json', '{"private":"do-not-copy"}');
   put('patternly/src/excluded.ts', 'import "../private/evidence.json";');
   put('patternly/node_modules/pkg/index.js', 'do-not-copy');
+  put('patternly/.gitignore', 'private/\nnode_modules/\n.env.local\n*.log\n');
+  put('patternly/firebase-debug.log', 'transient');
+  put('patternly/firestore-debug.log', 'transient');
+  put('patternly/other.log', 'kept as boundary');
   put('patternly/src/new.ts', 'export const added = 1;\n');
   put('patternly/src/worker.test.ts', 'test("rejects duplicate writes for admin@example.invalid", () => {});\n');
   symlinkSync(join(root, 'patternly/private'), join(root, 'patternly/src/link'));
@@ -39,6 +43,8 @@ test('real Git worktree scan includes dirty/new files and classifies ignored bou
   assert.ok(data.boundaries.some(item => item.path === 'private'));
   assert.ok(data.boundaries.some(item => item.path === 'node_modules'));
   assert.ok(data.boundaries.some(item => item.path === 'src/link'));
+  assert.ok(!data.boundaries.some(item => /-debug\.log$/u.test(item.path)), 'transient emulator logs are not boundaries');
+  assert.ok(data.boundaries.some(item => item.path === 'other.log'), 'other ignored files stay boundaries');
   assert.ok(!JSON.stringify(data).includes('do-not-copy'));
   assert.ok(!JSON.stringify(data).includes('private/evidence.json'));
   assert.equal(data.files.find(file=>file.path==='src/excluded.ts').imports[0].resolution, 'excluded-private');

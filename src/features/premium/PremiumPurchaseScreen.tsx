@@ -232,7 +232,7 @@ export function PremiumPurchaseView({ navigation, accountKind, hasCurrentLegalAc
       ) : null}
 
       {showRestore || showManageRow || showRefresh ? (
-        <SettingsGroup dividers title={t("premiumAlreadySubscribed")} titleGap={spacing.md}>
+        <SettingsGroup dividers title={hasSubscription ? undefined : t("premiumAlreadySubscribed")} titleGap={spacing.md}>
           {showRestore ? <ListRow disabled={busy !== null} onPress={() => onAction("restore")} testID="premium-restore" title={t("premiumRestore")} trailing={busy === "restore" ? <ActivityIndicator accessibilityElementsHidden color={styles.chevron.color as string} size="small" /> : chevron} variant="settings" /> : null}
           {showManageRow ? <ListRow disabled={busy !== null} onPress={() => onAction("manage")} testID="premium-manage" title={t("premiumManage")} trailing={busy === "manage" ? <ActivityIndicator accessibilityElementsHidden color={styles.chevron.color as string} size="small" /> : chevron} variant="settings" /> : null}
           {showRefresh ? <ListRow disabled={busy !== null} onPress={onRefresh} testID="premium-refresh" title={t("premiumRefresh")} trailing={chevron} variant="settings" /> : null}

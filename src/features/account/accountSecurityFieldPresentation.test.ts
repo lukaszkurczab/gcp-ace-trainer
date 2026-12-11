@@ -30,6 +30,10 @@ test("security forms follow the account entry conventions: current password firs
   const newAt = screen.indexOf('field(t("newPassword")');
   const confirmAt = screen.indexOf('field(t("confirmNewPassword")');
   assert.ok(currentAt > 0 && newAt > currentAt && confirmAt > newAt);
+  // Change email: the current password is rendered before the new address, as in Change password.
+  const emailPasswordAt = screen.indexOf('mode === "email" && usesPassword && !prepared ? field(t("currentPassword")');
+  const newEmailAt = screen.indexOf('field(t("newEmail")');
+  assert.ok(emailPasswordAt > 0 && newEmailAt > emailPasswordAt);
   // Every password field carries the shared visibility toggle.
   assert.match(screen, /secureTextEntry=\{secret && !visible\}/u);
   assert.match(screen, /<PasswordVisibilityButton[^\n]*testID=\{`\$\{id\}-visibility`\}/u);

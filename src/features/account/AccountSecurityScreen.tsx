@@ -205,10 +205,11 @@ function SecurityForm({ route, navigation }: Props) {
           <Text maxFontSizeMultiplier={2} style={styles.body}>{t("deleteConsequences")}</Text>
         </View> : null : <Text maxFontSizeMultiplier={2} style={styles.body}>{t(mode === "email" ? "emailChangeIntro" : mode === "export" ? "exportAuthenticationIntro" : mode === "privacy" ? "privacyAuthenticationIntro" : "passwordChangeIntro")}</Text>}
         {!authenticated ? <InfoBlock body={account.state.kind === "deleting" ? ta("deletionPendingDescription") : ta("providerUnavailable")} title={title} testID="security-unavailable" /> : pendingDeletion ? <InfoBlock body={ta("deletionPendingDescription")} title={ta("deleting")} /> : mode === "password" && !usesPassword ? <InfoBlock body={t("providerPassword")} title={title} testID="security-provider-password" /> : <>
+          {mode === "email" && usesPassword && !prepared ? field(t("currentPassword"), password, setPassword, "security-password", true) : null}
           {mode === "email" ? field(t("newEmail"), nextValue, setNextValue, "security-new-email", false) : null}
           {mode === "password" && usesPassword && !prepared ? field(t("currentPassword"), password, setPassword, "security-password", true) : null}
           {mode === "password" ? <>{field(t("newPassword"), nextValue, setNextValue, "security-new-password", true)}{field(t("confirmNewPassword"), confirmation, setConfirmation, "security-confirm-password", true)}</> : null}
-          {mode !== "password" && usesPassword && !prepared ? field(t(mode === "delete" ? "password" : "currentPassword"), password, setPassword, "security-password", true) : null}
+          {mode !== "password" && mode !== "email" && usesPassword && !prepared ? field(t(mode === "delete" ? "password" : "currentPassword"), password, setPassword, "security-password", true) : null}
           {!prepared && !googleVerification && !usesPassword && !usesApple ? <InfoBlock body={ta("providerUnavailable")} title={title} /> : null}
           {mode === "delete" && failure && errorField === null ? <Text accessibilityLiveRegion="polite" accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.inlineError} testID={`security-error-${failure}`}>{failure === "pendingSyncRequiresNetwork" ? t("deletePendingSync") : ta(failure)}</Text> : null}
         </>}

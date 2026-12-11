@@ -169,6 +169,8 @@ export function scan(workspace = defaultWorkspace) {
         }
         if (entry.isSymbolicLink()) { boundaries.push({ path: child, reason: 'symlink-not-followed' }); continue; }
         if (entry.isDirectory() && !includedDirs.has(child)) boundaries.push({ path: child, reason: 'outside-git-inventory-tree' });
+        // Emulator logs (firebase-debug.log, firestore-debug.log) appear and vanish with the local stack; they are not stable boundaries.
+        if (entry.isFile() && /(^|\/)[a-z-]*-debug\.log$/u.test(child) && !paths.includes(child)) continue;
         if (entry.isFile() && !paths.includes(child) && child !== toolArtifact && child !== pendingArtifact && !excluded.some(item => item.path === child)) boundaries.push({ path: child, reason: 'ignored-or-outside-git-inventory' });
       }
     }

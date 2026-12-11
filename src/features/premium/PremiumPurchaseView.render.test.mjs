@@ -77,6 +77,7 @@ test('purchases unavailable: one status message, no purchase button, restore and
   assert.ok(!v.ids.includes('premium-purchase'));
   assert.ok(!v.ids.includes('premium-instant-start-checkbox'));
   for (const id of ['premium-restore', 'premium-manage', 'premium-terms', 'premium-privacy']) assert.ok(v.ids.includes(id), id);
+  assert.equal(v.root.findByType('SettingsGroup').props.title, 'premiumAlreadySubscribed');
 });
 
 test('Premium active: confirmed notice, manage is the primary action, refresh and restore are secondary rows', async () => {
@@ -88,6 +89,7 @@ test('Premium active: confirmed notice, manage is the primary action, refresh an
   for (const id of ['premium-refresh', 'premium-restore', 'premium-terms', 'premium-privacy']) assert.ok(v.ids.includes(id), id);
   assert.ok(!v.ids.includes('premium-purchase'));
   assert.equal(v.ids.filter((id) => id === 'premium-manage').length, 1);
+  assert.equal(v.root.findByType('SettingsGroup').props.title, undefined, 'no "already subscribed" heading when Premium is active');
 });
 
 test('layout keys exist in all locales and the removed label is gone', () => {
