@@ -1,7 +1,7 @@
 import { captureProfileReadFence } from "../../application/profileReadFence";
-import { loadActiveTrainingSession } from "../../application/learningReadModels";
-import { abandonAlgorithmsSession } from "../../application/coding-interview";
-import { navigateToConflictResumeTarget, openPracticeSessionOrAskAboutConflict } from "./activeSessionConflict";
+import { loadActiveTrainingSession, selectActiveTrack } from "../../application/learningReadModels";
+import { abandonConflictingTrainingSession } from "../../application/practice/abandonConflictingSession";
+import { openPracticeSessionOrAskAboutConflict, resumeConflictingSession } from "./activeSessionConflict";
 import { getTrackIconName } from "../../components/trackIcon";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -257,14 +257,13 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
     }
   }
   /**
-   * Algorithms Practice: a conflicting active session is surfaced as a dialog before the session route opens
-   * (the route keeps its own conflict screen for deep links). Other tracks navigate directly.
+   * A conflicting active session (any track) is surfaced as a single dialog before the session route opens
+   * (the route keeps its own conflict screen for deep links).
    */
   function openPracticeSession(params: ReturnType<typeof buildPracticeSessionConfig>) {
     const open = () => navigation.navigate(ROUTES.PRACTICE_SESSION, params);
-    if (!isCodingInterviewTrack) { open(); return; }
     void openPracticeSessionOrAskAboutConflict({
-      abandonActiveSession: abandonAlgorithmsSession,
+      abandonActiveSession: abandonConflictingTrainingSession,
       alert: (title, message, buttons) => Alert.alert(title, message, buttons.map((button) => ({ ...button }))),
       loadActiveSession: async () => {
         const assertProfile = captureProfileReadFence();
@@ -274,7 +273,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
       },
       open,
       params,
-      resume: (target) => navigateToConflictResumeTarget(navigation, target),
+      resume: (session) => { void resumeConflictingSession({ navigate: (name, routeParams) => (navigation as unknown as { navigate: (route: string, routeParams?: unknown) => void }).navigate(name, routeParams), params, selectTrack: selectActiveTrack, session }); },
       t,
     });
   }

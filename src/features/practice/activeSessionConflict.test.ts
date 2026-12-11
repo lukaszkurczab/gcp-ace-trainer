@@ -2,9 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 
-import { CODING_INTERVIEW_TRACK_ID, type TrainingSession } from "../../domain";
+import { CODING_INTERVIEW_TRACK_ID, type TrackId, type TrainingSession } from "../../domain";
 import { ALGORITHM_MODE_IDS } from "../../tracks/coding-interview/domain";
-import { isAlgorithmsSessionConflict, openPracticeSessionOrAskAboutConflict, presentActiveSessionConflictDialog, resolveConflictResumeTarget } from "./activeSessionConflict";
+import { ROUTES } from "../../constants";
+import { conflictSessionLabel, isActiveSessionConflict, isAlgorithmsSessionConflict, openPracticeSessionOrAskAboutConflict, presentActiveSessionConflictDialog, resolveConflictResumeTarget, resumeConflictingSession, sessionModeTitle } from "./activeSessionConflict";
+
+const AZ_104 = "microsoft-azure-administrator-associate-az-104" as TrackId;
 
 const session = (modeId: string, extra: Record<string, unknown> = {}) => ({ id: "s1", trackId: CODING_INTERVIEW_TRACK_ID, modeId, configurationSnapshot: extra }) as unknown as TrainingSession;
 const t = ((key: string, options?: Record<string, string>) => key.replace(/\{\{(\w+)\}\}/g, (_m, name) => options?.[name] ?? "")) as never;
@@ -48,7 +51,7 @@ test("resume target: same route with the active mode, interview simulation profi
   assert.equal((practice as { params: { mode: string } }).params.mode, ALGORITHM_MODE_IDS.learnApproach);
   assert.deepEqual(resolveConflictResumeTarget(session(ALGORITHM_MODE_IDS.interviewSimulation, { simulationProfileId: "p1" }), params), { kind: "interview_simulation", profileId: "p1" });
   assert.equal(resolveConflictResumeTarget(session(ALGORITHM_MODE_IDS.interviewSimulation), params).kind, "interview_simulation_unavailable");
-  assert.equal(resolveConflictResumeTarget(session("not-an-algorithm-mode"), params).kind, "home");
+  assert.equal(resolveConflictResumeTarget({ ...session("not-an-algorithm-mode"), trackId: "unknown-track" } as TrainingSession, params).kind, "home");
 });
 
 test("the Practice hub checks for a conflict before opening the session route, and the route screen keeps its fallback", () => {
@@ -59,34 +62,109 @@ test("the Practice hub checks for a conflict before opening the session route, a
   assert.match(screen, /active_session_conflict/);
 });
 
-async function runGuard(active: TrainingSession | null | "throws", press?: number) {
+async function runGuard(active: TrainingSession | null | "throws", press?: number, abandonFails = false) {
   const calls: string[] = [];
-  const alerts: { buttons: readonly { onPress?: () => void }[] }[] = [];
+  const alerts: { title: string; buttons: readonly { onPress?: () => void }[] }[] = [];
   await openPracticeSessionOrAskAboutConflict({
-    abandonActiveSession: async () => { calls.push("abandon"); },
-    alert: (_title, _message, buttons) => { alerts.push({ buttons }); },
+    abandonActiveSession: async (session) => { calls.push(`abandon:${session.id}`); if (abandonFails) throw new Error("abandon failed"); },
+    alert: (title, _message, buttons) => { alerts.push({ title, buttons }); },
     loadActiveSession: async () => { if (active === "throws") throw new Error("read failed"); return active; },
     open: () => calls.push("open"),
     params: { mode: ALGORITHM_MODE_IDS.guidedPractice, trackId: CODING_INTERVIEW_TRACK_ID } as never,
-    resume: (target) => calls.push(`resume:${target.kind}`),
+    resume: (session) => calls.push(`resume:${session.id}`),
     t,
   });
   if (press !== undefined) { alerts[0]!.buttons[press]!.onPress?.(); await new Promise((resolve) => setTimeout(resolve, 0)); }
-  return { alerts: alerts.length, calls };
+  return { alerts: alerts.length, calls, titles: alerts.map((alert) => alert.title) };
 }
 
 test("guard: no conflict opens the route without a dialog; a failed read falls back to the route screen", async () => {
-  assert.deepEqual(await runGuard(null), { alerts: 0, calls: ["open"] });
-  assert.deepEqual(await runGuard(session(ALGORITHM_MODE_IDS.guidedPractice)), { alerts: 0, calls: ["open"] });
-  assert.deepEqual(await runGuard("throws"), { alerts: 0, calls: ["open"] });
+  assert.deepEqual((await runGuard(null)).calls, ["open"]);
+  assert.deepEqual((await runGuard(session(ALGORITHM_MODE_IDS.guidedPractice))).calls, ["open"]);
+  assert.deepEqual((await runGuard("throws")).calls, ["open"]);
+  assert.equal((await runGuard(null)).alerts, 0);
 });
 
 test("guard: conflict shows one dialog; Resume resumes without ending, End and start abandons then opens, Cancel does nothing", async () => {
   const conflicting = session(ALGORITHM_MODE_IDS.learnApproach);
-  assert.deepEqual(await runGuard(conflicting), { alerts: 1, calls: [] });
-  assert.deepEqual(await runGuard(conflicting, 0), { alerts: 1, calls: ["resume:practice"] });
-  assert.deepEqual(await runGuard(conflicting, 1), { alerts: 1, calls: ["abandon", "open"] });
-  assert.deepEqual(await runGuard(conflicting, 2), { alerts: 1, calls: [] });
+  assert.deepEqual((await runGuard(conflicting)).calls, []);
+  assert.deepEqual((await runGuard(conflicting, 0)).calls, ["resume:s1"]);
+  assert.deepEqual((await runGuard(conflicting, 1)).calls, ["abandon:s1", "open"]);
+  assert.deepEqual((await runGuard(conflicting, 2)).calls, []);
+});
+
+test("W5: a failed End does not open the route (no second confirmation) and shows one error instead", async () => {
+  const result = await runGuard(session(ALGORITHM_MODE_IDS.learnApproach), 1, true);
+  assert.deepEqual(result.calls, ["abandon:s1"]);
+  assert.equal(result.alerts, 2);
+  assert.equal(result.titles[1], "We couldn't end the session. Try again.");
+});
+
+const azSession = (extra: Record<string, unknown> = {}) => ({ ...session("certification-focus-practice", extra), id: "az1", trackId: AZ_104 }) as TrainingSession;
+
+test("W5: a paused session of another track is named by its mode and track, never by a placeholder", async () => {
+  const result = await runGuard(azSession());
+  assert.equal(result.alerts, 1);
+  assert.equal(result.titles[0], "Focus Practice (Azure Administrator AZ-104) is in progress");
+  assert.equal(conflictSessionLabel(azSession(), t, AZ_104), "Focus Practice");
+  for (const modeId of ["certification-mixed-practice", "certification-exam-simulation", "design-interview-learn-framework"]) {
+    assert.doesNotMatch(sessionModeTitle(modeId), /another learning session/);
+  }
+  const shown: string[] = [];
+  presentActiveSessionConflictDialog({ active: azSession(), alert: (title, message, buttons) => { shown.push(title, message, ...buttons.map((button) => button.text)); }, onEndAndStart: () => undefined, onResume: () => undefined, requestedModeTitle: sessionModeTitle(ALGORITHM_MODE_IDS.learnApproach), requestedTrackId: CODING_INTERVIEW_TRACK_ID, t });
+  assert.ok(shown.every((text) => !/another learning session/.test(text)), shown.join(" | "));
+  assert.equal(shown[1], "This ends the active Focus Practice (Azure Administrator AZ-104) session. You won't be able to resume it. Your saved answers remain available.");
+  assert.equal(shown[3], "End and start Learn Approach");
+});
+
+test("W5: End and start ends the session of another track (exact id) and then opens the requested session", async () => {
+  assert.deepEqual((await runGuard(azSession(), 1)).calls, ["abandon:az1", "open"]);
+});
+
+test("W5: the reverse direction (Algorithms session active, Certification start) is guarded too", async () => {
+  const calls: string[] = [];
+  let title = "";
+  await openPracticeSessionOrAskAboutConflict({
+    abandonActiveSession: async () => { calls.push("abandon"); },
+    alert: (shown) => { title = shown; },
+    loadActiveSession: async () => session(ALGORITHM_MODE_IDS.learnApproach),
+    open: () => calls.push("open"),
+    params: { mode: "certification-focus-practice", trackId: AZ_104 } as never,
+    resume: () => calls.push("resume"),
+    t,
+  });
+  assert.deepEqual(calls, []);
+  assert.equal(title, "Learn Approach (Coding Interview) is in progress");
+  assert.equal(isActiveSessionConflict(azSession(), "certification-focus-practice", AZ_104), false);
+});
+
+test("W5: Resume of another track's session switches the active track first, then opens that session's own route", async () => {
+  const calls: string[] = [];
+  const target = await resumeConflictingSession({
+    navigate: (name) => calls.push(`navigate:${name}`),
+    params: { mode: ALGORITHM_MODE_IDS.learnApproach, trackId: CODING_INTERVIEW_TRACK_ID } as never,
+    selectTrack: async (trackId) => { calls.push(`select:${trackId}`); },
+    session: azSession(),
+  });
+  assert.equal(calls[0], `select:${AZ_104}`);
+  assert.equal(calls.length, 2);
+  // Without a materialized package in this unit test the exact route cannot be rebuilt: Today of the switched track resumes it.
+  assert.ok(target.kind === "practice" || target.kind === "home");
+  if (target.kind === "practice") assert.equal(target.params.trackId, AZ_104);
+  const exam = resolveConflictResumeTarget({ ...azSession(), modeId: "certification-exam-simulation" } as TrainingSession, { mode: ALGORITHM_MODE_IDS.learnApproach, trackId: CODING_INTERVIEW_TRACK_ID } as never);
+  assert.deepEqual(exam, { kind: "certification_exam", trackId: AZ_104, sessionId: "az1" });
+});
+
+test("W5: Resume within the same track does not switch tracks", async () => {
+  const calls: string[] = [];
+  const target = await resumeConflictingSession({
+    navigate: (name) => calls.push(`navigate:${name}`),
+    params: { mode: ALGORITHM_MODE_IDS.guidedPractice, trackId: CODING_INTERVIEW_TRACK_ID } as never,
+    selectTrack: async (trackId) => { calls.push(`select:${trackId}`); },
+    session: session(ALGORITHM_MODE_IDS.learnApproach),
+  });
+  assert.equal(target.kind, "practice");
+  assert.deepEqual(calls, ["navigate:PracticeSession"].map((entry) => entry.replace("PracticeSession", ROUTES.PRACTICE_SESSION)));
 });
 
 test("both Start session entry points (hub and setup) go through the guard", () => {

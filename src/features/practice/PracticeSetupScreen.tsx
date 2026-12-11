@@ -9,9 +9,9 @@ import { ROUTES } from "../../constants/routes";
 import { CODING_INTERVIEW_TRACK_ID, getTrackDisplay } from "../../domain";
 import { goBackOrHome } from "../../navigation/goBackOrHome";
 import type { RootStackParamList } from "../../navigation/types";
-import { abandonAlgorithmsSession } from "../../application/coding-interview";
-import { loadActiveTrainingSession } from "../../application/learningReadModels";
-import { navigateToConflictResumeTarget, openPracticeSessionOrAskAboutConflict } from "./activeSessionConflict";
+import { loadActiveTrainingSession, selectActiveTrack } from "../../application/learningReadModels";
+import { abandonConflictingTrainingSession } from "../../application/practice/abandonConflictingSession";
+import { openPracticeSessionOrAskAboutConflict, resumeConflictingSession } from "./activeSessionConflict";
 import { contentPackageRuntimeOwner } from "../../application/contentPackageRuntimeOwner";
 import { usePatternlyAccount } from "../../application/account/AccountSessionProvider";
 import { listAvailablePremiumNodeOffers } from "../../content/application/premiumNodeOfferAccess";
@@ -445,14 +445,13 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
         trackId: activeTrack.id,
       });
     const open = () => navigation.navigate(ROUTES.PRACTICE_SESSION, params);
-    if (activeTrack.id !== CODING_INTERVIEW_TRACK_ID) { open(); return; }
     void openPracticeSessionOrAskAboutConflict({
-      abandonActiveSession: abandonAlgorithmsSession,
+      abandonActiveSession: abandonConflictingTrainingSession,
       alert: (title, message, buttons) => Alert.alert(title, message, buttons.map((button) => ({ ...button }))),
       loadActiveSession: loadActiveTrainingSession,
       open,
       params,
-      resume: (target) => navigateToConflictResumeTarget(navigation, target),
+      resume: (session) => { void resumeConflictingSession({ navigate: (name, routeParams) => (navigation as unknown as { navigate: (route: string, routeParams?: unknown) => void }).navigate(name, routeParams), params, selectTrack: selectActiveTrack, session }); },
       t,
     });
   }
