@@ -30,3 +30,12 @@ test("editor commits through the runtime wrapper and keeps reminder retry visibl
   assert.match(screen, /useTranslation\("learningPlan"\)/);
   assert.doesNotMatch(coordinator, /validation_error[^\n]*message/);
 });
+
+test("UI-09: every editor state leaves the top safe area to the stack header", () => {
+  // AppShellHeader placement="stack" already pads the top inset; edges with "top" counted it twice.
+  assert.match(screen, /placement="stack"/);
+  assert.doesNotMatch(screen, /edges=\{\[[^\]]*"top"/);
+  const screens = screen.match(/<Screen\b/g) ?? [];
+  assert.ok(screens.length >= 4);
+  assert.equal((screen.match(/<Screen edges=\{\["bottom"\]\}/g) ?? []).length, screens.length);
+});

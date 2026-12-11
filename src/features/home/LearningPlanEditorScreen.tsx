@@ -121,9 +121,9 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
   }
 
   const header = <AppShellHeader backAction={{ destinationLabel: navigation.canGoBack() ? undefined : tCommon("Today"), onPress: goBack }} context={t("Learning plan")} placement="stack" />;
-  if (state.kind === "loading") return <Screen edges={["top", "bottom"]} header={header}><Text style={styles.body}>{t("Preparing your plan")}</Text></Screen>;
+  if (state.kind === "loading") return <Screen edges={["bottom"]} header={header}><Text style={styles.body}>{t("Preparing your plan")}</Text></Screen>;
   if (savedPlan) return <SavedPlanView plan={savedPlan} t={t} busy={busy} remindersPending={savedReminderPending} onEdit={() => { void editSavedPlan(); }} onRetryReminders={() => { void retryReminders(); }} onBack={goBack} header={header} />;
-  if (state.kind === "stale") return <Screen edges={["top", "bottom"]} footer={<Button onPress={goBack} variant="secondary">{t("Go back")}</Button>} footerVariant="sticky" header={header}><View style={styles.root} testID={runtimeSelectors.learningPlan.editorStale()}><EmptyState description={t("This plan is out of date. Review it again.")} title={t("This plan is out of date")} /></View></Screen>;
+  if (state.kind === "stale") return <Screen edges={["bottom"]} footer={<Button onPress={goBack} variant="secondary">{t("Go back")}</Button>} footerVariant="sticky" header={header}><View style={styles.root} testID={runtimeSelectors.learningPlan.editorStale()}><EmptyState description={t("This plan is out of date. Review it again.")} title={t("This plan is out of date")} /></View></Screen>;
   if (state.kind === "error") {
     const canRetryCommit = state.source === "commit" && state.errorKind === "storage" && learningPlanEditorCoordinator.getSession(editorId, trackId) !== null;
     const canRetryStartExisting = state.source === "start-existing" && state.errorKind === "storage";
@@ -136,13 +136,13 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
       ? runtimeSelectors.learningPlan.editorError("start-existing-storage")
       : runtimeSelectors.learningPlan.editorError(state.errorKind);
     const errorTitle = state.source === "start-existing" ? t("The saved plan could not be loaded. Try again.") : state.errorKind === "validation" ? t("Review the schedule and try again.") : t("The plan could not be saved. Try again.");
-    return <Screen edges={["top", "bottom"]} footer={<View style={styles.footerActions}>{retry}<Button onPress={goBack} variant="secondary">{t("Go back")}</Button></View>} footerVariant="sticky" header={header}><View style={styles.root} testID={errorSelector}><InfoBlock accessibilityAlert body={state.message} title={errorTitle} tone="warning" /></View></Screen>;
+    return <Screen edges={["bottom"]} footer={<View style={styles.footerActions}>{retry}<Button onPress={goBack} variant="secondary">{t("Go back")}</Button></View>} footerVariant="sticky" header={header}><View style={styles.root} testID={errorSelector}><InfoBlock accessibilityAlert body={state.message} title={errorTitle} tone="warning" /></View></Screen>;
   }
 
   const session = state.session;
   const selectedDays = new Set(session.slots.map((slot) => slot.day));
   return (
-    <Screen edges={["top", "bottom"]} footer={<View style={styles.footerActions}><Button loading={busy} onPress={() => { void commit(); }} testID={runtimeSelectors.learningPlan.editorCommit()}>{t("Save schedule")}</Button><Button onPress={goBack} variant="secondary">{t("Go back")}</Button></View>} footerVariant="sticky" header={header}>
+    <Screen edges={["bottom"]} footer={<View style={styles.footerActions}><Button loading={busy} onPress={() => { void commit(); }} testID={runtimeSelectors.learningPlan.editorCommit()}>{t("Save schedule")}</Button><Button onPress={goBack} variant="secondary">{t("Go back")}</Button></View>} footerVariant="sticky" header={header}>
       <View style={styles.root} testID={runtimeSelectors.learningPlan.editorRoot(editorId)}>
         <View testID={runtimeSelectors.learningPlan.editorState("ready")}><Text maxFontSizeMultiplier={2} style={styles.title}>{t("Edit schedule")}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{t("Choose days and set a local time for each day.")}</Text></View>
         <Card>
@@ -170,7 +170,7 @@ function validationCopyKey(code: LearningPlanEditorValidationCode): string {
 
 function SavedPlanView({ plan, t, busy, remindersPending, onEdit, onRetryReminders, onBack, header }: Readonly<{ plan: LearningPlan; t: (key: string, options?: Record<string, unknown>) => string; busy: boolean; remindersPending: boolean; onEdit(): void; onRetryReminders(): void; onBack(): void; header: React.ReactNode }>) {
   const styles = useThemedStyles(createStyles);
-  return <Screen edges={["top", "bottom"]} footer={<View style={styles.footerActions}><Button loading={busy} onPress={onEdit} testID={runtimeSelectors.learningPlan.editSchedule()}>{t("Edit schedule")}</Button>{remindersPending ? <Button loading={busy} onPress={onRetryReminders} testID={runtimeSelectors.learningPlan.editorReminderRetry()} variant="secondary">{t("Retry reminders")}</Button> : null}<Button onPress={onBack} variant="secondary">{t("Go back")}</Button></View>} footerVariant="sticky" header={header}><View style={styles.root} testID={runtimeSelectors.learningPlan.persisted()}><Text maxFontSizeMultiplier={2} style={styles.title}>{t("Saved learning plan")}</Text>{remindersPending ? <InfoBlock body={t("The plan was saved, but reminders are pending. Try again.")} title={t("Reminders are pending")} testID={runtimeSelectors.learningPlan.editorReminderPending()} tone="warning" /> : null}<Card>{plan.slots.map((slot) => <View key={slot.slotId} style={styles.slotRow}><Text maxFontSizeMultiplier={2} style={styles.slotDay}>{t(DAY_KEYS[slot.day])}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{slot.localTime}</Text></View>)}</Card></View></Screen>;
+  return <Screen edges={["bottom"]} footer={<View style={styles.footerActions}><Button loading={busy} onPress={onEdit} testID={runtimeSelectors.learningPlan.editSchedule()}>{t("Edit schedule")}</Button>{remindersPending ? <Button loading={busy} onPress={onRetryReminders} testID={runtimeSelectors.learningPlan.editorReminderRetry()} variant="secondary">{t("Retry reminders")}</Button> : null}<Button onPress={onBack} variant="secondary">{t("Go back")}</Button></View>} footerVariant="sticky" header={header}><View style={styles.root} testID={runtimeSelectors.learningPlan.persisted()}><Text maxFontSizeMultiplier={2} style={styles.title}>{t("Saved learning plan")}</Text>{remindersPending ? <InfoBlock body={t("The plan was saved, but reminders are pending. Try again.")} title={t("Reminders are pending")} testID={runtimeSelectors.learningPlan.editorReminderPending()} tone="warning" /> : null}<Card>{plan.slots.map((slot) => <View key={slot.slotId} style={styles.slotRow}><Text maxFontSizeMultiplier={2} style={styles.slotDay}>{t(DAY_KEYS[slot.day])}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{slot.localTime}</Text></View>)}</Card></View></Screen>;
 }
 
 const createStyles = (palette: AppColors) => StyleSheet.create({
