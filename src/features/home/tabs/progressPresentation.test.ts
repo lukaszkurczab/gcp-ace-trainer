@@ -8,7 +8,7 @@ test("track evidence rows stay informational while local show-more behavior rema
   assert.doesNotMatch(progress, /trackEvidenceChevron/);
   assert.doesNotMatch(progress, /<Text[^>]*>\s*›\s*<\/Text>/);
   assert.match(progress, /const \[showAllTrackNodes, setShowAllTrackNodes\] = useState\(false\);/);
-  assert.match(progress, /onPress=\{\(\) => setShowAllTrackNodes\(\(current\) => !current\)\}/);
+  assert.match(progress, /onPress(?:=\{|: )\(\) => setShowAllTrackNodes\(\(current\) => !current\)/);
   assert.match(progress, /showAllTrackNodes \? "Show fewer track areas" : "View all track evidence"/);
 });
 

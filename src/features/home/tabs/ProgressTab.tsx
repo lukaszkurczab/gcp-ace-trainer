@@ -503,9 +503,8 @@ function activityCountLabel(item: ProgressTabActivityItem, translate: (value: st
   return `${item.answerCount} ${translate("answered")} · ${Math.max(0, item.totalCount - item.answerCount)} ${translate("unanswered")}`;
 }
 
-function activityTone(status: ProgressTabActivityItem["status"]): "danger" | "info" | "primary" | "warning" {
-  if (status === "ended-early") return "danger";
-  if (status === "time-expired") return "warning";
+/** UI-19 (D10): the tile is the track's teal; "Ended early" and "Time expired" are said by the status text, not by a red or amber tile. */
+function activityTone(_status: ProgressTabActivityItem["status"]): "primary" {
   return "primary";
 }
 
@@ -529,15 +528,18 @@ function AlgorithmsEvidenceSection({
   const [showAllTrackNodes, setShowAllTrackNodes] = useState(false);
   const [showDiagnostics, setShowDiagnostics] = useState(false);
   const { fontScale } = useWindowDimensions();
-  const trackNodes = showAllTrackNodes ? model.trackNodes : model.trackNodes.slice(0, 4);
+  // UI-19: only track areas with evidence are listed (each with its count); none at all is one message, not empty rows.
+  const evidencedNodes = model.trackNodes.filter((node) => node.responseCount > 0);
+  const trackNodes = showAllTrackNodes ? evidencedNodes : evidencedNodes.slice(0, 4);
   return (
     <View style={styles.section}>
       <SectionLabel title={t("Effectiveness trend")} />
       <Text maxFontSizeMultiplier={2} style={styles.trendCopy}>{t(model.effectivenessTrend.copy)}</Text>
       {model.effectivenessTrend.available ? <TrendChart points={model.effectivenessTrend.points} /> : null}
 
-      <SectionLabel title={t("Across this track")} />
-      <View style={styles.trackEvidenceCard}>
+      {/* UI-19: the expand toggle is the same link-style header action as "View all activity". */}
+      <SectionLabel action={evidencedNodes.length > 4 ? { label: t(showAllTrackNodes ? "Show fewer track areas" : "View all track evidence"), onPress: () => setShowAllTrackNodes((current) => !current) } : undefined} title={t("Across this track")} />
+      {trackNodes.length === 0 ? <Text maxFontSizeMultiplier={2} style={styles.trendCopy}>{t("Complete a focused session to build track-aware evidence here.")}</Text> : <View style={styles.trackEvidenceCard}>
         {trackNodes.map((node, index) => (
           <View key={node.id} style={[styles.trackEvidenceRow, index === trackNodes.length - 1 ? styles.trackEvidenceRowLast : null]} testID={runtimeSelectors.progress.node(node.id)}>
             <View style={styles.trackEvidenceCopy}>
@@ -546,8 +548,7 @@ function AlgorithmsEvidenceSection({
             </View>
           </View>
         ))}
-      </View>
-      {model.trackNodes.length > trackNodes.length ? <Button onPress={() => setShowAllTrackNodes((current) => !current)} variant="ghost">{t(showAllTrackNodes ? "Show fewer track areas" : "View all track evidence")}</Button> : null}
+      </View>}
 
       <ActivitySection items={activity} locale={locale} onOpenActivity={onOpenActivity} onOpenActivityItem={onOpenActivityItem} />
 
@@ -555,9 +556,8 @@ function AlgorithmsEvidenceSection({
         <View style={[styles.diagnosticsHeader, fontScale >= 1.3 ? styles.diagnosticsHeaderLarge : null]}>
           <View style={styles.diagnosticsCopy}>
             <Text maxFontSizeMultiplier={2} style={styles.diagnosticsTitle}>{t(model.diagnostics.title)}</Text>
-            <Text maxFontSizeMultiplier={2} style={styles.diagnosticsSubtitle}>{t(model.diagnostics.subtitle)}</Text>
           </View>
-          <Button onPress={() => setShowDiagnostics((current) => !current)} variant="ghost">{t(showDiagnostics ? model.diagnostics.hideActionLabel : model.diagnostics.showActionLabel)}</Button>
+          <Button labelStyle={styles.linkActionLabel} onPress={() => setShowDiagnostics((current) => !current)} variant="ghost">{t(showDiagnostics ? model.diagnostics.hideActionLabel : model.diagnostics.showActionLabel)}</Button>
         </View>
         {showDiagnostics ? <View style={styles.diagnosticsDetails}>
           <Text maxFontSizeMultiplier={2} style={styles.diagnosticsText}>{`${t("Attempt outcomes")}: ${formatDiagnosticFacts(model.diagnostics.outcomeSummary)}`}</Text>
@@ -864,7 +864,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   diagnosticsHeaderLarge: { alignItems: "stretch", flexDirection: "column" },
   diagnosticsCopy: { flex: 1, gap: spacing.xs },
   diagnosticsTitle: { ...typography.bodyStrong, color: palette.textPrimary },
-  diagnosticsSubtitle: { ...typography.caption, color: palette.textMuted },
   diagnosticsDetails: { borderColor: palette.border, borderTopWidth: StyleSheet.hairlineWidth, gap: spacing.sm, paddingTop: spacing.md },
   diagnosticsText: { ...typography.small, color: palette.textSecondary },
   trackEvidenceCard: { backgroundColor: palette.surface, borderRadius: 14, overflow: "hidden" },
@@ -873,7 +872,9 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   trackEvidenceCopy: { flex: 1, gap: 4, minWidth: 0 },
   trackEvidenceTitle: { color: palette.textPrimary, fontSize: 14, fontWeight: "500", lineHeight: 18 },
   trackEvidenceDetail: { color: palette.textSecondary, fontSize: 12, lineHeight: 18 },
-  trendCopy: { color: palette.primary, fontSize: 13, lineHeight: 18 },
+  // UI-19: a description, not a link: secondary text colour.
+  trendCopy: { color: palette.textSecondary, fontSize: 13, lineHeight: 18 },
+  linkActionLabel: { color: palette.primary },
   trendChart: { backgroundColor: palette.surface, borderRadius: 12, minHeight: 130, overflow: "hidden", paddingHorizontal: 16, paddingTop: 8 },
   trendReferenceLineTop: { borderTopColor: palette.border, borderTopWidth: StyleSheet.hairlineWidth, left: 40, position: "absolute", right: 16, top: 42 },
   trendReferenceLineMiddle: { borderTopColor: palette.border, borderTopWidth: StyleSheet.hairlineWidth, left: 40, position: "absolute", right: 16, top: 86 },
