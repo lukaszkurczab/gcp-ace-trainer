@@ -1,8 +1,8 @@
 import { captureProfileReadFence } from "../../application/profileReadFence";
 import { loadActiveTrainingSession, selectActiveTrack } from "../../application/learningReadModels";
 import { abandonConflictingTrainingSession } from "../../application/practice/abandonConflictingSession";
+import { showSheetDialog } from "../../components/SheetDialog";
 import { openPracticeSessionOrAskAboutConflict, resumeConflictingSession } from "./activeSessionConflict";
-import { useActiveSessionConflictSheet } from "./ActiveSessionConflictSheet";
 import { getTrackIconName } from "../../components/trackIcon";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -141,7 +141,6 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
   const styles = useThemedStyles(createStyles);
   const { colors: palette } = useAppPreferences();
   const { t } = useTranslation("common");
-  const conflictSheet = useActiveSessionConflictSheet();
   const account = usePatternlyAccount();
   const { fontScale } = useWindowDimensions();
   const largeText = fontScale >= 1.3;
@@ -268,7 +267,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
     const open = () => navigation.navigate(ROUTES.PRACTICE_SESSION, params);
     void openPracticeSessionOrAskAboutConflict({
       abandonActiveSession: abandonConflictingTrainingSession,
-      alert: conflictSheet.alert,
+      alert: showSheetDialog,
       loadActiveSession: async () => {
         const assertProfile = captureProfileReadFence();
         const active = await loadActiveTrainingSession();
@@ -587,7 +586,6 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
 
       </Screen>
       <AppBottomNavigation activeId="practice" navigation={navigation} />
-      {conflictSheet.sheet}
     </View>
   );
 }
