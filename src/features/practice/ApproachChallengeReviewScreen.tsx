@@ -4,7 +4,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
 import { getApproachChallengeDetailedHistory, type ApproachChallengeDetailedHistory } from "../../application/coding-interview/approachChallengeSessionFacade";
 import { captureProfileReadFence } from "../../application/profileReadFence";
-import { AnswerOption, BackLink, Button, Card, EmptyState } from "../../components";
+import { AnswerOption, BackLink, Button, Card, ErrorState } from "../../components";
 import { ROUTES } from "../../constants";
 import type { RootStackParamList } from "../../navigation";
 import { useThemedStyles } from "../../preferences";
@@ -47,7 +47,7 @@ export function ApproachChallengeReviewScreen({ navigation, route }: Props) {
   const back = () => navigation.popTo(ROUTES.APPROACH_CHALLENGE_ANSWER_LIST, { sessionId, filter });
   const headerAction = <BackLink destinationLabel={t("Answer review")} onPress={back} />;
   if (read.key !== key || read.kind === "pending") return <SessionShell headerAction={headerAction} modeLabel={t("Answer review")}><ActivityIndicator accessibilityLabel={t("Loading review…")} /></SessionShell>;
-  if (read.kind !== "ready") return <SessionShell headerAction={headerAction} modeLabel={t("Answer review")}><EmptyState title={t("Session result unavailable")} description={t("This session or its saved content is unavailable. Your saved answers have not been changed.")} actionLabel={t("Back to results")} onActionPress={back} /></SessionShell>;
+  if (read.kind !== "ready") return <SessionShell headerAction={headerAction} modeLabel={t("Answer review")}><ErrorState fill={false} title={t("Session result unavailable")} description={t("This session or its saved content is unavailable. Your saved answers have not been changed.")} actionLabel={t("Back to results")} onActionPress={back} /></SessionShell>;
   // Previous/Next walk the list the problem was opened from; the position counts within that list.
   const sequence = reviewNavigationSequence(read.detail.problems, filter, current, entry => entry.stages[0].occurrenceId, entry => entry.stages.some(stage => isToRevisitOutcome(stage.result?.kind)));
   const index = read.detail.problems.findIndex(problem => problem.stages[0].occurrenceId === current);

@@ -32,3 +32,11 @@ test("a fill EmptyState is never used next to sibling buttons in the same screen
     }
   }
 });
+
+test("a full-screen ErrorState (fill by default) is never used next to sibling buttons in the same screen (UI-35)", () => {
+  for (const path of files("src")) {
+    for (const match of source(path).matchAll(/<Screen[^>]*>[\s\S]{0,400}?<ErrorState(?![^>]*fill=\{false\})[\s\S]*?<\/Screen>/g)) {
+      assert.doesNotMatch(match[0], /<\/ErrorState>|\/>\s*<Button/, `${path} pairs a full-screen ErrorState with another button`);
+    }
+  }
+});

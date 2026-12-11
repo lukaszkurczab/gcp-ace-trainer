@@ -12,7 +12,7 @@ import { setQuestionNeedsReview } from "../../application/certification";
 import { describeOperationalFailure } from "../../application/operationalDiagnostics";
 import { loadReviewQueueItems } from "../../application/learningReadModels";
 import { captureProfileReadFence } from "../../application/profileReadFence";
-import { BackLink, Button, EmptyState, ReviewLoadingSkeleton, Screen } from "../../components";
+import { BackLink, Button, ErrorState, ReviewLoadingSkeleton, Screen } from "../../components";
 import { ROUTES } from "../../constants";
 import { isActiveReviewQueueEntry, resolvedContentRefsEqual, type ReviewQueueEntry } from "../../domain";
 import type { RootStackParamList } from "../../navigation";
@@ -115,12 +115,12 @@ export function ExamReviewScreen({ navigation, route, readReview, openSource, fi
   }, [readReview, requestKey, t]);
 
   if (readState.requestKey !== requestKey || readState.kind === "pending") return <ExamReviewLoadingSkeleton onBack={backToResult} />;
-  if (readState.kind === "unavailable") return <Screen edges={["top", "bottom"]}>{fixtureNotice}<EmptyState fill title={t("Session result unavailable")} description={readState.reason} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
+  if (readState.kind === "unavailable") return <Screen edges={["top", "bottom"]}>{fixtureNotice}<ErrorState title={t("Session result unavailable")} description={readState.reason} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
 
   const projection = readState.rows;
   const index = Math.max(0, projection.items.findIndex((item) => item.occurrenceId === currentOccurrenceId));
   const item = projection.items[index];
-  if (!item) return <Screen edges={["top", "bottom"]}>{fixtureNotice}<EmptyState fill title={t("Session result unavailable")} description={t("We couldn’t load the session result.")} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
+  if (!item) return <Screen edges={["top", "bottom"]}>{fixtureNotice}<ErrorState title={t("Session result unavailable")} description={t("We couldn’t load the session result.")} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
   const previous = projection.items[index - 1];
   const next = projection.items[index + 1];
   const isExam = projection.modeId === "certification-exam-simulation";

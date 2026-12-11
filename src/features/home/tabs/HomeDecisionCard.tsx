@@ -7,12 +7,12 @@ import { spacing, type AppColors } from "../../../theme";
 
 type Props = Readonly<{
   largeText: boolean; stretchCopy: boolean; icon: IconName; muted: boolean; enabled: boolean;
-  title: string; detail: string; primaryLabel: string; onPrimary: () => void;
-  headingTestID?: string; titleTestID?: string; detailTestID?: string; primaryTestID?: string;
+  title: string; detail: string; reason?: string; primaryLabel: string; onPrimary: () => void;
+  headingTestID?: string; titleTestID?: string; detailTestID?: string; reasonTestID?: string; primaryTestID?: string;
   secondary?: Readonly<{ label: string; chevron: boolean; onPress: () => void }>;
 }>;
 /** Shared by the real Home owner and inert startup preview; no session or store reads. */
-export function HomeDecisionCard({ largeText, stretchCopy, icon, muted, enabled, title, detail, primaryLabel, onPrimary, headingTestID, titleTestID, detailTestID, primaryTestID, secondary }: Props) {
+export function HomeDecisionCard({ largeText, stretchCopy, icon, muted, enabled, title, detail, reason, primaryLabel, onPrimary, headingTestID, titleTestID, detailTestID, reasonTestID, primaryTestID, secondary }: Props) {
   const styles = useThemedStyles(createHomeDecisionStyles);
   const { colors: palette } = useAppPreferences();
   return <Card variant="layered" style={styles.decisionCard}>
@@ -22,6 +22,7 @@ export function HomeDecisionCard({ largeText, stretchCopy, icon, muted, enabled,
       <View style={[styles.decisionCopy, stretchCopy ? styles.claudeDecisionCopyLargeText : null]}>
         <Text maxFontSizeMultiplier={2} style={styles.decisionTitle} testID={titleTestID}>{title}</Text>
         <Text maxFontSizeMultiplier={2} style={styles.decisionDetail} testID={detailTestID}>{detail}</Text>
+        {reason ? <Text maxFontSizeMultiplier={2} style={styles.decisionReason} testID={reasonTestID}>{reason}</Text> : null}
       </View>
     </View>
     <Button disabled={!enabled} onPress={onPrimary} style={styles.startButton} testID={primaryTestID} variant="primary">{primaryLabel}</Button>
@@ -99,6 +100,12 @@ export const createHomeDecisionStyles = (palette: AppColors) => StyleSheet.creat
   decisionDetail: {
     color: palette.textSecondary,
     fontSize: 14,
+    lineHeight: 22,
+  },
+  decisionReason: {
+    color: palette.textPrimary,
+    fontSize: 14,
+    fontWeight: "600",
     lineHeight: 22,
   },
   secondaryAction: {

@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
-import { Animated, Platform, Settings, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Animated, Platform, Settings, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "../../components/Button";
 import { HoldToConfirmButton } from "../../components/HoldToConfirmButton";
+import { ErrorState } from "../../components/ErrorState";
 import { Icon } from "../../components/Icon";
 import { Screen } from "../../components/Screen";
 import { PatternlyMark } from "../../components/PatternlyMark";
@@ -58,55 +59,88 @@ export function EncryptedStorageRecoverySurface({ canRetry, onContinue, onRemove
     return () => { animation.stop(); };
   }, [removing, removingOpacity]);
 
-  return (
-    <Screen ambientVariant="auth" edges={["top", "bottom"]} style={styles.screen}>
-      {success ? (
-        <View accessibilityLiveRegion="polite" style={styles.successContent} testID={runtimeSelectors.content.encryptedStorageSuccess()}>
-          <View style={styles.statusIcon}><Icon color={palette.success} name="check" size={30} /></View>
-          <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.title}>{t("Unavailable data removed")}</Text>
-          <Text maxFontSizeMultiplier={2} style={styles.sectionDescription}>{t("The local data that couldn’t be opened has been removed. Account data saved in the cloud was not changed.")}</Text>
-          <Button onPress={onContinue} testID={runtimeSelectors.content.encryptedStorageContinue()}>{t("Continue")}</Button>
-        </View>
-      ) : (
-        <>
-          <View accessibilityLabel="Patternly" accessibilityRole="header" style={styles.brand}>
-            <PatternlyMark decorative size={36} treatment={colorMode === "dark" ? "mint" : "navy"} />
-            <Text maxFontSizeMultiplier={2} style={styles.brandText}>Patternly</Text>
-          </View>
-          <View style={styles.recoveryContent}>
-            <View style={styles.hero}>
-              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.documentIcon}>
-                <Icon color={palette.textSecondary} name="clipboard" size={56} />
-                <View style={styles.lockIcon}><Icon color={palette.primary} name="shield" size={27} /></View>
-              </View>
-              <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.title}>{t("Data on this device can’t be opened")}</Text>
-              <Text maxFontSizeMultiplier={2} style={styles.description}>{t("The key protecting local data is missing. Try again. If the key cannot be recovered, you can remove the unavailable data from this device.")}</Text>
-            </View>
-
-            {!failed && !removing ? <Text maxFontSizeMultiplier={2} style={styles.sectionDescription}>{t("Removing unavailable data permanently deletes unsent sessions and Guest progress stored only on this device.")}</Text> : null}
-            {canRetry && !failed ? <Button disabled={removing} onPress={onRetryBootstrap} testID={runtimeSelectors.content.encryptedStorageRetry()}>{t("Try again")}</Button> : null}
-            {retryLimitReached ? <Text maxFontSizeMultiplier={2} style={styles.hint}>{t("You’ve reached the retry limit. You can remove unavailable local data to continue.")}</Text> : null}
-            <Animated.View accessibilityLiveRegion={failed ? "assertive" : "polite"} style={[styles.section, { opacity: removingOpacity }]} testID={runtimeSelectors.content.encryptedStorageRemoval(status)}>
-              {failed ? <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.statusIcon, styles.statusErrorIcon]}><Icon color={palette.danger} name="alert-triangle" size={30} /></View> : null}
-              {failed || removing ? <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t(failed ? "Unavailable data removal could not be completed" : "Removing unavailable data")}</Text> : null}
-              {failed || removing ? <Text accessibilityLiveRegion={failed ? "assertive" : "none"} accessibilityRole={failed ? "alert" : undefined} maxFontSizeMultiplier={2} style={styles.sectionDescription}>{t(failed ? "Some local data may already have been removed. You can retry removal or return to the recovery options." : "Unsent sessions and guest progress are being removed. Account data saved in the cloud will remain.")}</Text> : null}
+  // Every status is its own layout: the screen is replaced, never extended with another block.
+  let content;
+  if (success) {
+    content = (
+      <View accessibilityLiveRegion="polite" style={styles.successContent} testID={runtimeSelectors.content.encryptedStorageSuccess()}>
+        <View style={styles.statusIcon}><Icon color={palette.success} name="check" size={30} /></View>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.title}>{t("Unavailable data removed")}</Text>
+        <Text maxFontSizeMultiplier={2} style={styles.sectionDescription}>{t("The local data that couldn’t be opened has been removed. Account data saved in the cloud was not changed.")}</Text>
+        <Button onPress={onContinue} testID={runtimeSelectors.content.encryptedStorageContinue()}>{t("Continue")}</Button>
+      </View>
+    );
+  } else if (removing) {
+    content = (
+      <Animated.View accessibilityLiveRegion="polite" style={[styles.removingContent, { opacity: removingOpacity }]} testID={runtimeSelectors.content.encryptedStorageRemoval(status)}>
+        <ActivityIndicator color={palette.primary} size="large" />
+        <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.title}>{t("Removing unavailable data")}</Text>
+        <Text maxFontSizeMultiplier={2} style={styles.sectionDescription}>{t("Unsent sessions and guest progress are being removed. Account data saved in the cloud will remain.")}</Text>
+        <Text maxFontSizeMultiplier={2} style={styles.hint}>{t("Keep Patternly open while this finishes.")}</Text>
+      </Animated.View>
+    );
+  } else if (failed) {
+    content = (
+      <View accessibilityLiveRegion="assertive" style={styles.failureContent} testID={runtimeSelectors.content.encryptedStorageRemoval(status)}>
+        <ErrorState
+          actions={(
+            <>
               <HoldToConfirmButton
-                accessibilityLabel={t(failed ? "Hold to retry removal" : "Remove unavailable data")}
-                disabled={removing}
+                accessibilityLabel={t("Hold to retry removal")}
                 hint={t("Hold for at least 3 seconds, then release. Releasing early cancels.")}
-                loading={removing}
                 onConfirm={onRemove}
                 testID={runtimeSelectors.content.encryptedStorageHold()}
                 variant="destructive"
               >
-                {t(removing ? "Removing…" : failed ? "Hold to retry removal" : "Remove unavailable data")}
+                {t("Hold to retry removal")}
               </HoldToConfirmButton>
-              {removing ? <Text maxFontSizeMultiplier={2} style={styles.hint}>{t("Keep Patternly open while this finishes.")}</Text> : null}
-              {failed ? <Button onPress={onReturn} testID={runtimeSelectors.content.encryptedStorageReturn()} variant="ghost">{t("Return")}</Button> : null}
-            </Animated.View>
+              <Button onPress={onReturn} testID={runtimeSelectors.content.encryptedStorageReturn()} variant="ghost">{t("Return")}</Button>
+            </>
+          )}
+          description={t("Some local data may already have been removed. You can retry removal or return to the recovery options.")}
+          fill={false}
+          title={t("Unavailable data removal could not be completed")}
+        />
+      </View>
+    );
+  } else {
+    content = (
+      <>
+        <View accessibilityLabel="Patternly" accessibilityRole="header" style={styles.brand}>
+          <PatternlyMark decorative size={36} treatment={colorMode === "dark" ? "mint" : "navy"} />
+          <Text maxFontSizeMultiplier={2} style={styles.brandText}>Patternly</Text>
+        </View>
+        <View style={styles.recoveryContent}>
+          <View style={styles.hero}>
+            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.documentIcon}>
+              <Icon color={palette.textSecondary} name="clipboard" size={56} />
+              <View style={styles.lockIcon}><Icon color={palette.primary} name="shield" size={27} /></View>
+            </View>
+            <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.title}>{t("Data on this device can’t be opened")}</Text>
+            <Text maxFontSizeMultiplier={2} style={styles.description}>{t("The key protecting local data is missing. Try again. If the key cannot be recovered, you can remove the unavailable data from this device.")}</Text>
           </View>
-        </>
-      )}
+          {canRetry ? <Button onPress={onRetryBootstrap} testID={runtimeSelectors.content.encryptedStorageRetry()}>{t("Try again")}</Button> : null}
+          {retryLimitReached ? <Text maxFontSizeMultiplier={2} style={styles.hint}>{t("You’ve reached the retry limit. You can remove unavailable local data to continue.")}</Text> : null}
+          <View style={styles.section} testID={runtimeSelectors.content.encryptedStorageRemoval(status)}>
+            <Text maxFontSizeMultiplier={2} style={styles.sectionDescription}>{t("Removing unavailable data permanently deletes unsent sessions and Guest progress stored only on this device.")}</Text>
+            <HoldToConfirmButton
+              accessibilityLabel={t("Remove unavailable data")}
+              hint={t("Hold for at least 3 seconds, then release. Releasing early cancels.")}
+              onConfirm={onRemove}
+              testID={runtimeSelectors.content.encryptedStorageHold()}
+              variant="destructive"
+            >
+              {t("Remove unavailable data")}
+            </HoldToConfirmButton>
+          </View>
+        </View>
+      </>
+    );
+  }
+
+  return (
+    <Screen ambientVariant="auth" edges={["top", "bottom"]} style={styles.screen}>
+      {content}
     </Screen>
   );
 }
@@ -125,7 +159,8 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   section: { alignItems: "stretch", gap: spacing.md, minWidth: 0 },
   sectionDescription: { ...typography.body, alignSelf: "stretch", color: palette.textSecondary, minWidth: 0, textAlign: "center" },
   sectionTitle: { ...typography.heading, alignSelf: "stretch", color: palette.textPrimary, minWidth: 0, textAlign: "center" },
+  failureContent: { alignSelf: "stretch", flex: 1, justifyContent: "center", minWidth: 0 },
+  removingContent: { alignItems: "center", alignSelf: "stretch", flex: 1, gap: spacing.md, justifyContent: "center", minWidth: 0 },
   statusIcon: { alignItems: "center", alignSelf: "center", borderColor: palette.success, borderRadius: 999, borderWidth: 3, height: 54, justifyContent: "center", width: 54 },
-  statusErrorIcon: { borderColor: palette.danger },
   title: { ...typography.heading, alignSelf: "stretch", color: palette.textPrimary, minWidth: 0, textAlign: "center" },
 });

@@ -136,7 +136,7 @@ export function ProfileStoragePreparationGate({ children }: { children: ReactNod
             retryLimitReached={manualRetry.current.failedAttempts >= 5}
             status={recoveryStatus}
           />
-        : <StartupUnavailableSurface description={state.reason} onRetry={retry} title={t("Profile storage unavailable")} />;
+        : <StartupUnavailableSurface description={state.reason} onRetry={retry} reassurance={t("Your saved progress is safe on this device.")} title={t("Profile storage unavailable")} />;
 
   return <View style={{ backgroundColor: colors.background, flex: 1 }} testID={runtimeSelectors.profileStorage.state(state.kind)}>{body}</View>;
 }

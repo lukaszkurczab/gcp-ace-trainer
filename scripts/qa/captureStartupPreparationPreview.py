@@ -6,7 +6,9 @@ callbacks alone are RAM-only. Cleanup is attempted in finally, including failed 
 import argparse, hashlib, json, plistlib, signal, subprocess, time
 from pathlib import Path
 
-SCENES = ['profile-loading','profile-unavailable','content-opening-storage','content-recovering-learning-state','content-verifying-content','content-resuming-session','content-blocking','active-unavailable','active-confirm','active-pending','active-error','account-restoring','profile-transition-materialized','profile-transition-retry','recovery-base','recovery-retry-limit','recovery-removing','recovery-error','recovery-success','ready-resume-denied','ready-resume-unavailable']
+SCENES = ['profile-loading','profile-unavailable','content-opening-storage','content-recovering-learning-state','content-verifying-content','content-resuming-session','content-blocking','active-unavailable','active-confirm','active-pending','active-error','account-restoring','profile-transition-materialized','profile-transition-retry','recovery-base','recovery-retry-limit','recovery-removing','recovery-error','recovery-success','ready-resume-denied','ready-resume-unavailable','screen-error-home','screen-error-session']
+# The first 21 scenes are the frozen design-proposal list; later scenes are appended (UI-35) and checked as a prefix below.
+FROZEN_SCENES=21
 # Locale order comes from the canonical resolver through the approved frozen design, checked below.
 NODE = '/opt/homebrew/opt/node@22/bin/node'
 
@@ -28,22 +30,26 @@ def expected_texts(scene, locale, root):
     common=json.loads((root/f'src/locales/{locale}/common.json').read_text())
     account=json.loads((root/f'src/locales/{locale}/account.json').read_text())
     plan=json.loads((root/f'src/locales/{locale}/learningPlan.json').read_text())
-    if scene=='profile-unavailable': keys=['Profile storage unavailable','Local profile storage could not be prepared.','Try again']
-    elif scene=='content-blocking': keys=['Application unavailable','Application bootstrap failed.','Try again']
+    if scene=='profile-unavailable': keys=['Profile storage unavailable','Local profile storage could not be prepared.','Your saved progress is safe on this device.','Try again']
+    elif scene=='content-blocking': keys=['Application unavailable','Application bootstrap failed.','Your saved progress is safe on this device.','Try again']
+    elif scene in ('screen-error-home','screen-error-session'):
+        home=scene=='screen-error-home'
+        keys=['Something went wrong','We couldn’t show this screen.','Your saved progress is safe on this device.' if home else 'Your saved answers stay on this device. You can resume an unfinished session from Today.','Try again' if home else 'Back to Today']+(['Restart Patternly'] if home else [])
     elif scene.startswith('active-'):
         keys=['We can’t open this session','The unavailable session could not be abandoned.' if scene=='active-error' else 'Some questions in your unfinished session are no longer available. Try again, or abandon it to start a new session.','Try again','Abandon session']
     elif scene.startswith('ready-resume-'):
-        return [common['Session in progress'],common['Practice']+' · '+plan['Premium access required' if scene=='ready-resume-denied' else 'Premium access unavailable'],common['Resume session']]
+        denied=scene=='ready-resume-denied'
+        return [common['Session in progress'],common['Practice'],plan['Premium access required'] if denied else common['Reconnect to verify Premium access, then try again.'],common['Review Premium access' if denied else 'Try again']]
     elif scene=='recovery-success': keys=['Unavailable data removed','The local data that couldn’t be opened has been removed. Account data saved in the cloud was not changed.','Continue']
+    elif scene=='recovery-removing': keys=['Removing unavailable data','Unsent sessions and guest progress are being removed. Account data saved in the cloud will remain.','Keep Patternly open while this finishes.']
+    elif scene=='recovery-error': keys=['Unavailable data removal could not be completed','Some local data may already have been removed. You can retry removal or return to the recovery options.','Hold to retry removal','Return']
     elif scene.startswith('recovery-'):
-        keys=['Patternly','Data on this device can’t be opened','The key protecting local data is missing. Try again. If the key cannot be recovered, you can remove the unavailable data from this device.']
+        keys=['Data on this device can’t be opened','The key protecting local data is missing. Try again. If the key cannot be recovered, you can remove the unavailable data from this device.']
         # Brand is not a translation key.
-        result=['Patternly'];keys=keys[1:]
-        if scene in ['recovery-base','recovery-retry-limit']: keys+=['Removing unavailable data permanently deletes unsent sessions and Guest progress stored only on this device.','Remove unavailable data']
-        if scene in ['recovery-base','recovery-removing']: keys+=['Try again']
+        result=['Patternly']
+        if scene=='recovery-base': keys+=['Try again']
+        keys+=['Removing unavailable data permanently deletes unsent sessions and Guest progress stored only on this device.','Remove unavailable data']
         if scene=='recovery-retry-limit': keys+=['You’ve reached the retry limit. You can remove unavailable local data to continue.']
-        if scene=='recovery-removing': keys+=['Removing unavailable data','Unsent sessions and guest progress are being removed. Account data saved in the cloud will remain.','Remove unavailable data','Keep Patternly open while this finishes.']
-        if scene=='recovery-error': keys+=['Unavailable data removal could not be completed','Some local data may already have been removed. You can retry removal or return to the recovery options.','Hold to retry removal','Return']
         return result+[common[key] for key in keys]
     elif scene=='profile-transition-retry': return [common['Preparing Patternly'],account['profileTransitionRetry']]
     else: keys=['Preparing Patternly']
@@ -83,7 +89,7 @@ def main():
     def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
     def probe(action='read',*values): return json.loads(run([NODE,'scripts/qa/startupPreparationPreview.mjs',action,*values]))
     proof=json.loads((out/'native-probe-checkpoint.json').read_text());assert proof['verdict'].startswith('PASS')
-    design=json.loads((out/'design-proposal.json').read_text());assert [x['scene'] for x in design['closed_preview_scenes']]==SCENES
+    design=json.loads((out/'design-proposal.json').read_text());assert [x['scene'] for x in design['closed_preview_scenes']]==SCENES[:FROZEN_SCENES]
     # Read the single canonical list rather than maintain a second product locale registry.
     import re
     locales=re.search(r'TARGET_LOCALES = \[(.*?)\]',(root/'src/preferences/localeResolver.ts').read_text()).group(1)

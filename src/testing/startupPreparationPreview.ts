@@ -5,7 +5,7 @@ export const STARTUP_PREVIEW_SCENES = [
   "content-verifying-content", "content-resuming-session", "content-blocking", "active-unavailable",
   "active-confirm", "active-pending", "active-error", "account-restoring", "profile-transition-materialized",
   "profile-transition-retry", "recovery-base", "recovery-retry-limit", "recovery-removing", "recovery-error",
-  "recovery-success", "ready-resume-denied", "ready-resume-unavailable",
+  "recovery-success", "ready-resume-denied", "ready-resume-unavailable", "screen-error-home", "screen-error-session",
 ] as const;
 export type StartupPreviewScene = typeof STARTUP_PREVIEW_SCENES[number];
 export type StartupPreviewParameters = Readonly<{ scene: StartupPreviewScene; locale: TargetLocale; theme: "light" | "dark" }>;

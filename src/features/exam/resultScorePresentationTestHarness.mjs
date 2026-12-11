@@ -199,7 +199,7 @@ export async function runActualResultScreen({ firstSession = false, splitTopics 
       loadSessionRecord: async () => session,
     }),
     describeOperationalFailure: (_error, fallback) => fallback,
-    Screen: "Screen", EmptyState: "EmptyState", SkeletonShape: "SkeletonShape", SessionResultOverview: overview,
+    Screen: "Screen", EmptyState: "EmptyState", ErrorState: "ErrorState", SkeletonShape: "SkeletonShape", SessionResultOverview: overview,
     Text: "Text", View: "View", Card: "Card", Button: "Button",
     createStyles: () => ({}),
     ExamResultLoadingSkeleton: "ExamResultLoadingSkeleton", useThemedStyles: () => ({}), useSkeletonGlassMotion: () => ({}),

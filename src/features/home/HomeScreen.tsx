@@ -18,7 +18,7 @@ import contentTrustManifest from "../../content/generated/content-trust-manifest
 import {
   AppShellHeader,
   Button,
-  EmptyState,
+  ErrorState,
   InfoBlock,
   Screen,
 } from "../../components";
@@ -494,7 +494,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     }
   }, [data.activeSession?.id, hasLoadedActiveTrack, homeResumeContext]);
 
-  if (shellReadError) return <Screen edges={["top"]} scroll={false}><AppShellHeader /><EmptyState fill actionLabel={t("Try again")} description={t(shellReadError)} onActionPress={() => setShellReload((reload) => reload + 1)} title={t("Patternly is unavailable")} /></Screen>;
+  if (shellReadError) return <Screen edges={["top"]} scroll={false}><AppShellHeader /><ErrorState actionLabel={t("Try again")} description={t(shellReadError)} onActionPress={() => setShellReload((reload) => reload + 1)} reassurance={t("Your saved progress is safe on this device.")} title={t("Patternly is unavailable")} /></Screen>;
 
   let snapshotOwnerMatches = false;
   try {
@@ -749,9 +749,13 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const plannedActiveSession = data.homePlan?.kind === "ready" ? data.homePlan.activeSession : data.homePlan?.kind === "unavailable" ? null : data.activeSession;
   const unavailableResumeSession = homeResumeContext?.unavailable?.sessionId === data.activeSession?.id ? data.activeSession : null;
   const homeActiveSession = unavailableResumeSession ?? plannedActiveSession;
-  const resumeUnavailableReason = homeResumeContext?.unavailable && homeResumeContext.unavailable.sessionId === homeActiveSession?.id
+  const storedResumeUnavailableReason = homeResumeContext?.unavailable && homeResumeContext.unavailable.sessionId === homeActiveSession?.id
     ? homeResumeContext.unavailable.reason
     : undefined;
+  // A denial recorded at startup goes stale once Premium is granted (for example after a purchase); then the card resumes again.
+  const resumeUnavailableReason = storedResumeUnavailableReason === "premium_entitlement_denied" && account.readCurrentPremiumAccess() === "allowed"
+    ? undefined
+    : storedResumeUnavailableReason;
 
   return (
     <View style={styles.shell}>

@@ -157,6 +157,7 @@ export const runtimeSelectors = Object.freeze({
   resume: Object.freeze({
     card: (sessionId: string) => selector("resume", "card", sessionId),
     continue: (sessionId: string) => selector("resume", "continue", sessionId),
+    reason: (sessionId: string) => selector("resume", "reason", sessionId),
     status: (sessionId: string) => selector("resume", "status", sessionId),
     title: (sessionId: string) => selector("resume", "title", sessionId),
   }),

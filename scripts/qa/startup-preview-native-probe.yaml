@@ -4,8 +4,6 @@ name: Startup preview inert native actions probe
 ---
 - assertVisible:
     id: patternly:content:encrypted-storage:removal:removing
-- tapOn:
-    point: "50%, 79%"
 - waitForAnimationToEnd:
     timeout: 10000
 - takeScreenshot: d16-settled

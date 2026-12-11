@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import { AppPreferencesPresentationProvider, deriveAppPreferencesPresentation } from "../preferences/appPreferencesContext";
 import { Screen } from "../components/Screen";
+import { ScreenErrorFallback } from "../components/ScreenErrorFallback";
 import { EncryptedStorageRecoverySurface } from "../content/application/EncryptedStorageRecoverySurface";
 import { StartupLoadingSurface, StartupUnavailableSurface, ProfileTransitionSurface, UnavailableActiveSurface } from "../content/application/startupPreparationSurfaces";
 import { HomeDecisionCard } from "../features/home/tabs/HomeDecisionCard";
@@ -53,13 +54,15 @@ function PreviewScene({ parameters, actions }: Readonly<{ parameters: StartupPre
   const { t: tPlan } = useTranslation("learningPlan");
   const { fontScale } = useWindowDimensions();
   const { scene } = parameters;
+  if (scene === "screen-error-home") return <ScreenErrorFallback area="home" framed onAction={actions.retry} onRestart={actions.retry} />;
+  if (scene === "screen-error-session") return <ScreenErrorFallback area="session" onAction={actions.retry} />;
   if (scene.startsWith("recovery-")) return <EncryptedStorageRecoverySurface
     canRetry={scene !== "recovery-retry-limit"} retryLimitReached={scene === "recovery-retry-limit"}
     status={scene === "recovery-removing" ? "removing" : scene === "recovery-error" ? "error" : scene === "recovery-success" ? "success" : "base"}
     onContinue={actions.continue} onRemove={actions.remove} onReturn={actions.return} onRetryBootstrap={actions.retry} onRemovingPresented={actions["removing-presented"]} />;
   if (scene === "profile-transition-materialized" || scene === "profile-transition-retry") return <ProfileTransitionSurface onRetry={scene === "profile-transition-retry" ? actions.retry : undefined} />;
-  if (scene === "profile-unavailable" || scene === "content-blocking") return <StartupUnavailableSurface title={t(scene === "profile-unavailable" ? "Profile storage unavailable" : "Application unavailable")} description={t(scene === "profile-unavailable" ? "Local profile storage could not be prepared." : "Application bootstrap failed.")} onRetry={actions.retry} testID={scene === "content-blocking" ? runtimeSelectors.content.unavailable() : undefined} />;
+  if (scene === "profile-unavailable" || scene === "content-blocking") return <StartupUnavailableSurface title={t(scene === "profile-unavailable" ? "Profile storage unavailable" : "Application unavailable")} description={t(scene === "profile-unavailable" ? "Local profile storage could not be prepared." : "Application bootstrap failed.")} onRetry={actions.retry} reassurance={t("Your saved progress is safe on this device.")} testID={scene === "content-blocking" ? runtimeSelectors.content.unavailable() : undefined} />;
   if (scene.startsWith("active-")) return <UnavailableActiveSurface pending={scene === "active-pending"} error={scene === "active-error" ? t("The unavailable session could not be abandoned.") : undefined} onConfirm={actions.confirm} onRetry={actions.retry} />;
-  if (scene.startsWith("ready-resume-")) return <Screen edges={["top", "bottom"]}><HomeDecisionCard largeText={fontScale >= 1.3} stretchCopy={false} icon="cloud" muted={false} enabled title={t("Session in progress")} detail={`${t("Practice")} · ${tPlan(scene === "ready-resume-denied" ? "Premium access required" : "Premium access unavailable")}`} primaryLabel={t("Resume session")} onPrimary={actions.resume} headingTestID={runtimeSelectors.resume.card("startup-preview")} titleTestID={runtimeSelectors.resume.title("startup-preview")} detailTestID={runtimeSelectors.resume.status("startup-preview")} primaryTestID={runtimeSelectors.resume.continue("startup-preview")} /></Screen>;
+  if (scene.startsWith("ready-resume-")) return <Screen edges={["top", "bottom"]}><HomeDecisionCard largeText={fontScale >= 1.3} stretchCopy={false} icon="cloud" muted={false} enabled title={t("Session in progress")} detail={t("Practice")} reason={scene === "ready-resume-denied" ? tPlan("Premium access required") : t("Reconnect to verify Premium access, then try again.")} primaryLabel={t(scene === "ready-resume-denied" ? "Review Premium access" : "Try again")} onPrimary={actions.resume} headingTestID={runtimeSelectors.resume.card("startup-preview")} titleTestID={runtimeSelectors.resume.title("startup-preview")} detailTestID={runtimeSelectors.resume.status("startup-preview")} reasonTestID={runtimeSelectors.resume.reason("startup-preview")} primaryTestID={runtimeSelectors.resume.continue("startup-preview")} /></Screen>;
   return <StartupLoadingSurface center={scene === "account-restoring"} testID={scene === "profile-loading" ? "profile-storage-preparing" : scene === "account-restoring" ? "account-session-restore-loading" : runtimeSelectors.content.preparing(scene.slice("content-".length))} contentSkeleton={scene.startsWith("content-")} />;
 }

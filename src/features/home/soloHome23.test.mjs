@@ -17,7 +17,7 @@ function shell(overrides = {}) {
   const shellStorageScope = {};
   const shellTrackId = overrides.shellTrackId ?? 'aws-certified-solutions-architect-associate';
   const bindings = {
-    ...Object.fromEntries(['View', 'Screen', 'EmptyState', 'AppShellHeader', 'AppBottomNavigation', 'HomeLoadingSkeleton', 'ProgressLoadingSkeleton', 'SettingsLoadingSkeleton', 'HomeTab', 'ProgressTab', 'SettingsTab', 'ShellTabErrorBoundary'].map(name => [name, name])),
+    ...Object.fromEntries(['View', 'Screen', 'EmptyState', 'ErrorState', 'AppShellHeader', 'AppBottomNavigation', 'HomeLoadingSkeleton', 'ProgressLoadingSkeleton', 'SettingsLoadingSkeleton', 'HomeTab', 'ProgressTab', 'SettingsTab', 'ShellTabErrorBoundary'].map(name => [name, name])),
     useRouteLifetime: () => hooks.bindings.useMemo(() => createRouteLifetime(), []),
     ...hooks.bindings, useRef: current => hooks.bindings.useMemo(() => ({ current }), []),
     useFocusEffect: callback => hooks.bindings.useEffect(() => focused ? callback() : undefined, [callback, focused]),
@@ -65,7 +65,7 @@ test('Home shell retains global read error and Retry recovery', async () => {
   let reads = 0;
   const ui = shell({ getReviewQueueItems: async () => { if (++reads === 1) throw Error('corrupt_read'); return { ok: true, value: [] }; } });
   ui.render('home'); await settle();
-  const failure = nodes(ui.render('home')).find(node => node.type === 'EmptyState');
+  const failure = nodes(ui.render('home')).find(node => node.type === 'ErrorState');
   assert.equal(failure.props.title, 'Patternly is unavailable');
   assert.equal(failure.props.actionLabel, 'Try again');
   failure.props.onActionPress();
@@ -103,7 +103,7 @@ test('local Progress projection failure retains Settings, shows Retry and recove
   assert.equal(progress.props.evidence, null);
   assert.equal(progress.props.evidenceError, 'Progress is unavailable');
   const actualProgress = subject('src/features/home/tabs/ProgressTab.tsx', 'ProgressTab', {
-    EmptyState: 'EmptyState', useState: value => [value, () => {}],
+    EmptyState: 'EmptyState', ErrorState: 'ErrorState', useState: value => [value, () => {}],
     useThemedStyles: () => ({}), createStyles: () => ({}),
     useAppPreferences: () => ({ colors: {}, locale: 'en' }), useTranslation: () => ({ t: key => key }),
   });
@@ -127,7 +127,7 @@ test('profile, storage, integrity and unknown dashboard failures block Settings'
     const ui = shell({ shellTrackId: 'coding-interview-dsa-problem-solving', loadCodingInterviewDashboard: async () => { throw error; } });
     ui.render('settings'); await settle();
     const tree = nodes(ui.render('settings'));
-    assert.ok(tree.some(node => node.type === 'EmptyState' && node.props.title === 'Patternly is unavailable'), error.name);
+    assert.ok(tree.some(node => node.type === 'ErrorState' && node.props.title === 'Patternly is unavailable'), error.name);
     assert.ok(!tree.some(node => node.type === 'SettingsTab' || node.type === 'AppBottomNavigation'), error.name);
   }
 });
@@ -145,7 +145,7 @@ test('a local projection failure cannot hide a final stale profile/source fence'
   for (const fence of ['captureProfileReadFence', 'captureHomeShellReadFence']) {
     const ui = shell({ [fence]: () => () => { throw Error('stale fixture'); }, projectProgressEvidence: () => { throw new LearningProjectionUnavailableError('progress'); } });
     ui.render('settings'); await settle();
-    assert.ok(nodes(ui.render('settings')).some(node => node.type === 'EmptyState' && node.props.title === 'Patternly is unavailable'));
+    assert.ok(nodes(ui.render('settings')).some(node => node.type === 'ErrorState' && node.props.title === 'Patternly is unavailable'));
   }
 });
 
@@ -450,7 +450,7 @@ test('T27: a Today input write during a reused-snapshot read re-reads with the f
   });
   for (let i = 0; i < 3; i++) { ui.render('home'); await settle(); }
   const rendered = nodes(ui.render('home'));
-  assert.ok(!rendered.some(node => node.type === 'EmptyState'), 'no error screen');
+  assert.ok(!rendered.some(node => node.type === 'EmptyState' || node.type === 'ErrorState'), 'no error screen');
   const home = rendered.find(node => node.type === 'HomeTab');
   assert.deepEqual(home.props.homePractice, { kind: 'computed' });
   assert.equal(snapshotReads, 2);
