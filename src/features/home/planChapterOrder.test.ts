@@ -6,7 +6,8 @@ import { collapsedChapterRows, planChapterRows } from "./planGuidanceCopy";
 
 const t = (key: string) => key;
 const chapter = (nodeId: string, qualifyingAttemptCount = 0, status: "in_progress" | "completed" = "in_progress") => ({
-  nodeId, status, qualifyingAttemptCount, requiredAttemptCount: 40, remainingAttemptCount: 40 - qualifyingAttemptCount, coverageDeficit: 0, qualityRequirementUnmet: false,
+  nodeId, status, reason: status === "completed" ? null : "minimum_attempts_unmet" as const, qualifyingAttemptCount, requiredAttemptCount: 40,
+  remainingAttemptCount: 40 - qualifyingAttemptCount, coverageDeficit: 0, coverage: [], rollingWindowSize: 20, qualityThreshold: 0.8, quality: null,
 });
 const rows = (chapters: ReturnType<typeof chapter>[], pathOrder: string[]) => planChapterRows({
   chapters, chapterAccess: [], titleOf: (nodeId) => `Title ${nodeId}`, pathOrder, t, tCommon: t,

@@ -252,11 +252,29 @@ test("uses native English and Polish plural categories for pace facts", () => {
   const plOne = present(guidance("on_track", "on_track", availableFacts({ requiredPace: numeric(1), actualPace: numeric(1) })), "pl");
   const plFew = present(guidance("on_track", "on_track", availableFacts({ requiredPace: numeric(2), actualPace: numeric(3) })), "pl");
   const plMany = present(guidance("on_track", "on_track", availableFacts({ requiredPace: numeric(5), actualPace: numeric(5) })), "pl");
-  const plOther = present(guidance("on_track", "on_track", availableFacts({ requiredPace: numeric(1.5), actualPace: numeric(1.5) })), "pl");
   assert.equal(plOne.facts[0]?.value, "1 pytanie tygodniowo");
   assert.equal(plFew.facts[0]?.value, "2 pytania tygodniowo");
   assert.equal(plMany.facts[0]?.value, "5 pytań tygodniowo");
-  assert.equal(plOther.facts[0]?.value, "1.5 pytania tygodniowo");
+});
+
+// Owner report 11.12.2026: "Required pace 145.72 questions per week" is not for people.
+test("pace facts show whole questions per week: required pace rounded up, actual pace to the nearest", () => {
+  const facts = availableFacts({ requiredPace: numeric(145.72), actualPace: numeric(18.25) });
+  const owner = present(guidance("at_risk", "at_risk", facts), "en");
+  assert.equal(owner.facts[0]?.value, "146 questions per week");
+  assert.equal(owner.facts[1]?.value, "18 questions per week");
+  const polish = present(guidance("at_risk", "at_risk", facts), "pl");
+  assert.equal(polish.facts[0]?.value, "146 pytań tygodniowo");
+  assert.equal(polish.facts[1]?.value, "18 pytań tygodniowo");
+  const small = present(guidance("on_track", "on_track", availableFacts({ requiredPace: numeric(0.2), actualPace: numeric(0.3) })), "en");
+  assert.equal(small.facts[0]?.value, "1 question per week", "a non-zero pace never reads as 0");
+  assert.equal(small.facts[1]?.value, "1 question per week");
+  const exact = present(guidance("on_track", "on_track", availableFacts({ requiredPace: numeric(14), actualPace: numeric(14.5) })), "en");
+  assert.equal(exact.facts[0]?.value, "14 questions per week", "a whole required pace is not bumped");
+  assert.equal(exact.facts[1]?.value, "15 questions per week");
+  for (const fact of [...owner.facts, ...polish.facts, ...small.facts]) assert.doesNotMatch(fact.value, /\d[.,]\d/u);
+  // The guidance itself keeps the exact numbers; only the label is rounded.
+  assert.deepEqual(facts.requiredPace, numeric(145.72));
 });
 
 test("formats civil dates in the supplied timezone without UTC day drift", () => {

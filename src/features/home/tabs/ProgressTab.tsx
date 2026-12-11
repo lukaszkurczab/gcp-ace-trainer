@@ -9,7 +9,7 @@ import type { ActivitySessionRecord } from "../../../application/activityReadMod
 import type { GuidanceAction } from "../../../application/learningPlan";
 import type { HomePlanSnapshot } from "../../../application/homePlanSnapshotReader";
 import { completionCopy } from "../homePlanUiContract";
-import { collapsedChapterRows, planChapterRows, visibleGuidanceFacts } from "../planGuidanceCopy";
+import { chapterWaitingSummary, collapsedChapterRows, planChapterRows, visibleGuidanceFacts, type PlanChapterRow } from "../planGuidanceCopy";
 import { currentFocusEvidenceCopy, effectivenessTrendCopy, trackNodeEvidenceCopy } from "./progressEvidenceCopy";
 import type { GoalRecord, TrackDisplay } from "../../../domain";
 import { useAppPreferences, useThemedStyles, type AppLocale } from "../../../preferences";
@@ -367,6 +367,7 @@ function ProgressPlanSection({ model, onAction, onRetry }: Readonly<{
   }) : [];
   const shownChapterRows = showAllChapters ? chapterRows : collapsedChapterRows(chapterRows);
   const answered = completion ? Math.min(completion.qualifyingAttemptCount, completion.requiredAttemptCount) : 0;
+  const waitingSummary = chapterWaitingSummary(chapterRows, t);
 
   return (
     <View style={styles.planSection} testID={runtimeSelectors.progressPlan.root()}>
@@ -381,6 +382,7 @@ function ProgressPlanSection({ model, onAction, onRetry }: Readonly<{
         {model.kind === "ready" && completion ? (
           <View style={styles.planCompletion} testID={runtimeSelectors.progressPlan.completion(completion.kind)}>
             <Text maxFontSizeMultiplier={2} style={styles.planCompletionValue}>{t("{{completed}} of {{required}} chapters complete", { completed: completion.completedChapterCount, required: completion.requiredChapterCount })}</Text>
+            {waitingSummary ? <Text maxFontSizeMultiplier={2} style={styles.planCompletionWaiting}>{waitingSummary}</Text> : null}
             <ProgressBar progress={answered / completion.requiredAttemptCount} size="thick" tone="primary" trackVisible />
             <Text maxFontSizeMultiplier={2} style={styles.planCompletionDetail}>{t("planOutlook.answers", { answered, required: completion.requiredAttemptCount })}</Text>
             <View style={styles.planChapterList} testID={runtimeSelectors.progressPlan.chapterList()}>
@@ -388,20 +390,25 @@ function ProgressPlanSection({ model, onAction, onRetry }: Readonly<{
                 <View
                   key={row.nodeId}
                   accessible
-                  accessibilityLabel={[row.title, row.complete ? t("Chapter complete") : t("planOutlook.answers", { answered: row.answered, required: row.required }), row.access === "locked" ? t("Premium access required") : null, row.note].filter(Boolean).join(", ")}
+                  accessibilityLabel={[row.title, chapterStatusLabel(row, t), row.access === "locked" ? t("Premium access required") : null, row.note].filter(Boolean).join(", ")}
                   style={[styles.planChapterRow, index === shownChapterRows.length - 1 ? styles.planChapterRowLast : null]}
                 >
                   <View style={[styles.planChapterLine, largeTextLayout ? styles.planChapterLineLarge : null]}>
                     <Text maxFontSizeMultiplier={2} style={styles.planChapterTitle}>{row.title}</Text>
                     <View style={styles.planChapterStatus}>
                       {row.access === "locked" ? <Badge label={tCommon("Premium")} /> : null}
-                      {row.complete
-                        ? <Icon color={palette.success} name="check" size={18} />
-                        : <Text maxFontSizeMultiplier={2} style={styles.planChapterCount}>{`${row.answered}/${row.required}`}</Text>}
+                      {row.complete ? (
+                        <>
+                          <Icon color={palette.success} name="check" size={18} />
+                          <Text maxFontSizeMultiplier={2} style={styles.planChapterDone}>{t("planOutlook.chapter.done")}</Text>
+                        </>
+                      ) : row.state === "building" ? <Text maxFontSizeMultiplier={2} style={styles.planChapterCount}>{`${row.answered}/${row.required}`}</Text> : null}
                     </View>
                   </View>
-                  {/* UI-11: each chapter row has its own bar; Premium chapters are greyed. */}
-                  <ProgressBar progress={row.complete ? 1 : row.required > 0 ? row.answered / row.required : 0} size="thin" tone={row.access === "locked" ? "muted" : "primary"} trackVisible />
+                  {/* Owner report 11.12: a chapter with all its answers names what still blocks it instead of a bare "40/40". */}
+                  {row.blocker ? <Text maxFontSizeMultiplier={2} style={styles.planChapterBlocker}>{row.blocker}</Text> : null}
+                  {/* UI-11: each chapter row has its own bar; Premium chapters are greyed, finished ones green, low accuracy amber. */}
+                  <ProgressBar progress={row.progress} size="thin" tone={chapterBarTone(row)} trackVisible />
                   {row.note ? <Text maxFontSizeMultiplier={2} style={styles.planChapterNote}>{row.note}</Text> : null}
                 </View>
               ))}
@@ -446,6 +453,18 @@ function ProgressPlanSection({ model, onAction, onRetry }: Readonly<{
       </Card>
     </View>
   );
+}
+
+function chapterStatusLabel(row: PlanChapterRow, t: (key: string, options?: Record<string, unknown>) => string): string {
+  if (row.complete) return t("Chapter complete");
+  return row.blocker ?? t("planOutlook.answers", { answered: row.answered, required: row.required });
+}
+
+function chapterBarTone(row: PlanChapterRow): "primary" | "success" | "warning" | "muted" {
+  if (row.access === "locked") return "muted";
+  if (row.complete) return "success";
+  // D10: amber only for a result below the bar (accuracy); missing answers are an ordinary state.
+  return row.state === "accuracy" ? "warning" : "primary";
 }
 
 /** D10: the rail marks a result state only (success, warning, danger); neutral and paused plans have none. */
@@ -807,6 +826,9 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   planChapterLineLarge: { alignItems: "flex-start", flexDirection: "column", gap: spacing.xxs },
   planChapterTitle: { color: palette.textPrimary, flex: 1, fontSize: 14, lineHeight: 20, minWidth: 0 },
   planChapterStatus: { alignItems: "center", flexDirection: "row", flexShrink: 0, gap: spacing.sm },
+  planCompletionWaiting: { color: palette.textPrimary, fontSize: 13, fontWeight: "600", lineHeight: 19 },
+  planChapterDone: { color: palette.success, fontSize: 13, fontWeight: "600", lineHeight: 18 },
+  planChapterBlocker: { color: palette.textPrimary, fontSize: 13, fontVariant: ["tabular-nums"], fontWeight: "600", lineHeight: 18 },
   planChapterCount: { color: palette.textSecondary, fontSize: 13, fontVariant: ["tabular-nums"], fontWeight: "600", lineHeight: 18 },
   planChapterNote: { color: palette.textSecondary, fontSize: 12, lineHeight: 17 },
   planFacts: { borderTopColor: palette.border, borderTopWidth: StyleSheet.hairlineWidth },

@@ -350,7 +350,7 @@ export function presentTargetDateGuidance(
   const fact = (key: TargetDateGuidanceFactKey): TargetDateGuidanceFactPresentation => Object.freeze({
     key,
     label: translate(FACT_LABEL_KEYS[key], input.locale),
-    value: formatFact(input.guidance.facts[key], input.locale, input.timezone),
+    value: formatFact(input.guidance.facts[key], input.locale, input.timezone, key),
   });
   const facts: TargetDateGuidancePresentation["facts"] = Object.freeze([
     fact("requiredPace"),
@@ -549,11 +549,21 @@ function assertNumeric(fact: GuidanceFact): void {
   if (fact.kind !== "numeric") throw new TargetDateGuidancePresentationError("inconsistent_guidance");
 }
 
-function formatFact(fact: GuidanceFact, locale: TargetDateGuidanceLocale, timezone: string): string {
-  if (fact.kind === "numeric") return translatePlural("targetDateGuidance.fact.questionsPerWeek", fact.value, locale);
+function formatFact(fact: GuidanceFact, locale: TargetDateGuidanceLocale, timezone: string, key: TargetDateGuidanceFactKey): string {
+  if (fact.kind === "numeric") return translatePlural("targetDateGuidance.fact.questionsPerWeek", displayedWeeklyPace(fact.value, key), locale);
   if (fact.kind === "date") return formatCivilDate(fact.value, locale, timezone);
   if (fact.kind === "text") return translate(TEXT_FACT_LABEL_KEYS[fact.value], locale);
   return translate(UNAVAILABLE_FACT_LABEL_KEYS[fact.reason], locale);
+}
+
+/**
+ * People read whole questions per week, never "145.72" (owner report 11.12.2026). The guidance keeps the exact pace;
+ * only the label is rounded: the required pace up, so it is never understated, the actual pace to the nearest
+ * whole number. Any non-zero pace shows at least 1.
+ */
+export function displayedWeeklyPace(value: number, key: TargetDateGuidanceFactKey): number {
+  if (value <= 0) return 0;
+  return Math.max(1, key === "requiredPace" ? Math.ceil(value - 1e-9) : Math.round(value));
 }
 
 function formatCivilDate(value: string, locale: TargetDateGuidanceLocale, timezone: string): string {

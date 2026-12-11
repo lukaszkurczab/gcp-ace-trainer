@@ -153,7 +153,9 @@ test('Progress shows an explicit unit-coverage deficit and keeps unmeasured qual
     chapterAccess: [{ nodeId: 'complexity_and_constraints', access: 'free' }],
   }));
   const chapterText = coverage.textOf(coverage.byTestId('patternly:progress-plan:chapter-list'));
-  assert.match(chapterText, /Required topic questions remaining: 1/u);
+  assert.match(chapterText, /1 more correct answer needed/u);
+  assert.match(chapterText, /each topic needs 4 different questions answered correctly/u);
+  assert.doesNotMatch(chapterText, /20\/20/u, 'a chapter with all its answers never shows a bare full count');
   assert.doesNotMatch(chapterText, /Chapter attempts remaining: 0/u);
   assert.doesNotMatch(chapterText, /private-internal-unit-id/u);
 
@@ -167,6 +169,6 @@ test('Progress shows an explicit unit-coverage deficit and keeps unmeasured qual
     }, chapterAccess: [{ nodeId: 'chapter', access: 'free' }],
   }));
   const unknownText = unknownQuality.textOf(unknownQuality.byTestId('patternly:progress-plan:chapter-list'));
-  assert.match(unknownText, /Recent accuracy is not yet measurable/u);
-  assert.doesNotMatch(unknownText, /Recent chapter accuracy is below/u);
+  assert.match(unknownText, /Accuracy not measured yet/u);
+  assert.doesNotMatch(unknownText, /Accuracy \d+%/u);
 });

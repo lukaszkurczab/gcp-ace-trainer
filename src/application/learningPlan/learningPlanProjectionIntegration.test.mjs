@@ -248,7 +248,8 @@ async function assertProgressCompletion(state, count) {
     const translate = rendered.i18n.getFixedT(locale, 'learningPlan');
     // UI-11: one headline ("X of Y chapters complete"), one bar and an answers counter replace the completion-rule text.
     if (model.completion.kind !== 'unknown') assert.ok(text.startsWith(translate('{{completed}} of {{required}} chapters complete', { completed: model.completion.completedChapterCount, required: model.completion.requiredChapterCount })), text);
-    assert.doesNotMatch(text, /%|Completed scope|\{\{|\}\}/);
+    // A percentage appears only as a chapter's accuracy against its target (owner report 11.12.2026).
+    assert.doesNotMatch(text.replace(/\d+\s?%/gu, ''), /%|Completed scope|\{\{|\}\}/);
     assert.equal(rendered.nodes.filter(node => node.type === 'ProgressBar' && node.props.size === 'thick').length, model.completion.kind === 'unknown' ? 0 : 1);
     if (model.completion.kind === 'unknown') {
       assert.ok(text.includes(translate('The package’s full completion contract is unavailable.')));
@@ -259,19 +260,26 @@ async function assertProgressCompletion(state, count) {
         assert.equal(model.completion.completedChapterCount, model.completion.requiredChapterCount);
         assert.equal(model.primaryAction, null);
       } else if (model.completion.remainingAttemptCount === 0) {
-        // UI-11: the quality status is the note of the chapter whose recent accuracy is below the level, shown once.
-        const message = translate('Recent chapter accuracy is below the required level');
-        const unmet = model.completion.chapters.filter(chapter => chapter.status !== 'completed' && chapter.coverageDeficit === 0 && chapter.qualityRequirementUnmet === true).length;
-        assert.ok(unmet > 0);
-        assert.equal(rendered.nodes.filter(node => node.type === 'Text' && rendered.textOf(node) === message).length, unmet, 'Keep quality status visible once per chapter, without repeating identical guidance');
+        // UI-11 + owner report 11.12: a chapter whose recent accuracy is below the level leads with that accuracy, once.
+        const unmet = model.completion.chapters.filter(chapter => chapter.status !== 'completed' && chapter.reason === 'quality_unmet' && chapter.quality !== null);
+        assert.ok(unmet.length > 0);
+        for (const chapter of unmet) {
+          const blocker = translate('planOutlook.chapter.accuracy', { accuracy: Math.round(chapter.quality * 100), target: Math.round(chapter.qualityThreshold * 100) });
+          assert.ok(rendered.nodes.some(node => node.type === 'Text' && rendered.textOf(node) === blocker), blocker);
+        }
+        assert.ok(text.includes(translate('planOutlook.waiting.accuracy', { count: unmet.length })), 'The summary says how many chapters wait on accuracy');
+        assert.doesNotMatch(text, new RegExp(`${model.completion.chapters[0].requiredAttemptCount}/${model.completion.chapters[0].requiredAttemptCount}`, 'u'), 'No bare full answer count on an unfinished chapter');
       } else {
         const remaining = model.completion.remainingAttemptCount;
-        // UI-11: a chapter row names its coverage deficit; the collapsed list shows the nearest five unfinished chapters.
-        const unfinished = model.completion.chapters.filter(chapter => chapter.status !== 'completed');
-        const shown = model.completion.chapters.length > 5 ? unfinished.slice(0, 5) : unfinished;
-        const deficitNotes = shown.filter(chapter => chapter.coverageDeficit > 0).length;
-        const notePrefix = translate('Required topic questions remaining: {{count}}', { count: 0 }).replace(/\d+\s*$/u, '').trimEnd();
-        assert.equal(text.split(notePrefix).length - 1, deficitNotes, `Coverage deficits stay visible on their rows: ${notePrefix}`);
+        // UI-11: a chapter still building volume shows its answer counter; coverage is named only once the answers are in.
+        const shownRows = [rendered.byTestId(runtimeSelectors.progressPlan.chapterList()).props.children].flat();
+        assert.ok(shownRows.length > 0 && shownRows.length <= 5);
+        for (const row of shownRows) {
+          const chapter = model.completion.chapters.find(candidate => candidate.nodeId === row.key);
+          const rowText = rendered.textOf(row);
+          if (chapter.reason === 'coverage_unmet') assert.ok(rowText.includes(translate('planOutlook.chapter.coverage', { count: chapter.coverageDeficit })), chapter.nodeId);
+          if (chapter.reason === 'minimum_attempts_unmet') assert.ok(rowText.includes(`${Math.min(chapter.qualifyingAttemptCount, chapter.requiredAttemptCount)}/${chapter.requiredAttemptCount}`), chapter.nodeId);
+        }
         assert.ok(remaining > 0);
       }
     }
