@@ -137,7 +137,7 @@ final class Scenarios: DeviceCase {
         attach("04b-today-slot", app)
     }
 
-    /// D-T2 on an existing plan: makes today a slot day at 00:30 (already passed), returns to Today and expects the "still possible today" line.
+    /// D-T2 on an existing plan: ensures today is a slot day (taps only if not selected yet, so reruns are idempotent) at 00:30 (already passed), returns to Today and expects the "still possible today" line.
     /// Never starts or abandons a session (that would turn the day into "skipped").
     func test05_dt2_edit_schedule_then_today() {
         ensureHome()
@@ -158,7 +158,10 @@ final class Scenarios: DeviceCase {
         let today = days[Calendar.current.component(.weekday, from: Date()) - 1]
         let dayBtn = el("patternly:learning-plan:editor:day:" + today)
         scrollTo(dayBtn)
-        if !(dayBtn.value as? String ?? "").contains("1") && dayBtn.isSelected == false { dayBtn.tap(); sleep(1) }
+        // Idempotent: the day button exposes accessibilityState.selected (isSelected). Tap only when today is not yet in the schedule,
+        // so a repeated run never toggles the day back out of the plan.
+        if !dayBtn.isSelected { dayBtn.tap(); sleep(1) }
+        XCTAssertTrue(dayBtn.isSelected, "today is not selected in the schedule editor")
         // UI-09: one shared time by default; per-day times sit behind the "Different time per day" switch.
         let time = el("patternly:learning-plan:editor:time:" + today)
         if !time.exists {

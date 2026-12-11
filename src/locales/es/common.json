@@ -793,7 +793,7 @@
   "Keep Patternly open while this finishes.": "Mantén Patternly abierto hasta que termine.",
   "Unavailable data removed": "Datos no disponibles eliminados",
   "The local data that couldn’t be opened has been removed. Account data saved in the cloud was not changed.": "Se han eliminado los datos locales que no se podían abrir. Los datos de la cuenta guardados en la nube no han cambiado.",
-  "Unavailable data removal could not be completed": "No se pudo completar la eliminación de los datos no disponibles",
+  "We couldn’t remove the data": "No se pudieron eliminar los datos",
   "Some local data may already have been removed. You can retry removal or return to the recovery options.": "Es posible que ya se hayan eliminado algunos datos locales. Puedes volver a intentar eliminarlos o regresar a las opciones de recuperación.",
   "Return": "Volver",
   "Create plan": "Crear plan",
