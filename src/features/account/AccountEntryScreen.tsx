@@ -233,6 +233,8 @@ export function AccountEntryScreen({ navigation, route }: AccountEntryProps) {
   account_data_unavailable: t("account_data_unavailable"),
   backendUnavailable: t("backendUnavailable"),
   backendUnavailableDescription: t("backendUnavailableDescription"),
+  backendUnavailableTitle: t("backendUnavailableTitle"),
+  backendUnavailableRetry: t("backendUnavailableRetry"),
   revokedSession: t("revokedSession"),
   revokedSessionDescription: t("revokedSessionDescription"),
   resetPassword: t("resetPassword"),
@@ -554,7 +556,7 @@ export function AccountEntryScreen({ navigation, route }: AccountEntryProps) {
         backAction={backAction}
         body={text.backendUnavailableDescription}
         testID="account-backend-unavailable"
-        title={text.backendUnavailable}
+        title={text.backendUnavailableTitle}
       >
         <Button
           onPress={() =>
@@ -563,7 +565,7 @@ export function AccountEntryScreen({ navigation, route }: AccountEntryProps) {
           testID="account-retry-backend"
           variant="primary"
         >
-          {text.check}
+          {text.backendUnavailableRetry}
         </Button>
         <Button
           onPress={() => void account.signOut()}

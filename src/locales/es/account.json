@@ -114,6 +114,8 @@
   "account_data_unavailable": "Los datos de la cuenta no están disponibles ahora.",
   "backendUnavailable": "El servicio no está disponible temporalmente. Inténtalo de nuevo en unos instantes.",
   "backendUnavailableDescription": "No se pudo conectar con tu cuenta de Patternly. Inténtalo de nuevo dentro de un momento.",
+  "backendUnavailableTitle": "No se puede acceder a tu cuenta",
+  "backendUnavailableRetry": "Intentar de nuevo",
   "revokedSession": "Vuelve a iniciar sesión",
   "revokedSessionDescription": "Tu inicio de sesión ya no es válido. Cierra sesión y vuelve a iniciarla para continuar.",
   "resetPassword": "Elige una nueva contraseña",

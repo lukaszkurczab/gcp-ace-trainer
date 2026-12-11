@@ -114,6 +114,8 @@
   "account_data_unavailable": "Les données du compte sont momentanément indisponibles.",
   "backendUnavailable": "Le service est temporairement indisponible. Réessaie dans un instant.",
   "backendUnavailableDescription": "Nous n’avons pas pu nous connecter à votre compte Patternly. Réessayez dans un instant.",
+  "backendUnavailableTitle": "Impossible d’accéder à votre compte",
+  "backendUnavailableRetry": "Réessayer",
   "revokedSession": "Veuillez vous reconnecter",
   "revokedSessionDescription": "Votre connexion n’est plus valide. Déconnectez-vous, puis reconnectez-vous pour continuer.",
   "resetPassword": "Choisir un nouveau mot de passe",
