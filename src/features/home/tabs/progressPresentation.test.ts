@@ -8,7 +8,7 @@ test("track evidence rows stay informational while local show-more behavior rema
   assert.doesNotMatch(progress, /trackEvidenceChevron/);
   assert.doesNotMatch(progress, /<Text[^>]*>\s*›\s*<\/Text>/);
   assert.match(progress, /const \[showAllTrackNodes, setShowAllTrackNodes\] = useState\(false\);/);
-  assert.match(progress, /onPress=\{\(\) => setShowAllTrackNodes\(\(current\) => !current\)\}/);
+  assert.match(progress, /onPress(?:=\{|: )\(\) => setShowAllTrackNodes\(\(current\) => !current\)/);
   assert.match(progress, /showAllTrackNodes \? "Show fewer track areas" : "View all track evidence"/);
 });
 
@@ -18,7 +18,7 @@ test("empty progress keeps practice as the primary action and exposes global act
   assert.match(progress, /onOpenPractice\?: \(\) => void/);
   assert.match(emptyBranch, /\) : onOpenPractice \? \(/);
   assert.match(emptyBranch, /onPress=\{onOpenPractice\}/);
-  assert.match(emptyBranch, /onOpenActivity && model\.activity\.length === 0/);
+  assert.match(emptyBranch, /onOpenActivity && model\.activity\.length === 0 && activityRecords\.length > 0/);
   assert.match(emptyBranch, /model\.activity\.length > 0 \? <ActivitySection/);
   assert.match(progress, /onOpenActivityItem\?: \(item: ActivityItem\) => void/);
   assert.match(emptyBranch, /testID=\{runtimeSelectors\.progress\.activity\(\)\}/);
@@ -60,7 +60,7 @@ test("Progress receives the single canonical Home plan snapshot and guidance act
   assert.match(props, /onHomePlanAction=\{\(action\) => \{ void handleHomePlanAction\(action, data\.homePlan!, "progress"\); \}\}/);
   assert.match(progress, /buildProgressPlanPresentationModel\(\{ snapshot: homePlan, activeTrackId: activeTrack\.id, locale \}\)/);
   assert.match(progress, /runtimeSelectors\.targetDateGuidance\.root\("progress"\)/);
-  assert.match(progress, /runtimeSelectors\.progressPlan\.completion\(model\.completion\.kind\)/);
+  assert.match(progress, /runtimeSelectors\.progressPlan\.completion\((?:model\.)?completion\.kind\)/);
   assert.match(home, /navigation\.navigate\(ROUTES\.PRACTICE_SETUP, buildHomePlanPracticeSetupParams\(homePlan, selectedTrackId\)\)/);
 });
 

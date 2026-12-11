@@ -56,17 +56,25 @@ name: Navigation continuity without learner mutations
 - tapOn:
     id: main-tab-bar-progress
 - takeScreenshot: 04-progress
+# Progress shows "View all activity" only when some track has sessions (review 11.12);
+# an idle actor without any session skips the activity step.
 - scrollUntilVisible:
     element:
       id: patternly:progress:activity
     direction: DOWN
-- tapOn:
-    id: patternly:progress:activity
-- assertVisible:
-    id: patternly:activity:filter
-- takeScreenshot: 05-activity
-- tapOn:
-    id: patternly:navigation:back
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: patternly:progress:activity
+    commands:
+      - tapOn:
+          id: patternly:progress:activity
+      - assertVisible:
+          id: patternly:activity:filter
+      - takeScreenshot: 05-activity
+      - tapOn:
+          id: patternly:navigation:back
 - tapOn:
     id: main-tab-bar-settings
 - takeScreenshot: 06-settings

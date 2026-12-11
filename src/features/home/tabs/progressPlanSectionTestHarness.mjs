@@ -10,7 +10,7 @@ import i18next from 'i18next';
 const require = createRequire(import.meta.url);
 const { runtimeSelectors } = require('../../../testing/runtimeSelectors.ts');
 const { completionCopy } = require('../homePlanUiContract.ts');
-const { homePlanDayStatusCopy } = require('../homePlanDayStatus.ts');
+const { collapsedChapterRows, planChapterRows, visibleGuidanceFacts } = require('../planGuidanceCopy.ts');
 const { getTrackRoadmapCatalog } = require('../../practice/trackRoadmapCatalog.ts');
 const source = readFileSync(new URL('./ProgressTab.tsx', import.meta.url), 'utf8');
 const ast = ts.createSourceFile('ProgressTab.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -20,7 +20,7 @@ const code = ts.transpileModule(subjects.map(node => node.getText(ast)).join('\n
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
 }).outputText;
 
-export function renderProgressPlanSection(model, { locale = 'en', fontScale = 1, onAction, onRetry } = {}) {
+export function renderProgressPlanSection(model, { locale = 'en', fontScale = 1, onAction, onRetry, showAllChapters = false } = {}) {
   const i18n = i18next.createInstance();
   const resources = {};
   for (const language of new Set(['en', locale])) {
@@ -29,11 +29,13 @@ export function renderProgressPlanSection(model, { locale = 'en', fontScale = 1,
   }
   void i18n.init({ initAsync: false, lng: locale, fallbackLng: 'en', keySeparator: false, resources, interpolation: { escapeValue: false } });
   const context = {
-    module: { exports: {} }, exports: {}, require, runtimeSelectors, completionCopy, homePlanDayStatusCopy, getTrackRoadmapCatalog,
+    module: { exports: {} }, exports: {}, require, runtimeSelectors, completionCopy, getTrackRoadmapCatalog,
+    collapsedChapterRows, planChapterRows, visibleGuidanceFacts, useState: () => [showAllChapters, () => {}],
     useThemedStyles: () => ({}), createStyles: () => ({}),
     useTranslation: namespace => ({ t: i18n.getFixedT(locale, namespace) }),
     useAppPreferences: () => ({ colors: {} }), useWindowDimensions: () => ({ fontScale }),
     View: 'View', Text: 'Text', Card: 'Card', Button: 'Button', InfoBlock: 'InfoBlock', ProgressBar: 'ProgressBar',
+    SectionLabel: 'SectionLabel', Badge: 'Badge', Icon: 'Icon',
   };
   vm.runInNewContext(code, context, { filename: 'actual-ProgressPlanSection.cjs' });
   const element = context.module.exports({ model, onAction, onRetry });
@@ -46,7 +48,8 @@ export function renderProgressPlanSection(model, { locale = 'en', fontScale = 1,
   function text(value) {
     if (Array.isArray(value)) return value.map(text).join('');
     if (typeof value === 'string' || typeof value === 'number') return String(value);
-    return value && typeof value === 'object' && value.props ? text(value.props.children) : '';
+    // UI-42: a SectionLabel host carries its header in `title`.
+    return value && typeof value === 'object' && value.props ? (value.type === 'SectionLabel' ? String(value.props.title ?? '') : '') + text(value.props.children) : '';
   }
   return { element, nodes, text: text(element), i18n, byTestId: id => nodes.find(node => node.props.testID === id), textOf: text };
 }

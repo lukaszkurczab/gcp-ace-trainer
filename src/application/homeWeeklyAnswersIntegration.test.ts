@@ -172,9 +172,8 @@ test("weekly text and accessibility label share real translated plural values in
   assert.doesNotMatch(home, /startOfUtcWeek|weekAttempts|function buildOverviewMetrics/);
   // T27: the overview is projected with the shell read (history summary), HomeTab only renders it.
   assert.match(readFileSync("src/features/home/tabs/homeHistorySummary.ts", "utf8"), /buildHomeOverviewMetrics\(\{/);
-  assert.match(home, /const overview = history\.overview;/);
-  assert.match(home, /accessibilityLabel=\{`\$\{t\(metric.label\)\}: \$\{t\(metric.value, \{ count: metric.count, dueCount: metric.dueCount, manualCount: metric.manualCount \}\)\}`\}/);
-  assert.match(home, /maxFontSizeMultiplier=\{2\}[^\n]*\{t\(metric.value, \{ count: metric.count, dueCount: metric.dueCount, manualCount: metric.manualCount \}\)\}/);
+  // UI-42 (D3): Today no longer renders the overview rows; weekly history is shown on Progress.
+  assert.doesNotMatch(home, /history\.overview|metric\.value/);
 });
 
 test("actual memory profile router separates A/B history and reconstructs A after storage reopening offline", async () => {

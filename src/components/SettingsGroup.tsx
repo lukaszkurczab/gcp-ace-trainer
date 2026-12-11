@@ -1,9 +1,10 @@
 import { Children, Fragment, type ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { radius, spacing } from "../theme";
 import { useThemedStyles } from "../preferences";
 import type { AppColors } from "../theme";
+import { SectionLabel } from "./SectionLabel";
 
 
 type SettingsGroupProps = {
@@ -18,7 +19,7 @@ export function SettingsGroup({ children, dividers = false, title, titleGap = sp
   const rows = Children.toArray(children);
   return (
     <View style={[styles.group, { gap: titleGap }]}>
-      {title ? <Text maxFontSizeMultiplier={2} style={styles.title}>{title}</Text> : null}
+      {title ? <SectionLabel title={title} /> : null}
       <View style={[styles.rows, dividers ? styles.dividedRows : null]}>
         {rows.map((row, index) => (
           <Fragment key={`${title ?? "group"}-${index}`}>
@@ -34,14 +35,6 @@ export function SettingsGroup({ children, dividers = false, title, titleGap = sp
 const createStyles = (palette: AppColors) => StyleSheet.create({
   group: {
     gap: spacing.xs,
-  },
-  title: {
-    fontSize: 11,
-    fontWeight: "600",
-    letterSpacing: 0.8,
-    lineHeight: 13,
-    color: palette.textMuted,
-    textTransform: "uppercase",
   },
   rows: {
     gap: spacing.sm,

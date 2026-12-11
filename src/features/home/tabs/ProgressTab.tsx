@@ -1,15 +1,16 @@
 import { useState } from "react";
-import { homePlanDayStatusCopy } from "../homePlanDayStatus";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Polyline } from "react-native-svg";
 
-import { Button, Card, ErrorState, Icon, IconTile, InfoBlock, ProgressBar, SkeletonShape, useSkeletonGlassMotion } from "../../../components";
+import { Badge, Button, Card, ErrorState, Icon, IconTile, InfoBlock, ProgressBar, SectionLabel, SkeletonShape, useSkeletonGlassMotion } from "../../../components";
 import type { ProgressEvidenceModel } from "../../../application/learningPlan/progressReadProjection";
 import type { ActivitySessionRecord } from "../../../application/activityReadModels";
 import type { GuidanceAction } from "../../../application/learningPlan";
 import type { HomePlanSnapshot } from "../../../application/homePlanSnapshotReader";
 import { completionCopy } from "../homePlanUiContract";
+import { collapsedChapterRows, planChapterRows, visibleGuidanceFacts } from "../planGuidanceCopy";
+import { currentFocusEvidenceCopy, effectivenessTrendCopy, trackNodeEvidenceCopy } from "./progressEvidenceCopy";
 import type { GoalRecord, TrackDisplay } from "../../../domain";
 import { useAppPreferences, useThemedStyles, type AppLocale } from "../../../preferences";
 import type { AppColors } from "../../../theme";
@@ -175,7 +176,7 @@ export function ProgressTab({
 
       {model.hasData ? (
         <View style={[styles.weekSection, compactProgressLayout ? styles.emptyWeekSection : null]}>
-          <Text maxFontSizeMultiplier={2} style={styles.sectionLabel}>{t("This week")}</Text>
+          <SectionLabel title={t("This week")} />
           <Card style={[styles.weekCard, compactProgressLayout ? styles.emptyWeekCard : null]}>
             <View style={styles.weekHeader}>
               <View style={styles.weekCopy}>
@@ -215,7 +216,8 @@ export function ProgressTab({
               {t(goal ? "Manage goal" : "Set a goal")}
             </Button>
           ) : null}
-          {onOpenActivity && model.activity.length === 0 ? (
+          {/* Review 11.12: the global activity link only when another track has sessions; with none anywhere it leads to an empty list. */}
+          {onOpenActivity && model.activity.length === 0 && activityRecords.length > 0 ? (
             <Button labelStyle={styles.activityLink} onPress={onOpenActivity} testID={runtimeSelectors.progress.activity()} variant="ghost">
               {t("View all activity")}
             </Button>
@@ -226,7 +228,7 @@ export function ProgressTab({
       ) : (
         <>
           <View style={styles.section}>
-            <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Current focus")}</Text>
+            <SectionLabel title={t("Current focus")} />
             <Card style={styles.focusCard}>
               <Text maxFontSizeMultiplier={2} style={styles.focusTitle}>{t(focusTitle)}</Text>
               {focusDescription ? <Text maxFontSizeMultiplier={2} style={styles.focusEvidenceDetail}>{t(focusDescription)}</Text> : null}
@@ -236,10 +238,10 @@ export function ProgressTab({
                   {model.algorithmsProgress.evidenceSummary.currentFocus.percent !== undefined ? (
                     <>
                       <Text maxFontSizeMultiplier={2} style={styles.focusPercent}>{`${model.algorithmsProgress.evidenceSummary.currentFocus.percent}%`}</Text>
-                      <Text maxFontSizeMultiplier={2} style={styles.focusEvidenceDetail}>{t(model.algorithmsProgress.evidenceSummary.currentFocus.detail)}</Text>
+                      <Text maxFontSizeMultiplier={2} style={styles.focusEvidenceDetail}>{currentFocusEvidenceCopy(model.algorithmsProgress.evidenceSummary.currentFocus, t)}</Text>
                     </>
                   ) : (
-                    <Text maxFontSizeMultiplier={2} style={styles.focusEvidenceDetail}>{t(model.algorithmsProgress.evidenceSummary.currentFocus.detail)}</Text>
+                    <Text maxFontSizeMultiplier={2} style={styles.focusEvidenceDetail}>{currentFocusEvidenceCopy(model.algorithmsProgress.evidenceSummary.currentFocus, t)}</Text>
                   )}
                 </>
               ) : focus ? (
@@ -268,7 +270,7 @@ export function ProgressTab({
           ) : null}
 
           {showNeedsAttention ? <View style={styles.section}>
-              <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Needs attention")}</Text>
+              <SectionLabel title={t("Needs attention")} />
               {model.reviewQueueCount > 0 ? (
                 <Card style={styles.attentionCard}>
                   <View style={styles.attentionTitleRow}>
@@ -322,6 +324,7 @@ function ProgressPlanSection({ model, onAction, onRetry }: Readonly<{
   const { colors: palette } = useAppPreferences();
   const { fontScale } = useWindowDimensions();
   const largeTextLayout = fontScale >= 1.8;
+  const [showAllChapters, setShowAllChapters] = useState(false);
 
   if (model.kind === "unavailable") {
     return (
@@ -348,68 +351,92 @@ function ProgressPlanSection({ model, onAction, onRetry }: Readonly<{
   } as const;
   const action = model.primaryAction;
   const secondary = model.secondaryAction;
-  const completionMessage = model.kind === "ready" ? completionCopy({ completionState: model.completion }, t) : null;
+  const railColor = planToneColor(model.guidance.tone, palette);
+  // UI-11: one number and a bar for the completion rule, then the chapters as rows.
+  const completion = model.kind === "ready" && model.completion.kind !== "unknown" ? model.completion : null;
+  const chapterRows = completion && model.kind === "ready" ? planChapterRows({
+    chapters: completion.chapters,
+    chapterAccess: model.chapterAccess,
+    titleOf: (nodeId) => {
+      const title = getTrackRoadmapCatalog(model.trackId).find((node) => node.id === nodeId)?.title;
+      return title === undefined ? undefined : tCommon(title);
+    },
+    t,
+    tCommon,
+  }) : [];
+  const shownChapterRows = showAllChapters ? chapterRows : collapsedChapterRows(chapterRows);
+  const answered = completion ? Math.min(completion.qualifyingAttemptCount, completion.requiredAttemptCount) : 0;
 
   return (
     <View style={styles.planSection} testID={runtimeSelectors.progressPlan.root()}>
-      <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Target outlook")}</Text>
+      <SectionLabel title={t("Target outlook")} />
       <Card style={styles.planCard} testID={runtimeSelectors.targetDateGuidance.root("progress")}>
-        <View pointerEvents="none" style={[styles.planStatusRail, { backgroundColor: planToneColor(model.guidance.tone, palette) }]} />
-        <View testID={runtimeSelectors.targetDateGuidance.state("progress", model.guidance.state)}>
+        {railColor ? <View pointerEvents="none" style={[styles.planStatusRail, { backgroundColor: railColor }]} /> : null}
+        <View style={styles.planHeader} testID={runtimeSelectors.targetDateGuidance.state("progress", model.guidance.state)}>
           <Text maxFontSizeMultiplier={2} style={styles.planState}>{model.guidance.stateLabel}</Text>
           <Text maxFontSizeMultiplier={2} style={styles.planMessage} testID={runtimeSelectors.targetDateGuidance.reason("progress", model.guidance.reason)}>{model.guidance.message}</Text>
         </View>
 
-        {model.kind === "ready" ? (
-          <>
-            <View style={styles.planCompletion} testID={runtimeSelectors.progressPlan.completion(model.completion.kind)}>
-              <Text maxFontSizeMultiplier={2} style={styles.planFactLabel}>{t("Completion rule")}</Text>
-              {completionMessage !== model.guidance.message ? <Text maxFontSizeMultiplier={2} style={styles.planFactValue}>{completionMessage}</Text> : null}
-              {model.completion.kind !== "unknown" ? <Text maxFontSizeMultiplier={2} style={styles.planFactValue}>{t("{{count}} qualifying attempt", { count: model.completion.qualifyingAttemptCount })}</Text> : null}
-              {model.completion.kind !== "unknown" ? (
-                <View style={styles.planChapterList} testID={runtimeSelectors.progressPlan.chapterList()}>
-                  <Text maxFontSizeMultiplier={2} style={styles.planFactLabel}>{t("Chapter progress")}</Text>
-                  <Text maxFontSizeMultiplier={2} style={styles.planFactValue}>{t("{{completed}} of {{required}} chapters complete", { completed: model.completion.completedChapterCount, required: model.completion.requiredChapterCount })}</Text>
-                  {model.completion.chapters.map((chapter) => {
-                    const access = model.chapterAccess.find((entry) => entry.nodeId === chapter.nodeId)?.access ?? "unavailable";
-                    const title = getTrackRoadmapCatalog(model.trackId).find((node) => node.id === chapter.nodeId)?.title ?? tCommon("Domain metadata unavailable");
-                    const accessCopy = access === "locked" ? t("Premium access required") : access === "unavailable" ? t("Premium access unavailable") : null;
-                    const statusCopy = chapter.status === "completed" ? t("Chapter complete")
-                      : chapter.coverageDeficit > 0 ? t("Required topic questions remaining: {{count}}", { count: chapter.coverageDeficit })
-                        : chapter.qualityRequirementUnmet === true ? t("Recent chapter accuracy is below the required level")
-                          : chapter.qualityRequirementUnmet === null && chapter.remainingAttemptCount === 0 ? t("Recent accuracy is not yet measurable")
-                            : t("Chapter attempts remaining: {{count}}", { count: chapter.remainingAttemptCount });
-                    return <Text key={chapter.nodeId} maxFontSizeMultiplier={2} style={styles.planFactValue}>{`${title} · ${statusCopy}${accessCopy ? ` · ${accessCopy}` : ""}`}</Text>;
-                  })}
+        {model.kind === "ready" && completion ? (
+          <View style={styles.planCompletion} testID={runtimeSelectors.progressPlan.completion(completion.kind)}>
+            <Text maxFontSizeMultiplier={2} style={styles.planCompletionValue}>{t("{{completed}} of {{required}} chapters complete", { completed: completion.completedChapterCount, required: completion.requiredChapterCount })}</Text>
+            <ProgressBar progress={answered / completion.requiredAttemptCount} size="thick" tone="primary" trackVisible />
+            <Text maxFontSizeMultiplier={2} style={styles.planCompletionDetail}>{t("planOutlook.answers", { answered, required: completion.requiredAttemptCount })}</Text>
+            <View style={styles.planChapterList} testID={runtimeSelectors.progressPlan.chapterList()}>
+              {shownChapterRows.map((row, index) => (
+                <View
+                  key={row.nodeId}
+                  accessible
+                  accessibilityLabel={[row.title, row.complete ? t("Chapter complete") : t("planOutlook.answers", { answered: row.answered, required: row.required }), row.access === "locked" ? t("Premium access required") : null, row.note].filter(Boolean).join(", ")}
+                  style={[styles.planChapterRow, index === shownChapterRows.length - 1 ? styles.planChapterRowLast : null]}
+                >
+                  <View style={[styles.planChapterLine, largeTextLayout ? styles.planChapterLineLarge : null]}>
+                    <Text maxFontSizeMultiplier={2} style={styles.planChapterTitle}>{row.title}</Text>
+                    <View style={styles.planChapterStatus}>
+                      {row.access === "locked" ? <Badge label={tCommon("Premium")} /> : null}
+                      {row.complete
+                        ? <Icon color={palette.success} name="check" size={18} />
+                        : <Text maxFontSizeMultiplier={2} style={styles.planChapterCount}>{`${row.answered}/${row.required}`}</Text>}
+                    </View>
+                  </View>
+                  {/* UI-11: each chapter row has its own bar; Premium chapters are greyed. */}
+                  <ProgressBar progress={row.complete ? 1 : row.required > 0 ? row.answered / row.required : 0} size="thin" tone={row.access === "locked" ? "muted" : "primary"} trackVisible />
+                  {row.note ? <Text maxFontSizeMultiplier={2} style={styles.planChapterNote}>{row.note}</Text> : null}
                 </View>
-              ) : null}
+              ))}
             </View>
-            <View style={styles.planDay} testID={runtimeSelectors.progressPlan.day(model.day.status)}>
-              <Text maxFontSizeMultiplier={2} style={styles.planFactLabel}>{t("Today's plan")}</Text>
-              <Text maxFontSizeMultiplier={2} style={styles.planFactValue}>{homePlanDayStatusCopy(model.day, t)}</Text>
-            </View>
-            {model.activeSession ? (
-              <InfoBlock
-                body={t("Continue your active session.")}
-                testID={runtimeSelectors.progressPlan.activeSession()}
-                title={t("Active session")}
-                tone="neutral"
-              />
+            {chapterRows.length > shownChapterRows.length || showAllChapters ? (
+              <Button onPress={() => setShowAllChapters((current) => !current)} variant="ghost">
+                {showAllChapters ? t("planOutlook.showFewerChapters") : t("planOutlook.showAllChapters", { count: chapterRows.length })}
+              </Button>
             ) : null}
-            <View style={styles.planSession} testID={runtimeSelectors.progressPlan.session()}>
-              <Text maxFontSizeMultiplier={2} style={styles.planFactLabel}>{t("Your learning rhythm")}</Text>
-              <Text maxFontSizeMultiplier={2} style={styles.planFactValue}>{`${tCommon(model.session.areaLabel)} · ${t("{{count}} question", { count: model.session.sessionLength })}`}</Text>
-            </View>
-          </>
+          </View>
+        ) : model.kind === "ready" ? (
+          <View style={styles.planCompletion} testID={runtimeSelectors.progressPlan.completion("unknown")}>
+            <Text maxFontSizeMultiplier={2} style={styles.planCompletionDetail}>{completionCopy({ completionState: model.completion }, t)}</Text>
+          </View>
         ) : null}
 
-        {model.kind === "ready" ? <View style={[styles.planFacts, largeTextLayout ? styles.planFactsLarge : null]}>
-          {model.guidance.facts.map((fact) => (
+        {model.kind === "ready" && model.activeSession ? (
+          <InfoBlock
+            body={t("Continue your active session.")}
+            testID={runtimeSelectors.progressPlan.activeSession()}
+            title={t("Active session")}
+            tone="neutral"
+          />
+        ) : null}
+
+        {model.kind === "ready" ? <View style={styles.planFacts}>
+          {visibleGuidanceFacts(model.guidance).map((fact) => (
             <View key={fact.key} style={[styles.planFact, largeTextLayout ? styles.planFactLarge : null]} testID={runtimeSelectors.targetDateGuidance.fact(factSelector[fact.key])}>
               <Text maxFontSizeMultiplier={2} style={styles.planFactLabel}>{fact.label}</Text>
-              <Text maxFontSizeMultiplier={2} style={styles.planFactValue}>{fact.value}</Text>
+              <Text maxFontSizeMultiplier={2} style={[styles.planFactValue, largeTextLayout ? styles.planFactValueLarge : null]}>{fact.value}</Text>
             </View>
           ))}
+          <View style={[styles.planFact, styles.planFactLast, largeTextLayout ? styles.planFactLarge : null]} testID={runtimeSelectors.progressPlan.session()}>
+            <Text maxFontSizeMultiplier={2} style={styles.planFactLabel}>{t("Your learning rhythm")}</Text>
+            <Text maxFontSizeMultiplier={2} style={[styles.planFactValue, largeTextLayout ? styles.planFactValueLarge : null]}>{`${tCommon(model.session.areaLabel)} · ${t("{{count}} question", { count: model.session.sessionLength })}`}</Text>
+          </View>
         </View> : null}
 
         {action && onAction ? <Button onPress={() => onAction(action)} testID={runtimeSelectors.targetDateGuidance.primary("progress")}>{model.guidance.primaryLabel}</Button> : null}
@@ -420,12 +447,12 @@ function ProgressPlanSection({ model, onAction, onRetry }: Readonly<{
   );
 }
 
-function planToneColor(tone: ProgressPlanReadyPresentation["guidance"]["tone"], palette: AppColors): string {
+/** D10: the rail marks a result state only (success, warning, danger); neutral and paused plans have none. */
+function planToneColor(tone: ProgressPlanReadyPresentation["guidance"]["tone"], palette: AppColors): string | null {
   if (tone === "positive") return palette.success;
   if (tone === "warning") return palette.warning;
   if (tone === "danger") return palette.danger;
-  if (tone === "muted") return palette.textMuted;
-  return palette.primary;
+  return null;
 }
 
 function ActivitySection({ items, locale, onOpenActivity, onOpenActivityItem }: Readonly<{ items: readonly ProgressTabActivityItem[]; locale: AppLocale; onOpenActivity?: () => void; onOpenActivityItem?: (item: ActivityItem) => void }>) {
@@ -434,14 +461,7 @@ function ActivitySection({ items, locale, onOpenActivity, onOpenActivityItem }: 
   const groups = ["Today", "Yesterday", "This week", "Earlier"] as const;
   return (
     <View style={styles.section} testID={runtimeSelectors.progress.activitySection()}>
-      <View style={styles.sectionHeading}>
-        <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Recent activity")}</Text>
-        {onOpenActivity ? (
-          <Pressable accessibilityRole="button" onPress={onOpenActivity} style={({ pressed }) => [styles.activityHeaderAction, pressed ? styles.pressed : null]} testID={runtimeSelectors.progress.activity()}>
-            <Text maxFontSizeMultiplier={2} style={styles.activityLink}>{t("View all activity")}</Text>
-          </Pressable>
-        ) : null}
-      </View>
+      <SectionLabel action={onOpenActivity ? { label: t("View all activity"), onPress: onOpenActivity, testID: runtimeSelectors.progress.activity() } : undefined} title={t("Recent activity")} />
       {items.length > 0 ? groups.map((group) => {
         const groupItems = items.filter((item) => item.group === group);
         if (groupItems.length === 0) return null;
@@ -487,9 +507,8 @@ function activityCountLabel(item: ProgressTabActivityItem, translate: (value: st
   return `${item.answerCount} ${translate("answered")} · ${Math.max(0, item.totalCount - item.answerCount)} ${translate("unanswered")}`;
 }
 
-function activityTone(status: ProgressTabActivityItem["status"]): "danger" | "info" | "primary" | "warning" {
-  if (status === "ended-early") return "danger";
-  if (status === "time-expired") return "warning";
+/** UI-19 (D10): the tile is the track's teal; "Ended early" and "Time expired" are said by the status text, not by a red or amber tile. */
+function activityTone(_status: ProgressTabActivityItem["status"]): "primary" {
   return "primary";
 }
 
@@ -513,25 +532,27 @@ function AlgorithmsEvidenceSection({
   const [showAllTrackNodes, setShowAllTrackNodes] = useState(false);
   const [showDiagnostics, setShowDiagnostics] = useState(false);
   const { fontScale } = useWindowDimensions();
-  const trackNodes = showAllTrackNodes ? model.trackNodes : model.trackNodes.slice(0, 4);
+  // UI-19: only track areas with evidence are listed (each with its count); none at all is one message, not empty rows.
+  const evidencedNodes = model.trackNodes.filter((node) => node.responseCount > 0);
+  const trackNodes = showAllTrackNodes ? evidencedNodes : evidencedNodes.slice(0, 4);
   return (
     <View style={styles.section}>
-      <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Effectiveness trend")}</Text>
-      <Text maxFontSizeMultiplier={2} style={styles.trendCopy}>{t(model.effectivenessTrend.copy)}</Text>
+      <SectionLabel title={t("Effectiveness trend")} />
+      <Text maxFontSizeMultiplier={2} style={styles.trendCopy}>{effectivenessTrendCopy(model.effectivenessTrend, t)}</Text>
       {model.effectivenessTrend.available ? <TrendChart points={model.effectivenessTrend.points} /> : null}
 
-      <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Across this track")}</Text>
-      <View style={styles.trackEvidenceCard}>
+      {/* UI-19: the expand toggle is the same link-style header action as "View all activity". */}
+      <SectionLabel action={evidencedNodes.length > 4 ? { label: t(showAllTrackNodes ? "Show fewer track areas" : "View all track evidence"), onPress: () => setShowAllTrackNodes((current) => !current) } : undefined} title={t("Across this track")} />
+      {trackNodes.length === 0 ? <Text maxFontSizeMultiplier={2} style={styles.trendCopy}>{t("Complete a focused session to build track-aware evidence here.")}</Text> : <View style={styles.trackEvidenceCard}>
         {trackNodes.map((node, index) => (
           <View key={node.id} style={[styles.trackEvidenceRow, index === trackNodes.length - 1 ? styles.trackEvidenceRowLast : null]} testID={runtimeSelectors.progress.node(node.id)}>
             <View style={styles.trackEvidenceCopy}>
               <Text maxFontSizeMultiplier={2} style={styles.trackEvidenceTitle}>{t(node.title)}</Text>
-              <Text maxFontSizeMultiplier={2} style={styles.trackEvidenceDetail}>{t(node.detail)}</Text>
+              <Text maxFontSizeMultiplier={2} style={styles.trackEvidenceDetail}>{trackNodeEvidenceCopy(node, t)}</Text>
             </View>
           </View>
         ))}
-      </View>
-      {model.trackNodes.length > trackNodes.length ? <Button onPress={() => setShowAllTrackNodes((current) => !current)} variant="ghost">{t(showAllTrackNodes ? "Show fewer track areas" : "View all track evidence")}</Button> : null}
+      </View>}
 
       <ActivitySection items={activity} locale={locale} onOpenActivity={onOpenActivity} onOpenActivityItem={onOpenActivityItem} />
 
@@ -539,9 +560,8 @@ function AlgorithmsEvidenceSection({
         <View style={[styles.diagnosticsHeader, fontScale >= 1.3 ? styles.diagnosticsHeaderLarge : null]}>
           <View style={styles.diagnosticsCopy}>
             <Text maxFontSizeMultiplier={2} style={styles.diagnosticsTitle}>{t(model.diagnostics.title)}</Text>
-            <Text maxFontSizeMultiplier={2} style={styles.diagnosticsSubtitle}>{t(model.diagnostics.subtitle)}</Text>
           </View>
-          <Button onPress={() => setShowDiagnostics((current) => !current)} variant="ghost">{t(showDiagnostics ? model.diagnostics.hideActionLabel : model.diagnostics.showActionLabel)}</Button>
+          <Button labelStyle={styles.linkActionLabel} onPress={() => setShowDiagnostics((current) => !current)} variant="ghost">{t(showDiagnostics ? model.diagnostics.hideActionLabel : model.diagnostics.showActionLabel)}</Button>
         </View>
         {showDiagnostics ? <View style={styles.diagnosticsDetails}>
           <Text maxFontSizeMultiplier={2} style={styles.diagnosticsText}>{`${t("Attempt outcomes")}: ${formatDiagnosticFacts(model.diagnostics.outcomeSummary)}`}</Text>
@@ -598,7 +618,7 @@ function PerformanceEvidenceSection({ scores, trackFamily }: Readonly<{ scores: 
   const largeTextLayout = fontScale >= 1.8;
   return (
     <View style={styles.section}>
-      <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Performance evidence")}</Text>
+      <SectionLabel title={t("Performance evidence")} />
       {scores.length > 0 ? scores.map((score) => <Card key={score.id} style={styles.evidenceRow}><View style={[styles.evidenceRowHeader, largeTextLayout ? styles.evidenceRowHeaderLargeText : null]}><IconTile name={trackFamily === "certification" ? "cloud" : "route"} tone="info" /><View style={styles.roadmapCopy}><Text maxFontSizeMultiplier={2} style={styles.roadmapTitle}>{t(score.label)}</Text>{score.description ? <Text maxFontSizeMultiplier={2} style={styles.evidenceDetail}>{t(score.description)}</Text> : null}<Text maxFontSizeMultiplier={2} style={styles.evidenceDetail}>{t(score.detail ?? `${score.correct}/${score.total} correct`)}</Text></View><Text maxFontSizeMultiplier={2} style={styles.evidencePercent}>{score.percent}%</Text></View><ProgressBar progress={score.percent / 100} tone="primary" /></Card>) : <Card style={styles.emptyEvidenceCard}><Text maxFontSizeMultiplier={2} style={styles.roadmapTitle}>{t("No evidence yet")}</Text><Text maxFontSizeMultiplier={2} style={styles.evidenceDetail}>{t("Complete a focused session to build track-aware evidence here.")}</Text></Card>}
     </View>
   );
@@ -773,26 +793,34 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   planSection: { gap: spacing.sm },
   planCard: { backgroundColor: palette.surface, gap: spacing.lg, overflow: "hidden", padding: spacing.lg, position: "relative" },
   planStatusRail: { bottom: 0, left: 0, position: "absolute", top: 0, width: 4 },
+  planHeader: { gap: spacing.xxs },
   planState: { ...typography.bodyStrong, color: palette.textPrimary },
   planMessage: { color: palette.textSecondary, fontSize: 13, lineHeight: 19 },
-  planCompletion: { backgroundColor: palette.elevatedSurface, borderRadius: radius.md, gap: spacing.xs, padding: spacing.md },
-  planChapterList: { gap: spacing.xs, paddingTop: spacing.sm },
-  planDay: { gap: spacing.xs },
-  planSession: { gap: spacing.xs },
-  planFacts: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  planFactsLarge: { flexDirection: "column" },
-  planFact: { flexBasis: 145, flexGrow: 1, gap: spacing.xxs, minWidth: 135 },
-  planFactLarge: { flexBasis: "auto", minWidth: "100%", width: "100%" },
-  planFactLabel: { color: palette.textMuted, fontSize: 11, fontWeight: "600", letterSpacing: 0.5, lineHeight: 16, textTransform: "uppercase" },
-  planFactValue: { color: palette.textPrimary, fontSize: 14, lineHeight: 20 },
-  sectionLabel: { color: palette.textPrimary, fontSize: 12, fontWeight: "600", lineHeight: 19 },
+  planCompletion: { gap: spacing.sm },
+  planCompletionValue: { ...typography.heading, color: palette.textPrimary },
+  planCompletionDetail: { color: palette.textSecondary, fontSize: 13, lineHeight: 19 },
+  planChapterList: { backgroundColor: palette.elevatedSurface, borderRadius: radius.md, marginTop: spacing.xs, paddingHorizontal: spacing.md },
+  planChapterRow: { borderBottomColor: palette.border, borderBottomWidth: StyleSheet.hairlineWidth, gap: spacing.xxs, minHeight: 44, justifyContent: "center", paddingVertical: spacing.sm },
+  planChapterRowLast: { borderBottomWidth: 0 },
+  planChapterLine: { alignItems: "center", flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
+  planChapterLineLarge: { alignItems: "flex-start", flexDirection: "column", gap: spacing.xxs },
+  planChapterTitle: { color: palette.textPrimary, flex: 1, fontSize: 14, lineHeight: 20, minWidth: 0 },
+  planChapterStatus: { alignItems: "center", flexDirection: "row", flexShrink: 0, gap: spacing.sm },
+  planChapterCount: { color: palette.textSecondary, fontSize: 13, fontVariant: ["tabular-nums"], fontWeight: "600", lineHeight: 18 },
+  planChapterNote: { color: palette.textSecondary, fontSize: 12, lineHeight: 17 },
+  planFacts: { borderTopColor: palette.border, borderTopWidth: StyleSheet.hairlineWidth },
+  planFact: { alignItems: "center", borderBottomColor: palette.border, borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: "row", gap: spacing.sm, justifyContent: "space-between", minHeight: 44, paddingVertical: spacing.sm },
+  planFactLast: { borderBottomWidth: 0 },
+  planFactLarge: { alignItems: "flex-start", flexDirection: "column", gap: spacing.xxs },
+  planFactLabel: { color: palette.textSecondary, flexShrink: 1, fontSize: 14, lineHeight: 20 },
+  planFactValue: { ...typography.bodyStrong, color: palette.textPrimary, flexShrink: 1, textAlign: "right" },
+  planFactValueLarge: { textAlign: "left" },
   weekSection: { gap: 10 },
   emptyWeekSection: { gap: 8 },
   emptyProgressState: { alignItems: "center", gap: 16, paddingBottom: 40, paddingHorizontal: spacing.lg, paddingTop: 40 },
   emptyProgressIcon: { alignItems: "center", backgroundColor: palette.surface, borderRadius: 20, height: 48, justifyContent: "center", width: 48 },
   emptyProgressTitle: { color: palette.textPrimary, fontSize: 16, fontWeight: "600", lineHeight: 20, textAlign: "center" },
   emptyProgressDescription: { color: palette.textSecondary, fontSize: 14, lineHeight: 20, maxWidth: 280, textAlign: "center" },
-  sectionTitle: { ...typography.bodyStrong, color: palette.textPrimary },
   activityGroup: { gap: spacing.xs },
   activityGroupLabel: { color: palette.textMuted, fontSize: 11, fontWeight: "600", letterSpacing: 0.8, lineHeight: 13, textTransform: "uppercase" },
   activityRows: { backgroundColor: palette.surface, borderRadius: 14, overflow: "hidden" },
@@ -813,8 +841,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   weekAction: { color: palette.primary, fontSize: 12, fontWeight: "500", lineHeight: 18 },
   weekGoalAction: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center" },
   section: { gap: 10 },
-  sectionHeading: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, justifyContent: "space-between" },
-  activityHeaderAction: { justifyContent: "center", maxWidth: "100%", minHeight: 44 },
   activityLink: { color: palette.primary, fontSize: 13, fontWeight: "600", lineHeight: 18 },
   focusCard: { ...shadows.none, backgroundColor: palette.surface, borderColor: palette.border, borderRadius: 14, gap: spacing.md, padding: spacing.lg },
   focusTitle: { color: palette.textPrimary, fontSize: 16, fontWeight: "600" },
@@ -842,7 +868,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   diagnosticsHeaderLarge: { alignItems: "stretch", flexDirection: "column" },
   diagnosticsCopy: { flex: 1, gap: spacing.xs },
   diagnosticsTitle: { ...typography.bodyStrong, color: palette.textPrimary },
-  diagnosticsSubtitle: { ...typography.caption, color: palette.textMuted },
   diagnosticsDetails: { borderColor: palette.border, borderTopWidth: StyleSheet.hairlineWidth, gap: spacing.sm, paddingTop: spacing.md },
   diagnosticsText: { ...typography.small, color: palette.textSecondary },
   trackEvidenceCard: { backgroundColor: palette.surface, borderRadius: 14, overflow: "hidden" },
@@ -851,7 +876,9 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   trackEvidenceCopy: { flex: 1, gap: 4, minWidth: 0 },
   trackEvidenceTitle: { color: palette.textPrimary, fontSize: 14, fontWeight: "500", lineHeight: 18 },
   trackEvidenceDetail: { color: palette.textSecondary, fontSize: 12, lineHeight: 18 },
-  trendCopy: { color: palette.primary, fontSize: 13, lineHeight: 18 },
+  // UI-19: a description, not a link: secondary text colour.
+  trendCopy: { color: palette.textSecondary, fontSize: 13, lineHeight: 18, marginBottom: spacing.sm },
+  linkActionLabel: { color: palette.primary },
   trendChart: { backgroundColor: palette.surface, borderRadius: 12, minHeight: 130, overflow: "hidden", paddingHorizontal: 16, paddingTop: 8 },
   trendReferenceLineTop: { borderTopColor: palette.border, borderTopWidth: StyleSheet.hairlineWidth, left: 40, position: "absolute", right: 16, top: 42 },
   trendReferenceLineMiddle: { borderTopColor: palette.border, borderTopWidth: StyleSheet.hairlineWidth, left: 40, position: "absolute", right: 16, top: 86 },

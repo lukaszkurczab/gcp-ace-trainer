@@ -330,6 +330,7 @@ public enum FirstScreenTokens {
     public static let navigationContext = FirstScreenTextStyle(size: 16, lineHeight: 22, weight: "semibold")
     public static let button = FirstScreenTextStyle(size: 15, lineHeight: 18, weight: "semibold")
     public static let small = FirstScreenTextStyle(size: 14, lineHeight: 22, weight: "regular")
+    public static let sectionLabel = FirstScreenTextStyle(size: 13, lineHeight: 16, weight: "bold")
     public static let caption = FirstScreenTextStyle(size: 11, lineHeight: 15, weight: "medium")
     public static let navigationLabel = FirstScreenTextStyle(size: 11, lineHeight: 15, weight: "regular")
     public static let listRowTitle = FirstScreenTextStyle(size: 14, lineHeight: 17, weight: "semibold")

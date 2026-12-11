@@ -45,7 +45,7 @@ function loadProgress() {
     } };
     if (name === 'react-native') return { ...hosts('View Text Pressable'), StyleSheet: { create: value => value }, useWindowDimensions: () => ({ fontScale: 1 }) };
     if (name === 'react-native-svg') return { default: 'Svg', ...hosts('Circle Polyline') };
-    if (name === '../../../components') return { ...hosts('Button Card EmptyState ErrorState Icon IconTile InfoBlock ProgressBar SkeletonShape'), useSkeletonGlassMotion: () => ({}) };
+    if (name === '../../../components') return { ...hosts('Button Card EmptyState ErrorState Icon IconTile InfoBlock ProgressBar SectionLabel SkeletonShape'), useSkeletonGlassMotion: () => ({}) };
     if (name === '../../../preferences') return { useThemedStyles: () => ({ activityChevron: {} }), useAppPreferences: () => ({ colors: {}, locale }) };
     if (name === 'react-i18next') return { useTranslation: () => ({ t: value => value }) };
     if (name === '../../../theme') return {};

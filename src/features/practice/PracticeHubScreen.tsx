@@ -20,6 +20,7 @@ import {
   InfoBlock,
   ListRow,
   Screen,
+  SectionLabel,
   SkeletonShape,
   useSkeletonGlassMotion,
 } from "../../components";
@@ -506,7 +507,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
 
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("More ways to practice")}</Text>
+            <SectionLabel title={t("More ways to practice")} />
           </View>
           <View style={styles.modeList}>
             {isCodingInterviewTrack ? <ListRow leading={<IconTile iconSize={24} name="code-brackets" size={32} tone="primary" />} onPress={() => void openApproachChallenge()} disabled={approachAdmissionPending} style={styles.modeRow} testID="practice-approach-challenge" title={t("Approach Challenge")} detail={t("Choose an approach, then analyze its complexity.")} trailing={<View style={styles.examModeTrailing}><Badge label={t("Premium")} tone="info" />{approachAdmissionPending ? <ActivityIndicator accessibilityLabel={t("Checking Premium access…")} size="small" color={palette.textMuted} /> : <Icon color={palette.textMuted} name="chevron-right" size={20} />}</View>} variant="grouped" /> : null}
@@ -872,13 +873,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   },
   sectionHeader: {
     paddingTop: 6,
-  },
-  sectionTitle: {
-    color: palette.textMuted,
-    fontSize: 13,
-    fontWeight: "700",
-    lineHeight: 16,
-    textTransform: "uppercase",
   },
   modeList: {
     borderColor: palette.border,
