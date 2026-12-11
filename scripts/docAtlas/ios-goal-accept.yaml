@@ -21,9 +21,10 @@ appId: com.lkurczab.patternly
 - takeScreenshot: atlas-52-plan-with-sufficient-test-budget
 - tapOn:
     id: "patternly:learning-plan:accept"
+# Goal edit path (11.12.2026): an accepted plan returns to the goal summary.
 - extendedWaitUntil:
     visible:
-      id: "patternly:learning-plan:persisted"
+      id: "patternly:goal:summary:edit"
     timeout: 20000
 - waitForAnimationToEnd
 - takeScreenshot: atlas-53-plan-accepted

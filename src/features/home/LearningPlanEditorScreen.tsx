@@ -23,7 +23,7 @@ import { normalizeTypedTime, pendingScheduleTimes, scheduleUsesSeparateTimes, sh
 import { WEEKDAY_LABEL_KEYS, WeekdayPicker } from "./WeekdayPicker";
 
 type Props = NativeStackScreenProps<RootStackParamList, typeof ROUTES.LEARNING_PLAN_EDITOR>;
-type EditorErrorSource = "commit" | "start-existing" | "mutation";
+type EditorErrorSource = "commit" | "mutation";
 type EditorState = { kind: "loading" } | { kind: "ready"; session: LearningPlanEditorSession } | { kind: "stale" } | { kind: "error"; source: EditorErrorSource; errorKind: "validation" | "storage"; message: string };
 
 
@@ -130,9 +130,15 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
       navigation.goBack();
       return;
     }
-    if (result.kind === "plan_saved_reminders_synced" || result.kind === "plan_saved_reminders_pending" || result.kind === "plan_saved_reminders_cleared") {
+    // Goal edit path (11.12.2026): a saved schedule returns to where the editor was opened (goal, Progress).
+    // Only reminders that still need a retry keep this screen, without a second "Edit schedule".
+    if (result.kind === "plan_saved_reminders_synced" || result.kind === "plan_saved_reminders_cleared") {
+      goBack();
+      return;
+    }
+    if (result.kind === "plan_saved_reminders_pending") {
       setSavedPlan(result.snapshot.plan);
-      setSavedReminderPending(result.kind === "plan_saved_reminders_pending");
+      setSavedReminderPending(true);
     }
     else if (result.kind === "stale") { setSavedPlan(null); setSavedReminderPending(false); setState({ kind: "stale" }); }
     else { setSavedPlan(null); setSavedReminderPending(false); setState({ kind: "error", source: "commit", errorKind: result.kind === "validation_error" ? "validation" : "storage", message: result.kind === "validation_error" ? t(validationCopyKey(result.code)) : t("The plan could not be saved. Try again.") }); }
@@ -145,42 +151,17 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
     setSavedReminderPending(result.kind !== "synced" && result.kind !== "disabled");
   }
 
-  async function editSavedPlan(): Promise<void> {
-    setBusy(true);
-    const result = await learningPlanEditorCoordinator.startExistingEdit(trackId);
-    setBusy(false);
-    if (result.kind === "ready") {
-      setSavedPlan(null);
-      setSavedReminderPending(false);
-      openSession(result.session);
-      navigation.setParams({ editorId: result.session.editorId, trackId });
-    } else if (result.kind === "stale") {
-      setSavedPlan(null);
-      setSavedReminderPending(false);
-      setState({ kind: "stale" });
-    } else {
-      setSavedPlan(null);
-      setSavedReminderPending(false);
-      setState({ kind: "error", source: "start-existing", errorKind: "storage", message: t("The saved plan could not be loaded. Try again.") });
-    }
-  }
-
   const header = <AppShellHeader backAction={{ destinationLabel: navigation.canGoBack() ? undefined : tCommon("Today"), onPress: goBack }} context={t("Learning plan")} placement="stack" />;
   if (state.kind === "loading") return <Screen edges={["bottom"]} header={header}><Text style={styles.body}>{t("Preparing your plan")}</Text></Screen>;
-  if (savedPlan) return <SavedPlanView plan={savedPlan} t={t} busy={busy} remindersPending={savedReminderPending} onEdit={() => { void editSavedPlan(); }} onRetryReminders={() => { void retryReminders(); }} header={header} />;
+  if (savedPlan) return <SavedPlanView plan={savedPlan} t={t} busy={busy} remindersPending={savedReminderPending} onDone={goBack} onRetryReminders={() => { void retryReminders(); }} header={header} />;
   if (state.kind === "stale") return <Screen edges={["bottom"]} header={header}><View style={styles.root} testID={runtimeSelectors.learningPlan.editorStale()}><EmptyState description={t("This plan is out of date. Review it again.")} title={t("This plan is out of date")} /></View></Screen>;
   if (state.kind === "error") {
     const canRetryCommit = state.source === "commit" && state.errorKind === "storage" && learningPlanEditorCoordinator.getSession(editorId, trackId) !== null;
-    const canRetryStartExisting = state.source === "start-existing" && state.errorKind === "storage";
     const retry = canRetryCommit
       ? <Button loading={busy} onPress={() => { void commit(); }} testID={runtimeSelectors.learningPlan.editorRetry()}>{t("Retry save")}</Button>
-      : canRetryStartExisting
-        ? <Button loading={busy} onPress={() => { void editSavedPlan(); }} testID={runtimeSelectors.learningPlan.editorRetry("start-existing")}>{t("Retry loading plan")}</Button>
-        : null;
-    const errorSelector = state.source === "start-existing"
-      ? runtimeSelectors.learningPlan.editorError("start-existing-storage")
-      : runtimeSelectors.learningPlan.editorError(state.errorKind);
-    const errorTitle = state.source === "start-existing" ? t("The saved plan could not be loaded. Try again.") : state.errorKind === "validation" ? t("Review the schedule and try again.") : t("The plan could not be saved. Try again.");
+      : null;
+    const errorSelector = runtimeSelectors.learningPlan.editorError(state.errorKind);
+    const errorTitle = state.errorKind === "validation" ? t("Review the schedule and try again.") : t("The plan could not be saved. Try again.");
     return <Screen edges={["bottom"]} footer={retry ?? undefined} footerVariant="sticky" header={header}><View style={styles.root} testID={errorSelector}><InfoBlock accessibilityAlert body={state.message} title={errorTitle} tone="warning" /></View></Screen>;
   }
 
@@ -243,12 +224,13 @@ function validationCopyKey(code: LearningPlanEditorValidationCode): string {
   return "Every day needs a valid supported time and session length.";
 }
 
-function SavedPlanView({ plan, t, busy, remindersPending, onEdit, onRetryReminders, header }: Readonly<{ plan: LearningPlan; t: (key: string, options?: Record<string, unknown>) => string; busy: boolean; remindersPending: boolean; onEdit(): void; onRetryReminders(): void; header: React.ReactNode }>) {
+function SavedPlanView({ plan, t, busy, remindersPending, onDone, onRetryReminders, header }: Readonly<{ plan: LearningPlan; t: (key: string, options?: Record<string, unknown>) => string; busy: boolean; remindersPending: boolean; onDone(): void; onRetryReminders(): void; header: React.ReactNode }>) {
   const { t: tCommon } = useTranslation("common");
   const styles = useThemedStyles(createStyles);
-  // UI-09 (D10): one main action in the sticky footer; the reminder retry belongs to its warning, in the content; the header chevron is the only way back.
+  // UI-09 (D10): one main action in the sticky footer; the reminder retry belongs to its warning, in the content.
+  // Goal edit path (11.12.2026): shown only while reminders are pending; "Done" returns to where the editor was opened.
   return (
-    <Screen edges={["bottom"]} footer={<Button loading={busy} onPress={onEdit} testID={runtimeSelectors.learningPlan.editSchedule()}>{t("Edit schedule")}</Button>} footerVariant="sticky" header={header}>
+    <Screen edges={["bottom"]} footer={<Button disabled={busy} onPress={onDone} testID={runtimeSelectors.learningPlan.done()}>{t("Done")}</Button>} footerVariant="sticky" header={header}>
       <View style={styles.root} testID={runtimeSelectors.learningPlan.persisted()}>
         <Text maxFontSizeMultiplier={2} style={styles.title}>{t("Saved learning plan")}</Text>
         {remindersPending ? (

@@ -41,11 +41,12 @@ appId: com.lkurczab.patternly
     timeout: 30000
 - tapOn:
     id: "patternly:learning-plan:accept"
+# Goal edit path (11.12.2026): accepting returns to the goal summary.
 - extendedWaitUntil:
     visible:
-      id: "patternly:learning-plan:state:accepted"
+      id: "patternly:goal:summary:edit"
     timeout: 30000
-# Back out of the saved-plan and goal screens until the tab bar is visible again.
+# Back out of the goal screen until the tab bar is visible again.
 - repeat:
     while:
       notVisible:

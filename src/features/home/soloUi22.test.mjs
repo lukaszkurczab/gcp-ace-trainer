@@ -15,6 +15,7 @@ const { homePlanCardCopy } = require('./planGuidanceCopy.ts');
 const { presentTargetDateGuidance } = require('../../application/learningPlan/targetDateGuidancePresentation.ts');
 const { createRouteLifetime } = require('./routeLifetime.ts');
 const { goalScreenPersistedState } = require('./goalScreenFreshness.ts');
+const { getGoalReminderRowPresentation } = require('../../preferences/notificationSettingsPresentation.ts');
 const trackId = 'aws-certified-solutions-architect-associate';
 const track = domain.getTrackDisplay(trackId);
 const goal = domain.createDefaultGoal(policies.requireGoalPolicy(trackId));
@@ -82,14 +83,14 @@ function screen(kind, ports = {}) {
     loadGoal: async () => goal, loadLearningPlan: async () => null,
     ...domain, ...policies, useNotificationSettings: () => ({ loading: false, trackId, status: 'disabled', refresh: async () => undefined }),
     ROUTES: { HOME: 'Home' }, Platform: { OS: 'ios' },
-    goalScreenPersistedState,
+    goalScreenPersistedState, getGoalReminderRowPresentation,
     // 475b1e5b: screens own an actual route lifetime (removed in an effect cleanup on unmount).
     useRouteLifetime: identity => hooks.bindings.useMemo(() => createRouteLifetime(), [identity]), ...ports,
   };
   const fn = kind === 'review'
     ? subject('src/features/review/MistakesReviewScreen.tsx', 'MistakesReviewScreen', bindings)
     : subject('src/features/home/GoalCadenceScreen.tsx', 'GoalCadenceScreen', bindings);
-  const props = { navigation: { canGoBack: () => false, navigate() {} }, route: { params: {} } };
+  const props = { navigation: { canGoBack: () => false, navigate() {}, setOptions() {}, addListener: () => () => undefined }, route: { params: {} } };
   const render = () => hooks.render(fn, props);
   function errorAction(element) {
     if (kind === 'review') {

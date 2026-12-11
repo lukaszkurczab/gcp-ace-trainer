@@ -2,7 +2,7 @@
 appId: com.lkurczab.patternly
 ---
 - assertVisible:
-    id: "patternly:learning-plan:persisted"
+    id: "patternly:goal:summary:edit"
 - stopApp
 - launchApp:
     clearState: false
