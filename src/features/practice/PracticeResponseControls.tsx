@@ -14,6 +14,7 @@ import type { AppColors } from "../../theme";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 import { PracticeDimensionValueButton } from "./PracticeDimensionValueButton";
 import { createPracticeResponseRendererRegistry, PracticeResponseRendererHost, type PracticeResponseRenderer, type PracticeResponseRendererProps } from "./practiceResponseRendererRegistry";
+import { dimensionTitle } from "./dimensionTitle";
 
 
 type PracticeResponseControlsProps = PracticeResponseRendererProps & Readonly<{
@@ -99,7 +100,7 @@ function renderDimensions(props: PracticeResponseRendererProps) {
     <View style={styles.stack}>
       {model.dimensions.map((dimension) => (
         <View key={dimension.id} style={styles.dimension}>
-          <Text maxFontSizeMultiplier={2} style={styles.dimensionTitle}>{dimension.label ?? humanizeDimension(dimension.id)}</Text>
+          <Text maxFontSizeMultiplier={2} style={styles.dimensionTitle}>{dimensionTitle(dimension)}</Text>
           <View style={styles.valueGrid}>
             {dimension.values.map((value) => {
               const selected = dimension.selectedValues?.includes(value.id) ?? false;
@@ -107,7 +108,7 @@ function renderDimensions(props: PracticeResponseRendererProps) {
                 <PracticeDimensionValueButton
                   PressableComponent={Pressable}
                   TextComponent={Text}
-                  accessibilityLabel={complexityValueAccessibilityLabel(humanizeDimension(dimension.id), value.text)}
+                  accessibilityLabel={complexityValueAccessibilityLabel(dimensionTitle(dimension), value.text)}
                   checked={selected}
                   editable={editable}
                   key={value.id}
@@ -176,9 +177,6 @@ function OrderingMove({ direction, disabled, elementLabel, index, onPress, total
   );
 }
 
-function humanizeDimension(value: string): string {
-  return value.replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase());
-}
 
 const createStyles = (palette: AppColors) => StyleSheet.create({
   dimension: { gap: spacing.sm },

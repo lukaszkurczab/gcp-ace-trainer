@@ -39,3 +39,17 @@ test("Coding Progress resolves each legacy due review once across the full roadm
   assert.equal(JSON.stringify(evidence), before, "projection preserves durable evidence");
   assert.equal(questionLookups, reviews.length, "review resolution must scale with reviews, independently of roadmap size");
 });
+
+test("Coding Progress names topics with roadmap labels, never identifiers (UI-17)", async () => {
+  await contentPackageRuntimeOwner.verifyBundledPackages();
+  const track = contentPackageRuntimeOwner.getPreparedDiscovery("coding-interview-dsa-problem-solving").track;
+  const now = "2026-11-02T12:00:00.000Z";
+  const model = projectCodingProgress(track, projectLearningEvidence({ profile: track, attempts: [], reviews: [], now }), now);
+  const titles = [model.algorithmsProgress?.currentFocus.title, ...(model.algorithmsProgress?.roadmapSummary.allNodes.map((node) => node.title) ?? [])];
+  assert.ok(titles.length > 1);
+  for (const title of titles) {
+    assert.equal(typeof title, "string");
+    assert.doesNotMatch(title!, /[a-z0-9]_[a-z0-9]/u, `identifier shown as topic: ${title}`);
+  }
+  assert.ok(titles.includes("Complexity and constraints"));
+});
