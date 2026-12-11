@@ -2,7 +2,7 @@
   "schemaVersion": "patternly-atlas-v1",
   "repositories": {
     "patternly": {
-      "head": "fb019c96e45f75246abff5e24c07113f28eacc34",
+      "head": "2f81b0dee10256ab6759cf16b97dcf712cff86cd",
       "files": [
         {
           "path": ".easignore",
@@ -4595,8 +4595,8 @@
         },
         {
           "path": "scripts/docAtlas/atlas.mjs",
-          "sha256": "b603f0a9cba175ce86dc0c15fb7788e422ad0f400d7efaaddce0b394da1ae597",
-          "bytes": 39993,
+          "sha256": "34c021669d4d5a07d9d9ed17df07443bce15058ad1762a7de4d6fba55cc33a52",
+          "bytes": 40240,
           "symbols": [
             "defaultWorkspace",
             "repositories",
@@ -4663,12 +4663,12 @@
           ],
           "jsonKeys": [],
           "testNames": [],
-          "lines": 514
+          "lines": 516
         },
         {
           "path": "scripts/docAtlas/atlas.test.mjs",
-          "sha256": "0aab3057c50f6c821fb6d37cf9141200b6b845125726ffd8b2ce7336aedd39e1",
-          "bytes": 16062,
+          "sha256": "e4a64ac08d05e0d2d9be6a4dff7ed6144f8624d83bf23880b72387b829847dac",
+          "bytes": 16528,
           "symbols": [],
           "imports": [
             {
@@ -4733,7 +4733,7 @@
             "a reviewed capture can be published once without rescanning, while freshness remains a live check",
             "name migration commits the same captured source and catalog; tampering and late catalog edits fail before writes"
           ],
-          "lines": 242
+          "lines": 248
         },
         {
           "path": "scripts/docAtlas/atlasMigration.mjs",
@@ -4840,8 +4840,8 @@
         },
         {
           "path": "scripts/docAtlas/catalog.json",
-          "sha256": "f06b73300c0410b19fc95050ad976486fff38ddb8d6b35734c3c9bce39cba2ee",
-          "bytes": 331797,
+          "sha256": "bf7cd27ce6d1cb0af11e782b2f3eec60a9abcf12150dd26df16c3dc37d16e012",
+          "bytes": 332310,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -46853,8 +46853,8 @@
         },
         {
           "path": "src/components/SettingsGroup.tsx",
-          "sha256": "fcb81c88e7ca8d7493773c24535f73d9a9c711873c9e547e85dbdf9a95c59a61",
-          "bytes": 1658,
+          "sha256": "2e6b56a103b1c5075a637b6441f4b042b6e976179b8a82bc53205a14de031e1b",
+          "bytes": 1687,
           "symbols": [
             "SettingsGroup"
           ],
@@ -56937,8 +56937,8 @@
         },
         {
           "path": "src/features/account/accountSecurityDeletionPresentation.test.ts",
-          "sha256": "bb7dcb66015f0433d5295a86abf5bc6bdd851db904ce2df25918c818c3a6ae2b",
-          "bytes": 6730,
+          "sha256": "cc0869869ffef597fea5d10893d80bdfd5718071c365d09b3247b493ab17cf8a",
+          "bytes": 7075,
           "symbols": [],
           "imports": [
             {
@@ -56965,7 +56965,7 @@
             "delete account switches from identity confirmation to the hold action",
             "delete account password failures stay attached to Password"
           ],
-          "lines": 82
+          "lines": 85
         },
         {
           "path": "src/features/account/accountSecurityFieldErrors.test.ts",
@@ -57017,8 +57017,8 @@
         },
         {
           "path": "src/features/account/accountSecurityFieldPresentation.test.ts",
-          "sha256": "d8471b5e2b84970bc907d77c620b4f1d93f74b13148474f6b20f1451473cb8ce",
-          "bytes": 5520,
+          "sha256": "889bde559667fe049d5514e2db4b2014159324db19e067b139fdd715c330f1c8",
+          "bytes": 5865,
           "symbols": [],
           "imports": [
             {
@@ -57046,7 +57046,7 @@
             "security forms follow the account entry conventions: current password first, visibility toggle, named actions, sticky footer (UI-47)",
             "the 8-character requirement is visible under new-password fields before any attempt (UI-47)"
           ],
-          "lines": 69
+          "lines": 73
         },
         {
           "path": "src/features/account/accountSecurityRoute.test.ts",
@@ -57097,8 +57097,8 @@
         },
         {
           "path": "src/features/account/AccountSecurityScreen.tsx",
-          "sha256": "e3f149dd0917df42fa2939992720b7cbec0dd4e4ab830ee7795a98ce887be563",
-          "bytes": 19732,
+          "sha256": "1a438d9ffb971e338749f18581fa9c887b43733fd26d9fba01637b576aa5ae0b",
+          "bytes": 19897,
           "symbols": [
             "AccountSecurityScreen"
           ],
@@ -57220,7 +57220,7 @@
           ],
           "jsonKeys": [],
           "testNames": [],
-          "lines": 299
+          "lines": 300
         },
         {
           "path": "src/features/account/accountSyncConflictPresentation.test.ts",
@@ -71687,8 +71687,8 @@
         },
         {
           "path": "src/features/premium/PremiumPurchaseScreen.tsx",
-          "sha256": "f8644c3465f21da91177329b54c23ec78f7da7cdaf1caab3050c3825d9105782",
-          "bytes": 22428,
+          "sha256": "5442fa4bebb60c2b39b75ce3d8f031a222f623a87b868e5222160a937a9f172e",
+          "bytes": 22458,
           "symbols": [
             "hasConfirmedPremiumScope",
             "PremiumOfferLoadState",
@@ -71794,8 +71794,8 @@
         },
         {
           "path": "src/features/premium/PremiumPurchaseView.render.test.mjs",
-          "sha256": "d8d250128ea8158a8b817f9782fb84357d7749af332fce34bcb11e98b2c11ad5",
-          "bytes": 7536,
+          "sha256": "8b4707408c58232c94e697b321df62d652a048287a7d3f5521ee7805ab46c426",
+          "bytes": 7761,
           "symbols": [],
           "imports": [
             {
@@ -71855,7 +71855,7 @@
             "Premium active: confirmed notice, manage is the primary action, refresh and restore are secondary rows",
             "layout keys exist in all locales and the removed label is gone"
           ],
-          "lines": 101,
+          "lines": 103,
           "dynamicLoads": 1
         },
         {
@@ -102167,10 +102167,6 @@
         {
           "path": "docs/cloud-run-manual-deploy.md",
           "reason": "symlink-not-followed"
-        },
-        {
-          "path": "firestore-debug.log",
-          "reason": "ignored-or-outside-git-inventory"
         },
         {
           "path": "node_modules",
@@ -138032,7 +138028,7 @@
     }
   },
   "noteLayoutVersion": 2,
-  "catalogHash": "f06b73300c0410b19fc95050ad976486fff38ddb8d6b35734c3c9bce39cba2ee",
+  "catalogHash": "bf7cd27ce6d1cb0af11e782b2f3eec60a9abcf12150dd26df16c3dc37d16e012",
   "notes": {
     "Atlas/Struktura/patternly/aplikacja — repozytorium.md": "46d9bd82a2a48a8101c68a6b12fd9bc52ab4612e560b95c6b8126da1d13a4d41",
     "Atlas/Struktura/patternly/~2E~github/~2E~github — folder aplikacja.md": "32cd65f402258bcb4d38fb22f296803b905c0ea2b22ddcd01808ba4c6ea80873",
@@ -138126,7 +138122,7 @@
     "Atlas/Struktura/patternly/schemas/release/release — folder aplikacja · schemas.md": "40b5f736b41dfcc4cb3e4b45da012a4df48ff4f65906e187e19b8bbc1c067b93",
     "Atlas/Struktura/patternly/scripts/scripts — folder aplikacja.md": "155936a522f6923e6411264c9a46eeb7bb40c2135d0c29cc4b5d063c80441030",
     "Atlas/Struktura/patternly/scripts/architecture/architecture — folder aplikacja · scripts.md": "dc7b42312219ab7c074e60d44e72e2b813e724fb603820242e50f37ebd8826bb",
-    "Atlas/Struktura/patternly/scripts/docAtlas/docAtlas — folder aplikacja · scripts.md": "6aa88dbfa825d5e9265746722657995959fee9f9ec7c605a6ba5c6a28e30b1b2",
+    "Atlas/Struktura/patternly/scripts/docAtlas/docAtlas — folder aplikacja · scripts.md": "f4f813e0cb0847e9a9881cdbce505586ef4215ad38618c5c0c2e1bb099fc09aa",
     "Atlas/Struktura/patternly/scripts/fixtures/fixtures — folder aplikacja · scripts.md": "c72a93e348db4c19d819b3f9c90018bc0aa2abf2c4eddcfa1b211c7e5fb1ff2a",
     "Atlas/Struktura/patternly/scripts/fixtures/foregroundSchedulerProbe/foregroundSchedulerProbe — folder aplikacja · scripts › fixtures.md": "beec21501701e5bc5725b74553b9f1d553c097876b5c81d90e293359bbac9d3c",
     "Atlas/Struktura/patternly/scripts/qa/qa — folder aplikacja · scripts.md": "32ff6552039f9d31b6e6f9fe1295f4cf7931b65aeaea6a777f6e30d08ee22252",
@@ -138195,7 +138191,7 @@
     "Atlas/Struktura/patternly/src/domain/learning/learning — folder aplikacja · src › domain.md": "66d1e427d495637d880b216a1ea8b69bbf1b99bd852c0c09dedefe4f773b698e",
     "Atlas/Struktura/patternly/src/domain/tracks/tracks — folder aplikacja · src › domain.md": "84c8fff9eaa7438b034c1bf3aae9c942bfee0f8b822fa5980724f3e1be646664",
     "Atlas/Struktura/patternly/src/features/features — folder aplikacja · src.md": "92d3b8749fc3b6573263e5f720dd6582dcdb8953d3dcbf128e7f4fa4b6316f9e",
-    "Atlas/Struktura/patternly/src/features/account/account — folder aplikacja · src › features.md": "c1d9bd604707b90d540553c1d435fa97652ad586043fe5218f5325b4b5c29645",
+    "Atlas/Struktura/patternly/src/features/account/account — folder aplikacja · src › features.md": "36d94574a2813324e42daf82357a7bb8f4ac9f56a77f16015571a6f2bed6d170",
     "Atlas/Struktura/patternly/src/features/coding-interview/coding-interview — folder aplikacja · src › features.md": "55fec102a47decda0e16a91ca73fd8c7df0d648f89ec12a3a00da86f2931d7c5",
     "Atlas/Struktura/patternly/src/features/coding-interview/session/session — folder aplikacja · src › features › coding-interview.md": "fdcd1b3570e9f3f8ebddee9481b76e02782e6fb0b012d5d1c960e5fad4880581",
     "Atlas/Struktura/patternly/src/features/exam/exam — folder aplikacja · src › features.md": "16878792b468c7331b0204f57cc3c9abed617df8a1579a1bc4790646fc865a17",
@@ -138204,7 +138200,7 @@
     "Atlas/Struktura/patternly/src/features/home/tabs/tabs — folder aplikacja · src › features › home.md": "8bb73544d2def909f067aa81deb68e6145214f85c30b595865a19e516e456ddb",
     "Atlas/Struktura/patternly/src/features/navigation/navigation — folder aplikacja · src › features.md": "5b50b556556834a3c1894b908043565856cf5b4fc560d47519c318ffecd14a76",
     "Atlas/Struktura/patternly/src/features/practice/practice — folder aplikacja · src › features.md": "987b71b1af83b499a65f8ffab2d0f5ac5667a2da2fc8b9b4bbf31da369cc6901",
-    "Atlas/Struktura/patternly/src/features/premium/premium — folder aplikacja · src › features.md": "f0adb0ce38aba0c5cce618fcbadf3e123ac3315780d468240bde3e2414fcd0f3",
+    "Atlas/Struktura/patternly/src/features/premium/premium — folder aplikacja · src › features.md": "6673de3af805e7acdabc6266b91b1f53b59714b1556818e50ad0b00f3297d13d",
     "Atlas/Struktura/patternly/src/features/reports/reports — folder aplikacja · src › features.md": "1a6adc7fdf410f3f2833f40773dd3ab17a986634eed2e4a85302f9005cfcf118",
     "Atlas/Struktura/patternly/src/features/review/review — folder aplikacja · src › features.md": "a377ff74538d0d80605bc91c2b3cc5f2c6f2048127878b3dac0364c8b410f2ab",
     "Atlas/Struktura/patternly/src/features/simulation/simulation — folder aplikacja · src › features.md": "b55229e492b1242224cd727cfecfb2546369e8108f29fcbac761c2efc1524512",
@@ -138316,8 +138312,8 @@
     "Atlas/Struktura/patternly/scripts/_Pliki/currentContentWorktree.mjs — aplikacja · scripts.md": "228e1c24c4747a6db39957f9f25c141bcfa2c45023a7b0ce413374e373d2d930",
     "Atlas/Struktura/patternly/scripts/_Pliki/currentContentWorktree.test.mjs — aplikacja · scripts.md": "8f49b16788bf3ddc78df198e47af51e6971cd69db7095c112617aa4e294b9105",
     "Atlas/Struktura/patternly/scripts/_Pliki/deferredNativeStartup.test.ts — aplikacja · scripts.md": "edf2549c6688a18794fec29c01bc5ab3dfb22666ee42b8267fcf0fe410488f43",
-    "Atlas/Struktura/patternly/scripts/docAtlas/_Pliki/atlas.mjs — aplikacja · scripts › docAtlas.md": "2b73abbade62d0a653dbb341d29bc4c37b130599a63a705e40ba68789265401b",
-    "Atlas/Struktura/patternly/scripts/docAtlas/_Pliki/atlas.test.mjs — aplikacja · scripts › docAtlas.md": "1916528d78d744a1833df05d70b2f1842b08f983fe5911a56e80d8cc823d52d5",
+    "Atlas/Struktura/patternly/scripts/docAtlas/_Pliki/atlas.mjs — aplikacja · scripts › docAtlas.md": "644b394327a06c7738727ca3afe95074165ae7e52842faddb5304e10aed0c942",
+    "Atlas/Struktura/patternly/scripts/docAtlas/_Pliki/atlas.test.mjs — aplikacja · scripts › docAtlas.md": "554139bca6e5d77e23a36d4e833ea3cfafabfff1fc9304f5bbbece2b8c89e130",
     "Atlas/Struktura/patternly/scripts/docAtlas/_Pliki/atlasMigration.mjs — aplikacja · scripts › docAtlas.md": "89dcdbe877545ec72615c7bbaf6e7bf2cd28e316939bc4ecf471d6e0871f374b",
     "Atlas/Struktura/patternly/scripts/docAtlas/_Pliki/atlasMigration.test.mjs — aplikacja · scripts › docAtlas.md": "a5da731a5ec615fd48dd64531151955d5516e7c5e0e17a40d828e15b0b937901",
     "Atlas/Struktura/patternly/scripts/docAtlas/_Pliki/probePublicOpera.mjs — aplikacja · scripts › docAtlas.md": "8942e8f501cb5d0f3a6bbf6d7232e48be1f56ed246fba852a0853004eda772c6",
@@ -139038,7 +139034,7 @@
     "Atlas/Struktura/patternly/src/components/_Pliki/SettingsBottomSheet.render.test.mjs — aplikacja · src › components.md": "c1b87d78f969284e473650630445806ca60d533faf08924058afc62ea1f384fe",
     "Atlas/Struktura/patternly/src/components/_Pliki/SettingsBottomSheet.tsx — aplikacja · src › components.md": "9ccc423d713f5a9fdd6281abd97914fe3a7b2e1204788a7e0ab8b86461ba955e",
     "Atlas/Struktura/patternly/src/components/_Pliki/SettingsDialog.tsx — aplikacja · src › components.md": "c99ff5fe28d4faa3aa4e28d619dcafa1436c2651c30ce35a8a19c5462c3fc46a",
-    "Atlas/Struktura/patternly/src/components/_Pliki/SettingsGroup.tsx — aplikacja · src › components.md": "3afb938f800d92226d5826b496a745d34a87fa3f0090865ae2fcb4304ac56856",
+    "Atlas/Struktura/patternly/src/components/_Pliki/SettingsGroup.tsx — aplikacja · src › components.md": "e5c0578c7a99528352f4980535a6ad93206ae40b7da9bcd4ba1b163f8d086ed9",
     "Atlas/Struktura/patternly/src/components/_Pliki/SettingsNavigationRow.tsx — aplikacja · src › components.md": "f1de1d0f643354232f622456dda2220c08f8a4d3fedf095d96380147b3c86563",
     "Atlas/Struktura/patternly/src/components/_Pliki/SkeletonShape.tsx — aplikacja · src › components.md": "ee82495869f0f55c6a29a0a2579b5af2a58db1763082312fad2da7d1502e20bb",
     "Atlas/Struktura/patternly/src/components/_Pliki/stackHeaderSpacing.test.ts — aplikacja · src › components.md": "0907cf5c96166c7dc253e2f34e8053b39d9eb30a02b07dffe137d4e9577860a8",
@@ -139252,13 +139248,13 @@
     "Atlas/Struktura/patternly/src/features/account/_Pliki/accountEntryLayout.test.ts — aplikacja · src › features › account.md": "5361da4d15d0e4827f7fd2cec70d0423c72d11d5d62cdf63e74b50755aa4c063",
     "Atlas/Struktura/patternly/src/features/account/_Pliki/AccountEntryScreen.tsx — aplikacja · src › features › account.md": "8bc12e7faebe9e11d87386c93c70ba7a0c319f21e14d93e8f8b1f5392da3d658",
     "Atlas/Struktura/patternly/src/features/account/_Pliki/accountGuestProgressChoice.test.ts — aplikacja · src › features › account.md": "ab2d58589bb802cefbd6e2273cbfe69b50c9d9b25c9cbf8be252a3dba7e756a9",
-    "Atlas/Struktura/patternly/src/features/account/_Pliki/accountSecurityDeletionPresentation.test.ts — aplikacja · src › features › account.md": "6e3c61956eac9cca921a3e1d5b5bc5f6675086c3beeecaef8f27f4db06b98408",
+    "Atlas/Struktura/patternly/src/features/account/_Pliki/accountSecurityDeletionPresentation.test.ts — aplikacja · src › features › account.md": "acb18c0d050dbf9e7e40a572c906a7a764fd7c4754b9148650cab400a1cd7619",
     "Atlas/Struktura/patternly/src/features/account/_Pliki/accountSecurityFieldErrors.test.ts — aplikacja · src › features › account.md": "8f162ef10e3326ad8c8774eebec406a2cb83fbabfc43fe9efb458fbf576c6783",
     "Atlas/Struktura/patternly/src/features/account/_Pliki/accountSecurityFieldErrors.ts — aplikacja · src › features › account.md": "cd0d4b38b219295bdea466c6320e2f7a966e491736d2e76bb31fe6c46fe9f216",
-    "Atlas/Struktura/patternly/src/features/account/_Pliki/accountSecurityFieldPresentation.test.ts — aplikacja · src › features › account.md": "27b7e5b8388ca496f3fe00267012d4730b49c225e2f2099ca2a5afff1f834a5f",
+    "Atlas/Struktura/patternly/src/features/account/_Pliki/accountSecurityFieldPresentation.test.ts — aplikacja · src › features › account.md": "6c5d704a38785d0aa7d530617ea1926373cb67aa1e261cc07000ce6092d9c404",
     "Atlas/Struktura/patternly/src/features/account/_Pliki/accountSecurityRoute.test.ts — aplikacja · src › features › account.md": "af7d555f9958b988e66d922e9c27c2c054d9bd81005d38369b6f5f77908667a4",
     "Atlas/Struktura/patternly/src/features/account/_Pliki/accountSecurityRoute.ts — aplikacja · src › features › account.md": "c7eef8ad2c991b79e9b5a2aaabf3eb3ab06e7ea6e8f88b097252fbfeb71ecc1e",
-    "Atlas/Struktura/patternly/src/features/account/_Pliki/AccountSecurityScreen.tsx — aplikacja · src › features › account.md": "f4dbe345b778c36ff94fc43b623dc369fa1abb492943be76877e544eb4a565c2",
+    "Atlas/Struktura/patternly/src/features/account/_Pliki/AccountSecurityScreen.tsx — aplikacja · src › features › account.md": "d2eb4a8e4644a978e97db11fdd69e543d4ec44021030c7b88a25e362e26d6906",
     "Atlas/Struktura/patternly/src/features/account/_Pliki/accountSyncConflictPresentation.test.ts — aplikacja · src › features › account.md": "bf4983ca8cccde06cfedb5800eb9c1913ba00d8ec6118b0f3f052cdb5b559ba9",
     "Atlas/Struktura/patternly/src/features/account/_Pliki/accountSyncConflictPresentation.ts — aplikacja · src › features › account.md": "a65e6cd8c1f5088be368c59fab82e9feea7e507ce89e1ddd8a6a13824665425e",
     "Atlas/Struktura/patternly/src/features/account/_Pliki/accountWelcomePresentation.test.ts — aplikacja · src › features › account.md": "52195e702ad7b358829254ee0f81f8f4732267a8e85319083c78fe6a28b1b834",
@@ -139496,8 +139492,8 @@
     "Atlas/Struktura/patternly/src/features/practice/_Pliki/trackRoadmapCatalog.ts — aplikacja · src › features › practice.md": "268699c9669236507c9fac9202688f0a2cc04330efd064a3d7c7c3db3567225e",
     "Atlas/Struktura/patternly/src/features/practice/_Pliki/usePracticeReadModel.ts — aplikacja · src › features › practice.md": "38cca46570fd84b751075b0078f9b74cdab312c8882197ade709416a5b9ba719",
     "Atlas/Struktura/patternly/src/features/premium/_Pliki/premiumEntitlement.test.ts — aplikacja · src › features › premium.md": "40a580b719365d577818d551166a86e0a5442e3c4e18374f63131a8ba333fdef",
-    "Atlas/Struktura/patternly/src/features/premium/_Pliki/PremiumPurchaseScreen.tsx — aplikacja · src › features › premium.md": "4f9d37754d07d63a35ce1019daad58dad30deacc9ee012e5acd9dc22fecee408",
-    "Atlas/Struktura/patternly/src/features/premium/_Pliki/PremiumPurchaseView.render.test.mjs — aplikacja · src › features › premium.md": "64e6aa1434f2299bd6612b064cae255b26862a489b70174284bcdacc1a0e8013",
+    "Atlas/Struktura/patternly/src/features/premium/_Pliki/PremiumPurchaseScreen.tsx — aplikacja · src › features › premium.md": "747d571eca791fae9f65039a324615e864f1ce21df6018869ffcbe3b3f9d2cf3",
+    "Atlas/Struktura/patternly/src/features/premium/_Pliki/PremiumPurchaseView.render.test.mjs — aplikacja · src › features › premium.md": "63735426b4d8e56bd5011be5de4ebf659a3ea2e89b112bf0c805756fa494a59d",
     "Atlas/Struktura/patternly/src/features/reports/_Pliki/ContentReportSheet.tsx — aplikacja · src › features › reports.md": "f0224e8b310c8456f47d42181b798b0a77bc8587c14bae00712b15453bf34fb0",
     "Atlas/Struktura/patternly/src/features/review/_Pliki/contentReportSurfaces.test.ts — aplikacja · src › features › review.md": "429e0fea4b96c8da6c325fc3dfeef577ae2da40d97bf18fe9554f05908e28bac",
     "Atlas/Struktura/patternly/src/features/review/_Pliki/MistakesReviewScreen.tsx — aplikacja · src › features › review.md": "ba1c436805b2d74d87600c710cbe0878855027b3329b0f7a6c6a08418ec34cc6",
@@ -139885,7 +139881,7 @@
     "Atlas/Struktura/patternly/src/utils/_Pliki/domain.ts — aplikacja · src › utils.md": "ab75e12c59a43a013ebafd834ade1e661a7774f3ccbba5a79565aafb324f5193",
     "Atlas/Struktura/patternly/src/utils/_Pliki/index.ts — aplikacja · src › utils.md": "505267fb8914a8715951af6e080814828e7ed9c97411762b72b0cb5170892aaf",
     "Atlas/Struktura/patternly/src/utils/_Pliki/scoring.ts — aplikacja · src › utils.md": "9fca9ee6c47789d9dc7db89bd07bb440e52a22d3063a5152f827251274007eaf",
-    "Atlas/Struktura/patternly-backend/backend — repozytorium.md": "689a02c9b91d81eaa92d8c78f3b0bc835fbda3fca8e869b6fe0f44e7d0ef2e3b",
+    "Atlas/Struktura/patternly-backend/backend — repozytorium.md": "ccf7e3fe7915066d5a93b7f9d832bd70a04555e5fbc649ad5f2d96f4a96e478b",
     "Atlas/Struktura/patternly-backend/~2E~github/~2E~github — folder backend.md": "170e83b4b7bb5934fc7dd5cc63c11c5bbfaf95d1053e31ceba7bda7c046d10f6",
     "Atlas/Struktura/patternly-backend/~2E~github/workflows/workflows — folder backend · ~2E~github.md": "d58690acc4d532a53748757667f5a5f12aaeb1adbedc17469e7725a0d221787a",
     "Atlas/Struktura/patternly-backend/config/config — folder backend.md": "68dc58442959d179dad3d5f9958234f7599afbbb8c3517e3b6952ba3051b13d5",
