@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from "react-native";
 
 import {
   Button,
@@ -416,15 +416,29 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
           >
             {tLearningPlan("Review your learning plan")}
           </Button>
-        ) : null}
+        ) : (
+          // UI-16: "Create plan" is the summary's only button, so it sits in the sticky footer (D10).
+          <Button disabled={goal?.status === "paused"} loading={creatingPlan} onPress={() => { void createAndOpenPlan(track.id); }} style={styles.footerButton} testID={runtimeSelectors.learningPlan.create()}>{t("Create plan")}</Button>
+        )}
         footerVariant="sticky"
         headerAccessory={editing ? undefined : (
-          <IconButton
-            accessibilityLabel={t("Goal options")}
-            icon="dots-horizontal"
-            onPress={() => setGoalSheet("menu")}
-            testID={runtimeSelectors.goalSummary.menu()}
-          />
+          <>
+            {/* UI-16: editing is frequent, so it is a header action (iOS pattern), not a link under the main button. */}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => { setDraft({ ...current, preferredDays: [...current.preferredDays] }); setSaveError(null); }}
+              style={({ pressed }) => [styles.headerAction, pressed ? styles.menuRowPressed : null]}
+              testID={runtimeSelectors.goalSummary.edit()}
+            >
+              <Text maxFontSizeMultiplier={2} style={styles.headerActionLabel}>{t("Edit")}</Text>
+            </Pressable>
+            <IconButton
+              accessibilityLabel={t("Goal options")}
+              icon="dots-horizontal"
+              onPress={() => setGoalSheet("menu")}
+              testID={runtimeSelectors.goalSummary.menu()}
+            />
+          </>
         )}
         style={styles.screenContent}
       >
@@ -462,13 +476,13 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
           />
         ) : (
           <ActiveGoalSummary
+            canPause={acceptedPlan || current.status === "paused"}
             goal={current}
             reminderState={{ acceptedPlan, draft: false, matchesTrack: notificationSettings.trackId === trackId, loading: notificationSettings.loading, status: notificationSettings.status }}
             locale={locale}
-            onEdit={() => { setDraft({ ...current, preferredDays: [...current.preferredDays] }); setSaveError(null); }}
-            onCreatePlan={() => { void createAndOpenPlan(track.id); }}
-            creatingPlan={creatingPlan}
             onTogglePause={() => { void togglePause(); }}
+            palette={palette}
+            pausing={saving}
             t={t}
             tNotifications={tNotifications}
           />
@@ -629,13 +643,14 @@ function CreateGoalForm({ dateInput, locale, onChangeDate, onSelectGoalType, onS
   );
 }
 
-function ActiveGoalSummary({ creatingPlan, goal, locale, onCreatePlan, onEdit, onTogglePause, reminderState, t, tNotifications }: Readonly<{
-  creatingPlan: boolean;
+function ActiveGoalSummary({ canPause, goal, locale, onTogglePause, palette, pausing, reminderState, t, tNotifications }: Readonly<{
+  /** Pause and resume need an accepted plan pair (`transitionGoalPlanStatus`). */
+  canPause: boolean;
   goal: GoalRecord;
   locale: AppLocale;
-  onCreatePlan: () => void;
-  onEdit: () => void;
   onTogglePause: () => void;
+  palette: AppColors;
+  pausing: boolean;
   reminderState: ReminderPresentationState;
   t: (value: string) => string;
   tNotifications: (value: string) => string;
@@ -668,12 +683,24 @@ function ActiveGoalSummary({ creatingPlan, goal, locale, onCreatePlan, onEdit, o
         </View>
         <View style={styles.summaryDivider} />
         <ReminderDraft preferredDays={goal.preferredDays} state={reminderState} t={t} tNotifications={tNotifications} />
+        {canPause ? (
+          <>
+            <View style={styles.summaryDivider} />
+            {/* UI-16: pausing is reversible, so it is a switch without a confirmation. */}
+            <View style={styles.summarySwitchRow}>
+              <Text maxFontSizeMultiplier={2} style={[styles.summaryValue, styles.summarySwitchLabel]}>{t("Goal active")}</Text>
+              <Switch
+                accessibilityLabel={t("Goal active")}
+                disabled={pausing}
+                onValueChange={onTogglePause}
+                testID={runtimeSelectors.goalSummary.activeSwitch()}
+                trackColor={{ false: palette.border, true: palette.primary }}
+                value={goal.status === "active"}
+              />
+            </View>
+          </>
+        ) : null}
       </View>
-      <Button disabled={goal.status === "paused"} loading={creatingPlan} onPress={onCreatePlan} testID={runtimeSelectors.learningPlan.create()}>{t("Create plan")}</Button>
-      <Pressable accessibilityRole="button" onPress={onEdit} style={styles.centerAction}><Text maxFontSizeMultiplier={2} style={styles.centerActionLabel}>{t("Edit goal")}</Text></Pressable>
-      <Pressable accessibilityRole="button" onPress={onTogglePause} style={styles.centerAction}>
-        <Text maxFontSizeMultiplier={2} style={styles.centerActionLabel}>{t(goal.status === "paused" ? "Resume goal" : "Pause goal")}</Text>
-      </Pressable>
     </View>
   );
 }
@@ -858,8 +885,10 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   dayBadges: { flexDirection: "row", gap: 6 },
   dayBadge: { backgroundColor: colorWithOpacity(palette.primary, 0.12), borderRadius: 6, paddingHorizontal: spacing.sm },
   dayBadgeLabel: { color: palette.primary, fontSize: 12, fontWeight: "500", lineHeight: 15 },
-  centerAction: { alignItems: "center", minHeight: 44, justifyContent: "center" },
-  centerActionLabel: { ...typography.small, color: palette.textSecondary, fontWeight: "600" },
+  summarySwitchRow: { alignItems: "center", flexDirection: "row", gap: spacing.md, justifyContent: "space-between", minHeight: 44 },
+  summarySwitchLabel: { flexShrink: 1 },
+  headerAction: { alignItems: "center", justifyContent: "center", minHeight: 44, minWidth: 44, paddingHorizontal: spacing.xs },
+  headerActionLabel: { ...typography.bodyStrong, color: palette.primary },
   error: { color: palette.danger, fontSize: 13, lineHeight: 18 },
   sheetActions: { gap: spacing.md },
   sheetMessage: { ...typography.body, color: palette.textSecondary },

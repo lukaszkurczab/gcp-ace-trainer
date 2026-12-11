@@ -85,11 +85,15 @@ test("Settings opens the shared goal screen with its return context", () => {
   assert.match(screen, /navigation\.navigate\(ROUTES\.LEARNING_PLAN_PROPOSAL, \{ proposalId: result\.proposal\.proposalId, trackId: selectedTrackId \}\)/);
 });
 
-test("active goal summary only exposes Save while editing", () => {
-  assert.match(screen, /footer=\{editing \? \([\s\S]*?\) : null\}/);
-  assert.match(screen, /tLearningPlan\("Review your learning plan"\)/);
-  assert.match(screen, /onEdit=\{\(\) => \{ setDraft/);
+test("UI-16 the goal summary has one button, Edit in the header and pause as a switch", () => {
+  const summary = screen.slice(screen.indexOf("function ActiveGoalSummary"), screen.indexOf("function GoalOptionsSheet"));
+  assert.match(screen, /footer=\{editing \? \([\s\S]*?tLearningPlan\("Review your learning plan"\)[\s\S]*?\) : \([\s\S]*?testID=\{runtimeSelectors\.learningPlan\.create\(\)\}>\{t\("Create plan"\)\}<\/Button>\s*\)\}/);
+  assert.match(screen, /onPress=\{\(\) => \{ setDraft\(\{ \.\.\.current, preferredDays: \[\.\.\.current\.preferredDays\] \}\); setSaveError\(null\); \}\}[\s\S]*?testID=\{runtimeSelectors\.goalSummary\.edit\(\)\}[\s\S]*?\{t\("Edit"\)\}/);
   assert.match(screen, /onTogglePause=\{\(\) => \{ void togglePause\(\); \}\}/);
+  assert.match(screen, /canPause=\{acceptedPlan \|\| current\.status === "paused"\}/);
+  assert.match(summary, /<Switch[\s\S]*?onValueChange=\{onTogglePause\}[\s\S]*?trackColor=\{\{ false: palette\.border, true: palette\.primary \}\}[\s\S]*?value=\{goal\.status === "active"\}/);
+  assert.doesNotMatch(summary, /<Button|centerAction|Edit goal|Pause goal|Resume goal/);
+  assert.doesNotMatch(screen, /centerAction/);
 });
 
 test("active goal summary keeps the reminder draft noninteractive", () => {

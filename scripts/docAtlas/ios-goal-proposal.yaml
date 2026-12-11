@@ -12,9 +12,11 @@ appId: com.lkurczab.patternly
     id: settings-goal
 - runFlow:
     when:
-      visible: "Edit goal"
+      visible:
+        id: "patternly:goal:summary:edit"
     commands:
-      - tapOn: "Edit goal"
+      - tapOn:
+          id: "patternly:goal:summary:edit"
 - scrollUntilVisible:
     element:
       id: "patternly:goal:type:learn_at_own_pace"
