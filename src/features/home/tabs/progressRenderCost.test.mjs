@@ -45,7 +45,7 @@ function loadProgress() {
     } };
     if (name === 'react-native') return { ...hosts('View Text Pressable'), StyleSheet: { create: value => value }, useWindowDimensions: () => ({ fontScale: 1 }) };
     if (name === 'react-native-svg') return { default: 'Svg', ...hosts('Circle Polyline') };
-    if (name === '../../../components') return { ...hosts('Button Card EmptyState Icon IconTile InfoBlock ProgressBar SkeletonShape'), useSkeletonGlassMotion: () => ({}) };
+    if (name === '../../../components') return { ...hosts('Button Card EmptyState ErrorState Icon IconTile InfoBlock ProgressBar SkeletonShape'), useSkeletonGlassMotion: () => ({}) };
     if (name === '../../../preferences') return { useThemedStyles: () => ({ activityChevron: {} }), useAppPreferences: () => ({ colors: {}, locale }) };
     if (name === 'react-i18next') return { useTranslation: () => ({ t: value => value }) };
     if (name === '../../../theme') return {};
@@ -135,7 +135,7 @@ test('parent updates remain fresh across history, evidence, profile, track, time
     assert.equal(port.model().activity.length, 2);
     await ui.update({ evidence: null });
     assert.equal(port.counts.present, previous);
-    assert.equal(ui.tree.root.findAllByType('EmptyState').length, 1);
+    assert.equal(ui.tree.root.findAllByType('ErrorState').length, 1);
     await update({ activeTrack: getTrackDisplay(coding), evidence: evidence(), activityRecords: records(1) });
     assert.ok(ui.tree.root.findAllByType('Button').some(node => node.props.children === labels.showActionLabel), 'unmount clears ephemeral disclosure');
     await ui.update({ evidenceError: 'unavailable' });
