@@ -18,7 +18,9 @@ test("Today status after the slot time says the time passed but the session is s
 test("reader derives slotTimePassed from the plan timezone and consumers use the shared status copy", () => {
   const reader = readFileSync("src/application/homePlanSnapshotReader.ts", "utf8");
   assert.match(reader, /status === "scheduled" && slot !== null && localDateForInstant\(instant, plan\.timezone\) === today && localTimeForInstant\(instant, plan\.timezone\) >= slot\.localTime/);
-  assert.match(readFileSync("src/features/home/tabs/HomeTab.tsx", "utf8"), /homePlanDayStatusCopy\(readyHomePlan\.day, tPlan\)/);
+  // UI-10: Today's plan card copy (primary and secondary card) goes through one helper.
+  assert.match(readFileSync("src/features/home/planGuidanceCopy.ts", "utf8"), /homePlanDayStatusCopy\(plan\.day, t\)/);
+  assert.match(readFileSync("src/features/home/tabs/HomeTab.tsx", "utf8"), /homePlanCardCopy\(\{ plan: readyHomePlan, guidance: homePlanPresentation, t: tPlan, tCommon: t \}\)/);
   assert.match(readFileSync("src/features/home/tabs/ProgressTab.tsx", "utf8"), /homePlanDayStatusCopy\(model\.day, t\)/);
 });
 

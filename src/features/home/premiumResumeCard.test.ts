@@ -18,7 +18,8 @@ test("denied Premium resume card names the reason on its own line and leads to P
 
 test("unverifiable Premium resume card offers Try again and keeps the resume attempt", () => {
   assert.match(tab, /premiumResumeUnverified = hasActiveSession && resumeUnavailableReason === "premium_entitlement_unavailable"/);
-  assert.match(tab, /: premiumResumeUnverified \? t\("Reconnect to verify Premium access, then try again\."\) : undefined/);
+  // UI-10: otherwise the line carries the plan card's optional note (Today's plan only exists without an active session).
+  assert.match(tab, /: premiumResumeUnverified \? t\("Reconnect to verify Premium access, then try again\."\) : homePlanCopy\?\.note \?\? undefined/);
   assert.match(tab, /: premiumResumeUnverified\s*\? "Try again"\s*: hasActiveSession\s*\? "Resume session"/);
   // Only the denied branch leaves the resume path; unverified falls through to the resume recommendation action.
   assert.doesNotMatch(tab.slice(tab.indexOf("function runPrimary"), tab.indexOf("function runPrimary") + 220), /premiumResumeUnverified/);

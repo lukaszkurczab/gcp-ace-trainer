@@ -75,8 +75,8 @@ test("progress, simulation, and simulation summary selectors use canonical ident
   assert.doesNotMatch(progress, /styles\.miniBar|progressRatio/);
   assert.match(progress, /emptyProgressState:\s*\{[\s\S]*?paddingBottom:\s*40[\s\S]*?paddingTop:\s*40/);
   assert.match(progress, /emptyProgressIcon:\s*\{[\s\S]*?borderRadius:\s*20/);
-  assert.match(progress, /emptyProgressAction:\s*\{[\s\S]*?backgroundColor:\s*palette\.primary[\s\S]*?borderRadius:\s*radius\.xxl[\s\S]*?paddingHorizontal:\s*24[\s\S]*?paddingVertical:\s*12/);
-  assert.match(progress, /emptyProgressActionLabel:\s*\{[\s\S]*?color:\s*palette\.textPrimary[\s\S]*?fontSize:\s*14/);
+  // UI-31: the empty state uses the standard Button and a real icon, not custom action styles or a Unicode glyph.
+  assert.doesNotMatch(progress, /emptyProgressAction|emptyProgressGlyph|⫶/);
   assert.match(progress, /trackSelector:\s*\{[\s\S]*?backgroundColor:\s*palette\.surfaceInput/);
   assert.match(progress, /weekTitle:\s*\{[\s\S]*?fontSize:\s*14[\s\S]*?fontWeight:\s*"500"/);
   assert.match(progress, /focusTitle:\s*\{[\s\S]*?fontSize:\s*16[\s\S]*?fontWeight:\s*"600"/);

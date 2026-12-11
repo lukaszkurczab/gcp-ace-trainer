@@ -1,30 +1,12 @@
 import { findTrackDescriptor, type TrackId } from "../../domain";
 import { ALGORITHM_ROADMAP } from "../../tracks/coding-interview";
+import { findTrackTopicName, humanizeTopicId } from "../../domain/tracks/trackTopicNames";
 
-export type TrackRoadmapCatalogNode = Readonly<{ description: string; id: string; title: string }>;
+/** A learner-facing topic. `description` is present only when it adds to the title. */
+export type TrackRoadmapCatalogNode = Readonly<{ description?: string; id: string; title: string }>;
 
-export function titleForNode(id: string): string {
-  return id
-    .replace(/[_-]+/g, " ")
-    .replace(/\bai\b/gi, "AI")
-    .replace(/\bapi\b/gi, "API")
-    .replace(/\baws\b/gi, "AWS")
-    .replace(/\bgke\b/gi, "GKE")
-    .replace(/\biam\b/gi, "IAM")
-    .replace(/\bnat\b/gi, "NAT")
-    .replace(/\bdns\b/gi, "DNS")
-    .replace(/\bvpc\b/gi, "VPC")
-    .replace(/\brbac\b/gi, "RBAC")
-    .replace(/\b\w/g, (character) => character.toUpperCase());
-}
-
-function descriptionForNode(id: string): string {
-  return `Practice scenarios for ${titleForNode(id)}.`;
-}
-
-function catalogNode(id: string): TrackRoadmapCatalogNode {
-  return Object.freeze({ description: descriptionForNode(id), id, title: titleForNode(id) });
-}
+/** Last-resort label for a node without authored metadata. */
+export const titleForNode = humanizeTopicId;
 
 export function getTrackRoadmapCatalog(trackId: TrackId): readonly TrackRoadmapCatalogNode[] {
   const descriptor = findTrackDescriptor(trackId);
@@ -38,5 +20,15 @@ export function getTrackRoadmapCatalog(trackId: TrackId): readonly TrackRoadmapC
 
   const ids = descriptor?.presentation.roadmapNodeIds;
   if (!ids) throw new Error(`Roadmap catalogue unavailable for track ${trackId}.`);
-  return ids.map(catalogNode);
+  return ids.map((id) => {
+    const name = findTrackTopicName(trackId, id);
+    return Object.freeze({ ...(name?.description ? { description: name.description } : {}), id, title: name?.title ?? titleForNode(id) });
+  });
+}
+
+/** Learner-facing title for any node of a track, including nodes outside the roadmap. */
+export function topicTitleForNode(trackId: TrackId, nodeId: string): string {
+  return getTrackRoadmapCatalog(trackId).find((node) => node.id === nodeId)?.title
+    ?? findTrackTopicName(trackId, nodeId)?.title
+    ?? titleForNode(nodeId);
 }

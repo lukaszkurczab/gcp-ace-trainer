@@ -6,12 +6,14 @@ import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import {
+  Badge,
   Button,
   Card,
   EmptyState,
   ErrorState,
   Icon,
   Screen,
+  SettingsBottomSheet,
   SkeletonShape,
   useSkeletonGlassMotion,
   type IconName,
@@ -42,20 +44,13 @@ import {
   type TopicRoadmapNodeModel,
 } from "./practiceFlowModel";
 import { findMatchingPremiumSetupOffer, resolvePracticeSetupTopicChoice } from "./practiceNavigation";
-import { titleForNode } from "./trackRoadmapCatalog";
+import { applyPremiumAccess, buildTopicRoadmapSections, prerequisiteTitles, resolveTopicSelection } from "./topicRoadmapLayout";
 import { usePracticeReadModel } from "./usePracticeReadModel";
 
 type TopicRoadmapScreenProps = NativeStackScreenProps<
   RootStackParamList,
   typeof ROUTES.TOPIC_ROADMAP
 >;
-
-type RoadmapRow =
-  | { kind: "center"; topic: TopicRoadmapNodeModel }
-  | { kind: "split"; left: TopicRoadmapNodeModel; right: TopicRoadmapNodeModel };
-
-const DOT_COLUMNS = 18;
-const DOT_ROWS = 56;
 
 export function TopicRoadmapLoadingSkeleton() {
   const styles = useThemedStyles(createStyles);
@@ -75,32 +70,21 @@ export function TopicRoadmapLoadingSkeleton() {
       testID="topic-roadmap-loading-skeleton"
     >
       <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={styles.roadmapLoadingShapes}>
-        <View style={styles.roadmapLoadingIntro}>
-          <SkeletonShape motion={motion} style={[styles.roadmapLoadingTitle, { height: 20 * textScale }]} />
-          <SkeletonShape motion={motion} style={[styles.roadmapLoadingSubtitle, { height: 13 * textScale }]} />
-          <SkeletonShape motion={motion} style={[styles.roadmapLoadingSubtitleShort, { height: 13 * textScale }]} />
-        </View>
-        <View style={styles.roadmapLoadingCanvas}>
-          <View style={styles.roadmapLoadingVerticalConnector} />
-          <View style={styles.roadmapLoadingRows}>
-            {[0, 1, 2, 3, 4].map((row) => {
-              const split = row === 2 || row === 4;
-              const nodeIndexes = split ? [row * 2, row * 2 + 1] : [row];
-              return (
-                <View key={row} style={split ? styles.roadmapLoadingSplitRow : styles.roadmapLoadingCenterRow}>
-                  {split ? <View style={styles.roadmapLoadingHorizontalConnector} /> : null}
-                  {nodeIndexes.map((node) => (
-                    <View key={node} style={[styles.roadmapLoadingNode, split ? styles.roadmapLoadingSplitNode : styles.roadmapLoadingCenterNode, !split && row < 2 ? styles.roadmapLoadingNodeLarge : null]}>
-                      <SkeletonShape motion={motion} style={[styles.roadmapLoadingCircle, !split && row < 2 ? styles.roadmapLoadingCircleLarge : null]} />
-                      <SkeletonShape motion={motion} style={[styles.roadmapLoadingNodeTitle, { height: 14 * textScale }]} />
-                      <SkeletonShape motion={motion} style={[styles.roadmapLoadingNodeLabel, { height: 10 * textScale }]} />
-                    </View>
-                  ))}
+        <SkeletonShape motion={motion} style={[styles.roadmapLoadingTitle, { height: 20 * textScale }]} />
+        {[0, 1].map((section) => (
+          <View key={section} style={styles.roadmapLoadingSection}>
+            <SkeletonShape motion={motion} style={[styles.roadmapLoadingSectionTitle, { height: 12 * textScale }]} />
+            {[0, 1, 2].map((row) => (
+              <View key={row} style={styles.roadmapLoadingRow}>
+                <SkeletonShape motion={motion} style={styles.roadmapLoadingCircle} />
+                <View style={styles.roadmapLoadingRowCopy}>
+                  <SkeletonShape motion={motion} style={[styles.roadmapLoadingNodeTitle, { height: 14 * textScale }]} />
+                  <SkeletonShape motion={motion} style={[styles.roadmapLoadingNodeLabel, { height: 10 * textScale }]} />
                 </View>
-              );
-            })}
+              </View>
+            ))}
           </View>
-        </View>
+        ))}
       </View>
     </View>
   );
@@ -125,6 +109,7 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
   const [premiumOfferError, setPremiumOfferError] = useState<string | null>(null);
   const [premiumOfferErrorHasFreeAlternative, setPremiumOfferErrorHasFreeAlternative] = useState(false);
   const [premiumOfferBusyId, setPremiumOfferBusyId] = useState<string | null>(null);
+  const [earlierTopicNotice, setEarlierTopicNotice] = useState<Readonly<{ topicId: string; earlierTopics: readonly TopicRoadmapNodeModel[] }> | null>(null);
   const readTrackId = readState.kind === "ready" ? readState.activeTrackId : null;
 
   useEffect(() => {
@@ -174,32 +159,58 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
   } catch (error) {
     return renderUnavailable(describeOperationalFailure(error, t("Practice data is unavailable.")));
   }
-  if (route.params?.topicId !== undefined && !topics.some((topic) => topic.id === route.params?.topicId && topic.status !== "locked")) {
+  // Premium access comes from the available Premium package offers (prepared on Continue);
+  // without an offer a non-free topic stays behind the paywall.
+  const premiumOffers = listAvailablePremiumNodeOffers(activeTrack.id);
+  topics = applyPremiumAccess(topics, premiumOffers.map((offer) => offer.nodeId));
+  if (route.params?.topicId !== undefined && !topics.some((topic) => topic.id === route.params?.topicId && topic.status !== "premium")) {
     return renderUnavailable(t("This topic is not included in your free content."), undefined, undefined, true);
   }
-  const rows = buildRoadmapRows(topics);
+  const sections = buildTopicRoadmapSections(topics);
   const returningPremiumSelection = route.params?.returnToSetup === true && route.params.setupDraft?.premiumOfferId !== undefined;
   const currentPremiumOffer = returningPremiumSelection && route.params?.setupDraft
-    ? findMatchingPremiumSetupOffer(route.params.setupDraft, listAvailablePremiumNodeOffers(activeTrack.id))
+    ? findMatchingPremiumSetupOffer(route.params.setupDraft, premiumOffers)
     : undefined;
   if (returningPremiumSelection && !currentPremiumOffer) return renderUnavailable(t("This learning plan uses a different content package. Review the plan before starting."), undefined, undefined, true);
   const resolvedSelectedTopicId = returningPremiumSelection
-    ? topics.some((topic) => topic.id === selectedTopicId && topic.status !== "locked") ? selectedTopicId : undefined
+    ? topics.some((topic) => topic.id === selectedTopicId && topic.status !== "premium") ? selectedTopicId : currentPremiumOffer?.nodeId
     : getSelectableTopicId(topics, selectedTopicId);
+  const keepsCurrentPremiumDraft = returningPremiumSelection && resolvedSelectedTopicId === currentPremiumOffer?.nodeId;
+  // A Premium topic other than the one already prepared for setup is prepared on Continue.
+  const selectedPremiumOffer = keepsCurrentPremiumDraft ? undefined : premiumOffers.find((offer) => offer.nodeId === resolvedSelectedTopicId);
   const setupReturnParams = route.params?.returnToSetup && route.params.setupDraft
-    ? returningPremiumSelection && resolvedSelectedTopicId === undefined
+    ? keepsCurrentPremiumDraft
       ? route.params.setupDraft
-      : resolvedSelectedTopicId
+      : resolvedSelectedTopicId && !selectedPremiumOffer
         ? resolvePracticeSetupTopicChoice(route.params.setupDraft, resolvedSelectedTopicId, activeTrack.id)
         : null
     : null;
 
   function selectTopic(topic: TopicRoadmapNodeModel) {
-    if (topic.status === "locked") return;
+    // D4: "Premium" is the only lock and leads to the paywall; unfinished earlier
+    // blocks only recommend an order, and the learner may continue anyway.
+    const outcome = resolveTopicSelection(topics, topic.id);
+    if (outcome.kind === "paywall") {
+      navigation.navigate(ROUTES.PREMIUM_PURCHASE);
+      return;
+    }
+    if (outcome.kind === "recommendEarlier" && topic.id !== resolvedSelectedTopicId) {
+      setEarlierTopicNotice({ topicId: outcome.topicId, earlierTopics: outcome.earlierTopics });
+      return;
+    }
     setSelectedTopicId(topic.id);
   }
 
+  function chooseFromNotice(topicId: string) {
+    setEarlierTopicNotice(null);
+    setSelectedTopicId(topicId);
+  }
+
   function continueSelection() {
+    if (selectedPremiumOffer) {
+      void preparePremiumOffer(selectedPremiumOffer);
+      return;
+    }
     if (route.params?.returnToSetup && route.params.setupDraft) {
       const draft = route.params.setupDraft;
       if (!setupReturnParams) return;
@@ -236,15 +247,16 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
         prepared.track.getMode(offer.mode.modeId).modeId !== offer.mode.modeId || !prepared.track.questions.some((question) => question.nodeId === offer.nodeId)) {
         throw new Error("premium_node_preparation_identity_mismatch");
       }
-      if (route.params?.returnToSetup && route.params.setupDraft) {
-        const requestedFeedbackMode = route.params.setupDraft.feedbackMode;
+      {
+        const baseDraft: PracticeSetupRouteDraft = route.params?.returnToSetup && route.params.setupDraft ? route.params.setupDraft : {};
+        const requestedFeedbackMode = baseDraft.feedbackMode;
         const feedbackMode = offer.mode.feedbackTiming.kind === "learner_selectable" &&
           ((requestedFeedbackMode === "afterEachAnswer" && offer.mode.feedbackTiming.options.includes("after_each_durable_submit")) ||
             (requestedFeedbackMode === "atSessionEnd" && offer.mode.feedbackTiming.options.includes("after_session_completion")))
           ? requestedFeedbackMode
           : undefined;
-        navigation.popTo(ROUTES.PRACTICE_SETUP, {
-          ...route.params.setupDraft,
+        const premiumDraft: PracticeSetupRouteDraft = {
+          ...baseDraft,
           mode: offer.mode.modeId as PracticeSetupRouteDraft["mode"],
           topicId: offer.nodeId,
           trackId: offer.trackId,
@@ -252,16 +264,16 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
           expectedContentVersion: offer.contentVersion,
           expectedArtifactSha256: offer.artifactSha256,
           mentalUnitId: undefined,
-          sessionLength: route.params.setupDraft.sessionLength && offer.mode.requestedLengths.includes(route.params.setupDraft.sessionLength)
-            ? route.params.setupDraft.sessionLength
+          sessionLength: baseDraft.sessionLength && offer.mode.requestedLengths.includes(baseDraft.sessionLength)
+            ? baseDraft.sessionLength
             : offer.mode.defaultRequestedLength as PracticeSessionLength,
           feedbackMode,
           reviewBehaviorEnabled: false,
           source: "practiceSetup",
-        });
-        return;
+        };
+        if (route.params?.returnToSetup && route.params.setupDraft) navigation.popTo(ROUTES.PRACTICE_SETUP, premiumDraft);
+        else navigation.navigate(ROUTES.PRACTICE_SETUP, premiumDraft);
       }
-      setSelectedTopicId(offer.nodeId);
     } catch (error) {
       if (prepareFocusEpoch !== focusEpochRef.current) return;
       const presentation = describePremiumNodeOfferFailure(error);
@@ -277,131 +289,60 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
       <Screen backAction={{ destinationLabel: route.params?.returnToSetup ? t("Practice setup") : t("Practice"), onPress: route.params?.returnToSetup ? navigateBackToPractice : continueSelection }}
         edges={["top"]}
         footer={(
-          <Button disabled={premiumOfferBusyId !== null || (route.params?.returnToSetup === true && !setupReturnParams)} onPress={continueSelection} testID={runtimeSelectors.practice.topicChooserContinue()} variant="primary">{t("Continue")}</Button>
+          <Button disabled={premiumOfferBusyId !== null || (route.params?.returnToSetup === true && !setupReturnParams && !selectedPremiumOffer)} loading={premiumOfferBusyId !== null} onPress={continueSelection} testID={runtimeSelectors.practice.topicChooserContinue()} variant="primary">{t("Continue")}</Button>
         )}
         footerVariant="sticky"
       >
 
 
-        <View style={styles.intro}>
-          <Text maxFontSizeMultiplier={2} style={styles.title}>{t("Choose topic")}</Text>
-          {!route.params?.returnToSetup ? <Text maxFontSizeMultiplier={2} style={styles.subtitle}>
-            {t("Select a topic to practice in")} {t(activeTrack.title)}. {t("Your answers help us suggest what to practice next.")}
-          </Text> : null}
-        </View>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.title}>{t("Choose topic")}</Text>
 
-        {route.params?.returnToSetup ? listAvailablePremiumNodeOffers(activeTrack.id).map((offer) => {
-          const isCurrentPremiumOffer = currentPremiumOffer?.offerId === offer.offerId && resolvedSelectedTopicId === undefined;
-          const offerTitle = topics.find((topic) => topic.id === offer.nodeId)?.title ?? titleForNode(offer.nodeId);
-          return <View key={offer.offerId}>
-            <Card>
-              <View accessible={isCurrentPremiumOffer}
-                accessibilityLabel={isCurrentPremiumOffer ? `${offerTitle}, ${t("Selected")}` : undefined}
-                accessibilityState={isCurrentPremiumOffer ? { selected: true } : undefined}
-                style={{ gap: spacing.sm }}>
-                <View style={styles.premiumOfferTitleRow}>
-                  <Text maxFontSizeMultiplier={2} style={styles.nodeTitle}>{t("Premium")}</Text>
-                  {isCurrentPremiumOffer ? <Text maxFontSizeMultiplier={2} style={styles.nodeLabel}>{t("Selected")}</Text> : null}
-                </View>
-                <Text maxFontSizeMultiplier={2} style={styles.nodeLabel}>{offerTitle}</Text>
-              </View>
-              {premiumOfferError ? <Text accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.nodeLabel} testID={runtimeSelectors.practice.premiumOfferError()}>{t(premiumOfferError)}</Text> : null}
-              <Button disabled={premiumOfferBusyId !== null} loading={premiumOfferBusyId === offer.offerId} onPress={() => { void preparePremiumOffer(offer); }} testID={runtimeSelectors.practice.premiumOfferStart()}>
-                {t(premiumOfferBusyId === offer.offerId ? "Preparing Premium topic…" : "Prepare local Premium topic")}
-              </Button>
-              {premiumOfferErrorHasFreeAlternative ? <Button onPress={continueWithFreeTopic} variant="secondary">{t("Continue with a free topic")}</Button> : null}
-            </Card>
-          </View>;
-        }) : null}
+        {premiumOfferError ? (
+          <Card>
+            <Text accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.premiumOfferError} testID={runtimeSelectors.practice.premiumOfferError()}>{t(premiumOfferError)}</Text>
+            {premiumOfferErrorHasFreeAlternative ? <Button onPress={continueWithFreeTopic} variant="secondary">{t("Continue with a free topic")}</Button> : null}
+          </Card>
+        ) : null}
 
-        <View style={styles.canvas}>
-          <DotGrid />
-          <View style={styles.verticalConnector} />
-
-          <View style={styles.roadmapRows}>
-            {rows.map((row, index) => {
-              if (row.kind === "split") {
-                return (
-                  <View key={`${row.left.id}-${row.right.id}`} style={styles.splitRow}>
-                    <View style={styles.horizontalConnector} />
-                    <RoadmapNode
-                      activeTrackId={activeTrackId}
-                      selected={isTopicSelected(row.left, resolvedSelectedTopicId)}
-                      topic={row.left}
-                      onPress={() => selectTopic(row.left)}
-                    />
-                    <RoadmapNode
-                      activeTrackId={activeTrackId}
-                      selected={isTopicSelected(row.right, resolvedSelectedTopicId)}
-                      topic={row.right}
-                      onPress={() => selectTopic(row.right)}
-                    />
-                  </View>
-                );
-              }
-
-              return (
-                <View key={row.topic.id} style={styles.centerRow}>
-                  <RoadmapNode
-                    activeTrackId={activeTrackId}
-                    large={index < 2}
-                    selected={isTopicSelected(row.topic, resolvedSelectedTopicId)}
-                    topic={row.topic}
-                    onPress={() => selectTopic(row.topic)}
-                  />
-                </View>
-              );
-            })}
+        {sections.map((section) => (
+          <View key={section.id} style={styles.section}>
+            {section.titleKey ? <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t(section.titleKey)}</Text> : null}
+            <View style={styles.sectionTopics}>
+              {section.topics.map((topic) => (
+                <RoadmapNode
+                  activeTrackId={activeTrackId}
+                  key={topic.id}
+                  onPress={() => selectTopic(topic)}
+                  prerequisites={prerequisiteTitles(topics, topic)}
+                  selected={isTopicSelected(topic, resolvedSelectedTopicId)}
+                  topic={topic}
+                />
+              ))}
+            </View>
           </View>
-        </View>
+        ))}
       </Screen>
       <AppBottomNavigation activeId="practice" navigation={navigation} />
+      <SettingsBottomSheet
+        closeLabel={t("Close")}
+        intro={earlierTopicNotice ? t("Not finished yet: {{topics}}.", { topics: earlierTopicNotice.earlierTopics.map((item) => item.title).join(", ") }) : undefined}
+        onClose={() => setEarlierTopicNotice(null)}
+        title={t("We recommend finishing the earlier topics first")}
+        visible={earlierTopicNotice !== null}
+      >
+        {earlierTopicNotice?.earlierTopics[0] ? (
+          <View style={styles.noticeActions}>
+            <Button onPress={() => chooseFromNotice(earlierTopicNotice.earlierTopics[0]!.id)} testID="patternly:practice:topic-chooser:choose-recommended" variant="primary">
+              {t("Choose {{topic}}", { topic: earlierTopicNotice.earlierTopics[0].title })}
+            </Button>
+            <Button onPress={() => chooseFromNotice(earlierTopicNotice.topicId)} testID="patternly:practice:topic-chooser:continue-anyway" variant="secondary">
+              {t("Continue anyway")}
+            </Button>
+          </View>
+        ) : null}
+      </SettingsBottomSheet>
     </View>
   );
-}
-
-function buildRoadmapRows(topics: readonly TopicRoadmapNodeModel[]): RoadmapRow[] {
-  const rows: RoadmapRow[] = [];
-
-  if (topics[0]) {
-    rows.push({ kind: "center", topic: topics[0] });
-  }
-
-  if (topics[1]) {
-    rows.push({ kind: "center", topic: topics[1] });
-  }
-
-  let index = 2;
-  let nextRowKind: "split" | "center" = "split";
-
-  while (index < topics.length) {
-    const topic = topics[index];
-    const nextTopic = topics[index + 1];
-
-    if (!topic) {
-      break;
-    }
-
-    if (nextRowKind === "split" && nextTopic) {
-      rows.push({
-        kind: "split",
-        left: topic,
-        right: nextTopic,
-      });
-      index += 2;
-      nextRowKind = "center";
-      continue;
-    }
-
-    rows.push({
-      kind: "center",
-      topic,
-    });
-    index += 1;
-    nextRowKind = "split";
-  }
-
-  return rows;
 }
 
 function getDefaultSelectedTopicId(
@@ -416,7 +357,7 @@ function getSelectableTopicId(
   selectedTopicId?: string,
 ): string | undefined {
   const selected = topics.find((topic) => topic.id === selectedTopicId);
-  return selected && selected.status !== "locked"
+  return selected && selected.status !== "premium"
     ? selected.id
     : getDefaultSelectedTopicId(topics);
 }
@@ -427,85 +368,65 @@ function isTopicSelected(topic: TopicRoadmapNodeModel, selectedTopicId?: string)
 
 type RoadmapNodeProps = {
   activeTrackId: TrackId;
-  large?: boolean;
   onPress: () => void;
+  /** Titles of real prerequisites only; no marker is drawn without them. */
+  prerequisites: readonly string[];
   selected: boolean;
   topic: TopicRoadmapNodeModel;
 };
 
 function RoadmapNode({
   activeTrackId,
-  large = false,
   onPress,
+  prerequisites,
   selected,
   topic,
 }: RoadmapNodeProps) {
   const styles = useThemedStyles(createStyles);
   const { colors: palette } = useAppPreferences();
   const { t } = useTranslation("common");
-  const iconName = getTopicIcon(topic, activeTrackId);
+  const premium = topic.status === "premium";
 
   return (
     <Pressable
+      accessibilityLabel={[topic.title, t(topic.label), ...(prerequisites.length > 0 ? [t("Recommended after: {{topics}}", { topics: prerequisites.join(", ") })] : [])].join(", ")}
       accessibilityRole="button"
-      accessibilityState={{ disabled: topic.status === "locked", selected }}
-      disabled={topic.status === "locked"}
+      accessibilityState={{ selected }}
       onPress={onPress}
       style={({ pressed }) => [
         styles.node,
-        large ? styles.nodeLarge : null,
+        selected ? styles.nodeSelected : null,
         pressed ? styles.pressed : null,
       ]}
     >
-      <View
-        style={[
-          styles.nodeCircle,
-          large ? styles.nodeCircleLarge : null,
-          getCircleStyle(topic, selected, styles),
-        ]}
-      >
+      <View style={[styles.nodeCircle, selected ? styles.nodeCircleSelected : premium ? styles.nodeCirclePremium : styles.nodeCircleAvailable]}>
         <Icon
-          color={getIconColor(topic, selected, palette)}
-          name={iconName}
-          size={large ? 30 : 25}
+          color={selected ? palette.onPrimary : premium ? palette.textSecondary : palette.primary}
+          name={getTopicIcon(topic, activeTrackId)}
+          size={20}
         />
       </View>
-      <Text maxFontSizeMultiplier={2} style={styles.nodeTitle}>
-        {topic.title}
-      </Text>
-      <Text maxFontSizeMultiplier={2} style={[styles.nodeLabel, getLabelStyle(topic, selected, styles)]}>
-        {t(formatNodeLabel(topic))}
-      </Text>
+      <View style={styles.nodeCopy}>
+        <Text maxFontSizeMultiplier={2} style={styles.nodeTitle}>
+          {topic.title}
+        </Text>
+        {prerequisites.length > 0 ? (
+          <Text maxFontSizeMultiplier={2} style={styles.nodePrerequisites}>
+            {t("Recommended after: {{topics}}", { topics: prerequisites.join(", ") })}
+          </Text>
+        ) : null}
+      </View>
+      {premium ? <View style={styles.nodeBadge} testID="topic-roadmap-premium-badge"><Badge label={t("Premium")} tone="info" /></View> : (
+        <Text maxFontSizeMultiplier={2} style={[styles.nodeLabel, selected ? styles.nodeLabelSelected : null]}>
+          {t(topic.label)}
+        </Text>
+      )}
     </Pressable>
   );
 }
 
-function DotGrid() {
-  const styles = useThemedStyles(createStyles);
-  const dots = [];
-
-  for (let row = 0; row < DOT_ROWS; row += 1) {
-    for (let column = 0; column < DOT_COLUMNS; column += 1) {
-      dots.push(
-        <View
-          key={`${row}-${column}`}
-          style={[
-            styles.dot,
-            {
-              left: column * 24,
-              top: row * 24,
-            },
-          ]}
-        />,
-      );
-    }
-  }
-
-  return <View pointerEvents="none" style={styles.dotGrid}>{dots}</View>;
-}
-
 function getTopicIcon(topic: TopicRoadmapNodeModel, activeTrackId: TrackId): IconName {
-  if (topic.status === "locked") return "shield";
+  if (topic.status === "premium") return "sparkle";
   if (activeTrackId !== GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID) {
     return "route";
   }
@@ -527,40 +448,6 @@ function getTopicIcon(topic: TopicRoadmapNodeModel, activeTrackId: TrackId): Ico
   return "cloud";
 }
 
-function getCircleStyle(topic: TopicRoadmapNodeModel, selected: boolean, styles: ReturnType<typeof createStyles>) {
-  if (selected) {
-    return styles.nodeCircleActive;
-  }
-
-  if (topic.status === "locked") return styles.nodeCircleLocked;
-
-  return styles.nodeCircleAvailable;
-}
-
-function getIconColor(topic: TopicRoadmapNodeModel, selected: boolean, palette: AppColors): string {
-  if (selected) {
-    return palette.textPrimary;
-  }
-
-  if (topic.status === "locked") return palette.textSecondary;
-
-  return palette.primary;
-}
-
-function getLabelStyle(topic: TopicRoadmapNodeModel, selected: boolean, styles: ReturnType<typeof createStyles>) {
-  if (selected) {
-    return styles.nodeLabelCurrent;
-  }
-
-  if (topic.status === "locked") return styles.nodeLabelLocked;
-
-  return styles.nodeLabelAvailable;
-}
-
-function formatNodeLabel(topic: TopicRoadmapNodeModel): string {
-  return topic.label;
-}
-
 const createStyles = (palette: AppColors) => StyleSheet.create({
   shell: {
     backgroundColor: palette.background,
@@ -575,11 +462,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     minWidth: 0,
     width: "100%",
   },
-  roadmapLoadingIntro: {
-    gap: spacing.sm,
-    minWidth: 0,
-    width: "100%",
-  },
   roadmapLoadingTitle: {
     backgroundColor: palette.progress.loadingTrack,
     borderColor: palette.border,
@@ -588,244 +470,137 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     maxWidth: 206,
     width: "58%",
   },
-  roadmapLoadingSubtitle: {
+  roadmapLoadingSection: {
+    gap: spacing.sm,
+  },
+  roadmapLoadingSectionTitle: {
     backgroundColor: palette.progress.loadingTrack,
     borderRadius: radius.sm,
-    maxWidth: 420,
-    width: "100%",
+    maxWidth: 120,
+    width: "34%",
   },
-  roadmapLoadingSubtitleShort: {
-    backgroundColor: palette.progress.loadingTrack,
-    borderRadius: radius.sm,
-    maxWidth: 280,
-    width: "70%",
-  },
-  roadmapLoadingCanvas: {
-    backgroundColor: colorWithOpacity(palette.textPrimary, 0.02),
+  roadmapLoadingRow: {
+    alignItems: "center",
     borderColor: palette.border,
     borderRadius: radius.lg,
     borderWidth: 1,
-    overflow: "hidden",
-    paddingHorizontal: spacing.xs,
-    paddingVertical: spacing.xxl,
-    position: "relative",
-  },
-  roadmapLoadingVerticalConnector: {
-    borderColor: palette.border,
-    borderLeftWidth: StyleSheet.hairlineWidth,
-    borderStyle: "dashed",
-    bottom: spacing.xxl,
-    left: "50%",
-    opacity: 0.68,
-    position: "absolute",
-    top: spacing.xxl,
-  },
-  roadmapLoadingRows: {
-    gap: spacing.xxxl,
-    position: "relative",
-  },
-  roadmapLoadingCenterRow: {
-    alignItems: "center",
-  },
-  roadmapLoadingSplitRow: {
-    alignItems: "flex-start",
     flexDirection: "row",
-    justifyContent: "space-between",
-    minHeight: 132,
-    paddingHorizontal: spacing.xl,
-    position: "relative",
+    gap: spacing.md,
+    minHeight: 64,
+    padding: spacing.md,
   },
-  roadmapLoadingHorizontalConnector: {
-    borderColor: palette.border,
-    borderStyle: "dashed",
-    borderTopWidth: StyleSheet.hairlineWidth,
-    left: spacing.xxl,
-    opacity: 0.68,
-    position: "absolute",
-    right: spacing.xxl,
-    top: 34,
-  },
-  roadmapLoadingNode: {
-    alignItems: "center",
-    backgroundColor: palette.background,
-    gap: spacing.xs,
-    maxWidth: 144,
-    minWidth: 122,
-    paddingHorizontal: spacing.sm,
-    position: "relative",
-    zIndex: 1,
-  },
-  roadmapLoadingNodeLarge: {
-    maxWidth: 190,
-    width: 190,
-  },
-  roadmapLoadingCenterNode: {
-    width: 144,
-  },
-  roadmapLoadingSplitNode: {
+  roadmapLoadingRowCopy: {
     flex: 1,
+    gap: spacing.xs,
     minWidth: 0,
   },
   roadmapLoadingCircle: {
     backgroundColor: palette.progress.loadingTrack,
-    borderColor: palette.border,
     borderRadius: radius.pill,
-    borderWidth: 2,
-    height: 56,
-    width: 56,
-  },
-  roadmapLoadingCircleLarge: {
-    height: 66,
-    width: 66,
+    height: 40,
+    width: 40,
   },
   roadmapLoadingNodeTitle: {
     backgroundColor: palette.progress.loadingTrack,
     borderRadius: radius.sm,
-    maxWidth: 132,
-    width: "86%",
+    maxWidth: 220,
+    width: "80%",
   },
   roadmapLoadingNodeLabel: {
     backgroundColor: palette.progress.loadingTrack,
     borderRadius: radius.sm,
     maxWidth: 94,
-    width: "60%",
-  },
-  intro: {
-    gap: spacing.sm,
+    width: "40%",
   },
   title: {
     ...typography.title,
     color: palette.textPrimary,
   },
-  subtitle: {
-    ...typography.body,
-    color: palette.textSecondary,
+  section: {
+    gap: spacing.sm,
   },
-  canvas: {
-    borderRadius: radius.lg,
-    minHeight: 980,
-    overflow: "hidden",
-    paddingHorizontal: spacing.xs,
-    paddingTop: spacing.xxl,
-    position: "relative",
+  sectionTitle: {
+    ...typography.caption,
+    color: palette.textMuted,
+    fontWeight: "700",
+    letterSpacing: 0.5,
+    textTransform: "uppercase",
   },
-  dotGrid: {
-    ...StyleSheet.absoluteFill,
-    opacity: 0.55,
-  },
-  dot: {
-    backgroundColor: colorWithOpacity(palette.textPrimary, 0.08),
-    borderRadius: radius.pill,
-    height: 2,
-    position: "absolute",
-    width: 2,
-  },
-  verticalConnector: {
-    borderColor: palette.border,
-    borderLeftWidth: StyleSheet.hairlineWidth,
-    borderStyle: "dashed",
-    bottom: spacing.xxl,
-    left: "50%",
-    opacity: 0.68,
-    position: "absolute",
-    top: spacing.xxl,
-  },
-  roadmapRows: {
-    gap: spacing.xxxl,
-    position: "relative",
-  },
-  centerRow: {
-    alignItems: "center",
-  },
-  splitRow: {
-    alignItems: "flex-start",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    minHeight: 132,
-    paddingHorizontal: spacing.xl,
-    position: "relative",
-  },
-  horizontalConnector: {
-    borderColor: palette.border,
-    borderStyle: "dashed",
-    borderTopWidth: StyleSheet.hairlineWidth,
-    left: spacing.xxl,
-    opacity: 0.68,
-    position: "absolute",
-    right: spacing.xxl,
-    top: 34,
+  sectionTopics: {
+    gap: spacing.sm,
   },
   node: {
     alignItems: "center",
-    backgroundColor: palette.background,
-    gap: spacing.xs,
-    maxWidth: 144,
-    minWidth: 122,
-    paddingHorizontal: spacing.sm,
-    position: "relative",
-    zIndex: 1,
+    backgroundColor: palette.surface,
+    borderColor: palette.border,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: spacing.md,
+    minHeight: 64,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
   },
-  nodeLarge: {
-    maxWidth: 190,
+  nodeSelected: {
+    backgroundColor: palette.primarySoft,
+    borderColor: palette.primary,
+    borderWidth: 2,
   },
   pressed: {
     opacity: 0.78,
-    transform: [{ scale: 0.98 }],
   },
   nodeCircle: {
     alignItems: "center",
     borderRadius: radius.pill,
-    borderWidth: 2,
-    height: 56,
+    borderWidth: 1.5,
+    height: 40,
     justifyContent: "center",
-    width: 56,
-  },
-  nodeCircleLarge: {
-    height: 66,
-    width: 66,
+    width: 40,
   },
   nodeCircleAvailable: {
-    backgroundColor: palette.background,
+    backgroundColor: palette.surface,
     borderColor: palette.primary,
   },
-  nodeCircleLocked: {
+  nodeBadge: {
+    alignSelf: "center",
+    flexShrink: 0,
+  },
+  nodeCirclePremium: {
     backgroundColor: colorWithOpacity(palette.textPrimary, 0.04),
     borderColor: palette.border,
   },
-  nodeCircleActive: {
+  nodeCircleSelected: {
     backgroundColor: palette.primary,
-    borderColor: palette.background,
-    shadowColor: palette.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.36,
-    shadowRadius: 20,
+    borderColor: palette.primary,
   },
-  premiumOfferTitleRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
+  nodeCopy: {
+    flex: 1,
+    gap: spacing.xs,
+    minWidth: 0,
+  },
+  noticeActions: {
+    gap: spacing.sm,
+  },
+  nodePrerequisites: {
+    ...typography.caption,
+    color: palette.textSecondary,
+  },
+  premiumOfferError: {
+    ...typography.body,
+    color: palette.textPrimary,
   },
   nodeTitle: {
     ...typography.bodyStrong,
     color: palette.textPrimary,
     flexShrink: 1,
     minWidth: 0,
-    textAlign: "center",
   },
   nodeLabel: {
     ...typography.caption,
-    fontWeight: "700",
-    letterSpacing: 1.2,
-    textAlign: "center",
-    textTransform: "uppercase",
-  },
-  nodeLabelAvailable: {
-    color: palette.primary,
-  },
-  nodeLabelCurrent: {
-    color: palette.accentPurple,
-  },
-  nodeLabelLocked: {
     color: palette.textSecondary,
+    fontWeight: "700",
+  },
+  nodeLabelSelected: {
+    color: palette.primary,
   },
 });

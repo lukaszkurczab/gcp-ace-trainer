@@ -14,6 +14,7 @@ import {
   ALGORITHM_MODE_IDS,
   ALGORITHM_ROADMAP,
   getAlgorithmMode,
+  type AlgorithmRoadmapNodeKind,
 } from "../../tracks/coding-interview";
 import type { CertificationModeId } from "../../tracks/certification";
 import { getDesignModeTitle } from "../../tracks/design-interview";
@@ -85,15 +86,21 @@ export type TopicRoadmapNodeModel = {
   detail: TopicRoadmapDetail;
   id: string;
   label: string;
+  /** Real prerequisites from the roadmap data; they only recommend an order (D4). */
+  prerequisiteNodeIds: readonly string[];
   progress: number;
-  status: "completed" | "current" | "available" | "locked";
+  /** Roadmap block the topic belongs to; absent when the track has no blocks. */
+  section?: AlgorithmRoadmapNodeKind;
+  /** `premium` is the paywall and nothing else: dependencies never lock a topic (D4). */
+  status: "completed" | "current" | "available" | "premium";
   title: string;
   tone: "info" | "muted" | "primary" | "success" | "warning";
 };
 
 export type TopicRoadmapDetail =
   | Readonly<{
-      description: string;
+      /** Absent when the topic name already says everything. */
+      description?: string;
       kind: "authored";
     }>
   | Readonly<{
@@ -233,7 +240,9 @@ export function resolvePracticeTopic(input: {
 
     if (roadmapTopic) {
       return {
-        detail: roadmapTopic.detail,
+        detail: roadmapTopic.detail.kind === "authored" && !roadmapTopic.detail.description
+          ? getCurrentPracticeTopic(getTrackDisplay(input.activeTrackId), input.trainingAttempts).detail
+          : roadmapTopic.detail,
         id: roadmapTopic.id,
         title: {
           kind: "authored",
@@ -339,11 +348,12 @@ export function buildTopicRoadmapNodes(input: {
       return getTrackRoadmapCatalog(input.activeTrackId).map((node) => {
         const isFreeNode = node.id === freeNodeId;
         const practiced = isFreeNode ? attempts.filter((attempt) => attempt.item.questionId).length : 0;
-        const status = isFreeNode ? "current" : "locked" as const;
+        const status = isFreeNode ? "current" : "premium" as const;
         return {
           detail: { description: node.description, kind: "authored" as const },
           id: node.id,
-          label: isFreeNode ? (practiced > 0 ? "Practiced" : "Current") : "Locked",
+          label: isFreeNode ? (practiced > 0 ? "Practiced" : "Current") : "Premium",
+          prerequisiteNodeIds: [],
           progress: isFreeNode ? Math.min(1, practiced / 50) : 0,
           status,
           title: node.title,
@@ -357,11 +367,12 @@ export function buildTopicRoadmapNodes(input: {
       const practiced = currentAttemptsForCanonicalTrack(input.trainingAttempts, input.activeTrackId).filter((attempt) => attempt.item.questionId).length;
       return getTrackRoadmapCatalog(input.activeTrackId).map((node) => {
         const isFreeNode = node.id === freeNodeId;
-        const status = isFreeNode ? "current" : "locked" as const;
+        const status = isFreeNode ? "current" : "premium" as const;
         return {
           detail: { description: node.description, kind: "authored" as const },
           id: node.id,
-          label: isFreeNode ? (practiced > 0 ? "Practiced" : "Current") : "Locked",
+          label: isFreeNode ? (practiced > 0 ? "Practiced" : "Current") : "Premium",
+          prerequisiteNodeIds: [],
           progress: isFreeNode ? Math.min(1, practiced / 50) : 0,
           status,
           title: node.title,
@@ -379,19 +390,22 @@ export function buildTopicRoadmapNodes(input: {
         const itemCount = content.items.filter((question) => question.nodeId === node.id).length;
         const nodeProgress = progress.nodeProgress.find((item) => item.nodeId === node.id);
         const isFreeNode = node.id === freeNodeId;
-        const status = isFreeNode ? "current" : "locked" as const;
+        const status = isFreeNode ? "current" : "premium" as const;
+        const roadmapNode = ALGORITHM_ROADMAP.nodes.find((candidate) => candidate.id === node.id);
         return {
           detail: {
-            description: node.description,
+            description: node.description ?? "",
             itemCount,
             kind: "algorithm-progress" as const,
             practicedItemCount: nodeProgress?.uniquePracticedItemCount ?? 0,
-            skillCount: nodeProgress?.coreSkillAtomCount ?? ALGORITHM_ROADMAP.nodes.find((candidate) => candidate.id === node.id)?.skillAtomIds?.length ?? 0,
+            skillCount: nodeProgress?.coreSkillAtomCount ?? roadmapNode?.skillAtomIds?.length ?? 0,
             skillsTriedCount: nodeProgress?.sampledCoreSkillAtomCount ?? 0,
           },
           id: node.id,
-          label: isFreeNode ? "Recommended" : "Locked",
+          label: isFreeNode ? "Recommended" : "Premium",
+          prerequisiteNodeIds: roadmapNode?.prerequisiteNodeIds ?? [],
           progress: isFreeNode && nodeProgress && nodeProgress.itemCount > 0 ? nodeProgress.uniquePracticedItemCount / nodeProgress.itemCount : 0,
+          ...(roadmapNode ? { section: roadmapNode.kind } : {}),
           status,
           title: node.title,
           tone: getTopicTone(status),
@@ -409,7 +423,7 @@ function getTopicTone(status: TopicRoadmapNodeModel["status"]): TopicRoadmapNode
       return "primary";
     case "available":
       return "info";
-    case "locked":
+    case "premium":
       return "muted";
   }
 }

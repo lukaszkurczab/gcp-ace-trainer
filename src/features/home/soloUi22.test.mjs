@@ -11,6 +11,7 @@ const { runtimeSelectors } = require('../../testing/runtimeSelectors.ts');
 const domain = require('../../domain/index.ts');
 const policies = require('../../domain/tracks/trackGoalPolicies.ts');
 const { homePlanPlacement } = require('./tabs/homeTabModel.ts');
+const { homePlanCardCopy } = require('./planGuidanceCopy.ts');
 const { presentTargetDateGuidance } = require('../../application/learningPlan/targetDateGuidancePresentation.ts');
 const { createRouteLifetime } = require('./routeLifetime.ts');
 const { goalScreenPersistedState } = require('./goalScreenFreshness.ts');
@@ -53,7 +54,7 @@ for (const locale of TARGET_LOCALES) for (const panel of ['primary', 'secondary'
       ...common, ...hooks.bindings, useAppPreferences: () => ({ colors: {}, locale }),
       // Deliberately leave i18n language at en: preferences is the canonical presenter input.
       presentTargetDateGuidance: input => { calls.push(input); return presentTargetDateGuidance(input); },
-      homePlanPlacement, homePlanDayStatusCopy: (day, t) => t(`homePlan.day.${day.status}`), buildHomeTabModel: () => ({ recommendations: [], heroTitle: 'Focus', heroSubtitle: 'Practice', primaryLabel: 'Start', topicId: 'topic' }),
+      homePlanPlacement, homePlanCardCopy, homePlanDayStatusCopy: (day, t) => t(`homePlan.day.${day.status}`), buildHomeTabModel: () => ({ recommendations: [], heroTitle: 'Focus', heroSubtitle: 'Practice', primaryLabel: 'Start', topicId: 'topic' }),
       contentPackageRuntimeOwner: { getPreparedDiscovery: () => ({ track: { trackId } }) },
       selectSingleCase: () => panel === 'secondary' ? { recipe: { caseId: 'case', title: 'Case', steps: [1], initialEstimatedSeconds: 60 }, nodeId: 'node' } : null,
       getApplicationCurrentTime: () => '2026-10-15T10:00:00Z',
@@ -66,7 +67,9 @@ for (const locale of TARGET_LOCALES) for (const panel of ['primary', 'secondary'
     assert.equal(calls.length, 1);
     assert.equal(calls[0].locale, locale);
     const expected = presentTargetDateGuidance({ guidance, locale, timezone: homePlan.plan.timezone });
-    assert.ok(nodes(element).some(node => node.props.children === expected.stateLabel || (node.type === 'HomeDecisionCard' && node.props.title === expected.stateLabel)));
+    // UI-10: the card title says what to do today; the presenter's localized action label stays on the card.
+    assert.ok(nodes(element).some(node => node.props.children === expected.primaryLabel || (node.type === 'HomeDecisionCard' && node.props.primaryLabel === expected.primaryLabel)));
+    assert.ok(nodes(element).some(node => node.props.children === 'homePlan.todayTitle' || (node.type === 'HomeDecisionCard' && node.props.title === 'homePlan.todayTitle')));
   });
 }
 

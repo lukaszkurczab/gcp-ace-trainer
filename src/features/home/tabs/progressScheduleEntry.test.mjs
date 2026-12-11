@@ -116,20 +116,31 @@ test('Progress chapter rows show missing metadata explicitly and keep curated ti
       coverageDeficit: 0,
       minimumAdditionalAttemptCount: 20,
       chapters: [
-        { nodeId: 'api_contracts_service_boundaries_and_request_flows', mentalUnitCount: 1, status: 'in_progress', reason: 'minimum_attempts_unmet', qualifyingAttemptCount: 0, requiredAttemptCount: 20,
+        { nodeId: 'unmapped_future_chapter_and_flows', mentalUnitCount: 1, status: 'in_progress', reason: 'minimum_attempts_unmet', qualifyingAttemptCount: 0, requiredAttemptCount: 20,
           remainingAttemptCount: 20, coverageDeficit: 0, minimumAdditionalAttemptCount: 20, coverage: [], qualityRequirementUnmet: null, rollingWindowSize: 20, qualityThreshold: 0.8, quality: null },
       ],
     },
     chapterAccess: [
-      { nodeId: 'api_contracts_service_boundaries_and_request_flows', access: 'free' },
+      { nodeId: 'unmapped_future_chapter_and_flows', access: 'free' },
     ],
   }));
   const chapterList = rendered.byTestId('patternly:progress-plan:chapter-list');
   assert.ok(chapterList);
   const chapterText = rendered.textOf(chapterList);
   assert.ok(chapterText.includes('Domain metadata unavailable'));
-  assert.ok(!chapterText.includes('API Contracts Service Boundaries And Request Flows'));
-  assert.ok(!chapterText.includes('api_contracts_service_boundaries_and_request_flows'));
+  assert.ok(!chapterText.includes('Unmapped future chapter and flows'));
+  assert.ok(!chapterText.includes('unmapped_future_chapter_and_flows'));
+
+  // UI-49: real backend chapters now carry authored names.
+  const named = renderProgressPlanSection(ready({
+    trackId: 'backend-system-design-interview',
+    completion: { kind: 'in_progress', completedChapterCount: 0, requiredChapterCount: 1, qualifyingAttemptCount: 0, requiredAttemptCount: 20, remainingAttemptCount: 20, coverageDeficit: 0, minimumAdditionalAttemptCount: 20,
+      chapters: [{ nodeId: 'api_contracts_service_boundaries_and_request_flows', mentalUnitCount: 1, status: 'in_progress', reason: 'minimum_attempts_unmet', qualifyingAttemptCount: 0, requiredAttemptCount: 20, remainingAttemptCount: 20,
+        coverageDeficit: 0, minimumAdditionalAttemptCount: 20, coverage: [], qualityRequirementUnmet: null, rollingWindowSize: 20, qualityThreshold: 0.8, quality: null }] },
+    chapterAccess: [{ nodeId: 'api_contracts_service_boundaries_and_request_flows', access: 'free' }],
+  }));
+  assert.ok(named.textOf(named.byTestId('patternly:progress-plan:chapter-list')).includes('APIs and service boundaries'));
+
 
   const curated = renderProgressPlanSection(ready({
     trackId: 'coding-interview-dsa-problem-solving',

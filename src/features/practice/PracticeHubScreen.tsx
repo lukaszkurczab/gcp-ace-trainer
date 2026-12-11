@@ -23,7 +23,7 @@ import {
   useSkeletonGlassMotion,
 } from "../../components";
 import { ROUTES } from "../../constants/routes";
-import { FRONTEND_SYSTEM_DESIGN_INTERVIEW_TRACK_ID, getTrackDisplay } from "../../domain";
+import { getTrackDisplay } from "../../domain";
 import { goBackOrHome } from "../../navigation/goBackOrHome";
 import type { RootStackParamList } from "../../navigation/types";
 import { getAlgorithmsInterviewSimulationEntry } from "../../application/coding-interview";
@@ -38,7 +38,7 @@ import { useAppPreferences, useThemedStyles } from "../../preferences";
 import type { AppColors } from "../../theme";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 import { describeOperationalFailure } from "../../application/operationalDiagnostics";
-import { getTrackRoadmapCatalog } from "./trackRoadmapCatalog";
+import { topicTitleForNode } from "./trackRoadmapCatalog";
 import { usePatternlyAccount } from "../../application/account/AccountSessionProvider";
 import { resolveCertificationExamAccess } from "./certificationExamAccess";
 import { contentPackageRuntimeOwner } from "../../application/contentPackageRuntimeOwner";
@@ -203,8 +203,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
     return renderUnavailable(describeOperationalFailure(error, t("Practice data is unavailable.")));
   }
   if (route.params?.topicId !== undefined && route.params.topicId !== canonicalNodeId) {
-    const requestedTopicTitle = getTrackRoadmapCatalog(activeTrack.id).find((topic) => topic.id === route.params?.topicId)?.title
-      ?? route.params.topicId.replace(/[_-]+/g, " ").replace(/\b\w/g, (character) => character.toUpperCase());
+    const requestedTopicTitle = topicTitleForNode(activeTrack.id, route.params.topicId);
     return renderUnavailable(
       t("This topic is not included in your free content."),
       t("Choose another topic"),
@@ -429,7 +428,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
             style={({ pressed }) => [styles.trackContext, pressed ? styles.pressed : null]}
           >
             <View style={styles.trackContextCopy}>
-              <IconTile name={activeTrack.id === FRONTEND_SYSTEM_DESIGN_INTERVIEW_TRACK_ID ? getTrackIconName(activeTrack.id) : isCodingInterviewTrack || isDesignInterviewTrack ? "code-brackets" : "cloud"} iconSize={22} size={32} tone="primary" />
+              <IconTile name={getTrackIconName(activeTrack.id)} iconSize={22} size={32} tone="primary" />
               <Text maxFontSizeMultiplier={2} style={styles.trackContextTitle}>{t(activeTrack.shortTitle)}</Text>
             </View>
             <Text maxFontSizeMultiplier={2} style={styles.changeTrack}>{t("Change")}</Text>
