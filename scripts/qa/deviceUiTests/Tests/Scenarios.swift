@@ -136,4 +136,47 @@ final class Scenarios: DeviceCase {
         XCTAssertTrue(text("still possible today").exists, "no 'still possible today' on Today")
         attach("04b-today-slot", app)
     }
+
+    /// D-T2 on an existing plan: makes today a slot day at 00:30 (already passed), returns to Today and expects the "still possible today" line.
+    /// Never starts or abandons a session (that would turn the day into "skipped").
+    func test05_dt2_edit_schedule_then_today() {
+        ensureHome()
+        tap(el("main-tab-bar-progress"))
+        let edit = el("patternly:progress-plan:edit-schedule")
+        scrollTo(edit)
+        dump("05a-progress")
+        tap(edit)
+        // Saved-plan view first when the editor opens from a persisted plan.
+        let ready = el("patternly:learning-plan:editor:state:ready")
+        if !wait(ready, 8) {
+            let again = el("patternly:learning-plan:edit-schedule")
+            if again.exists { again.tap() }
+        }
+        XCTAssertTrue(wait(ready, 20), "editor not ready")
+        dump("05b-editor")
+        let days = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
+        let today = days[Calendar.current.component(.weekday, from: Date()) - 1]
+        let dayBtn = el("patternly:learning-plan:editor:day:" + today)
+        scrollTo(dayBtn)
+        if !(dayBtn.value as? String ?? "").contains("1") && dayBtn.isSelected == false { dayBtn.tap(); sleep(1) }
+        let time = el("patternly:learning-plan:editor:time:" + today)
+        scrollTo(time)
+        tap(time)
+        let current = (time.value as? String) ?? ""
+        time.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: max(current.count, 5)) + "00:30")
+        dump("05c-editor-time")
+        app.keyboards.buttons["return"].tap()
+        let save = el("patternly:learning-plan:editor:commit")
+        scrollTo(save)
+        tap(save)
+        sleep(3)
+        dump("05d-after-save")
+        for _ in 0..<5 where !el("main-tab-bar-home").exists {
+            let b = el("patternly:navigation:back"); if b.exists { b.tap() }; sleep(1)
+        }
+        tap(el("main-tab-bar-home"))
+        sleep(3)
+        dump("05e-today")
+        XCTAssertTrue(text("still possible today").exists, "no 'still possible today' on Today")
+    }
 }
