@@ -16,11 +16,9 @@ import {
   SettingsBottomSheet,
   SkeletonShape,
   useSkeletonGlassMotion,
-  type IconName,
 } from "../../components";
 import { ROUTES } from "../../constants/routes";
 import {
-  GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID,
   getTrackDisplay,
   type TrackId,
 } from "../../domain";
@@ -45,6 +43,7 @@ import {
 } from "./practiceFlowModel";
 import { findMatchingPremiumSetupOffer, resolvePracticeSetupTopicChoice } from "./practiceNavigation";
 import { applyPremiumAccess, buildTopicRoadmapSections, prerequisiteTitles, resolveTopicSelection } from "./topicRoadmapLayout";
+import { topicIconFor } from "./topicIcons";
 import { usePracticeReadModel } from "./usePracticeReadModel";
 
 type TopicRoadmapScreenProps = NativeStackScreenProps<
@@ -402,7 +401,7 @@ function RoadmapNode({
       <View style={[styles.nodeCircle, selected ? styles.nodeCircleSelected : premium ? styles.nodeCirclePremium : styles.nodeCircleAvailable]}>
         <Icon
           color={selected ? palette.onPrimary : premium ? palette.textSecondary : palette.primary}
-          name={getTopicIcon(topic, activeTrackId)}
+          name={topicIconFor(activeTrackId, topic.id)}
           size={20}
         />
       </View>
@@ -423,29 +422,6 @@ function RoadmapNode({
       )}
     </Pressable>
   );
-}
-
-function getTopicIcon(topic: TopicRoadmapNodeModel, activeTrackId: TrackId): IconName {
-  if (topic.status === "premium") return "sparkle";
-  if (activeTrackId !== GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID) {
-    return "route";
-  }
-
-  const lowerTitle = topic.title.toLowerCase();
-
-  if (lowerTitle.includes("storage") || lowerTitle.includes("database")) {
-    return "database";
-  }
-
-  if (lowerTitle.includes("exam")) {
-    return "clipboard";
-  }
-
-  if (lowerTitle.includes("iam")) {
-    return "shield-check";
-  }
-
-  return "cloud";
 }
 
 const createStyles = (palette: AppColors) => StyleSheet.create({
