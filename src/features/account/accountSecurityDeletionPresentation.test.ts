@@ -13,7 +13,7 @@ test("delete account switches from identity confirmation to the hold action", ()
   assert.doesNotMatch(screen, /<InfoBlock[^>]*body=\{t\("deleteConsequences"\)/u);
   assert.match(screen, /failure && errorField === null && mode !== "delete" \? <InfoBlock/u);
   assert.match(screen, /mode === "delete" && failure && errorField === null \? <Text accessibilityLiveRegion="polite" accessibilityRole="alert"[\s\S]*?failure === "pendingSyncRequiresNetwork" \? t\("deletePendingSync"\) : ta\(failure\)/u);
-  assert.match(screen, /mode !== "password" && usesPassword && !prepared \? field\(t\(mode === "delete" \? "password" : "currentPassword"\)/u);
+  assert.match(screen, /mode !== "password" && mode !== "email" && usesPassword && !prepared \? field\(t\(mode === "delete" \? "password" : "currentPassword"\)/u);
   assert.match(screen, /: prepared \? mode === "delete" \? <HoldToConfirmButton/u);
   assert.match(screen, /const googleVerification = !isLocalAndroidApp && usesGoogle/u);
   assert.match(screen, /usesApple \? t\("verifyApple"\)/u);
