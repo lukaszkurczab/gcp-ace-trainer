@@ -164,7 +164,7 @@
   "homePlan.day.scheduledPassed": "Kavandatud kell {{time}} — täna veel võimalik",
   "homePlan.day.completed": "Täna lõpetatud",
   "homePlan.day.skipped": "Täna vahele jäetud",
-  "homePlan.day.endedEarly": "Sessioon lõpetati ennetähtaegselt",
+  "homePlan.day.endedEarly": "Viimane sessioon lõpetati ennetähtaegselt",
   "homePlan.day.rest": "Puhkepäev",
   "homePlan.todayTitle_one": "{{count}} küsimus tänaseks",
   "homePlan.todayTitle_few": "{{count}} küsimust tänaseks",

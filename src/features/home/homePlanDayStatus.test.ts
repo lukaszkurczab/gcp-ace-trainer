@@ -50,3 +50,11 @@ test("endedEarly copy exists in all seven locales", () => {
     assert.ok((copy["homePlan.day.endedEarly"] ?? "").length > 0, locale);
   }
 });
+
+// Portion F (11.12): as the Today card title "Session ended early" read like a result; it names the last session.
+test("Today card title for an early-ended day names the last session, not a result", () => {
+  const titles = Object.fromEntries(["de", "en", "es", "et", "fr", "it", "pl"].map((locale) => [locale, (JSON.parse(readFileSync(`src/locales/${locale}/learningPlan.json`, "utf8")) as Record<string, string>)["homePlan.day.endedEarly"]]));
+  assert.equal(titles.en, "Last session ended early");
+  assert.equal(titles.pl, "Ostatnia sesja zakończona wcześniej");
+  for (const [locale, title] of Object.entries(titles)) assert.ok(title && title.length < 48, locale);
+});

@@ -164,7 +164,7 @@
   "homePlan.day.scheduledPassed": "Prévu à {{time}} — toujours possible aujourd’hui",
   "homePlan.day.completed": "Terminé aujourd’hui",
   "homePlan.day.skipped": "Ignoré aujourd’hui",
-  "homePlan.day.endedEarly": "Session terminée plus tôt",
+  "homePlan.day.endedEarly": "Dernière session terminée plus tôt",
   "homePlan.day.rest": "Jour de repos",
   "homePlan.todayTitle_one": "{{count}} question pour aujourd’hui",
   "homePlan.todayTitle_few": "{{count}} questions pour aujourd’hui",
