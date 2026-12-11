@@ -35,7 +35,7 @@ test("actual Home action validates the durable session identity before routing A
     const routes: unknown[] = [], alerts: unknown[] = [];
     const run = vm.runInNewContext(code, { markStartup() {}, resumeActiveTrainingSession: async () => current,
       homeResumeContext: null, navigation: { navigate: (name: string) => routes.push(name) }, ROUTES,
-      Alert: { alert: (...args: unknown[]) => alerts.push(args) }, TrainingApplicationFailure, describeOperationalFailure: (_: unknown, fallback: string) => fallback });
+      Alert: { alert: (...args: unknown[]) => alerts.push(args) }, showSheetDialog: (...args: unknown[]) => alerts.push(args), tLearningPlan: (key: string) => key, TrainingApplicationFailure, describeOperationalFailure: (_: unknown, fallback: string) => fallback });
     await run(recommendation().action);
     assert.deepEqual(routes, current === active ? [ROUTES.APPROACH_CHALLENGE] : []);
     assert.equal(alerts.length, current === active ? 0 : 1);

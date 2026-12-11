@@ -7,7 +7,8 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { showSheetDialog } from "../../components/SheetDialog";
 import { createCooperativeSlice } from "../../infrastructure/scheduling/cooperativeSlice";
 import { hasStartupFirstUsableFrame, notifyStartupFirstUsableFrame, onActorBoundary, whenStartupBackgroundWorkAllowed } from "../../application/bootstrap/parallelBoot";
 import { captureFirstScreenInputEpoch, writeFirstScreenToday, type FirstScreenTodayView } from "../../application/bootstrap/firstScreenRecord";
@@ -636,7 +637,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       if (isResumeAction && error instanceof TrainingApplicationFailure
         && (error.code === "premium_entitlement_denied" || error.code === "premium_entitlement_unavailable")) {
         const denied = error.code === "premium_entitlement_denied";
-        Alert.alert(
+        showSheetDialog(
           tLearningPlan(denied ? "Premium access required" : "Premium access unavailable"),
           tLearningPlan(denied
             ? "Your session and saved answers are preserved. Premium access is required to resume."
@@ -644,7 +645,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         );
         return;
       }
-      Alert.alert("Recommendation unavailable", describeOperationalFailure(error, "The recommended session could not be opened."));
+      showSheetDialog(tLearningPlan("Recommendation unavailable"), describeOperationalFailure(error, "The recommended session could not be opened."));
     }
   }
 
@@ -694,10 +695,10 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           navigation.navigate(ROUTES.GOAL_CADENCE, { returnTo, trackId: selectedTrackId });
           return;
         }
-        Alert.alert(tLearningPlan("Recommendation unavailable"), tLearningPlan("The learning plan could not be opened. Try again."));
+        showSheetDialog(tLearningPlan("Recommendation unavailable"), tLearningPlan("The learning plan could not be opened. Try again."));
         return;
       } catch {
-        if (lifetime.isCurrent()) Alert.alert(tLearningPlan("Recommendation unavailable"), tLearningPlan("The learning plan could not be opened. Try again."));
+        if (lifetime.isCurrent()) showSheetDialog(tLearningPlan("Recommendation unavailable"), tLearningPlan("The learning plan could not be opened. Try again."));
         return;
       }
     }
@@ -712,9 +713,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           navigation.navigate(ROUTES.LEARNING_PLAN_EDITOR, { editorId: result.session.editorId, trackId: selectedTrackId });
           return;
         }
-        if (lifetime.isCurrent()) Alert.alert(tLearningPlan("Recommendation unavailable"), tLearningPlan("The saved learning plan could not be opened. Try again."));
+        if (lifetime.isCurrent()) showSheetDialog(tLearningPlan("Recommendation unavailable"), tLearningPlan("The saved learning plan could not be opened. Try again."));
       } catch {
-        if (lifetime.isCurrent()) Alert.alert(tLearningPlan("Recommendation unavailable"), tLearningPlan("The saved learning plan could not be opened. Try again."));
+        if (lifetime.isCurrent()) showSheetDialog(tLearningPlan("Recommendation unavailable"), tLearningPlan("The saved learning plan could not be opened. Try again."));
       }
     }
   }
@@ -740,9 +741,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         navigation.navigate(ROUTES.LEARNING_PLAN_PROPOSAL, { proposalId: result.proposal.proposalId, trackId: activeTrackId });
         return;
       }
-      if (lifetime.isCurrent()) Alert.alert(tLearningPlan("Recommendation unavailable"), tLearningPlan("The learning plan could not be opened. Try again."));
+      if (lifetime.isCurrent()) showSheetDialog(tLearningPlan("Recommendation unavailable"), tLearningPlan("The learning plan could not be opened. Try again."));
     } catch {
-      if (lifetime.isCurrent()) Alert.alert(tLearningPlan("Recommendation unavailable"), tLearningPlan("The learning plan could not be opened. Try again."));
+      if (lifetime.isCurrent()) showSheetDialog(tLearningPlan("Recommendation unavailable"), tLearningPlan("The learning plan could not be opened. Try again."));
     }
   }
 

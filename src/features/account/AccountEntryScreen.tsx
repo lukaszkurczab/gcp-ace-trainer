@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import accountCopy from "../../locales/en/account.json";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
-  Alert,
   AppState,
   KeyboardAvoidingView,
   Linking,
@@ -20,6 +19,7 @@ import {
   type TextStyle,
   useWindowDimensions,
 } from "react-native";
+import { showSheetDialog } from "../../components/SheetDialog";
 import type { Edge } from "react-native-safe-area-context";
 import * as Google from "expo-auth-session/providers/google";
 import Constants from "expo-constants";
@@ -233,6 +233,8 @@ export function AccountEntryScreen({ navigation, route }: AccountEntryProps) {
   account_data_unavailable: t("account_data_unavailable"),
   backendUnavailable: t("backendUnavailable"),
   backendUnavailableDescription: t("backendUnavailableDescription"),
+  backendUnavailableTitle: t("backendUnavailableTitle"),
+  backendUnavailableRetry: t("backendUnavailableRetry"),
   revokedSession: t("revokedSession"),
   revokedSessionDescription: t("revokedSessionDescription"),
   resetPassword: t("resetPassword"),
@@ -554,7 +556,7 @@ export function AccountEntryScreen({ navigation, route }: AccountEntryProps) {
         backAction={backAction}
         body={text.backendUnavailableDescription}
         testID="account-backend-unavailable"
-        title={text.backendUnavailable}
+        title={text.backendUnavailableTitle}
       >
         <Button
           onPress={() =>
@@ -563,7 +565,7 @@ export function AccountEntryScreen({ navigation, route }: AccountEntryProps) {
           testID="account-retry-backend"
           variant="primary"
         >
-          {text.check}
+          {text.backendUnavailableRetry}
         </Button>
         <Button
           onPress={() => void account.signOut()}
@@ -1083,7 +1085,7 @@ function AccountRecoveryScreen({
     });
   };
   const confirmEndSession = () => presentEndBlockingSessionDialog({
-    alert: (title, message, buttons) => Alert.alert(title, message, buttons.map((button) => ({ ...button }))),
+    alert: (title, message, buttons) => showSheetDialog(title, message, buttons),
     onEnd: endSession,
     t: tAccount,
   });

@@ -13,6 +13,7 @@ import { PatternlyAccountProvider, prewarmAccountAuthRestore, usePatternlyAccoun
 import { ProfileStoragePreparationGate } from "./application/account/ProfileStoragePreparationGate";
 import { AccountForegroundRefreshSidecar } from "./application/account/AccountForegroundRefreshSidecar";
 import { ProfileTransitionSurface } from "./content/application/startupPreparationSurfaces";
+import { SheetDialogHost } from "./components/SheetDialog";
 import { Q13StorageReceiptHost } from "./application/runtimeAuditability/Q13StorageReceiptHost";
 import { AndroidClockProbeHost } from "./application/runtimeAuditability/AndroidClockProbeHost";
 import { isProfileTransitionActive, onProfileTransitionChanged, reloadForProfileTransition } from "./storage/repositories/profileStorageRepository";
@@ -40,6 +41,8 @@ export default function RegularApplicationRoot() {
             <AppContent />
           </PatternlyAccountProvider>
         </ProfileStoragePreparationGate>
+        {/* UI-55: our bottom sheet for confirmations and notices that used the native alert. */}
+        <SheetDialogHost />
       </AppPreferencesProvider>
     </SafeAreaProvider>
   );

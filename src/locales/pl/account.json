@@ -114,6 +114,8 @@
   "account_data_unavailable": "Dane konta są teraz niedostępne.",
   "backendUnavailable": "Usługa jest chwilowo niedostępna. Spróbuj ponownie za chwilę.",
   "backendUnavailableDescription": "Nie udało się połączyć z kontem Patternly. Spróbuj ponownie za chwilę.",
+  "backendUnavailableTitle": "Brak połączenia z kontem",
+  "backendUnavailableRetry": "Spróbuj ponownie",
   "revokedSession": "Zaloguj się ponownie",
   "revokedSessionDescription": "Twoje logowanie nie jest już ważne. Wyloguj się, a potem zaloguj ponownie, aby kontynuować.",
   "resetPassword": "Ustaw nowe hasło",
