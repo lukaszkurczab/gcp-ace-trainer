@@ -614,7 +614,7 @@ function CreateGoalForm({ dateInput, daysFieldRef, fieldErrors, locale, minutesF
           <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Target date")}</Text>
           <View style={styles.dateField} testID={runtimeSelectors.goal.dateInput()}>
             {dateInput ? <Text maxFontSizeMultiplier={2} style={styles.targetDateValue}>{formatGoalDate(dateInput, locale)}</Text> : null}
-            <Button onPress={openDatePicker} testID="goal-target-date-open" variant={dateInput ? "secondary" : "primary"}>
+            <Button onPress={openDatePicker} testID="goal-target-date-open" variant="secondary">
               {t(dateInput ? "Change target date" : "Add target date")}
             </Button>
             {dateInput ? <Button onPress={clearTargetDate} testID="goal-target-date-clear" variant="ghost" style={styles.clearDateButton}>{t("Clear date")}</Button> : null}
