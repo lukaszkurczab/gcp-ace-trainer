@@ -96,30 +96,27 @@ function renderDimensions(props: PracticeResponseRendererProps) {
   const model = control.model as PracticeComplexityControl;
   if (control.interactionType !== "complexity" && control.interactionType !== "decision_matrix" || !model || model.kind !== "complexity") throw new Error("Value response control does not match its interaction binding.");
   const styles = useThemedStyles(createStyles);
+  // UI-22: each dimension is its own section with a header title; its values are the same
+  // full-width AnswerOption cards (letter badge A, B, C…) used for A–D options.
   return (
-    <View style={styles.stack}>
+    <View style={styles.dimensionStack}>
       {model.dimensions.map((dimension) => (
         <View key={dimension.id} style={styles.dimension}>
-          <Text maxFontSizeMultiplier={2} style={styles.dimensionTitle}>{dimensionTitle(dimension)}</Text>
-          <View style={styles.valueGrid}>
-            {dimension.values.map((value) => {
-              const selected = dimension.selectedValues?.includes(value.id) ?? false;
-              return (
-                <PracticeDimensionValueButton
-                  PressableComponent={Pressable}
-                  TextComponent={Text}
-                  accessibilityLabel={complexityValueAccessibilityLabel(dimensionTitle(dimension), value.text)}
-                  checked={selected}
-                  editable={editable}
-                  key={value.id}
-                  onPress={() => onComplexityValuePress(dimension.id, value.id)}
-                  style={({ pressed }: { pressed: boolean }) => [styles.valueOption, selected ? styles.valueOptionSelected : null, pressed && editable ? styles.pressed : null, !editable ? styles.locked : null]}
-                  text={value.text}
-                  testID={itemId ? runtimeSelectors.session.complexityValue(itemId, dimension.id, value.id) : undefined}
-                  textStyle={[styles.valueText, selected ? styles.selectedText : null]}
-                />
-              );
-            })}
+          <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.dimensionTitle}>{dimensionTitle(dimension)}</Text>
+          <View style={styles.stack}>
+            {dimension.values.map((value, index) => (
+              <PracticeDimensionValueButton
+                OptionComponent={AnswerOption}
+                accessibilityLabel={complexityValueAccessibilityLabel(dimensionTitle(dimension), value.text)}
+                checked={dimension.selectedValues?.includes(value.id) ?? false}
+                editable={editable}
+                index={index}
+                key={value.id}
+                onPress={() => onComplexityValuePress(dimension.id, value.id)}
+                testID={itemId ? runtimeSelectors.session.complexityValue(itemId, dimension.id, value.id) : undefined}
+                text={value.text}
+              />
+            ))}
           </View>
         </View>
       ))}
@@ -179,9 +176,9 @@ function OrderingMove({ direction, disabled, elementLabel, index, onPress, total
 
 
 const createStyles = (palette: AppColors) => StyleSheet.create({
-  dimension: { gap: spacing.sm },
-  dimensionTitle: { ...typography.bodyStrong, color: palette.textPrimary },
-  locked: { opacity: 0.9 },
+  dimension: { gap: spacing.md },
+  dimensionStack: { gap: spacing.xxl },
+  dimensionTitle: { ...typography.navigationContext, color: palette.textPrimary },
   moveButton: { alignItems: "center", borderColor: palette.border, borderRadius: radius.sm, borderWidth: 1, justifyContent: "center", minHeight: 48, minWidth: 48 },
   moveButtonDisabled: { opacity: 0.4 },
   moveText: { ...typography.bodyStrong, color: palette.textPrimary },
@@ -189,11 +186,5 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   orderActions: { flexDirection: "row", flexShrink: 0, gap: spacing.xs },
   orderIndex: { ...typography.bodyStrong, color: palette.accentPurple, minWidth: 20 },
   orderRow: { alignItems: "flex-start", backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.md, borderWidth: 1, flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, minHeight: 64, padding: spacing.md },
-  pressed: { opacity: 0.82 },
-  selectedText: { color: palette.textPrimary },
   stack: { gap: spacing.md },
-  valueGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  valueOption: { backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.sm, borderWidth: 1, justifyContent: "center", minHeight: 48, minWidth: 48, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  valueOptionSelected: { backgroundColor: palette.primarySoft, borderColor: palette.primary, borderWidth: 2 },
-  valueText: { ...typography.small, color: palette.textSecondary },
 });
