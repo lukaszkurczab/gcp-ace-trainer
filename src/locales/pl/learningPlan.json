@@ -268,8 +268,14 @@
   "review.fit.missingSessions_many": "Brakuje {{count}} sesji w Twoim harmonogramie.",
   "review.fit.missingSessions_other": "Brakuje {{count}} sesji w Twoim harmonogramie.",
   "review.fit.notEnoughTime": "Twoje dni nauki nie dają dość czasu przed tym terminem.",
+  "review.fit.accelerated": "Zdążysz przed {{date}} w szybszym tempie",
+  "review.fit.acceleratedPace_one": "Aby skończyć do {{date}}, odpowiesz na około {{count}} pytanie każdego dnia nauki zamiast {{base}}.",
+  "review.fit.acceleratedPace_few": "Aby skończyć do {{date}}, odpowiesz na około {{count}} pytania każdego dnia nauki zamiast {{base}}.",
+  "review.fit.acceleratedPace_many": "Aby skończyć do {{date}}, odpowiesz na około {{count}} pytań każdego dnia nauki zamiast {{base}}.",
+  "review.fit.acceleratedPace_other": "Aby skończyć do {{date}}, odpowiesz na około {{count}} pytania każdego dnia nauki zamiast {{base}}.",
+  "review.fit.acceleratedTime": "Około {{minutes}} dziennie.",
+  "review.fit.acceleratedOverBudget": "Około {{minutes}} dziennie, więcej niż ustawione {{budget}}.",
   "review.fit.pastTargetDetail": "Wybierz nowy termin, aby ułożyć plan od nowa.",
-  "review.fit.changeDate": "Zmień termin",
   "review.action.adjustSchedule": "Dopasuj harmonogram",
   "review.action.acceptAnyway": "Zaakceptuj mimo to"
 }

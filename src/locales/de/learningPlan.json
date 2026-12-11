@@ -268,8 +268,14 @@
   "review.fit.missingSessions_many": "Du brauchst {{count}} Sitzungen mehr, als dein Zeitplan zulässt.",
   "review.fit.missingSessions_other": "Du brauchst {{count}} Sitzungen mehr, als dein Zeitplan zulässt.",
   "review.fit.notEnoughTime": "Deine Lerntage lassen vor diesem Datum nicht genug Zeit.",
+  "review.fit.accelerated": "Passt vor den {{date}} mit schnellerem Tempo",
+  "review.fit.acceleratedPace_one": "Um bis zum {{date}} fertig zu sein, beantwortest du an jedem Lerntag etwa {{count}} Frage statt {{base}}.",
+  "review.fit.acceleratedPace_few": "Um bis zum {{date}} fertig zu sein, beantwortest du an jedem Lerntag etwa {{count}} Fragen statt {{base}}.",
+  "review.fit.acceleratedPace_many": "Um bis zum {{date}} fertig zu sein, beantwortest du an jedem Lerntag etwa {{count}} Fragen statt {{base}}.",
+  "review.fit.acceleratedPace_other": "Um bis zum {{date}} fertig zu sein, beantwortest du an jedem Lerntag etwa {{count}} Fragen statt {{base}}.",
+  "review.fit.acceleratedTime": "Etwa {{minutes}} pro Tag.",
+  "review.fit.acceleratedOverBudget": "Etwa {{minutes}} pro Tag, mehr als die eingestellten {{budget}}.",
   "review.fit.pastTargetDetail": "Wähle ein neues Zieldatum, um neu zu planen.",
-  "review.fit.changeDate": "Zieldatum ändern",
   "review.action.adjustSchedule": "Zeitplan anpassen",
   "review.action.acceptAnyway": "Trotzdem annehmen"
 }

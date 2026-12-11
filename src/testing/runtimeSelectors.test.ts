@@ -237,6 +237,7 @@ test("target date guidance selectors expose every closed state and reason", () =
     assert.equal(runtimeSelectors.targetDateGuidance.fact(fact), `patternly:target-date-guidance:fact:${fact}`);
   }
   assert.equal(runtimeSelectors.targetDateGuidance.secondary(), "patternly:target-date-guidance:secondary");
+  assert.equal(runtimeSelectors.targetDateGuidance.secondary("home"), "patternly:target-date-guidance:secondary:home");
   assert.throws(() => runtimeSelectors.targetDateGuidance.state("home", "future" as TargetDateGuidanceState), /Unknown target date guidance state/);
   assert.throws(() => runtimeSelectors.targetDateGuidance.reason("home", "future" as TargetDateGuidanceReason), /Unknown target date guidance reason/);
   assert.throws(() => runtimeSelectors.targetDateGuidance.root("settings" as "home"), /Unknown target date guidance surface/);

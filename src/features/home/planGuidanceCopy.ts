@@ -58,7 +58,8 @@ export function homePlanCardCopy(input: Readonly<{
     area,
     plan.dueReviewCount > 0 ? t("homePlan.reviewsDue", { count: plan.dueReviewCount }) : null,
   ].filter((part): part is string => part !== null);
-  const note = guidance.tone === "warning" && !hasNoForecast(guidance)
+  // A pace warning (at risk, unreachable, overdue) stays a note under today's session, never a blocking card.
+  const note = (guidance.tone === "warning" || guidance.tone === "danger") && !hasNoForecast(guidance)
     ? guidance.message
     : scheduledToday && plan.day.slotTimePassed && plan.day.slot !== null
       ? homePlanDayStatusCopy(plan.day, t)

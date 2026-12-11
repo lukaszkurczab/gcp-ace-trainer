@@ -46,9 +46,28 @@ export type TargetAssessment =
   | Readonly<{
       kind: "minimum_volume_fits" | "minimum_volume_exceeds_capacity";
       occurrences: number;
+      /** Questions per study day the plan uses: the recurring length, or a longer pace length when the target needs it. */
       actualLength: number;
       remainingAttempts: number;
+      /** The recurring session length before acceleration; `actualLength > baseLength` means the plan is accelerated. */
+      baseLength: number;
     }>;
+
+/**
+ * Tight-target acceleration cap (owner, 11.12.2026: a tight target date speeds learning up where possible
+ * instead of blocking Today). A plan may raise the questions of each study day above the recurring
+ * session length only to a legal length of the practice mode, only when the pool holds that many
+ * questions, and never above this multiple of the recurring length (10 → at most 40 questions a day).
+ */
+export const MAX_PACE_ACCELERATION_FACTOR = 4;
+
+/** Legal pace lengths for a recurring length: ascending, starting with it, capped by `MAX_PACE_ACCELERATION_FACTOR`. */
+export function capPaceLengths(baseLength: number, candidates: readonly number[]): readonly number[] {
+  const longer = [...new Set(candidates)]
+    .filter((length) => Number.isSafeInteger(length) && length > baseLength && length <= baseLength * MAX_PACE_ACCELERATION_FACTOR)
+    .sort((left, right) => left - right);
+  return Object.freeze([baseLength, ...longer]);
+}
 
 /** All facts needed by the proposal screen and by the future coordinator. */
 export type ProposalOutcome = Readonly<{
@@ -66,6 +85,8 @@ export type ProposalOutcome = Readonly<{
   completionState: PackageCompletionState;
   materialPriority: MaterialPriority;
   targetAssessment: TargetAssessment;
+  /** Questions per study day the plan may use, ascending; the first is the recurring length (see `capPaceLengths`). */
+  paceLengths: readonly number[];
   slots: readonly ProposalSlot[];
 }>;
 
@@ -90,6 +111,8 @@ export type GeneratorInput = Readonly<{
   primaryScopeLabel: string;
   localToday: string;
   timezone: string;
+  /** Longer legal lengths of the practice mode that its pool can fill; absent means no acceleration. */
+  paceLengths?: readonly number[];
 }>;
 
 export type InvalidLearningPlanProposalInputCode =
@@ -138,7 +161,7 @@ export function generateLearningPlanProposal(input: GeneratorInput): ProposalOut
 
 function generate(input: GeneratorInput): ProposalOutcome {
   const value = asRecord(input);
-  if (!hasOnlyKeys(value, ["goalPolicy", "goalRecord", "expectedGoalRevision", "minutesPerStudyDay", "executionPolicy", "nextSession", "diagnosisStatus", "artifactSha256", "planningPolicyIdentity", "contentVersion", "primaryModeId", "requestedLength", "sessionCapacity", "completionState", "dueReviewCount", "primaryScopeLabel", "localToday", "timezone"])) fail("invalid_input");
+  if (!hasOnlyKeys(value, ["goalPolicy", "goalRecord", "expectedGoalRevision", "minutesPerStudyDay", "executionPolicy", "nextSession", "diagnosisStatus", "artifactSha256", "planningPolicyIdentity", "contentVersion", "primaryModeId", "requestedLength", "sessionCapacity", "completionState", "dueReviewCount", "primaryScopeLabel", "localToday", "timezone", ...(Object.hasOwn(value, "paceLengths") ? ["paceLengths"] : [])])) fail("invalid_input");
   const goalTrack = asRecord(value.goalRecord, "invalid_goal_snapshot").trackId;
   if (typeof goalTrack !== "string" || !isGoalPolicyForTrack(value.goalPolicy, goalTrack)) fail("invalid_goal_snapshot");
   const goalPolicy = value.goalPolicy as GoalPolicy;
@@ -183,10 +206,11 @@ function generate(input: GeneratorInput): ProposalOutcome {
     : Object.freeze({ kind: "package_primary_scope", label: primaryScopeLabel });
 
   const resolution = resolveCapacity(sessionCapacity);
-  const targetAssessment = buildTargetAssessment(goalRecord, completionState, localToday, resolution);
+  const paceLengths = resolution.kind === "shortfall" ? Object.freeze([] as readonly number[]) : capPaceLengths(resolution.actualLength, validatePaceLengths(value.paceLengths));
+  const targetAssessment = buildTargetAssessment(goalRecord, completionState, localToday, resolution, paceLengths);
   const slots = resolution.kind === "shortfall"
     ? Object.freeze([] as readonly ProposalSlot[])
-    : createSlots(goalRecord.preferredDays, resolution.actualLength);
+    : createSlots(goalRecord.preferredDays, paceLengthOf(targetAssessment, resolution.actualLength));
 
   return Object.freeze({
     kind: sessionCapacity.kind === "shortfall" ? "shortfall" : sessionCapacity.kind === "shortened" ? "shortened" : "ready",
@@ -202,8 +226,20 @@ function generate(input: GeneratorInput): ProposalOutcome {
     completionState: cloneCompletionState(completionState),
     materialPriority,
     targetAssessment,
+    paceLengths,
     slots,
   });
+}
+
+function validatePaceLengths(value: unknown): readonly number[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.some((length) => !positiveInteger(length))) fail("invalid_requested_length");
+  return value as number[];
+}
+
+/** Questions per study day the slots get for an assessment: the (possibly accelerated) pace, else the recurring length. */
+export function paceLengthOf(assessment: TargetAssessment, recurringLength: number): number {
+  return assessment.kind === "minimum_volume_fits" || assessment.kind === "minimum_volume_exceeds_capacity" ? assessment.actualLength : recurringLength;
 }
 
 function validatePlanningPolicyIdentity(value: unknown): LearningPlanPolicyIdentity {
@@ -413,11 +449,11 @@ function validateChapterStatuses(value: unknown): readonly ChapterCompletionStat
  * (schedule editor): the same rule the generator applies, so the review's shortfall
  * always counts the days the plan will actually use.
  */
-export function assessProposalTarget(outcome: Pick<ProposalOutcome, "completionState" | "sessionCapacity">, goalRecord: GoalRecord, localToday: string): TargetAssessment {
-  return buildTargetAssessment(goalRecord, outcome.completionState, localToday, resolveCapacity(outcome.sessionCapacity));
+export function assessProposalTarget(outcome: Pick<ProposalOutcome, "completionState" | "sessionCapacity" | "paceLengths">, goalRecord: GoalRecord, localToday: string): TargetAssessment {
+  return buildTargetAssessment(goalRecord, outcome.completionState, localToday, resolveCapacity(outcome.sessionCapacity), outcome.paceLengths);
 }
 
-function buildTargetAssessment(record: GoalRecord, completion: PackageCompletionState, localToday: string, capacity: ResolvedCapacity): TargetAssessment {
+function buildTargetAssessment(record: GoalRecord, completion: PackageCompletionState, localToday: string, capacity: ResolvedCapacity, paceLengths: readonly number[]): TargetAssessment {
   if (capacity.kind === "shortfall") return Object.freeze({ kind: "unavailable_due_to_shortfall" });
 
   const target = projectGoalTargetDate(record);
@@ -437,8 +473,11 @@ function buildTargetAssessment(record: GoalRecord, completion: PackageCompletion
     ? addCalendarDays(target.targetDate, -1)
     : target.targetDate;
   const occurrences = countPreferredDayOccurrences(localToday, boundary, record.preferredDays);
-  const minimumVolumeFits = occurrences * capacity.actualLength >= remainingAttempts;
-  return Object.freeze({ kind: minimumVolumeFits ? "minimum_volume_fits" : "minimum_volume_exceeds_capacity", occurrences, actualLength: capacity.actualLength, remainingAttempts });
+  // Tight target: the shortest legal pace that covers the remaining work, else the fastest one allowed.
+  const lengths = paceLengths.length > 0 ? paceLengths : [capacity.actualLength];
+  const pace = lengths.find((length) => occurrences * length >= remainingAttempts);
+  const actualLength = pace ?? lengths[lengths.length - 1]!;
+  return Object.freeze({ kind: pace !== undefined ? "minimum_volume_fits" : "minimum_volume_exceeds_capacity", occurrences, actualLength, remainingAttempts, baseLength: capacity.actualLength });
 }
 
 type ResolvedCapacity =

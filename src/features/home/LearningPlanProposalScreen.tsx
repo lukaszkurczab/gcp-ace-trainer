@@ -213,11 +213,12 @@ export function LearningPlanProposalScreen({ navigation, route, runtime = produc
 
   const outcome = state.proposal.outcome;
   const review = buildProposalReview(state.proposal);
-  // Coming from the goal form, go back to it so the draft (and the date the user wants to move) is kept.
+  // Coming from the goal form, go back to it so the draft (and the date the user wants to move) is kept;
+  // from elsewhere, open the saved goal straight in its form (days, minutes a day and target date).
   const openGoal = () => {
     const routes = navigation.getState()?.routes ?? [];
     if (routes[routes.length - 2]?.name === ROUTES.GOAL_CADENCE) navigation.goBack();
-    else navigation.navigate(ROUTES.GOAL_CADENCE, { trackId, returnTo: "progress" });
+    else navigation.navigate(ROUTES.GOAL_CADENCE, { trackId, returnTo: "progress", edit: true });
   };
   if (state.kind === "shortfall") {
     const capacity = outcome.sessionCapacity;
@@ -240,9 +241,10 @@ export function LearningPlanProposalScreen({ navigation, route, runtime = produc
   }
 
   // UI-06: a plan that does not fit before the target keeps "Accept anyway" (D1) but leads with "Adjust schedule".
+  // 11.12.2026: that one repair opens the goal form, where days, minutes a day and the target date all change.
   const doesNotFit = review.fit.kind === "does_not_fit";
   const footer = doesNotFit
-    ? <View style={styles.footerActions}><Button loading={updating} onPress={() => { void editProposal(); }} testID={runtimeSelectors.learningPlan.editSchedule()}>{t("review.action.adjustSchedule")}</Button><Button loading={updating} onPress={() => { void acceptProposal(); }} testID={runtimeSelectors.learningPlan.accept()} variant="ghost">{t("review.action.acceptAnyway")}</Button></View>
+    ? <View style={styles.footerActions}><Button disabled={updating} onPress={openGoal} testID={runtimeSelectors.learningPlan.adjustGoal()}>{t("review.action.adjustSchedule")}</Button><Button loading={updating} onPress={() => { void acceptProposal(); }} testID={runtimeSelectors.learningPlan.accept()} variant="ghost">{t("review.action.acceptAnyway")}</Button></View>
     : <Button loading={updating} onPress={() => { void acceptProposal(); }} testID={runtimeSelectors.learningPlan.accept()}>{t("Accept plan")}</Button>;
   const editAction = doesNotFit ? undefined : <HeaderTextAction disabled={updating} label={t("Edit schedule")} onPress={() => { void editProposal(); }} testID={runtimeSelectors.learningPlan.editSchedule()} />;
 
@@ -251,7 +253,8 @@ export function LearningPlanProposalScreen({ navigation, route, runtime = produc
       <View style={styles.root} testID={runtimeSelectors.learningPlan.root()}>
         <PlanHeader testID={__DEV__ && isPatternlySmokeRuntime() ? runtimeSelectors.learningPlan.proposalIdentity(proposalId) : undefined} title={t("Review your learning plan")} track={tCommon(track.shortTitle)} />
         <ReviewFactsCard goalType={outcome.goal.goalType} locale={locale} review={review} t={t} tCommon={tCommon} testID={runtimeSelectors.learningPlan.state(state.kind)} />
-        {review.fit.kind === "does_not_fit" ? <FitWarning fit={review.fit} locale={locale} onChangeDate={openGoal} t={t} /> : null}
+        {review.fit.kind === "does_not_fit" ? <FitWarning fit={review.fit} locale={locale} t={t} /> : null}
+        {review.fit.kind === "accelerated" ? <FitAccelerated fit={review.fit} locale={locale} t={t} tCommon={tCommon} /> : null}
         <NextSessionLine locale={locale} next={review.next} t={t} tCommon={tCommon} />
         {review.fit.kind === "fits" ? <FitConfirmation fit={review.fit} locale={locale} t={t} /> : null}
         {review.fit.kind === "uncertain" ? <Card><Text maxFontSizeMultiplier={2} style={styles.body}>{targetCopy(outcome.targetAssessment, t)}</Text></Card> : null}
@@ -353,8 +356,33 @@ function FitConfirmation({ fit, locale, t }: Readonly<{ fit: Extract<ProposalRev
   );
 }
 
-/** Does-not-fit warning with the repair that the footer does not offer: moving the target date (UI-06). */
-function FitWarning({ fit, locale, onChangeDate, t }: Readonly<{ fit: Extract<ProposalReviewFit, { kind: "does_not_fit" }>; locale: AppLocale; onChangeDate(): void; t: Translate }>) {
+/**
+ * Tight target (owner, 11.12.2026): the plan fits by answering more questions each study day. The review names
+ * that pace and its time plainly, including when it is more than the minutes a day the learner set.
+ */
+function FitAccelerated({ fit, locale, t, tCommon }: Readonly<{ fit: Extract<ProposalReviewFit, { kind: "accelerated" }>; locale: AppLocale; t: Translate; tCommon: Translate }>) {
+  const styles = useThemedStyles(createStyles);
+  const date = formatReviewDate(fit.targetDate, locale, { year: false });
+  const time = fit.typicalMinutes === null ? null
+    : fit.typicalMinutes > fit.minutesPerStudyDay
+      ? t("review.fit.acceleratedOverBudget", { minutes: tCommon("{{count}} min", { count: fit.typicalMinutes }), budget: tCommon("{{count}} min", { count: fit.minutesPerStudyDay }) })
+      : t("review.fit.acceleratedTime", { minutes: tCommon("{{count}} min", { count: fit.typicalMinutes }) });
+  return (
+    <Card testID="learning-plan-review-accelerated">
+      <View style={styles.inlineRow}>
+        <IconTile name="check" size={40} tone="success" />
+        <View style={styles.inlineCopy}>
+          <Text maxFontSizeMultiplier={2} style={styles.cardTitle}>{t("review.fit.accelerated", { date })}</Text>
+          <Text maxFontSizeMultiplier={2} style={styles.body}>{t("review.fit.acceleratedPace", { count: fit.questionsPerStudyDay, base: fit.baseQuestions, date })}</Text>
+          {time === null ? null : <Text maxFontSizeMultiplier={2} style={styles.body}>{time}</Text>}
+        </View>
+      </View>
+    </Card>
+  );
+}
+
+/** Does-not-fit warning (UI-06); its one repair, the goal form with the target date, is the footer's "Adjust schedule". */
+function FitWarning({ fit, locale, t }: Readonly<{ fit: Extract<ProposalReviewFit, { kind: "does_not_fit" }>; locale: AppLocale; t: Translate }>) {
   const styles = useThemedStyles(createStyles);
   const date = formatReviewDate(fit.targetDate, locale, { year: false });
   const title = fit.reason === "past_target" ? t("review.fit.pastTarget", { date }) : t("review.fit.doesNotFit", { date });
@@ -368,7 +396,6 @@ function FitWarning({ fit, locale, onChangeDate, t }: Readonly<{ fit: Extract<Pr
           <IconTile name="alert-triangle" size={40} tone="warning" />
           <View style={styles.inlineCopy}><Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.cardTitle}>{title}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{detail}</Text></View>
         </View>
-        <Button onPress={onChangeDate} style={styles.warningAction} testID={runtimeSelectors.learningPlan.adjustGoal()} variant="secondary">{t("review.fit.changeDate")}</Button>
       </Card>
     </View>
   );
@@ -451,7 +478,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   dayChips: { justifyContent: "flex-end" },
   inlineRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   inlineCopy: { flex: 1, gap: spacing.xxs },
-  warningAction: { marginTop: spacing.md },
   headerAction: { alignItems: "center", justifyContent: "center", minHeight: 44, minWidth: 44, paddingHorizontal: spacing.xs },
   headerActionLabel: { ...typography.bodyStrong, color: palette.primary },
   pressed: { opacity: 0.7 },

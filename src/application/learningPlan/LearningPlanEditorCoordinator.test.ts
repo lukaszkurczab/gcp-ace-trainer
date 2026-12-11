@@ -31,6 +31,7 @@ function proposal(goal: GoalSnapshot): ProposalOutcome {
     completionState: { kind: "unknown" },
     materialPriority: { kind: "package_primary_scope", label: "Core" },
     targetAssessment: { kind: "open_ended" },
+    paceLengths: [10],
     slots: [
       { slotId: createProposalSlotId("proposal-slot:v1:mon:18-00"), day: "mon", localTime: "18:00", sessionLength: 10 },
       { slotId: createProposalSlotId("proposal-slot:v1:wed:18-00"), day: "wed", localTime: "18:00", sessionLength: 10 },
@@ -313,7 +314,7 @@ test("a target-date replacement remains explicit and atomically updates the acce
     ...f.outcome,
     identity: { ...f.outcome.identity, goalRevision: changedGoal.revision },
     goal: changedGoal.record,
-    targetAssessment: { kind: "minimum_volume_fits", occurrences: 20, actualLength: 10, remainingAttempts: 100 },
+    targetAssessment: { kind: "minimum_volume_fits", occurrences: 20, actualLength: 10, remainingAttempts: 100, baseLength: 10 },
   };
   f.replaceProposal("proposal:target-change", nextOutcome);
   const replacement = await f.coordinator.acceptProposal("proposal:target-change", TRACK_ID);

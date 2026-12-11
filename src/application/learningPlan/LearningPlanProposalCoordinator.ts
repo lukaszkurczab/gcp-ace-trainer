@@ -29,7 +29,7 @@ import type { FullGoalWorkloadProjection } from "./fullGoalWorkloadProjection";
 import { assessFullGoalTimeCapacity } from "./fullGoalTimeCapacity";
 import type { FullGoalTimeCapacity } from "./fullGoalTimeCapacity";
 import type { PlanningWorkEstimateResult } from "../../domain/learning/planningWorkEstimate";
-import { buildPlanningCalendar, type PlanningCalendarResult, type PlanningSessionDemand, type TodayActiveTime } from "../../domain/learning/planningCalendar";
+import { buildPlanningCalendar, type LegalSessionOption, type PlanningCalendarResult, type PlanningSessionDemand, type TodayActiveTime } from "../../domain/learning/planningCalendar";
 import { projectGoalTargetDate } from "../../domain/goals/goalTargetDateSemantics";
 import { requireGoalPolicy } from "../../domain/tracks/trackGoalPolicies";
 import { readActiveTrackId } from "../../storage/repositories/activeTrackRepository";
@@ -49,6 +49,8 @@ export type CoordinatedLearningPlanProposal = Readonly<{
   fullGoalScopeAvailability: FullGoalScopeAvailability;
   fullGoalWorkload: FullGoalWorkloadProjection;
   fullGoalTimeCapacity: FullGoalTimeCapacity;
+  /** Time estimates of the recurring practice mode by session length (empty when the next session is another mode). */
+  practiceSessionOptions: readonly LegalSessionOption[];
 }>;
 
 export type DevelopmentGoalPlanFaultProposalSnapshot = Readonly<{
@@ -189,6 +191,8 @@ export class LearningPlanProposalCoordinator {
       primaryScopeLabel: humanizeScope(primary.selection.kind === "node" ? primary.selection.nodeId : "track"),
         localToday: context.localToday,
         timezone: context.timezone,
+        // Tight target (11.12.2026): longer legal lengths the practice pool can fill; the generator caps them.
+        paceLengths: primary.requestedLengths.filter((length) => length <= pool.length),
       });
       const estimateInput = {
         track: resolved.track,
@@ -247,7 +251,8 @@ export class LearningPlanProposalCoordinator {
       const fullGoalTimeCapacity = assessFullGoalTimeCapacity({ workload: fullGoalWorkload, calendar: fullGoalCalendar.kind === "available" ? fullGoalCalendar.calendar : null });
       const proposalId = this.dependencies.createProposalId();
       if (typeof proposalId !== "string" || !proposalId.trim() || this.proposals.has(proposalId)) return generatorError("terminal");
-      const proposal = frozen({ proposalId, trackId, outcome, nextSessionTimeEstimate, nextSessionCalendar, fullGoalCalendar, fullGoalScopeAvailability, fullGoalWorkload, fullGoalTimeCapacity });
+      const practiceSessionOptions = Object.freeze(context.recommendation.mode.modeId === primary.modeId ? [...legalSessions] : []);
+      const proposal = frozen({ proposalId, trackId, outcome, nextSessionTimeEstimate, nextSessionCalendar, fullGoalCalendar, fullGoalScopeAvailability, fullGoalWorkload, fullGoalTimeCapacity, practiceSessionOptions });
       const proposalContext = buildProposalContext(after, resolved, requestedAt, requestedTimezone, familyId, goalRecord, minutesPerStudyDay, outcome.slots);
       this.proposals.set(proposalId, frozen({ proposal, context: proposalContext, calendarInputs: Object.freeze({
         sessions: Object.freeze([...(after.sessions ?? []).filter((session) => session.trackId === trackId)]), legalSessions,
@@ -383,9 +388,8 @@ export class LearningPlanProposalCoordinator {
     try { now = this.dependencies.now(); timezone = this.dependencies.getTimezone(); } catch { return false; }
     const localToday = localDateFor(now, timezone);
     if (localToday !== stored.context.localToday || timezone !== stored.context.timezone) return false;
-    const scheduled = Object.freeze(slots.map((slot) => Object.freeze({ ...slot, slotId: createProposalSlotId(`proposal-slot:v1:${slot.day}:18-00`) })));
-    const context = withCalendarSchedule(stored.context, scheduled, now, timezone);
-    const localTimes = sessionTimesByDay(scheduled);
+    const staged = Object.freeze(slots.map((slot) => Object.freeze({ ...slot, slotId: createProposalSlotId(`proposal-slot:v1:${slot.day}:18-00`) })));
+    const localTimes = sessionTimesByDay(staged);
     // One source of truth (O14 W1): the staged schedule's days become the
     // proposed goal's preferred days and weekly target, so the review's fit,
     // the accepted goal and the goal summary all count the same days. Capacity
@@ -395,9 +399,13 @@ export class LearningPlanProposalCoordinator {
     let calendarGoal: GoalRecord;
     let targetAssessment: ProposalOutcome["targetAssessment"];
     try {
-      calendarGoal = normalizeGoalRecord(goalForScheduledDays(stored.proposal.outcome.goal, scheduled), requireGoalPolicy(trackId));
-      targetAssessment = assessProposalTarget(stored.proposal.outcome, calendarGoal, context.localToday);
+      calendarGoal = normalizeGoalRecord(goalForScheduledDays(stored.proposal.outcome.goal, staged), requireGoalPolicy(trackId));
+      targetAssessment = assessProposalTarget(stored.proposal.outcome, calendarGoal, stored.context.localToday);
     } catch { return false; }
+    // The pace follows the staged days: fewer study days before a tight target need more questions on each.
+    const paceLength = targetAssessment.kind === "minimum_volume_fits" || targetAssessment.kind === "minimum_volume_exceeds_capacity" ? targetAssessment.actualLength : null;
+    const scheduled = paceLength === null ? staged : Object.freeze(staged.map((slot) => Object.freeze({ ...slot, sessionLength: paceLength })));
+    const context = withCalendarSchedule(stored.context, scheduled, now, timezone);
     const nextSessionCalendar = buildNextSessionCalendar({ goal: calendarGoal, minutesPerStudyDay: context.minutesPerStudyDay, localToday: context.localToday,
       timezone: context.timezone, now, sessions: stored.calendarInputs.sessions,
       legalSessions: legalOptionsForNextSession(stored.calendarInputs.legalSessions, stored.proposal.outcome.nextSession.requestedLength),

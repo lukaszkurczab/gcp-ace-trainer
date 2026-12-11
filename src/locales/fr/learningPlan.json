@@ -268,8 +268,14 @@
   "review.fit.missingSessions_many": "Il vous faut {{count}} sessions de plus que votre planning ne le permet.",
   "review.fit.missingSessions_other": "Il vous faut {{count}} sessions de plus que votre planning ne le permet.",
   "review.fit.notEnoughTime": "Vos jours d’étude ne laissent pas assez de temps avant cette date.",
+  "review.fit.accelerated": "Tient avant le {{date}} avec un rythme plus soutenu",
+  "review.fit.acceleratedPace_one": "Pour finir d’ici le {{date}}, vous répondrez à environ {{count}} question chaque jour d’étude au lieu de {{base}}.",
+  "review.fit.acceleratedPace_few": "Pour finir d’ici le {{date}}, vous répondrez à environ {{count}} questions chaque jour d’étude au lieu de {{base}}.",
+  "review.fit.acceleratedPace_many": "Pour finir d’ici le {{date}}, vous répondrez à environ {{count}} questions chaque jour d’étude au lieu de {{base}}.",
+  "review.fit.acceleratedPace_other": "Pour finir d’ici le {{date}}, vous répondrez à environ {{count}} questions chaque jour d’étude au lieu de {{base}}.",
+  "review.fit.acceleratedTime": "Environ {{minutes}} par jour.",
+  "review.fit.acceleratedOverBudget": "Environ {{minutes}} par jour, plus que les {{budget}} que vous avez choisies.",
   "review.fit.pastTargetDetail": "Choisissez une nouvelle date cible pour replanifier.",
-  "review.fit.changeDate": "Changer la date cible",
   "review.action.adjustSchedule": "Ajuster le planning",
   "review.action.acceptAnyway": "Accepter quand même"
 }

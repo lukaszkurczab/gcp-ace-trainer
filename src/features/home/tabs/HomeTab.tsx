@@ -221,7 +221,13 @@ export function HomeTab({
   const trackIcon = getTrackIconName(activeTrack.id);
   const renderedTitle = (homePlanReady || reviewHomePlan) && homePlanPresentation ? decisionTitle : t(decisionTitle);
   const renderedPrimaryLabel = homePlanReady || homePlanUnavailable || reviewHomePlan ? decisionLabel : t(decisionLabel);
-  const renderedSecondary = hasActiveSession || isFirstUse ? null : { label: t(isRecommendationSettingsAction ? "Manage settings" : "Choose another topic"), chevron: !isRecommendationSettingsAction };
+  // Owner, 11.12.2026: a pace warning (at risk, unreachable, overdue) keeps "Start next session" as the primary
+  // action; its repair replaces "Choose another topic" as the secondary one, next to the warning note.
+  const planRepairAction = !hasActiveSession && readyHomePlan && homePlanCopy && homePlanPresentation?.secondaryLabel ? readyHomePlan.guidance.progress.secondary : null;
+  const renderedSecondary = planRepairAction && homePlanPresentation?.secondaryLabel
+    ? { label: homePlanPresentation.secondaryLabel, chevron: true }
+    : hasActiveSession || isFirstUse ? null : { label: t(isRecommendationSettingsAction ? "Manage settings" : "Choose another topic"), chevron: !isRecommendationSettingsAction };
+  const runSecondary = planRepairAction ? () => onHomePlanAction(planRepairAction) : isRecommendationSettingsAction ? onOpenSettings : onChooseTopic;
   const firstScreenView = useMemo<FirstScreenTodayView | null>(() => {
     if (!onFirstScreenView) return null;
     return {
@@ -291,7 +297,7 @@ export function HomeTab({
   function firstScreenHandler(action: FirstScreenTodayAction): (() => void) | null {
     switch (action) {
       case "primary": return decisionEnabled ? runPrimary : null;
-      case "secondary": return renderedSecondary ? (isRecommendationSettingsAction ? onOpenSettings : onChooseTopic) : null;
+      case "secondary": return renderedSecondary ? runSecondary : null;
       case "change_track": return onChangeTrack;
       // UI-42 (D3): Today no longer offers these; a record written before the change gets the notice.
       case "open_practice_topic": return null;
@@ -369,7 +375,7 @@ export function HomeTab({
         icon={decisionIcon} muted={decisionTone === "muted"} enabled={decisionEnabled}
         title={renderedTitle} detail={decisionDetail} reason={decisionReason}
         primaryLabel={renderedPrimaryLabel}
-        secondary={hasActiveSession || isFirstUse ? undefined : { label: t(isRecommendationSettingsAction ? "Manage settings" : "Choose another topic"), chevron: !isRecommendationSettingsAction, onPress: isRecommendationSettingsAction ? onOpenSettings : onChooseTopic }}
+        secondary={renderedSecondary ? { ...renderedSecondary, onPress: runSecondary, ...(planRepairAction ? { testID: runtimeSelectors.targetDateGuidance.secondary("home") } : {}) } : undefined}
         headingTestID={resumeSessionId
             ? runtimeSelectors.resume.card(resumeSessionId)
             : homePlanReady || homePlanUnavailable || reviewHomePlan

@@ -158,6 +158,8 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
   const [deleting, setDeleting] = useState(false);
   const loadedPersistedState = useRef<Readonly<{ trackId: TrackId; state: string }> | null>(null);
   const returnTo: GoalCadenceReturnTo = route.params?.returnTo ?? "progress";
+  // A pace warning ("Adjust schedule") opens the saved goal straight in its form; Back then returns where it came from.
+  const openedForEdit = route.params?.edit === true;
   const context = t(returnTo === "settings" ? "Settings" : returnTo === "home" ? "Today" : "Progress");
 
   // Editing a saved goal happens in place: Back and Cancel return to its summary, not out of the goal screen.
@@ -181,21 +183,21 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
   }, [navigation, returnTo]);
 
   const handleBack = useCallback(() => {
-    if (editingSavedGoal) {
+    if (editingSavedGoal && !openedForEdit) {
       cancelEdit();
       return;
     }
     leaveScreen();
-  }, [cancelEdit, editingSavedGoal, leaveScreen]);
+  }, [cancelEdit, editingSavedGoal, leaveScreen, openedForEdit]);
 
   // The Android back button and the iOS edge swipe follow the header: while a saved goal is being edited they cancel the edit.
   const cancelEditRef = useRef(cancelEdit);
   cancelEditRef.current = cancelEdit;
-  const editingSavedGoalRef = useRef(editingSavedGoal);
-  editingSavedGoalRef.current = editingSavedGoal;
+  const editingSavedGoalRef = useRef(editingSavedGoal && !openedForEdit);
+  editingSavedGoalRef.current = editingSavedGoal && !openedForEdit;
   useEffect(() => {
-    navigation.setOptions({ gestureEnabled: !editingSavedGoal });
-  }, [editingSavedGoal, navigation]);
+    navigation.setOptions({ gestureEnabled: !editingSavedGoal || openedForEdit });
+  }, [editingSavedGoal, navigation, openedForEdit]);
   useEffect(() => navigation.addListener("beforeRemove", (event) => {
     if (!editingSavedGoalRef.current) return;
     const type = event.data.action.type;
@@ -235,7 +237,9 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
           setTrackId(savedTrackId);
           setGoal(savedGoal);
           setAcceptedPlan(savedPlan?.plan.status === "accepted");
-          setDraft(savedGoal ? null : createDefaultGoal(requireGoalPolicy(savedTrackId)));
+          // Only the first load honours `edit`: after an accepted plan the reload shows the updated summary.
+          const startInForm = savedGoal !== null && route.params?.edit === true && readRevision === 0 && savedGoal.status === "active";
+          setDraft(savedGoal ? startInForm ? { ...savedGoal, preferredDays: [...savedGoal.preferredDays] } : null : createDefaultGoal(requireGoalPolicy(savedTrackId)));
           setDateInput(savedGoal?.targetDate ?? "");
           const loadedMinutes = savedPlan?.plan.schemaVersion === 2 ? savedPlan.plan.minutesPerStudyDay : null;
           setMinutesPerStudyDay(loadedMinutes);
@@ -495,7 +499,7 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
   }
 
   // While a saved goal is edited, Back returns to its summary, so the header names the summary, not the tab behind the screen.
-  const backDestinationLabel = editingSavedGoal ? t("Learning rhythm") : navigation.canGoBack() ? undefined : context;
+  const backDestinationLabel = editingSavedGoal && !openedForEdit ? t("Learning rhythm") : navigation.canGoBack() ? undefined : context;
   if (loading) return <GoalLoadingSkeleton destinationLabel={backDestinationLabel} onBack={handleBack} />;
   if (loadError || !track || !current) {
     return (

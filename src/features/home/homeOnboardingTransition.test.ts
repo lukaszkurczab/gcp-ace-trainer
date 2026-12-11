@@ -36,7 +36,9 @@ test("the first Home visit replaces repeated empty metrics with one honest next-
   const homeTab = readFileSync("src/features/home/tabs/HomeTab.tsx", "utf8");
 
   assert.match(homeTab, /const isFirstUse = !hasActiveSession && history\.isEmpty/);
-  assert.match(homeTab, /hasActiveSession \|\| isFirstUse \? undefined/);
+  assert.match(homeTab, /: hasActiveSession \|\| isFirstUse \? null : \{ label: t\(isRecommendationSettingsAction \? "Manage settings" : "Choose another topic"\)/);
+  // A pace warning's repair (11.12.2026) is Today's secondary action even on a first visit.
+  assert.match(homeTab, /const renderedSecondary = planRepairAction && homePlanPresentation\?\.secondaryLabel/);
   assert.match(homeTab, /Your learning starts here/);
   assert.match(homeTab, /Your progress and activity will appear in Progress after your first session\./);
   assert.match(homeTab, /const showFirstUse = isFirstUse && !showGoalInvitation && !homePlanReady && reviewHomePlan === null && secondaryPlan === null;/);

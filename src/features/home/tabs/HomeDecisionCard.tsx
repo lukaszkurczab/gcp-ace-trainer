@@ -9,7 +9,7 @@ type Props = Readonly<{
   largeText: boolean; stretchCopy: boolean; icon: IconName; muted: boolean; enabled: boolean;
   title: string; detail: string; reason?: string; primaryLabel: string; onPrimary: () => void;
   headingTestID?: string; titleTestID?: string; detailTestID?: string; reasonTestID?: string; primaryTestID?: string;
-  secondary?: Readonly<{ label: string; chevron: boolean; onPress: () => void }>;
+  secondary?: Readonly<{ label: string; chevron: boolean; onPress: () => void; testID?: string }>;
 }>;
 /** Shared by the real Home owner and inert startup preview; no session or store reads. */
 export function HomeDecisionCard({ largeText, stretchCopy, icon, muted, enabled, title, detail, reason, primaryLabel, onPrimary, headingTestID, titleTestID, detailTestID, reasonTestID, primaryTestID, secondary }: Props) {
@@ -26,7 +26,7 @@ export function HomeDecisionCard({ largeText, stretchCopy, icon, muted, enabled,
       </View>
     </View>
     <Button disabled={!enabled} onPress={onPrimary} style={styles.startButton} testID={primaryTestID} variant="primary">{primaryLabel}</Button>
-    {secondary ? <Pressable accessibilityRole="button" onPress={secondary.onPress} style={({ pressed }) => [styles.secondaryAction, pressed ? styles.pressed : null]}>
+    {secondary ? <Pressable accessibilityRole="button" onPress={secondary.onPress} testID={secondary.testID} style={({ pressed }) => [styles.secondaryAction, pressed ? styles.pressed : null]}>
       <Text maxFontSizeMultiplier={2} style={styles.secondaryActionText}>{secondary.label}</Text>
       {secondary.chevron ? <Icon color={palette.primary} name="chevron-right" size={18} /> : null}
     </Pressable> : null}

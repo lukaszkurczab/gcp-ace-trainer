@@ -52,8 +52,8 @@ const primaryKinds: Record<TargetDateGuidanceState, GuidanceAction["kind"]> = {
   update_required: "review_updated_plan",
   plan_paused: "resume_plan",
   completed: "view_progress",
-  overdue: "adjust_goal",
-  unreachable: "adjust_schedule",
+  overdue: "start_next_session",
+  unreachable: "start_next_session",
   at_risk: "start_next_session",
   on_track: "start_next_session",
   open_ended: "continue_plan",
@@ -66,7 +66,7 @@ const destinations: Record<GuidanceAction["kind"], GuidanceAction["destination"]
   create_plan: "LearningPlanProposal",
   review_updated_plan: "LearningPlanProposal",
   resume_plan: "LearningPlanEditor",
-  adjust_schedule: "LearningPlanEditor",
+  adjust_schedule: "GoalCadence",
   view_progress: "Progress",
   start_next_session: "Practice",
   continue_plan: "Practice",
@@ -125,9 +125,9 @@ function guidance(
     ? reason === "calculation_error" ? "try_again" : reason === "premium_access_required" ? "access_premium" : reason === "insufficient_elapsed_evidence" || reason === "quality_requirement_unmet" || reason === "quality_outcome_unknown" ? "continue_plan" : "adjust_goal"
     : primaryKinds[state];
   const primary = { kind: primaryKind, destination: destinations[primaryKind] } as GuidanceAction;
-  const secondary = state === "at_risk"
-    ? ({ kind: "adjust_schedule", destination: "LearningPlanEditor" } as const)
-    : state === "unreachable"
+  const secondary = state === "at_risk" || state === "unreachable"
+    ? ({ kind: "adjust_schedule", destination: "GoalCadence" } as const)
+    : state === "overdue"
       ? ({ kind: "adjust_goal", destination: "GoalCadence" } as const)
       : null;
   return {
@@ -190,7 +190,9 @@ test("maps every guidance state, reason, message key, action and fact variant", 
       assert.equal(Object.isFrozen(output), true);
       assert.equal(Object.isFrozen(output.facts), true);
       assert.ok(output.facts.every((fact) => Object.isFrozen(fact)));
-      assert.equal(value.state === "at_risk" || value.state === "unreachable", output.secondaryLabel !== null);
+      // Dated warning states lead with practice and keep their repair as the secondary action (11.12.2026).
+      assert.equal(value.state === "at_risk" || value.state === "unreachable" || value.state === "overdue", output.secondaryLabel !== null);
+      if (value.state === "at_risk" || value.state === "unreachable" || value.state === "overdue") assert.equal(value.progress.primary.kind, "start_next_session");
     }
   }
 });
@@ -220,7 +222,8 @@ test("accepts canonical overdue guidance with an unavailable forecast", () => {
   assert.equal(output.facts[1]?.value, "Not enough history");
   assert.equal(output.facts[2]?.value, "Not enough history");
   assert.equal(output.facts[3]?.value, "February 1, 2026");
-  assert.equal(output.secondaryLabel, null);
+  assert.equal(output.primaryLabel, "Start next session");
+  assert.equal(output.secondaryLabel, "Adjust goal");
   assertPresentationError(() => present({ ...value, facts: { ...value.facts, actualPace: numeric(3) } } as TargetDateGuidance), "inconsistent_guidance");
 });
 
@@ -289,10 +292,12 @@ test("rejects invalid locale, timezone, date and unknown runtime variants explic
   assertPresentationError(() => present({ ...value, facts: { ...value.facts, forecast: { kind: "unavailable", reason: "future" } } } as unknown as TargetDateGuidance), "unknown_fact_reason");
 });
 
-test("rejects a secondary action outside its two allowed states and inconsistent missing secondary", () => {
+test("rejects a secondary action outside the dated warning states and inconsistent missing secondary", () => {
   const onTrack = allGuidances()[12]!;
-  assertPresentationError(() => present({ ...onTrack, progress: { ...onTrack.progress, secondary: { kind: "adjust_schedule", destination: "LearningPlanEditor" } } } as TargetDateGuidance), "inconsistent_guidance");
+  assertPresentationError(() => present({ ...onTrack, progress: { ...onTrack.progress, secondary: { kind: "adjust_schedule", destination: "GoalCadence" } } } as TargetDateGuidance), "inconsistent_guidance");
+  // The schedule repair opens the goal form (days, minutes and target date), never the time-only editor.
   const atRisk = allGuidances()[11]!;
+  assertPresentationError(() => present({ ...atRisk, progress: { ...atRisk.progress, secondary: { kind: "adjust_schedule", destination: "LearningPlanEditor" } } } as unknown as TargetDateGuidance), "unknown_action_destination");
   assertPresentationError(() => present({ ...atRisk, progress: { ...atRisk.progress, secondary: null } } as TargetDateGuidance), "inconsistent_guidance");
 });
 

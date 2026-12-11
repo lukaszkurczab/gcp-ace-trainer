@@ -13,6 +13,7 @@ function proposal(overrides: Readonly<{
   targetDate?: string;
   nextKind?: "diagnosis" | "practice" | "review";
   coverage?: boolean;
+  practiceSessionOptions?: readonly Readonly<{ sessionLength: number; minMinutes: number; typicalMinutes: number; maxMinutes: number }>[];
 }> = {}): Input {
   return {
     outcome: {
@@ -21,7 +22,7 @@ function proposal(overrides: Readonly<{
       nextSession: { kind: overrides.nextKind ?? "practice", modeId: "practice", requestedLength: 10 },
       executionPolicy: { practice: { requestedLength: 12 } },
       completionState: { kind: "in_progress", chapters: overrides.coverage ? [{ coverage: [{}] }] : [] },
-      targetAssessment: overrides.target ?? { kind: "minimum_volume_fits", occurrences: 6, actualLength: 10, remainingAttempts: 40 },
+      targetAssessment: overrides.target ?? { kind: "minimum_volume_fits", occurrences: 6, actualLength: 10, remainingAttempts: 40, baseLength: 10 },
       slots: [{ day: "sat", localTime: "09:30" }, { day: "mon", localTime: "18:00" }, { day: "wed", localTime: "18:00" }],
     },
     nextSessionCalendar: {
@@ -37,6 +38,7 @@ function proposal(overrides: Readonly<{
       },
     },
     fullGoalTimeCapacity: { kind: overrides.capacity ?? "range_within_available_time" },
+    ...(overrides.practiceSessionOptions ? { practiceSessionOptions: overrides.practiceSessionOptions } : {}),
   } as unknown as Input;
 }
 
@@ -51,8 +53,36 @@ test("review facts: schedule days in week order, target with days left, next ses
 });
 
 test("a plan whose minimum volume exceeds the sessions before the target does not fit and says how many sessions are missing", () => {
-  const review = buildProposalReview(proposal({ target: { kind: "minimum_volume_exceeds_capacity", occurrences: 4, actualLength: 10, remainingAttempts: 55 } }));
+  const review = buildProposalReview(proposal({ target: { kind: "minimum_volume_exceeds_capacity", occurrences: 4, actualLength: 10, remainingAttempts: 55, baseLength: 10 } }));
   assert.deepEqual(review.fit, { kind: "does_not_fit", reason: "missing_sessions", targetDate: "2026-12-24", missingSessions: 2 });
+});
+
+test("tight target: a plan that fits only at a faster pace says the questions per study day and their time", () => {
+  const options = [{ sessionLength: 10, minMinutes: 15, typicalMinutes: 20, maxMinutes: 30 }, { sessionLength: 20, minMinutes: 30, typicalMinutes: 40, maxMinutes: 60 }];
+  const review = buildProposalReview(proposal({
+    target: { kind: "minimum_volume_fits", occurrences: 6, actualLength: 20, remainingAttempts: 110, baseLength: 10 },
+    // The faster pace replaces the minutes-a-day budget check; its own time is shown instead.
+    capacity: "minimum_exceeds_available_time",
+    practiceSessionOptions: options,
+  }));
+  assert.deepEqual(review.fit, { kind: "accelerated", targetDate: "2026-12-24", sessions: 6, questionsPerStudyDay: 20, baseQuestions: 10, typicalMinutes: 40, minutesPerStudyDay: 30 });
+  // The next practice session runs at that pace too.
+  assert.deepEqual(review.next, { localDate: "2026-12-12", localTime: "09:30", kind: "practice", questionCount: 20, typicalMinutes: 40 });
+});
+
+test("tight target: the pace time is scaled from the closest estimate, and unknown without one", () => {
+  const accelerated = { kind: "minimum_volume_fits" as const, occurrences: 6, actualLength: 40, remainingAttempts: 200, baseLength: 10 };
+  const scaled = buildProposalReview(proposal({ target: accelerated, practiceSessionOptions: [{ sessionLength: 10, minMinutes: 15, typicalMinutes: 20, maxMinutes: 30 }] }));
+  assert.equal(scaled.fit.kind === "accelerated" ? scaled.fit.typicalMinutes : "wrong", 80);
+  const unknown = buildProposalReview(proposal({ target: accelerated }));
+  assert.equal(unknown.fit.kind === "accelerated" ? unknown.fit.typicalMinutes : "wrong", null);
+  // A diagnosis next session keeps its own length; only practice runs at the pace.
+  assert.equal(buildProposalReview(proposal({ target: accelerated, nextKind: "diagnosis" })).next.questionCount, 10);
+});
+
+test("tight target: even the fastest pace short of the target counts the missing sessions at that pace", () => {
+  const review = buildProposalReview(proposal({ target: { kind: "minimum_volume_exceeds_capacity", occurrences: 4, actualLength: 40, remainingAttempts: 250, baseLength: 10 } }));
+  assert.deepEqual(review.fit, { kind: "does_not_fit", reason: "missing_sessions", targetDate: "2026-12-24", missingSessions: 3 });
 });
 
 test("calendar shortfall, past target and exceeded study time are all the does-not-fit state", () => {

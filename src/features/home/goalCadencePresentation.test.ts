@@ -64,7 +64,7 @@ test("Progress owns the goal entry point for the active track", () => {
 });
 
 test("Settings opens the shared goal screen with its return context", () => {
-  assert.match(navigationTypes, /GOAL_CADENCE\]: \{ trackId\?: TrackId; returnTo\?: GoalCadenceReturnTo \}/);
+  assert.match(navigationTypes, /GOAL_CADENCE\]: \{ trackId\?: TrackId; returnTo\?: GoalCadenceReturnTo; edit\?: boolean \}/);
   assert.match(settings, /onOpenGoal: \(\) => void/);
   assert.match(settings, /onPress=\{onOpenGoal\}/);
   assert.match(settings, /testID="settings-goal"/);
@@ -112,8 +112,12 @@ test("goal edit path: the target date row opens the form with the date sheet, an
   assert.match(summary, /label=\{t\("Time per day"\)\}/);
   // Back in the form of a saved goal returns to its summary; header, Android back and the iOS swipe agree.
   assert.match(screen, /const editingSavedGoal = draft !== null && goal !== null;/);
-  assert.match(screen, /const handleBack = useCallback\(\(\) => \{\s*if \(editingSavedGoal\) \{\s*cancelEdit\(\);\s*return;\s*\}\s*leaveScreen\(\);/);
-  assert.match(screen, /navigation\.setOptions\(\{ gestureEnabled: !editingSavedGoal \}\)/);
+  assert.match(screen, /const handleBack = useCallback\(\(\) => \{\s*if \(editingSavedGoal && !openedForEdit\) \{\s*cancelEdit\(\);\s*return;\s*\}\s*leaveScreen\(\);/);
+  assert.match(screen, /navigation\.setOptions\(\{ gestureEnabled: !editingSavedGoal \|\| openedForEdit \}\)/);
+  // Tight target (11.12.2026): a pace warning opens the saved goal straight in its form; Back then leaves the screen.
+  assert.match(screen, /const openedForEdit = route\.params\?\.edit === true;/);
+  assert.match(screen, /const startInForm = savedGoal !== null && route\.params\?\.edit === true && readRevision === 0 && savedGoal\.status === "active";/);
+  assert.match(screen, /const editingSavedGoalRef = useRef\(editingSavedGoal && !openedForEdit\);/);
   assert.match(screen, /navigation\.addListener\("beforeRemove", \(event\) => \{[\s\S]*?type !== "GO_BACK" && type !== "POP"[\s\S]*?event\.preventDefault\(\);\s*cancelEditRef\.current\(\);/);
   const cancel = screen.slice(screen.indexOf("const cancelEdit = useCallback"), screen.indexOf("const leaveScreen = useCallback"));
   assert.match(cancel, /setDraft\(null\);\s*setDateInput\(goal\?\.targetDate \?\? ""\);\s*setMinutesPerStudyDay\(savedMinutesPerStudyDay\);/);
@@ -338,5 +342,5 @@ test("goal edit path copy is translated in every locale, not copied from EN", ()
 });
 
 test("goal edit path: while a saved goal is edited, the back label names the goal summary it returns to", () => {
-  assert.match(screen, /const backDestinationLabel = editingSavedGoal \? t\("Learning rhythm"\) : navigation\.canGoBack\(\) \? undefined : context;/);
+  assert.match(screen, /const backDestinationLabel = editingSavedGoal && !openedForEdit \? t\("Learning rhythm"\) : navigation\.canGoBack\(\) \? undefined : context;/);
 });

@@ -32,6 +32,7 @@ export function createLearningPlanProposalFixtureRuntime(scenario: LearningPlanP
         fullGoalScopeAvailability: Object.freeze({ kind: "completion_contract_unavailable" as const, requiredChapterCount: null, costedChapterCount: null, minimumRemainingResponses: null, unavailableScopeRefs: Object.freeze([]), unavailableChapterIds: Object.freeze([]) }),
         fullGoalWorkload: Object.freeze({ kind: "completion_unknown" as const, chapters: Object.freeze([]), dueReviews: Object.freeze([]), sessionDemands: Object.freeze([]), activeContinuation: null, nextPractice: null, requiredResponses: null, dueReviewResponses: 0, newResponses: null, knownMinMinutes: 0, knownTypicalMinutes: 0, knownMaxMinutes: null, unknownChapterIds: Object.freeze([]), uncostedDueReviewIds: Object.freeze([]), qualityUncertainChapterIds: Object.freeze([]), distribution: "median_scope_typical_with_conservative_extremes" as const, provenance: "unavailable" as const, observationCount: 0 }),
         fullGoalTimeCapacity: Object.freeze({ kind: "unavailable" as const, availableMinutes: null, workMinMinutes: null, workTypicalMinutes: null, workMaxMinutes: null, unknownCapacityDates: Object.freeze([]), unscheduledReviewObligationIds: Object.freeze([]), unknownReviewObligationIds: Object.freeze([]) }),
+        practiceSessionOptions: Object.freeze([]),
       }) });
 
   const runtime: LearningPlanProposalScreenRuntime = {

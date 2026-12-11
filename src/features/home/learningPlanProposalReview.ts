@@ -8,6 +8,12 @@ import { scheduleDaysOf } from "./learningPlanScheduleDays";
  */
 export type ProposalReviewFit =
   | Readonly<{ kind: "fits"; targetDate: string; sessions: number }>
+  /**
+   * Tight target (owner, 11.12.2026): the plan fits only at a faster pace, `questionsPerStudyDay` instead of the
+   * recurring `baseQuestions`. `typicalMinutes` is that day's estimated time (null when unknown); it may exceed
+   * the minutes a day the learner set, which the review then says plainly.
+   */
+  | Readonly<{ kind: "accelerated"; targetDate: string; sessions: number; questionsPerStudyDay: number; baseQuestions: number; typicalMinutes: number | null; minutesPerStudyDay: number }>
   | Readonly<{ kind: "does_not_fit"; reason: "missing_sessions"; targetDate: string; missingSessions: number }>
   | Readonly<{ kind: "does_not_fit"; reason: "not_enough_time" | "past_target"; targetDate: string }>
   | Readonly<{ kind: "open_ended" }>
@@ -41,7 +47,9 @@ function civilDayNumber(value: string): number | null {
 }
 
 /** Facts shown by "Review your learning plan"; pure so both fit states are unit-testable without rendering. */
-export function buildProposalReview(proposal: Pick<CoordinatedLearningPlanProposal, "outcome" | "nextSessionCalendar" | "fullGoalTimeCapacity">): ProposalReview {
+type ReviewInput = Pick<CoordinatedLearningPlanProposal, "outcome" | "nextSessionCalendar" | "fullGoalTimeCapacity"> & Partial<Pick<CoordinatedLearningPlanProposal, "practiceSessionOptions">>;
+
+export function buildProposalReview(proposal: ReviewInput): ProposalReview {
   const { outcome } = proposal;
   const calendar = proposal.nextSessionCalendar.kind === "available" ? proposal.nextSessionCalendar.calendar : null;
   const target = outcome.targetAssessment;
@@ -53,12 +61,15 @@ export function buildProposalReview(proposal: Pick<CoordinatedLearningPlanPropos
   const selectedDay = calendar?.availableDays.find((day) => day.selectedSession !== null) ?? null;
   const awaitingRequiredTopicAccess = outcome.nextSession.kind !== "continue_existing" && outcome.completionState.kind === "in_progress" &&
     outcome.completionState.chapters.some((chapter) => chapter.coverage.length > 0);
+  // An accelerated plan starts its next practice session at the faster pace too (Today uses the slot length).
+  const pace = acceleratedPace(proposal);
+  const nextAtPace = pace !== null && !awaitingRequiredTopicAccess && outcome.nextSession.kind === "practice";
   const next: ProposalReviewNext = {
     localDate: selectedDay?.localDate ?? null,
     localTime: selectedDay ? outcome.slots.find((slot) => slot.day === selectedDay.day)?.localTime ?? null : null,
     kind: awaitingRequiredTopicAccess ? "pending_topic" : outcome.nextSession.kind,
-    questionCount: awaitingRequiredTopicAccess ? outcome.executionPolicy.practice.requestedLength : outcome.nextSession.requestedLength,
-    typicalMinutes: awaitingRequiredTopicAccess ? null : selectedDay?.selectedSession?.typicalMinutes ?? null,
+    questionCount: awaitingRequiredTopicAccess ? outcome.executionPolicy.practice.requestedLength : nextAtPace ? pace.length : outcome.nextSession.requestedLength,
+    typicalMinutes: awaitingRequiredTopicAccess ? null : nextAtPace ? pace.typicalMinutes : selectedDay?.selectedSession?.typicalMinutes ?? null,
   };
 
   return {
@@ -71,7 +82,7 @@ export function buildProposalReview(proposal: Pick<CoordinatedLearningPlanPropos
   };
 }
 
-function fitOf(proposal: Pick<CoordinatedLearningPlanProposal, "outcome" | "nextSessionCalendar" | "fullGoalTimeCapacity">, targetDate: string | null): ProposalReviewFit {
+function fitOf(proposal: ReviewInput, targetDate: string | null): ProposalReviewFit {
   const target = proposal.outcome.targetAssessment;
   if (target.kind === "open_ended" || targetDate === null) return { kind: "open_ended" };
   const calendar = proposal.nextSessionCalendar.kind === "available" ? proposal.nextSessionCalendar.calendar : null;
@@ -85,10 +96,32 @@ function fitOf(proposal: Pick<CoordinatedLearningPlanProposal, "outcome" | "next
       ? { kind: "does_not_fit", reason: "missing_sessions", targetDate, missingSessions: calendar.unscheduledSessionCount }
       : { kind: "does_not_fit", reason: "not_enough_time", targetDate };
   }
+  // The faster pace replaces the minutes-a-day budget check: its own time is shown instead (it may exceed the budget).
+  const pace = acceleratedPace(proposal);
+  if (pace !== null && target.kind === "minimum_volume_fits") {
+    return { kind: "accelerated", targetDate, sessions: target.occurrences, questionsPerStudyDay: pace.length, baseQuestions: target.baseLength, typicalMinutes: pace.typicalMinutes, minutesPerStudyDay: proposal.outcome.minutesPerStudyDay };
+  }
   const capacity = proposal.fullGoalTimeCapacity.kind;
   if (capacity === "minimum_exceeds_available_time" || capacity === "unscheduled_due_reviews") return { kind: "does_not_fit", reason: "not_enough_time", targetDate };
   if (target.kind === "minimum_volume_fits") return { kind: "fits", targetDate, sessions: target.occurrences };
   return { kind: "uncertain" };
+}
+
+/** The faster study-day pace of a tight target and its estimated minutes, or null when the plan keeps the recurring length. */
+function acceleratedPace(proposal: ReviewInput): Readonly<{ length: number; typicalMinutes: number | null }> | null {
+  const target = proposal.outcome.targetAssessment;
+  if (target.kind !== "minimum_volume_fits" && target.kind !== "minimum_volume_exceeds_capacity") return null;
+  if (target.actualLength <= target.baseLength) return null;
+  return { length: target.actualLength, typicalMinutes: estimatedMinutes(proposal.practiceSessionOptions ?? [], target.actualLength) };
+}
+
+/** The practice estimate for a length, else scaled from the closest estimated length; null without any estimate. */
+function estimatedMinutes(options: readonly Readonly<{ sessionLength: number; typicalMinutes: number }>[], length: number): number | null {
+  const exact = options.find((option) => option.sessionLength === length);
+  if (exact) return exact.typicalMinutes;
+  const closest = options.filter((option) => option.sessionLength > 0)
+    .sort((left, right) => Math.abs(left.sessionLength - length) - Math.abs(right.sessionLength - length))[0];
+  return closest ? Math.round(closest.typicalMinutes * length / closest.sessionLength) : null;
 }
 
 /** Local date of a civil YYYY-MM-DD value, e.g. "24 Dec 2026" (en) or "24 gru 2026" (pl); never the ISO string. */
