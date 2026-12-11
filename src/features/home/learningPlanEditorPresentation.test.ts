@@ -58,3 +58,14 @@ test("UI-09: the time chip centres its text without an input lineHeight", () => 
   assert.match(chip, /paddingVertical: 0/);
   assert.doesNotMatch(chip, /lineHeight|\.\.\.typography/);
 });
+
+test("UI-09: the header chevron is the only way back; no description under the title", () => {
+  assert.doesNotMatch(screen, /t\("Go back"\)/);
+  assert.doesNotMatch(screen, /Choose days and set a local time for each day\./);
+  assert.match(screen, /footer=\{<Button loading=\{busy\} onPress=\{\(\) => \{ void commit\(\); \}\} testID=\{runtimeSelectors\.learningPlan\.editorCommit\(\)\}>\{t\("Save schedule"\)\}<\/Button>\} footerVariant="sticky"/);
+  assert.match(screen, /footer=\{retry \?\? undefined\} footerVariant="sticky"/);
+  const saved = screen.slice(screen.indexOf("function SavedPlanView"), screen.indexOf("const createStyles"));
+  assert.match(saved, /footer=\{<Button loading=\{busy\} onPress=\{onEdit\} testID=\{runtimeSelectors\.learningPlan\.editSchedule\(\)\}>/);
+  assert.match(saved, /styles\.pendingBlock[\s\S]*?editorReminderPending\(\)[\s\S]*?editorReminderRetry\(\)[\s\S]*?variant="secondary"/, "reminder retry sits with its warning in the content");
+  assert.doesNotMatch(saved, /onBack/);
+});

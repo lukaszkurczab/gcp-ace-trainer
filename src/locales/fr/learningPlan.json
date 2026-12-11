@@ -37,7 +37,6 @@
   "Choose an existing day.": "Choisissez un jour existant.",
   "Choose a positive session length supported by this plan.": "Choisissez une durée de session positive prise en charge par ce plan.",
   "Every day needs a valid supported time and session length.": "Chaque jour doit avoir une heure valide et une durée de session prise en charge.",
-  "Choose days and set a local time for each day.": "Choisissez des jours et définissez une heure locale pour chacun.",
   "Days": "Jours",
   "Save schedule": "Enregistrer le calendrier",
   "This plan is out of date": "Ce plan n’est plus à jour",

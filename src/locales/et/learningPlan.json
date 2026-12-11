@@ -37,7 +37,6 @@
   "Choose an existing day.": "Vali olemasolev päev.",
   "Choose a positive session length supported by this plan.": "Vali positiivne sessiooni kestus, mida see plaan toetab.",
   "Every day needs a valid supported time and session length.": "Iga päeva jaoks tuleb määrata kehtiv kellaaeg ja plaanis toetatud sessiooni kestus.",
-  "Choose days and set a local time for each day.": "Vali päevad ja määra igale päevale kohalik kellaaeg.",
   "Days": "Päevad",
   "Save schedule": "Salvesta ajakava",
   "This plan is out of date": "See plaan on aegunud",
