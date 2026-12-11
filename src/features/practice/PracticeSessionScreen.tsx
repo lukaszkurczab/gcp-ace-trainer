@@ -31,7 +31,7 @@ import {
 } from "../../application/coding-interview";
 import { TrainingApplicationFailure, type PracticeDurableOperationState } from "../../application/trainingLifecycle";
 import { describeOperationalFailure } from "../../application/operationalDiagnostics";
-import { loadActiveTrainingSession } from "../../application/learningReadModels";
+import { loadActiveTrainingSession, selectActiveTrack } from "../../application/learningReadModels";
 import { Button, ErrorState, Screen } from "../../components";
 import { getTrackRegistration } from "../../domain";
 import { ROUTES } from "../../constants";
@@ -68,7 +68,8 @@ import { DesignInterviewPracticeScreen } from "./DesignInterviewPracticeScreen";
 import { canonicalResponseToPracticeLocalResponse } from "./canonicalQuestionViewModel";
 import { markStartup, markVisible, startupTraceEnabled } from "../../infrastructure/diagnostics/startupTrace";
 import { afterFeedbackFrame } from "./optimisticFeedbackFrame";
-import { resolveConflictResumeTarget } from "./activeSessionConflict";
+import { conflictSessionLabel, resumeConflictingSession as resumeConflictingSessionTarget } from "./activeSessionConflict";
+import { abandonConflictingTrainingSession } from "../../application/practice/abandonConflictingSession";
 
 // SLA markers (Plan §1 S2/S3a/S3b) are recorded only where the startup trace is on.
 const SLA_TRACE = startupTraceEnabled();
@@ -265,12 +266,12 @@ export function PracticeSessionScreen({ navigation, route, additionalResponseRen
   }
   if (!state) return <PracticeSessionSurface exit={{ kind: "none" }} isFinalPosition={false} onAbandon={noop} onChoicePress={noop} onComplexityValuePress={noop} onConfirmLeave={noop} onDismissExit={noop} onOrderingMove={noop} onRequestLeave={noop} phase="preparing" />;
   if (state.kind === "active_session_conflict") {
-    const activeModeLabel = isAlgorithmModeId(state.session.modeId) ? getAlgorithmMode(state.session.modeId).title : "another learning session";
+    const activeModeLabel = conflictSessionLabel(state.session, t, route.params.trackId);
     return (
       <Screen backAction={{ destinationLabel: t("Practice"), onPress: () => navigation.navigate(ROUTES.PRACTICE_HUB) }} edges={["top", "bottom"]} style={styles.conflictScreen}>
 
-        <Text maxFontSizeMultiplier={2} style={styles.conflictTitle}>{t("{{mode}} is in progress", { mode: t(activeModeLabel) })}</Text>
-        <Button onPress={() => { void resumeConflictingSession(state.session); }}>{t("Resume {{mode}}", { mode: t(activeModeLabel) })}</Button>
+        <Text maxFontSizeMultiplier={2} style={styles.conflictTitle}>{t("{{mode}} is in progress", { mode: activeModeLabel })}</Text>
+        <Button onPress={() => { void resumeConflictingSession(state.session); }}>{t("Resume {{mode}}", { mode: activeModeLabel })}</Button>
         <Button labelStyle={styles.conflictDangerLabel} onPress={() => confirmReplacement(state.session)} variant="secondary">{t("End and start {{mode}}", { mode: t(getAlgorithmMode(algorithmsMode).title) })}</Button>
       </Screen>
     );
@@ -480,9 +481,9 @@ export function PracticeSessionScreen({ navigation, route, additionalResponseRen
     } catch { await refresh(); }
   }
 
-  async function replaceActiveSession() {
+  async function replaceActiveSession(session: TrainingSession) {
     try {
-      await abandonAlgorithmsSession();
+      await abandonConflictingTrainingSession(session);
       const projection = await loadOrStartAlgorithmsPractice(route.params, requestedMode);
       interactionResponseOwner.current = practiceResponseEventOwner(projection);
       setState({ kind: "session", projection });
@@ -494,32 +495,23 @@ export function PracticeSessionScreen({ navigation, route, additionalResponseRen
   }
 
   function confirmReplacement(session: TrainingSession) {
-    const activeMode = isAlgorithmModeId(session.modeId) ? getAlgorithmMode(session.modeId).title : "another learning session";
+    const activeMode = conflictSessionLabel(session, t, route.params.trackId);
     Alert.alert(
       t("End active session?"),
-      t("This ends the active {{mode}} session. You won't be able to resume it. Your saved answers remain available.", { mode: t(activeMode) }),
+      t("This ends the active {{mode}} session. You won't be able to resume it. Your saved answers remain available.", { mode: activeMode }),
       [
         { text: t("Keep session"), style: "cancel" },
-        { text: t("End and start {{mode}}", { mode: t(getAlgorithmMode(requestedMode).title) }), style: "destructive", onPress: () => { void replaceActiveSession(); } },
+        { text: t("End and start {{mode}}", { mode: t(getAlgorithmMode(requestedMode).title) }), style: "destructive", onPress: () => { void replaceActiveSession(session); } },
       ],
     );
   }
 
   async function resumeConflictingSession(session: TrainingSession) {
-    const target = resolveConflictResumeTarget(session, route.params);
-    if (target.kind === "home") {
-      navigation.navigate(ROUTES.HOME);
-      return;
-    }
-    if (target.kind === "interview_simulation_unavailable") {
+    if (session.trackId === CODING_INTERVIEW_TRACK_ID && session.modeId === ALGORITHM_MODE_IDS.interviewSimulation && typeof session.configurationSnapshot.simulationProfileId !== "string") {
       setState({ kind: "unavailable", reason: t("This session cannot be opened as Interview Simulation.") });
       return;
     }
-    if (target.kind === "interview_simulation") {
-      navigation.replace(ROUTES.ALGORITHMS_INTERVIEW_SIMULATION, { profileId: target.profileId });
-      return;
-    }
-    navigation.replace(ROUTES.PRACTICE_SESSION, target.params);
+    await resumeConflictingSessionTarget({ navigate: (name, params) => { if (name === ROUTES.HOME) navigation.navigate(ROUTES.HOME); else (navigation as unknown as { replace: (route: string, routeParams?: unknown) => void }).replace(name, params); }, params: route.params, selectTrack: selectActiveTrack, session });
   }
 
   function leave() {
