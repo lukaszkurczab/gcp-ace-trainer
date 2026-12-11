@@ -39,3 +39,22 @@ test("UI-09: every editor state leaves the top safe area to the stack header", (
   assert.ok(screens.length >= 4);
   assert.equal((screen.match(/<Screen edges=\{\["bottom"\]\}/g) ?? []).length, screens.length);
 });
+
+test("UI-09: one shared time by default, per-day time chips behind a switch", () => {
+  const ready = screen.slice(screen.indexOf("const session = state.session;"), screen.indexOf("function TimeChip"));
+  assert.match(screen, /setSeparateTimes\(scheduleUsesSeparateTimes\(session\.slots\)\)/, "mode follows the saved schedule");
+  assert.match(ready, /\{separateTimes \? null : \([\s\S]*?<TimeChip[^>]*onChangeText=\{updateSharedTime\}[^>]*testID=\{runtimeSelectors\.learningPlan\.editorSharedTime\(\)\}/);
+  assert.match(ready, /<Switch accessibilityLabel=\{t\("Different time per day"\)\}[^>]*onValueChange=\{changeSeparateTimes\}[^>]*testID=\{runtimeSelectors\.learningPlan\.editorSeparateTimes\(\)\}[^>]*trackColor=\{\{ false: palette\.border, true: palette\.primary \}\}/);
+  assert.match(ready, /\{separateTimes \? session\.slots\.map\(\(slot\) => \([\s\S]*?WEEKDAY_SHORT_LABEL_KEYS\[slot\.day\][\s\S]*?testID=\{runtimeSelectors\.learningPlan\.editorTime\(slot\.day\)\}/);
+  assert.doesNotMatch(screen, /t\("Local times"\)/);
+  assert.match(screen, /pendingScheduleTimes\(\{ separateTimes, slots: state\.session\.slots, draftTimes, sharedDraft \}\)/, "commit applies typed times of the visible mode");
+  assert.match(screen, /!selected && !separateTimes\)[\s\S]*?updateSlotTime\(editorId, trackId, day, sharedDraft \?\? sharedScheduleTime/, "a day added in shared mode takes the shared time");
+});
+
+test("UI-09: the time chip centres its text without an input lineHeight", () => {
+  const chip = screen.match(/timeChip: \{[^}]*\}/)?.[0] ?? "";
+  assert.match(chip, /borderRadius: radius\.pill/);
+  assert.match(chip, /textAlign: "center"/);
+  assert.match(chip, /paddingVertical: 0/);
+  assert.doesNotMatch(chip, /lineHeight|\.\.\.typography/);
+});

@@ -39,7 +39,6 @@
   "Every day needs a valid supported time and session length.": "Für jeden Tag müssen eine gültige Uhrzeit und eine unterstützte Sitzungsdauer festgelegt sein.",
   "Choose days and set a local time for each day.": "Wähle Tage aus und lege für jeden Tag eine Ortszeit fest.",
   "Days": "Tage",
-  "Local times": "Ortszeiten",
   "Save schedule": "Zeitplan speichern",
   "This plan is out of date": "Dieser Plan ist nicht mehr aktuell",
   "Time for {{day}}": "Uhrzeit für {{day}}",
@@ -307,5 +306,7 @@
   "targetDateGuidance.fact.unavailable.premiumAccessRequired": "Verbleibende Prüfungsthemen erfordern Premium",
   "The next practice topic and session length will be confirmed after checking access to the required topics.": "Thema und Länge der nächsten Übungssitzung werden nach Prüfung des Zugangs zu den erforderlichen Themen festgelegt.",
   "An estimate for the next session is not available yet.": "Eine Schätzung für die nächste Sitzung ist noch nicht verfügbar.",
-  "Practice sessions contain up to {{count}} questions, depending on the selected topic.": "Übungssitzungen enthalten je nach gewähltem Thema bis zu {{count}} Fragen."
+  "Practice sessions contain up to {{count}} questions, depending on the selected topic.": "Übungssitzungen enthalten je nach gewähltem Thema bis zu {{count}} Fragen.",
+  "Time": "Uhrzeit",
+  "Different time per day": "Eigene Uhrzeit pro Tag"
 }

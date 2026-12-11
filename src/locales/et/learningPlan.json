@@ -39,7 +39,6 @@
   "Every day needs a valid supported time and session length.": "Iga päeva jaoks tuleb määrata kehtiv kellaaeg ja plaanis toetatud sessiooni kestus.",
   "Choose days and set a local time for each day.": "Vali päevad ja määra igale päevale kohalik kellaaeg.",
   "Days": "Päevad",
-  "Local times": "Kohalikud kellaajad",
   "Save schedule": "Salvesta ajakava",
   "This plan is out of date": "See plaan on aegunud",
   "Time for {{day}}": "{{day}} kellaaeg",
@@ -307,5 +306,7 @@
   "targetDateGuidance.fact.unavailable.premiumAccessRequired": "Ülejäänud eksamiteemad nõuavad Premiumi",
   "The next practice topic and session length will be confirmed after checking access to the required topics.": "Järgmise harjutuskorra teema ja pikkus kinnitatakse pärast nõutud teemade ligipääsu kontrollimist.",
   "An estimate for the next session is not available yet.": "Järgmise harjutuskorra hinnang pole veel saadaval.",
-  "Practice sessions contain up to {{count}} questions, depending on the selected topic.": "Harjutuskord sisaldab sõltuvalt valitud teemast kuni {{count}} küsimust."
+  "Practice sessions contain up to {{count}} questions, depending on the selected topic.": "Harjutuskord sisaldab sõltuvalt valitud teemast kuni {{count}} küsimust.",
+  "Time": "Kellaaeg",
+  "Different time per day": "Igal päeval oma kellaaeg"
 }

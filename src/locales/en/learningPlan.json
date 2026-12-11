@@ -39,7 +39,6 @@
   "Every day needs a valid supported time and session length.": "Every day needs a valid supported time and session length.",
   "Choose days and set a local time for each day.": "Choose days and set a local time for each day.",
   "Days": "Days",
-  "Local times": "Local times",
   "Save schedule": "Save schedule",
   "This plan is out of date": "This plan is out of date",
   "Time for {{day}}": "Time for {{day}}",
@@ -307,5 +306,7 @@
   "targetDateGuidance.fact.unavailable.premiumAccessRequired": "Remaining exam topics require Premium",
   "The next practice topic and session length will be confirmed after checking access to the required topics.": "The next practice topic and session length will be confirmed after checking access to the required topics.",
   "An estimate for the next session is not available yet.": "An estimate for the next session is not available yet.",
-  "Practice sessions contain up to {{count}} questions, depending on the selected topic.": "Practice sessions contain up to {{count}} questions, depending on the selected topic."
+  "Practice sessions contain up to {{count}} questions, depending on the selected topic.": "Practice sessions contain up to {{count}} questions, depending on the selected topic.",
+  "Time": "Time",
+  "Different time per day": "Different time per day"
 }

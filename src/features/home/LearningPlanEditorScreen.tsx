@@ -1,7 +1,7 @@
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -15,11 +15,12 @@ import { AppShellHeader, Button, Card, EmptyState, InfoBlock, Screen } from "../
 import { ROUTES } from "../../constants/routes";
 import type { GoalDay, LearningPlan } from "../../domain";
 import type { RootStackParamList } from "../../navigation";
-import { useThemedStyles } from "../../preferences";
+import { useAppPreferences, useThemedStyles } from "../../preferences";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 import { radius, spacing, typography, type AppColors } from "../../theme";
 import { scheduleDaysOf } from "./learningPlanScheduleDays";
-import { WeekdayPicker } from "./WeekdayPicker";
+import { pendingScheduleTimes, scheduleUsesSeparateTimes, sharedScheduleTime } from "./learningPlanEditorTimes";
+import { WEEKDAY_LABEL_KEYS, WEEKDAY_SHORT_LABEL_KEYS, WeekdayPicker } from "./WeekdayPicker";
 
 type Props = NativeStackScreenProps<RootStackParamList, typeof ROUTES.LEARNING_PLAN_EDITOR>;
 type EditorErrorSource = "commit" | "start-existing" | "mutation";
@@ -29,6 +30,7 @@ const DAY_KEYS: Readonly<Record<GoalDay, string>> = { mon: "Monday", tue: "Tuesd
 
 export function LearningPlanEditorScreen({ navigation, route }: Props) {
   const styles = useThemedStyles(createStyles);
+  const { colors: palette } = useAppPreferences();
   const { t } = useTranslation("learningPlan");
   const { t: tCommon } = useTranslation("common");
   const { editorId, trackId } = route.params;
@@ -37,13 +39,24 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
   const [savedReminderPending, setSavedReminderPending] = useState(false);
   const [busy, setBusy] = useState(false);
   const [draftTimes, setDraftTimes] = useState<Partial<Record<GoalDay, string>>>({});
+  // UI-09: one time for every day by default; per-day times behind a switch.
+  const [separateTimes, setSeparateTimes] = useState(false);
+  const [sharedDraft, setSharedDraft] = useState<string | null>(null);
   const [inlineError, setInlineError] = useState<string | null>(null);
   const notification = useMemo(() => ({ body: t("notificationBody", { ns: "notifications" }), title: t("notificationTitle", { ns: "notifications" }) }), [t]);
 
   useEffect(() => {
     const session = learningPlanEditorCoordinator.getSession(editorId, trackId);
-    setState(session ? { kind: "ready", session } : { kind: "stale" });
+    if (session) openSession(session);
+    else setState({ kind: "stale" });
   }, [editorId, trackId]);
+
+  function openSession(session: LearningPlanEditorSession): void {
+    setDraftTimes({});
+    setSharedDraft(null);
+    setSeparateTimes(scheduleUsesSeparateTimes(session.slots));
+    setState({ kind: "ready", session });
+  }
 
   const goBack = () => {
     if (navigation.canGoBack()) navigation.goBack();
@@ -61,7 +74,13 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
     if (state.kind !== "ready") return;
     const selected = state.session.slots.some((slot) => slot.day === day);
     const days = selected ? state.session.slots.filter((slot) => slot.day !== day).map((slot) => slot.day) : [...state.session.slots.map((slot) => slot.day), day];
-    showMutation(learningPlanEditorCoordinator.updateDays(editorId, trackId, days));
+    let result = learningPlanEditorCoordinator.updateDays(editorId, trackId, days);
+    if (result.kind === "updated" && !selected && !separateTimes) {
+      // A day added in shared mode takes the shared time, not the coordinator's default slot time.
+      const applied = learningPlanEditorCoordinator.updateSlotTime(editorId, trackId, day, sharedDraft ?? sharedScheduleTime(state.session.slots, draftTimes));
+      if (applied.kind === "updated") result = applied;
+    }
+    showMutation(result);
   }
 
   function updateTime(day: GoalDay, value: string): void {
@@ -69,14 +88,40 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
     showMutation(learningPlanEditorCoordinator.updateSlotTime(editorId, trackId, day, value));
   }
 
+  function applyTimeToAllDays(value: string): void {
+    if (state.kind !== "ready") return;
+    let result: LearningPlanEditorMutationResult | null = null;
+    for (const slot of state.session.slots) {
+      result = learningPlanEditorCoordinator.updateSlotTime(editorId, trackId, slot.day, value);
+      if (result.kind !== "updated") break;
+    }
+    if (result) showMutation(result);
+  }
+
+  function updateSharedTime(value: string): void {
+    setSharedDraft(value);
+    applyTimeToAllDays(value);
+  }
+
+  function changeSeparateTimes(next: boolean): void {
+    if (state.kind !== "ready") return;
+    // Back to one time: every day takes the first day's time (its saved value if the typed one is incomplete).
+    if (!next) {
+      const first = state.session.slots[0];
+      const typed = sharedScheduleTime(state.session.slots, draftTimes);
+      applyTimeToAllDays(first && !/^\d{2}:\d{2}$/u.test(typed) ? first.localTime : typed);
+    }
+    setDraftTimes({});
+    setSharedDraft(null);
+    setSeparateTimes(next);
+  }
+
   async function commit(): Promise<void> {
     if (state.kind === "ready") {
-      for (const slot of state.session.slots) {
-        const draft = draftTimes[slot.day];
-        if (draft !== undefined && draft !== slot.localTime) {
-          const result = learningPlanEditorCoordinator.updateSlotTime(editorId, trackId, slot.day, draft);
-          if (result.kind !== "updated") { showMutation(result); return; }
-        }
+      const pending = pendingScheduleTimes({ separateTimes, slots: state.session.slots, draftTimes, sharedDraft });
+      for (const [day, localTime] of Object.entries(pending) as [GoalDay, string][]) {
+        const result = learningPlanEditorCoordinator.updateSlotTime(editorId, trackId, day, localTime);
+        if (result.kind !== "updated") { showMutation(result); return; }
       }
     }
     setBusy(true);
@@ -108,7 +153,7 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
     if (result.kind === "ready") {
       setSavedPlan(null);
       setSavedReminderPending(false);
-      setState({ kind: "ready", session: result.session });
+      openSession(result.session);
       navigation.setParams({ editorId: result.session.editorId, trackId });
     } else if (result.kind === "stale") {
       setSavedPlan(null);
@@ -150,14 +195,34 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
           <Text maxFontSizeMultiplier={2} style={styles.cardTitle}>{t("Days")}</Text>
           <WeekdayPicker onToggleDay={toggleDay} selectedDays={selectedDays} testIDForDay={runtimeSelectors.learningPlan.editorDay} />
         </Card>
-        <Card>
-          <Text maxFontSizeMultiplier={2} style={styles.cardTitle}>{t("Local times")}</Text>
-          {session.slots.map((slot) => <View key={slot.slotId} style={styles.slotRow}><Text maxFontSizeMultiplier={2} style={styles.slotDay}>{t(DAY_KEYS[slot.day])}</Text><TextInput placeholderTextColor={styles.placeholder.color as string} accessibilityLabel={t("Time for {{day}}", { day: t(DAY_KEYS[slot.day]) })} keyboardType="numbers-and-punctuation" maxLength={5} onChangeText={(value) => updateTime(slot.day, value)} style={styles.timeInput} testID={runtimeSelectors.learningPlan.editorTime(slot.day)} value={draftTimes[slot.day] ?? slot.localTime} /></View>)}
+        <Card style={styles.timesCard}>
+          {separateTimes ? null : (
+            <View style={styles.timeRow}>
+              <Text maxFontSizeMultiplier={2} style={styles.timeLabel}>{t("Time")}</Text>
+              <TimeChip accessibilityLabel={t("Time")} onChangeText={updateSharedTime} testID={runtimeSelectors.learningPlan.editorSharedTime()} value={sharedDraft ?? sharedScheduleTime(session.slots, draftTimes)} />
+            </View>
+          )}
+          <View style={[styles.timeRow, separateTimes ? null : styles.rowDivider]}>
+            <Text maxFontSizeMultiplier={2} style={styles.switchLabel}>{t("Different time per day")}</Text>
+            <Switch accessibilityLabel={t("Different time per day")} ios_backgroundColor={palette.border} onValueChange={changeSeparateTimes} testID={runtimeSelectors.learningPlan.editorSeparateTimes()} trackColor={{ false: palette.border, true: palette.primary }} value={separateTimes} />
+          </View>
+          {separateTimes ? session.slots.map((slot) => (
+            <View key={slot.slotId} style={[styles.timeRow, styles.rowDivider]}>
+              <Text maxFontSizeMultiplier={2} style={styles.slotDay}>{tCommon(WEEKDAY_SHORT_LABEL_KEYS[slot.day])}</Text>
+              <TimeChip accessibilityLabel={t("Time for {{day}}", { day: tCommon(WEEKDAY_LABEL_KEYS[slot.day]) })} onChangeText={(value) => updateTime(slot.day, value)} testID={runtimeSelectors.learningPlan.editorTime(slot.day)} value={draftTimes[slot.day] ?? slot.localTime} />
+            </View>
+          )) : null}
           {inlineError ? <InfoBlock accessibilityAlert body={inlineError} title={t("Review the schedule and try again.")} testID={runtimeSelectors.learningPlan.editorError("validation")} tone="warning" /> : null}
         </Card>
       </View>
     </Screen>
   );
+}
+
+/** Time as a chip (UI-09): HH:mm typed in place, text centred in the pill. */
+function TimeChip({ accessibilityLabel, onChangeText, testID, value }: Readonly<{ accessibilityLabel: string; onChangeText(value: string): void; testID: string; value: string }>) {
+  const styles = useThemedStyles(createStyles);
+  return <TextInput accessibilityLabel={accessibilityLabel} keyboardType="numbers-and-punctuation" maxFontSizeMultiplier={2} maxLength={5} onChangeText={onChangeText} placeholder="18:00" placeholderTextColor={styles.placeholder.color as string} returnKeyType="done" selectTextOnFocus style={styles.timeChip} testID={testID} value={value} />;
 }
 
 function validationCopyKey(code: LearningPlanEditorValidationCode): string {
@@ -182,6 +247,12 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   slotRow: { alignItems: "center", borderTopColor: palette.effects.divider, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: "row", gap: spacing.md, justifyContent: "space-between", paddingVertical: spacing.sm },
   slotDay: { ...typography.bodyStrong, color: palette.textPrimary, flex: 1 },
   placeholder: { color: palette.textMuted },
-  timeInput: { ...typography.body, borderColor: palette.border, borderRadius: radius.md, borderWidth: 1, color: palette.textPrimary, minWidth: 92, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, textAlign: "center" },
+  timesCard: { gap: 0, paddingVertical: spacing.xs },
+  timeRow: { alignItems: "center", flexDirection: "row", gap: spacing.md, justifyContent: "space-between", minHeight: 52, paddingVertical: spacing.xs },
+  rowDivider: { borderTopColor: palette.effects.divider, borderTopWidth: StyleSheet.hairlineWidth },
+  timeLabel: { ...typography.bodyStrong, color: palette.textPrimary, flex: 1 },
+  switchLabel: { ...typography.body, color: palette.textPrimary, flex: 1 },
+  // No lineHeight: on iOS a TextInput lineHeight pushes the digits below the centre of the field (UI-09 d).
+  timeChip: { backgroundColor: palette.surfaceInput, borderColor: palette.border, borderRadius: radius.pill, borderWidth: 1, color: palette.textPrimary, fontSize: 17, fontVariant: ["tabular-nums"], fontWeight: "600", height: 40, minWidth: 84, paddingHorizontal: spacing.md, paddingVertical: 0, textAlign: "center" },
   footerActions: { gap: spacing.sm },
 });

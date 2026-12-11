@@ -273,3 +273,9 @@ test("goal field-error selectors name the invalid field (UI-07)", () => {
   assert.equal(runtimeSelectors.goal.fieldError("minutes"), "patternly:goal:field-error:minutes");
   assert.equal(runtimeSelectors.goal.fieldError("days"), "patternly:goal:field-error:days");
 });
+
+test("schedule editor time selectors cover shared and per-day modes (UI-09)", () => {
+  assert.equal(runtimeSelectors.learningPlan.editorSharedTime(), "patternly:learning-plan:editor:time:all");
+  assert.equal(runtimeSelectors.learningPlan.editorSeparateTimes(), "patternly:learning-plan:editor:separate-times");
+  assert.equal(runtimeSelectors.learningPlan.editorTime("mon"), "patternly:learning-plan:editor:time:mon");
+});

@@ -159,7 +159,14 @@ final class Scenarios: DeviceCase {
         let dayBtn = el("patternly:learning-plan:editor:day:" + today)
         scrollTo(dayBtn)
         if !(dayBtn.value as? String ?? "").contains("1") && dayBtn.isSelected == false { dayBtn.tap(); sleep(1) }
+        // UI-09: one shared time by default; per-day times sit behind the "Different time per day" switch.
         let time = el("patternly:learning-plan:editor:time:" + today)
+        if !time.exists {
+            let separate = el("patternly:learning-plan:editor:separate-times")
+            scrollTo(separate)
+            tap(separate)
+            sleep(1)
+        }
         scrollTo(time)
         tap(time)
         let current = (time.value as? String) ?? ""
