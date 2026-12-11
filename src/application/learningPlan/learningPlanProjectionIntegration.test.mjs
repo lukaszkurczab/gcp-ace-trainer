@@ -246,32 +246,33 @@ async function assertProgressCompletion(state, count) {
     assert.ok(block);
     const text = rendered.textOf(block);
     const translate = rendered.i18n.getFixedT(locale, 'learningPlan');
-    assert.ok(text.startsWith(translate('Completion rule')));
+    // UI-11: one headline ("X of Y chapters complete"), one bar and an answers counter replace the completion-rule text.
+    if (model.completion.kind !== 'unknown') assert.ok(text.startsWith(translate('{{completed}} of {{required}} chapters complete', { completed: model.completion.completedChapterCount, required: model.completion.requiredChapterCount })), text);
     assert.doesNotMatch(text, /%|Completed scope|\{\{|\}\}/);
-    assert.equal(rendered.nodes.some(node => node.type === 'ProgressBar'), false);
+    assert.equal(rendered.nodes.filter(node => node.type === 'ProgressBar').length, model.completion.kind === 'unknown' ? 0 : 1);
     if (model.completion.kind === 'unknown') {
       assert.ok(text.includes(translate('The package’s full completion contract is unavailable.')));
     } else {
       assert.equal(model.completion.qualifyingAttemptCount, count);
-      assert.ok(text.includes(translate('{{count}} qualifying attempt', { count })));
+      assert.ok(text.includes(translate('planOutlook.answers', { answered: Math.min(count, model.completion.requiredAttemptCount), required: model.completion.requiredAttemptCount })), text);
       if (model.completion.kind === 'completed') {
-        assert.ok(text.includes(translate('The package completion rule is currently met.')));
+        assert.equal(model.completion.completedChapterCount, model.completion.requiredChapterCount);
         assert.equal(model.primaryAction, null);
       } else if (model.completion.remainingAttemptCount === 0) {
-        const message = translate('Attempt minimums are met, but recent accuracy is below the required level. Keep practising; completion timing is not predictable yet.');
-        assert.ok(rendered.text.includes(message));
-        assert.equal(rendered.nodes.filter(node => node.type === 'Text' && rendered.textOf(node) === message).length, 1, 'Keep quality status visible once, without repeating identical guidance');
-        assert.ok(!text.includes(translate('The package completion rule is currently met.')));
+        // UI-11: the quality status is the note of the chapter whose recent accuracy is below the level, shown once.
+        const message = translate('Recent chapter accuracy is below the required level');
+        const unmet = model.completion.chapters.filter(chapter => chapter.status !== 'completed' && chapter.coverageDeficit === 0 && chapter.qualityRequirementUnmet === true).length;
+        assert.ok(unmet > 0);
+        assert.equal(rendered.nodes.filter(node => node.type === 'Text' && rendered.textOf(node) === message).length, unmet, 'Keep quality status visible once per chapter, without repeating identical guidance');
       } else {
         const remaining = model.completion.remainingAttemptCount;
-        const uncoveredTopicCount = model.completion.chapters.reduce((count, chapter) => count + chapter.coverage.filter(unit => unit.deficit > 0).length, 0);
-        if (uncoveredTopicCount > 0) {
-          const topicPrefix = translate('{{count}} required exam topics still need practice: {{topics}}', { count: uncoveredTopicCount, topics: 'placeholder' }).replace('placeholder', '').trimEnd();
-          assert.ok(text.includes(topicPrefix), `Coverage deficits must remain visible before attempt volume: ${topicPrefix}`);
-        } else {
-          assert.ok(text.includes(translate('attemptsRemaining', { count: remaining, remaining })));
-          if (locale === 'en') assert.match(text, /to reach the minimum number of attempts/);
-        }
+        // UI-11: a chapter row names its coverage deficit; the collapsed list shows the nearest five unfinished chapters.
+        const unfinished = model.completion.chapters.filter(chapter => chapter.status !== 'completed');
+        const shown = model.completion.chapters.length > 5 ? unfinished.slice(0, 5) : unfinished;
+        const deficitNotes = shown.filter(chapter => chapter.coverageDeficit > 0).length;
+        const notePrefix = translate('Required topic questions remaining: {{count}}', { count: 0 }).replace(/\d+\s*$/u, '').trimEnd();
+        assert.equal(text.split(notePrefix).length - 1, deficitNotes, `Coverage deficits stay visible on their rows: ${notePrefix}`);
+        assert.ok(remaining > 0);
       }
     }
     for (const node of rendered.nodes.filter(node => node.type === 'Text')) assert.equal(node.props.maxFontSizeMultiplier, 2);
@@ -751,8 +752,14 @@ test('P20: completed Free chapter remains complete while every required Premium 
   const rendered = renderProgressPlanSection(model, { locale: 'en' });
   const chapterList = rendered.byTestId(runtimeSelectors.progressPlan.chapterList());
   assert.ok(chapterList, 'Progress renders the required chapter inventory');
-  const chapterText = rendered.textOf(chapterList);
+  // UI-11: a locked chapter row carries the Premium badge and says it in its accessibility label; the collapsed
+  // list shows the nearest five unfinished chapters (all locked here) behind "Show all N chapters".
   const lockedCopy = rendered.i18n.getFixedT('en', 'learningPlan')('Premium access required');
-  assert.equal(chapterText.split(lockedCopy).length - 1, lockedChapterIds.length);
-  assert.ok(chapterText.includes(`1 of ${rule.chapters.length} chapters complete`));
+  const rows = [chapterList.props.children].flat(Infinity).filter(Boolean);
+  const subtree = node => [node, ...[node?.props?.children].flat(Infinity).filter(child => child && typeof child === 'object').flatMap(subtree)];
+  const lockedRows = rows.filter(row => String(row.props.accessibilityLabel).includes(lockedCopy));
+  assert.equal(lockedRows.length, rule.chapters.length > 5 ? Math.min(lockedChapterIds.length, 5) : lockedChapterIds.length);
+  for (const row of lockedRows) assert.ok(subtree(row).some(node => node.type === 'Badge'), 'Locked chapter row shows the Premium badge');
+  const block = rendered.byTestId(runtimeSelectors.progressPlan.completion('in_progress'));
+  assert.ok(rendered.textOf(block).startsWith(`1 of ${rule.chapters.length} chapters complete`));
 });

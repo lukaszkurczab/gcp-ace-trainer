@@ -60,7 +60,7 @@ test("Progress receives the single canonical Home plan snapshot and guidance act
   assert.match(props, /onHomePlanAction=\{\(action\) => \{ void handleHomePlanAction\(action, data\.homePlan!, "progress"\); \}\}/);
   assert.match(progress, /buildProgressPlanPresentationModel\(\{ snapshot: homePlan, activeTrackId: activeTrack\.id, locale \}\)/);
   assert.match(progress, /runtimeSelectors\.targetDateGuidance\.root\("progress"\)/);
-  assert.match(progress, /runtimeSelectors\.progressPlan\.completion\(model\.completion\.kind\)/);
+  assert.match(progress, /runtimeSelectors\.progressPlan\.completion\((?:model\.)?completion\.kind\)/);
   assert.match(home, /navigation\.navigate\(ROUTES\.PRACTICE_SETUP, buildHomePlanPracticeSetupParams\(homePlan, selectedTrackId\)\)/);
 });
 
