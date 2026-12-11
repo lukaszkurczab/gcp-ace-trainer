@@ -1,7 +1,7 @@
 {
   "schemaVersion": "patternly-content-trust-manifest-v1",
-  "lockSha": "af6a4b5295c34f2edc1cd4fec705df2ae472a94e819572408d0180328bb09d39",
-  "ledgerSha": "b47d7c4845e78db8c2a4abbfac896985fa1949b2b836be95e7e6acc854b616d3",
+  "lockSha": "c4f6bd088503d5fa08d24d1462bbcdb1c4c8e5d5336357ae5c6dfea1440ce304",
+  "ledgerSha": "04db3ec281c876ad18fb00868dfe5ca2a1688ac20b99cd56750681168b2ee651",
   "artifacts": [
     {
       "trackId": "aws-certified-solutions-architect-associate",
@@ -29,7 +29,7 @@
     },
     {
       "trackId": "microsoft-azure-administrator-associate-az-104",
-      "sha": "66aca5ee9ad9cd171d00486dd250bac76d5d83747f83c014f839fe129f356069"
+      "sha": "ab41fc31cda00b010cef51861ca04994750c70cc94a9420e07247d7fd3fbb399"
     },
     {
       "trackId": "microsoft-azure-ai-fundamentals-ai-901",
