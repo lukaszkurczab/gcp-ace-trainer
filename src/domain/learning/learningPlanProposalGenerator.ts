@@ -55,16 +55,43 @@ export type TargetAssessment =
 
 /**
  * Tight-target acceleration cap (owner, 11.12.2026: a tight target date speeds learning up where possible
- * instead of blocking Today). A plan may raise the questions of each study day above the recurring
- * session length only to a legal length of the practice mode, only when the pool holds that many
- * questions, and never above this multiple of the recurring length (10 → at most 40 questions a day).
+ * instead of blocking Today; coordinator, 12.12.2026: cap by estimated time, not by question count).
+ * A plan may raise the questions of each study day above the recurring session length only to a legal
+ * length of the practice mode that the pool can fill and whose estimated time fits `paceMinutesCeiling`:
+ * at most this multiple of the learner's minutes a day, and never more than `MAX_PACE_MINUTES_PER_STUDY_DAY`.
  */
-export const MAX_PACE_ACCELERATION_FACTOR = 4;
+export const PACE_TIME_MULTIPLIER = 2;
+export const MAX_PACE_MINUTES_PER_STUDY_DAY = 120;
 
-/** Legal pace lengths for a recurring length: ascending, starting with it, capped by `MAX_PACE_ACCELERATION_FACTOR`. */
+/** Longest estimated time an accelerated study day may take, e.g. 30 min a day -> 60, 90 -> 120. */
+export function paceMinutesCeiling(minutesPerStudyDay: number): number {
+  return Math.min(minutesPerStudyDay * PACE_TIME_MULTIPLIER, MAX_PACE_MINUTES_PER_STUDY_DAY);
+}
+
+type SessionMinutesEstimate = Readonly<{ sessionLength: number; typicalMinutes: number }>;
+
+/** The estimate for a length, else scaled from the closest estimated length; null without any estimate. */
+export function estimatedSessionMinutes(options: readonly SessionMinutesEstimate[], length: number): number | null {
+  const exact = options.find((option) => option.sessionLength === length);
+  if (exact) return exact.typicalMinutes;
+  const closest = options.filter((option) => option.sessionLength > 0)
+    .sort((left, right) => Math.abs(left.sessionLength - length) - Math.abs(right.sessionLength - length))[0];
+  return closest ? Math.round(closest.typicalMinutes * length / closest.sessionLength) : null;
+}
+
+/** Candidate lengths whose estimated time fits `paceMinutesCeiling`; a length without an estimate never qualifies. */
+export function paceLengthsWithinTime(input: Readonly<{ candidates: readonly number[]; minutesPerStudyDay: number; sessionOptions: readonly SessionMinutesEstimate[] }>): readonly number[] {
+  const ceiling = paceMinutesCeiling(input.minutesPerStudyDay);
+  return Object.freeze(input.candidates.filter((length) => {
+    const minutes = estimatedSessionMinutes(input.sessionOptions, length);
+    return minutes !== null && minutes <= ceiling;
+  }));
+}
+
+/** Pace lengths for a recurring length: ascending, starting with it; the caller passes only lengths within the time cap. */
 export function capPaceLengths(baseLength: number, candidates: readonly number[]): readonly number[] {
   const longer = [...new Set(candidates)]
-    .filter((length) => Number.isSafeInteger(length) && length > baseLength && length <= baseLength * MAX_PACE_ACCELERATION_FACTOR)
+    .filter((length) => Number.isSafeInteger(length) && length > baseLength)
     .sort((left, right) => left - right);
   return Object.freeze([baseLength, ...longer]);
 }

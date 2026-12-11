@@ -10,6 +10,7 @@ import {
   assessProposalTarget,
   InvalidLearningPlanProposalInputError,
   generateLearningPlanProposal,
+  paceLengthsWithinTime,
   type ProposalIdentity,
   type ProposalOutcome,
   type PackageCompletionState,
@@ -170,6 +171,21 @@ export class LearningPlanProposalCoordinator {
       const capacity = pool.length >= requestedLength
         ? Object.freeze({ kind: "exact" as const, actualLength: requestedLength })
         : Object.freeze({ kind: "shortfall" as const, requestedLength, eligibleItemCount: pool.length, missingItemCount: Math.max(0, requestedLength - pool.length) });
+      const estimateInput = {
+        track: resolved.track,
+        planningPolicy: resolved.planningPolicy,
+        planningPolicyIdentity: resolved.planningPolicyIdentity,
+        recommendation: context.recommendation,
+        sessions: (after.sessions ?? []).filter((session) => session.trackId === trackId),
+        attempts: after.attempts,
+        reviews: after.reviews,
+        completion: context.completion,
+        now: requestedAt,
+        requestedLength: context.recommendation.requestedLength,
+      } as const;
+      const { estimate: nextSessionTimeEstimate, legalOptions: legalSessions } = estimateNextSessionTimeAndLegalOptions(estimateInput);
+      // Tight target: the practice estimates, when the next session is a practice session of the plan's mode.
+      const practiceSessionOptions = Object.freeze(context.recommendation.mode.modeId === primary.modeId ? [...legalSessions] : []);
       const outcome = generateLearningPlanProposal({
         goalPolicy,
         goalRecord: context.goalRecord,
@@ -191,22 +207,13 @@ export class LearningPlanProposalCoordinator {
       primaryScopeLabel: humanizeScope(primary.selection.kind === "node" ? primary.selection.nodeId : "track"),
         localToday: context.localToday,
         timezone: context.timezone,
-        // Tight target (11.12.2026): longer legal lengths the practice pool can fill; the generator caps them.
-        paceLengths: primary.requestedLengths.filter((length) => length <= pool.length),
+        // Tight target: longer legal lengths the pool can fill and whose estimated time fits the pace time cap.
+        paceLengths: paceLengthsWithinTime({
+          candidates: primary.requestedLengths.filter((length) => length <= pool.length),
+          minutesPerStudyDay: context.minutesPerStudyDay,
+          sessionOptions: practiceSessionOptions,
+        }),
       });
-      const estimateInput = {
-        track: resolved.track,
-        planningPolicy: resolved.planningPolicy,
-        planningPolicyIdentity: resolved.planningPolicyIdentity,
-        recommendation: context.recommendation,
-        sessions: (after.sessions ?? []).filter((session) => session.trackId === trackId),
-        attempts: after.attempts,
-        reviews: after.reviews,
-        completion: context.completion,
-        now: requestedAt,
-        requestedLength: context.recommendation.requestedLength,
-      } as const;
-      const { estimate: nextSessionTimeEstimate, legalOptions: legalSessions } = estimateNextSessionTimeAndLegalOptions(estimateInput);
       const fullGoalScopeAvailability = projectFullGoalScopeAvailability({ track: resolved.track, planningPolicy: resolved.planningPolicy, completion: context.completion });
       const fullGoalWorkload = projectFullGoalWorkload({
         track: resolved.track,
@@ -251,7 +258,6 @@ export class LearningPlanProposalCoordinator {
       const fullGoalTimeCapacity = assessFullGoalTimeCapacity({ workload: fullGoalWorkload, calendar: fullGoalCalendar.kind === "available" ? fullGoalCalendar.calendar : null });
       const proposalId = this.dependencies.createProposalId();
       if (typeof proposalId !== "string" || !proposalId.trim() || this.proposals.has(proposalId)) return generatorError("terminal");
-      const practiceSessionOptions = Object.freeze(context.recommendation.mode.modeId === primary.modeId ? [...legalSessions] : []);
       const proposal = frozen({ proposalId, trackId, outcome, nextSessionTimeEstimate, nextSessionCalendar, fullGoalCalendar, fullGoalScopeAvailability, fullGoalWorkload, fullGoalTimeCapacity, practiceSessionOptions });
       const proposalContext = buildProposalContext(after, resolved, requestedAt, requestedTimezone, familyId, goalRecord, minutesPerStudyDay, outcome.slots);
       this.proposals.set(proposalId, frozen({ proposal, context: proposalContext, calendarInputs: Object.freeze({

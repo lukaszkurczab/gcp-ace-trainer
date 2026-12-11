@@ -2,8 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   capPaceLengths,
+  estimatedSessionMinutes,
   generateLearningPlanProposal,
-  MAX_PACE_ACCELERATION_FACTOR,
+  MAX_PACE_MINUTES_PER_STUDY_DAY,
+  PACE_TIME_MULTIPLIER,
+  paceLengthsWithinTime,
+  paceMinutesCeiling,
   InvalidLearningPlanProposalInputError,
   type GeneratorInput,
   type PackageCompletionState,
@@ -138,13 +142,37 @@ test("tight target: the plan takes the shortest legal faster pace that fits and 
   assertInvalid(input({ paceLengths: [0] }), "invalid_requested_length");
 });
 
-test("tight target: pace lengths are capped at the acceleration factor, deduplicated and ascending", () => {
-  assert.equal(MAX_PACE_ACCELERATION_FACTOR, 4);
-  assert.deepEqual(capPaceLengths(10, [40, 20, 10, 5, 41, 20]), [10, 20, 40]);
+test("tight target: pace lengths are deduplicated, ascending and start with the recurring length", () => {
+  assert.deepEqual(capPaceLengths(10, [40, 20, 10, 5, 20]), [10, 20, 40]);
   assert.deepEqual(capPaceLengths(10, []), [10]);
-  const capped = generateLearningPlanProposal(input({ goalRecord: snapshot("prepare_for_an_interview", ["mon", "wed"], "2026-02-25"), completionState: chapterCompletion(0), paceLengths: [50] }));
-  assert.deepEqual(capped.paceLengths, [10]);
-  assert.equal(capped.targetAssessment.kind === "minimum_volume_exceeds_capacity" ? capped.targetAssessment.actualLength : null, 10);
+});
+
+test("tight target: an accelerated day may take at most twice the set minutes and never more than 120 minutes", () => {
+  assert.equal(PACE_TIME_MULTIPLIER, 2);
+  assert.equal(MAX_PACE_MINUTES_PER_STUDY_DAY, 120);
+  assert.equal(paceMinutesCeiling(30), 60);
+  assert.equal(paceMinutesCeiling(45), 90);
+  assert.equal(paceMinutesCeiling(60), 120);
+  assert.equal(paceMinutesCeiling(90), 120);
+});
+
+test("tight target: session minutes come from the exact estimate, else scale from the closest one", () => {
+  const options = [{ sessionLength: 10, typicalMinutes: 15 }, { sessionLength: 20, typicalMinutes: 30 }];
+  assert.equal(estimatedSessionMinutes(options, 20), 30);
+  assert.equal(estimatedSessionMinutes(options, 40), 60);
+  assert.equal(estimatedSessionMinutes([], 40), null);
+});
+
+test("tight target: only lengths whose estimated time fits the ceiling may accelerate the plan", () => {
+  const quick = [{ sessionLength: 10, typicalMinutes: 15 }, { sessionLength: 20, typicalMinutes: 30 }, { sessionLength: 40, typicalMinutes: 60 }];
+  assert.deepEqual(paceLengthsWithinTime({ candidates: [10, 20, 40], minutesPerStudyDay: 30, sessionOptions: quick }), [10, 20, 40]);
+  assert.deepEqual(paceLengthsWithinTime({ candidates: [10, 20, 40], minutesPerStudyDay: 20, sessionOptions: quick }), [10, 20]);
+  assert.deepEqual(paceLengthsWithinTime({ candidates: [40, 80, 100], minutesPerStudyDay: 90, sessionOptions: quick }), [40, 80]);
+  // Coding problems take about 6 min each: 30 min a day allows 10 (59 min), never 20 (118 min) or 40.
+  const coding = [{ sessionLength: 10, typicalMinutes: 59 }];
+  assert.deepEqual(paceLengthsWithinTime({ candidates: [10, 20, 40], minutesPerStudyDay: 30, sessionOptions: coding }), [10]);
+  assert.deepEqual(paceLengthsWithinTime({ candidates: [10, 20, 40], minutesPerStudyDay: 60, sessionOptions: coding }), [10, 20]);
+  assert.deepEqual(paceLengthsWithinTime({ candidates: [10, 20], minutesPerStudyDay: 30, sessionOptions: [] }), []);
 });
 
 test("missing target date is open-ended before an unknown completion rule", () => {

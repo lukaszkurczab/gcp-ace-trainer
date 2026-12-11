@@ -1,5 +1,6 @@
 import type { CoordinatedLearningPlanProposal } from "../../application/learningPlan/LearningPlanProposalCoordinator";
 import type { GoalDay } from "../../domain";
+import { estimatedSessionMinutes } from "../../domain/learning/learningPlanProposalGenerator";
 import { scheduleDaysOf } from "./learningPlanScheduleDays";
 
 /**
@@ -112,16 +113,7 @@ function acceleratedPace(proposal: ReviewInput): Readonly<{ length: number; typi
   const target = proposal.outcome.targetAssessment;
   if (target.kind !== "minimum_volume_fits" && target.kind !== "minimum_volume_exceeds_capacity") return null;
   if (target.actualLength <= target.baseLength) return null;
-  return { length: target.actualLength, typicalMinutes: estimatedMinutes(proposal.practiceSessionOptions ?? [], target.actualLength) };
-}
-
-/** The practice estimate for a length, else scaled from the closest estimated length; null without any estimate. */
-function estimatedMinutes(options: readonly Readonly<{ sessionLength: number; typicalMinutes: number }>[], length: number): number | null {
-  const exact = options.find((option) => option.sessionLength === length);
-  if (exact) return exact.typicalMinutes;
-  const closest = options.filter((option) => option.sessionLength > 0)
-    .sort((left, right) => Math.abs(left.sessionLength - length) - Math.abs(right.sessionLength - length))[0];
-  return closest ? Math.round(closest.typicalMinutes * length / closest.sessionLength) : null;
+  return { length: target.actualLength, typicalMinutes: estimatedSessionMinutes(proposal.practiceSessionOptions ?? [], target.actualLength) };
 }
 
 /** Local date of a civil YYYY-MM-DD value, e.g. "24 Dec 2026" (en) or "24 gru 2026" (pl); never the ISO string. */
