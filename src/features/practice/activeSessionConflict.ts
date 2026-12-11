@@ -1,6 +1,7 @@
 import type { TFunction } from "i18next";
 
 import { ROUTES } from "../../constants";
+import type { RootStackParamList } from "../../navigation/types";
 import { CODING_INTERVIEW_TRACK_ID, getTrackDisplay, getTrackRegistration, type TrackId, type TrainingSession } from "../../domain";
 import { getAlgorithmMode, isAlgorithmModeId } from "../../tracks/coding-interview";
 import { ALGORITHM_MODE_IDS } from "../../tracks/coding-interview/domain";
@@ -147,9 +148,23 @@ export async function openPracticeSessionOrAskAboutConflict(input: Readonly<{
  * "Resume" for a conflicting session: a session of another track first becomes the active track (so Today and
  * Practice follow it), then its own exact route opens. Without an exact route, Today of that track offers the resume.
  */
+type ResumeRoutes = Pick<RootStackParamList, typeof ROUTES.PRACTICE_SESSION | typeof ROUTES.ALGORITHMS_INTERVIEW_SIMULATION | typeof ROUTES.EXAM>;
+type ResumeRouteCall = {
+  (name: typeof ROUTES.PRACTICE_SESSION, params: ResumeRoutes[typeof ROUTES.PRACTICE_SESSION]): void;
+  (name: typeof ROUTES.ALGORITHMS_INTERVIEW_SIMULATION, params: ResumeRoutes[typeof ROUTES.ALGORITHMS_INTERVIEW_SIMULATION]): void;
+  (name: typeof ROUTES.EXAM, params: ResumeRoutes[typeof ROUTES.EXAM]): void;
+};
+/** The routes a conflicting session resumes on, typed like the app stack, so screens pass their own `navigation`. */
+export type ConflictResumeNavigation = Readonly<{
+  navigate: ResumeRouteCall & ((name: typeof ROUTES.HOME) => void);
+  replace?: ResumeRouteCall;
+}>;
+
 export async function resumeConflictingSession(input: Readonly<{
-  navigate: (name: string, params?: unknown) => void;
+  navigation: ConflictResumeNavigation;
   params: PracticeSessionRouteParams;
+  /** Replace the current route instead of pushing (a route-level conflict screen); Today is always navigated to. */
+  replace?: boolean;
   selectTrack: (trackId: TrackId) => Promise<void>;
   session: TrainingSession;
 }>): Promise<ConflictResumeTarget> {
@@ -157,14 +172,15 @@ export async function resumeConflictingSession(input: Readonly<{
     try { await input.selectTrack(input.session.trackId); } catch { /* The route still opens by the session's own trackId. */ }
   }
   const target = resolveConflictResumeTarget(input.session, input.params);
-  navigateToConflictResumeTarget(input.navigate, target);
+  navigateToConflictResumeTarget(input.navigation, target, input.replace === true);
   return target;
 }
 
 /** Opens the conflicting session's own route. */
-export function navigateToConflictResumeTarget(navigate: (name: string, params?: unknown) => void, target: ConflictResumeTarget): void {
-  if (target.kind === "practice") navigate(ROUTES.PRACTICE_SESSION, target.params);
-  else if (target.kind === "interview_simulation") navigate(ROUTES.ALGORITHMS_INTERVIEW_SIMULATION, { profileId: target.profileId });
-  else if (target.kind === "certification_exam") navigate(ROUTES.EXAM, { trackId: target.trackId, expectedSessionId: target.sessionId });
-  else navigate(ROUTES.HOME);
+export function navigateToConflictResumeTarget(navigation: ConflictResumeNavigation, target: ConflictResumeTarget, replace = false): void {
+  const open = replace && navigation.replace ? navigation.replace : navigation.navigate;
+  if (target.kind === "practice") open(ROUTES.PRACTICE_SESSION, target.params);
+  else if (target.kind === "interview_simulation") open(ROUTES.ALGORITHMS_INTERVIEW_SIMULATION, { profileId: target.profileId });
+  else if (target.kind === "certification_exam") open(ROUTES.EXAM, { trackId: target.trackId, expectedSessionId: target.sessionId });
+  else navigation.navigate(ROUTES.HOME);
 }

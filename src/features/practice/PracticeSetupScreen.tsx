@@ -453,7 +453,7 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
       loadActiveSession: loadActiveTrainingSession,
       open,
       params,
-      resume: (session) => { void resumeConflictingSession({ navigate: (name, routeParams) => (navigation as unknown as { navigate: (route: string, routeParams?: unknown) => void }).navigate(name, routeParams), params, selectTrack: selectActiveTrack, session }); },
+      resume: (session) => { void resumeConflictingSession({ navigation, params, selectTrack: selectActiveTrack, session }); },
       t,
     });
   }

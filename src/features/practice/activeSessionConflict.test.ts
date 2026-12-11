@@ -143,7 +143,7 @@ test("W5: the reverse direction (Algorithms session active, Certification start)
 test("W5: Resume of another track's session switches the active track first, then opens that session's own route", async () => {
   const calls: string[] = [];
   const target = await resumeConflictingSession({
-    navigate: (name) => calls.push(`navigate:${name}`),
+    navigation: { navigate: (name: string) => { calls.push(`navigate:${name}`); } },
     params: { mode: ALGORITHM_MODE_IDS.learnApproach, trackId: CODING_INTERVIEW_TRACK_ID } as never,
     selectTrack: async (trackId) => { calls.push(`select:${trackId}`); },
     session: azSession(),
@@ -160,7 +160,7 @@ test("W5: Resume of another track's session switches the active track first, the
 test("W5: Resume within the same track does not switch tracks", async () => {
   const calls: string[] = [];
   const target = await resumeConflictingSession({
-    navigate: (name) => calls.push(`navigate:${name}`),
+    navigation: { navigate: (name: string) => { calls.push(`navigate:${name}`); } },
     params: { mode: ALGORITHM_MODE_IDS.guidedPractice, trackId: CODING_INTERVIEW_TRACK_ID } as never,
     selectTrack: async (trackId) => { calls.push(`select:${trackId}`); },
     session: session(ALGORITHM_MODE_IDS.learnApproach),

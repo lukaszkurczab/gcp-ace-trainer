@@ -226,7 +226,7 @@ export function CertificationPracticeSessionScreen({ navigation, route }: Props)
       if (sameTrack && ordinaryCertification) navigation.replace(ROUTES.PRACTICE_SESSION, { ...route.params, mode: conflict.modeId, expectedSessionId: conflict.id });
       else if (sameTrack && certificationExam) navigation.replace(ROUTES.EXAM, { trackId: conflict.trackId, expectedSessionId: conflict.id });
       // W5: a session of another track switches the active track and opens its own exact route.
-      else void resumeConflictingSession({ navigate: (name, params) => (navigation as unknown as { navigate: (routeName: string, routeParams?: unknown) => void }).navigate(name, params), params: route.params, selectTrack: selectActiveTrack, session: conflict });
+      else void resumeConflictingSession({ navigation, params: route.params, selectTrack: selectActiveTrack, session: conflict });
     };
     return <Screen backAction={{ destinationLabel: t("Practice"), onPress: () => navigation.navigate(ROUTES.PRACTICE_HUB) }} edges={["top", "bottom"]}><EmptyState title={t("Another session is active")} description={t("Resume your active session, or return to Practice.")} actionLabel={ordinaryCertification ? t("Continue active practice") : certificationExam ? t("Continue active exam") : t("Resume {{mode}}", { mode: conflictSessionLabel(conflict, t, route.params.trackId) })} onActionPress={continueActive} /><Button onPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} variant="secondary">{t("Back to practice")}</Button></Screen>;
   }

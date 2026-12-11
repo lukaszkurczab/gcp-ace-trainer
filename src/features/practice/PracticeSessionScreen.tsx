@@ -511,7 +511,7 @@ export function PracticeSessionScreen({ navigation, route, additionalResponseRen
       setState({ kind: "unavailable", reason: t("This session cannot be opened as Interview Simulation.") });
       return;
     }
-    await resumeConflictingSessionTarget({ navigate: (name, params) => { if (name === ROUTES.HOME) navigation.navigate(ROUTES.HOME); else (navigation as unknown as { replace: (route: string, routeParams?: unknown) => void }).replace(name, params); }, params: route.params, selectTrack: selectActiveTrack, session });
+    await resumeConflictingSessionTarget({ navigation, replace: true, params: route.params, selectTrack: selectActiveTrack, session });
   }
 
   function leave() {
