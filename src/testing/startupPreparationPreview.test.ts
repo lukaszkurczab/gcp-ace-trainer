@@ -12,7 +12,7 @@ test("early preview requires exact opt-in, development smoke and no other fixtur
   assert.ok(app.indexOf('if (previewEntry.kind !== "regular")') < app.indexOf('require("./src/infrastructure/runtime/EnvironmentGate")'));
 });
 test("closed scene parser refuses legacy URL, unknown/duplicate/missing parameters and disabled entry", () => {
-  assert.equal(STARTUP_PREVIEW_SCENES.length, 21);
+  assert.equal(STARTUP_PREVIEW_SCENES.length, 23);
   for (const scene of STARTUP_PREVIEW_SCENES) assert.equal(parseStartupPreviewUrl(url.replace("recovery-success", scene), true)?.scene, scene);
   for (const bad of [url + "&theme=light", url + "&remove=true", url.replace("locale=de&", ""), url.replace("de&", "de-DE&"), url.replace("recovery-success", "ready"), url + "#fragment", "com.lkurczab.patternly://audit/show-encrypted-storage-recovery?presentation=error", "https://audit/startup-preview?scene=recovery-success&locale=de&theme=dark"]) assert.equal(parseStartupPreviewUrl(bad, true), null);
   assert.equal(parseStartupPreviewUrl(url, false), null);

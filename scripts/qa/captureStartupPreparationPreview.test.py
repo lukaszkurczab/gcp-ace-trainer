@@ -19,4 +19,8 @@ class NativeFitTest(unittest.TestCase):
             for scene in capture.SCENES:
                 texts=capture.expected_texts(scene,locale,Path.cwd())
                 self.assertTrue(texts);self.assertTrue(all(isinstance(text,str) and text for text in texts))
+    def test_scene_list_extends_the_frozen_design_list_with_error_screens(self):
+        self.assertEqual(len(capture.SCENES),capture.FROZEN_SCENES+2);self.assertEqual(capture.SCENES[-2:],['screen-error-home','screen-error-session'])
+        self.assertIn('Restart Patternly',[capture.expected_texts('screen-error-home','en',Path.cwd())[-1]]+[])
+        self.assertNotIn('Restart Patternly',capture.expected_texts('screen-error-session','en',Path.cwd()))
 if __name__=='__main__':unittest.main()

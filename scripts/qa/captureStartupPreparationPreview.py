@@ -6,7 +6,9 @@ callbacks alone are RAM-only. Cleanup is attempted in finally, including failed 
 import argparse, hashlib, json, plistlib, signal, subprocess, time
 from pathlib import Path
 
-SCENES = ['profile-loading','profile-unavailable','content-opening-storage','content-recovering-learning-state','content-verifying-content','content-resuming-session','content-blocking','active-unavailable','active-confirm','active-pending','active-error','account-restoring','profile-transition-materialized','profile-transition-retry','recovery-base','recovery-retry-limit','recovery-removing','recovery-error','recovery-success','ready-resume-denied','ready-resume-unavailable']
+SCENES = ['profile-loading','profile-unavailable','content-opening-storage','content-recovering-learning-state','content-verifying-content','content-resuming-session','content-blocking','active-unavailable','active-confirm','active-pending','active-error','account-restoring','profile-transition-materialized','profile-transition-retry','recovery-base','recovery-retry-limit','recovery-removing','recovery-error','recovery-success','ready-resume-denied','ready-resume-unavailable','screen-error-home','screen-error-session']
+# The first 21 scenes are the frozen design-proposal list; later scenes are appended (UI-35) and checked as a prefix below.
+FROZEN_SCENES=21
 # Locale order comes from the canonical resolver through the approved frozen design, checked below.
 NODE = '/opt/homebrew/opt/node@22/bin/node'
 
@@ -30,6 +32,9 @@ def expected_texts(scene, locale, root):
     plan=json.loads((root/f'src/locales/{locale}/learningPlan.json').read_text())
     if scene=='profile-unavailable': keys=['Profile storage unavailable','Local profile storage could not be prepared.','Your saved progress is safe on this device.','Try again']
     elif scene=='content-blocking': keys=['Application unavailable','Application bootstrap failed.','Your saved progress is safe on this device.','Try again']
+    elif scene in ('screen-error-home','screen-error-session'):
+        home=scene=='screen-error-home'
+        keys=['Something went wrong','We couldn’t show this screen.','Your saved progress is safe on this device.' if home else 'Your saved answers stay on this device. You can resume an unfinished session from Today.','Try again' if home else 'Back to Today']+(['Restart Patternly'] if home else [])
     elif scene.startswith('active-'):
         keys=['We can’t open this session','The unavailable session could not be abandoned.' if scene=='active-error' else 'Some questions in your unfinished session are no longer available. Try again, or abandon it to start a new session.','Try again','Abandon session']
     elif scene.startswith('ready-resume-'):
@@ -84,7 +89,7 @@ def main():
     def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
     def probe(action='read',*values): return json.loads(run([NODE,'scripts/qa/startupPreparationPreview.mjs',action,*values]))
     proof=json.loads((out/'native-probe-checkpoint.json').read_text());assert proof['verdict'].startswith('PASS')
-    design=json.loads((out/'design-proposal.json').read_text());assert [x['scene'] for x in design['closed_preview_scenes']]==SCENES
+    design=json.loads((out/'design-proposal.json').read_text());assert [x['scene'] for x in design['closed_preview_scenes']]==SCENES[:FROZEN_SCENES]
     # Read the single canonical list rather than maintain a second product locale registry.
     import re
     locales=re.search(r'TARGET_LOCALES = \[(.*?)\]',(root/'src/preferences/localeResolver.ts').read_text()).group(1)

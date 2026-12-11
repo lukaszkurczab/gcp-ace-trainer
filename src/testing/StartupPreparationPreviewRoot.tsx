@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import { AppPreferencesPresentationProvider, deriveAppPreferencesPresentation } from "../preferences/appPreferencesContext";
 import { Screen } from "../components/Screen";
+import { ScreenErrorFallback } from "../components/ScreenErrorFallback";
 import { EncryptedStorageRecoverySurface } from "../content/application/EncryptedStorageRecoverySurface";
 import { StartupLoadingSurface, StartupUnavailableSurface, ProfileTransitionSurface, UnavailableActiveSurface } from "../content/application/startupPreparationSurfaces";
 import { HomeDecisionCard } from "../features/home/tabs/HomeDecisionCard";
@@ -53,6 +54,8 @@ function PreviewScene({ parameters, actions }: Readonly<{ parameters: StartupPre
   const { t: tPlan } = useTranslation("learningPlan");
   const { fontScale } = useWindowDimensions();
   const { scene } = parameters;
+  if (scene === "screen-error-home") return <ScreenErrorFallback area="home" framed onAction={actions.retry} onRestart={actions.retry} />;
+  if (scene === "screen-error-session") return <ScreenErrorFallback area="session" onAction={actions.retry} />;
   if (scene.startsWith("recovery-")) return <EncryptedStorageRecoverySurface
     canRetry={scene !== "recovery-retry-limit"} retryLimitReached={scene === "recovery-retry-limit"}
     status={scene === "recovery-removing" ? "removing" : scene === "recovery-error" ? "error" : scene === "recovery-success" ? "success" : "base"}
