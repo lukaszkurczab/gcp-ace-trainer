@@ -15,6 +15,9 @@ test("delete account switches from identity confirmation to the hold action", ()
   assert.match(screen, /mode === "delete" && failure && errorField === null \? <Text accessibilityLiveRegion="polite" accessibilityRole="alert"[\s\S]*?failure === "pendingSyncRequiresNetwork" \? t\("deletePendingSync"\) : ta\(failure\)/u);
   assert.match(screen, /mode !== "password" && mode !== "email" && usesPassword && !prepared \? field\(t\(mode === "delete" \? "password" : "currentPassword"\)/u);
   assert.match(screen, /: prepared \? mode === "delete" \? <HoldToConfirmButton/u);
+  // Deletion runs only from the hold confirmation, which is rendered only after the identity step prepared it.
+  assert.equal(screen.match(/account\.deleteAccount\(\)/gu)?.length, 1);
+  assert.match(screen, /onConfirm=\{\(\) => \{ setPrepared\(false\); void run\(\(\) => account\.deleteAccount\(\), \(\) => \{\}\); \}\}/u);
   assert.match(screen, /const googleVerification = !isLocalAndroidApp && usesGoogle/u);
   assert.match(screen, /usesApple \? t\("verifyApple"\)/u);
   assert.match(screen, /mode === "delete" \? "deleteMyAccount" : mode === "export" \|\| mode === "privacy" \? "verifyIdentity" : mode === "email" \? "changeEmail" : "changePassword"/u);
