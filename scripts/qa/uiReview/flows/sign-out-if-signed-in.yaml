@@ -19,7 +19,10 @@ appId: com.lkurczab.patternly
           id: "settings-sign-out"
       # UI-46: signing out asks first; confirm in the system alert.
       - waitForAnimationToEnd
-      - tapOn: "Sign out"
+      # The text "Sign out" matches both the settings button behind the alert and the alert's own button (the tap then hit the
+      # button behind and left the alert open: seen 11.12 on a run that started signed in). Tap the alert's confirm button by position.
+      - tapOn:
+          point: "69%,57%"
       - extendedWaitUntil:
           visible:
             id: "account-guest|account-sign-in-guest|patternly:home:select-track:continue|main-tab-bar-home"

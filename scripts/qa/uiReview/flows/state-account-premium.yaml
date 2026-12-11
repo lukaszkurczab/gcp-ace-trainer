@@ -13,6 +13,7 @@ appId: com.lkurczab.patternly
 - tapOn:
     id: "account-email"
 - inputText: "${E2E_EMAIL}"
+- runFlow: dismiss-strong-password.yaml
 - runFlow:
     file: type-password.yaml
     env:
@@ -26,7 +27,9 @@ appId: com.lkurczab.patternly
     file: type-password.yaml
     env:
       FIELD: "account-password"
-- hideKeyboard
+# Not `hideKeyboard`: on iOS it taps on screen and (seen 11.12) opened the Terms of Service link. Tap the heading, which does nothing.
+- tapOn:
+    point: "30%,12%"
 - runFlow: settle.yaml
 - tapOn:
     id: "account-register-terms-checkbox"

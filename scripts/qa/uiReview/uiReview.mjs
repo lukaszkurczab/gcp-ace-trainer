@@ -30,6 +30,21 @@
  * account-premium needs `stack up` (exit 4 if ports 19099/18081/8080 are held by a foreign process).
  * Credentials for the test account are read from .env.smoke.local and never printed.
  * Exit codes: 1 failure, 2 usage, 3 simulator lock held, 4 foreign process on a stack port.
+ *
+ * Review from a git worktree (global options, accepted anywhere on the command line; `help`, `--help` or `-h` prints this text):
+ *   --metro-port <n>          Metro port (default 8081, or env PATTERNLY_METRO_PORT). The tool starts Metro from THIS checkout's directory
+ *                             (the repository that contains this script) on that port and points the dev client at it: the deep link carries
+ *                             the port and `RCT_jsLocation=localhost:<n>` is written to the app's defaults after every install.
+ *                             The default (8081, main checkout) writes nothing extra. Use another port when 8081 belongs to another session.
+ *   --allow-linked-node-modules   Only warn (instead of failing) when ./node_modules resolves outside this checkout.
+ * A worktree needs its OWN node_modules (`npm ci` in the worktree) and its own .env.smoke.local (git-ignored, copy it from the main checkout).
+ * With node_modules symlinked to another checkout Metro resolves `App` (expo/AppEntry.js -> ../../App) in THAT checkout, so the
+ * screenshots would show the other checkout's code; `metro`/`reset`/`state` therefore stop with an error unless the flag above is given.
+ * Run from the worktree, e.g.:
+ *   node scripts/qa/uiReview/uiReview.mjs --metro-port 8082 with-lock state guest-clean --then shot guest-clean --theme both
+ * Screenshots then land in the WORKTREE's .agent/private/ui-review-2026-12-09/after/.
+ * First start: after a fresh install the app may show "Cannot open data on this device" (Keychain key outlives the uninstall);
+ * reset.yaml holds the encrypted-storage hold button and continues, nothing to do by hand.
  */
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -49,7 +64,11 @@ export const STATE_FILE = "/private/tmp/patternly-uireview-state.json";
 export const APP_CACHE = "/private/tmp/patternly-uireview-app/Patternly.app";
 export const SHOT_ROOT = path.join(REPO, ".agent/private/ui-review-2026-12-09/after");
 export const STACK_PORTS = [19099, 18081, 8080];
-export const DEV_CLIENT_URL = "com.lkurczab.patternly://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081";
+export const DEFAULT_METRO_PORT = 8081;
+export function devClientUrl(port = DEFAULT_METRO_PORT) {
+  return `com.lkurczab.patternly://expo-development-client/?url=${encodeURIComponent(`http://localhost:${port}`)}`;
+}
+export const DEV_CLIENT_URL = devClientUrl(DEFAULT_METRO_PORT);
 export const JAVA_HOME = "/Library/Java/JavaVirtualMachines/temurin-23.jdk/Contents/Home";
 
 export const TRACK_IDS = Object.freeze([
@@ -125,6 +144,38 @@ export function resolveState(name) {
     return { name, flow: "state-track.yaml", needsStack: false, env: { TRACK_ID: m[1] } };
   }
   throw new UsageError(`unknown state "${name}"; known: ${[...Object.keys(STATE_REGISTRY), "track:<trackId>"].join(", ")}`);
+}
+
+/** Parses a Metro port: integer 1024..65535. */
+export function parseMetroPort(v) {
+  if (!/^\d+$/.test(v ?? "") || Number(v) < 1024 || Number(v) > 65535) throw new UsageError("--metro-port must be an integer 1024..65535");
+  return Number(v);
+}
+
+/**
+ * Global options (valid before or after the subcommand, also inside with-lock/--then): --metro-port <n>, --allow-linked-node-modules.
+ * Returns the remaining argv. The port falls back to env PATTERNLY_METRO_PORT, then 8081.
+ */
+export function extractGlobalOptions(argv, env = process.env) {
+  const rest = []; let metroPort = null; let allowLinkedNodeModules = false;
+  for (let i = 0; i < argv.length; i += 1) {
+    const a = argv[i];
+    if (a === "--metro-port") metroPort = parseMetroPort(argv[++i]);
+    else if (a.startsWith("--metro-port=")) metroPort = parseMetroPort(a.slice("--metro-port=".length));
+    else if (a === "--allow-linked-node-modules") allowLinkedNodeModules = true;
+    else rest.push(a);
+  }
+  if (metroPort === null) metroPort = env.PATTERNLY_METRO_PORT ? parseMetroPort(env.PATTERNLY_METRO_PORT) : DEFAULT_METRO_PORT;
+  return { argv: rest, metroPort, allowLinkedNodeModules };
+}
+
+/** Where `node_modules` really lives. `linked` = it resolves outside `repo` (Metro would then bundle the other checkout's `App`). */
+export function nodeModulesStatus(repo = REPO) {
+  const nm = path.join(repo, "node_modules");
+  if (!fs.existsSync(nm)) return { exists: false, linked: false, real: null };
+  const real = fs.realpathSync(nm);
+  const root = fs.realpathSync(repo);
+  return { exists: true, linked: !(real === path.join(root, "node_modules")), real };
 }
 
 export function parseArgs(argv) {
@@ -250,6 +301,18 @@ export function waitPort(port, timeoutMs) {
     void tick();
   });
 }
+/** Runtime settings from the global options (see extractGlobalOptions); set once in main(). */
+const runtime = { metroPort: DEFAULT_METRO_PORT, allowLinkedNodeModules: false };
+/** State-file key of the Metro this tool started: the legacy key for 8081, one key per port otherwise. */
+export function metroStateKey(port) { return port === DEFAULT_METRO_PORT ? "metro" : `metro:${port}`; }
+function ensureOwnNodeModules() {
+  const nm = nodeModulesStatus();
+  if (!nm.exists) throw new ExitError(`node_modules missing in ${REPO}: run \`npm ci\` in this checkout`, 1);
+  if (!nm.linked) return;
+  const msg = `node_modules of ${REPO} resolves to ${nm.real}, outside this checkout: Metro would bundle App from there, not from ${REPO}`;
+  if (!runtime.allowLinkedNodeModules) throw new ExitError(`${msg}.\nRun \`npm ci\` in this checkout (own node_modules) or pass --allow-linked-node-modules to accept the other checkout's code.`, 1);
+  log(`WARNING: ${msg} (--allow-linked-node-modules given)`);
+}
 function readState() { try { return JSON.parse(fs.readFileSync(STATE_FILE, "utf8")); } catch { return {}; } }
 function writeState(s) { fs.writeFileSync(STATE_FILE, JSON.stringify(s)); }
 function killTree(pid) {
@@ -322,19 +385,30 @@ async function cmdLock() {
 async function cmdUnlock() { log(releaseLock() ? "lock released" : "no lock to release"); }
 
 async function cmdMetro(opts) {
+  const port = runtime.metroPort; const key = metroStateKey(port);
   const st = readState();
   if (opts.stop) {
-    if (st.metro) { killTree(st.metro); delete st.metro; writeState(st); log("metro stopped"); } else log("no metro started by this tool");
+    if (st[key]) { killTree(st[key]); delete st[key]; writeState(st); log(`metro stopped (port ${port})`); } else log(`no metro started by this tool on port ${port}`);
     return;
   }
-  if (portListener(8081).length) { log("metro already listening on 8081 (reusing)"); return; }
+  if (portListener(port).length) { log(`metro already listening on ${port} (reusing)`); return; }
   const envFile = path.join(REPO, ".env.smoke.local");
   if (!fs.existsSync(envFile)) throw new ExitError(".env.smoke.local missing", 1);
-  const pid = startDetached("/bin/zsh", ["-c", "set -a; . ./.env.smoke.local; set +a; exec npx expo start --localhost --port 8081"],
-    { cwd: REPO, env: process.env, logFile: "/private/tmp/patternly-uireview-metro.log" });
-  writeState({ ...readState(), metro: pid });
-  if (!(await waitPort(8081, 90000))) throw new ExitError("metro did not start (see /private/tmp/patternly-uireview-metro.log)", 1);
-  log("metro started, pid", pid);
+  ensureOwnNodeModules();
+  const logFile = port === DEFAULT_METRO_PORT ? "/private/tmp/patternly-uireview-metro.log" : `/private/tmp/patternly-uireview-metro-${port}.log`;
+  const pid = startDetached("/bin/zsh", ["-c", `set -a; . ./.env.smoke.local; set +a; exec npx expo start --localhost --port ${port}`],
+    { cwd: REPO, env: process.env, logFile });
+  writeState({ ...readState(), [key]: pid });
+  if (!(await waitPort(port, 90000))) throw new ExitError(`metro did not start (see ${logFile})`, 1);
+  log(`metro started from ${REPO}, port ${port}, pid`, pid);
+}
+
+/** Non-default port: the dev client may ignore the deep link's url, so the same address goes into the app's defaults (RCT_jsLocation). */
+function pointDevClientAtMetro(port) {
+  if (port === DEFAULT_METRO_PORT) return;
+  const r = sh("xcrun", ["simctl", "spawn", SIM, "defaults", "write", BUNDLE_ID, "RCT_jsLocation", `localhost:${port}`]);
+  if (r.status !== 0) throw new ExitError("could not set RCT_jsLocation: " + (r.stderr || r.stdout), 1);
+  log(`dev client pointed at localhost:${port}`);
 }
 
 function ensureAppCache() {
@@ -380,13 +454,15 @@ async function cmdReset() {
   const inst = sh("xcrun", ["simctl", "install", SIM, APP_CACHE]);
   if (inst.status !== 0) throw new ExitError("install failed: " + inst.stderr, 1);
   sh("xcrun", ["simctl", "ui", SIM, "appearance", "light"]);
-  sh("xcrun", ["simctl", "openurl", SIM, DEV_CLIENT_URL]);
+  pointDevClientAtMetro(runtime.metroPort);
+  const url = devClientUrl(runtime.metroPort);
+  sh("xcrun", ["simctl", "openurl", SIM, url]);
   let run = runMaestro("reset.yaml");
   if (!run.ok) {
     // The first reset in a run is known to be flaky (often an empty error); retry the Maestro step once.
     log("reset step failed, retrying once. Cause:\n" + failTail(run));
     cleanupRun(run);
-    sh("xcrun", ["simctl", "openurl", SIM, DEV_CLIENT_URL]);
+    sh("xcrun", ["simctl", "openurl", SIM, url]);
     run = runMaestro("reset.yaml");
   }
   const ok = run.ok; const tail = ok ? "" : failTail(run);
@@ -554,6 +630,12 @@ async function cmdStack(opts) {
   log("stack up (/ready returning 503 is expected in smoke)");
 }
 
+/** The header comment of this file is the help text. */
+export function helpText(source = fs.readFileSync(fileURLToPath(import.meta.url), "utf8")) {
+  const end = source.indexOf("*/");
+  return source.slice(0, end).split("\n").filter((l) => !l.startsWith("#!")).map((l) => l.replace(/^\/?\*+ ?/, "").replace(/^ \* ?/, "")).join("\n").trim();
+}
+
 async function dispatch(opts) {
   switch (opts.command) {
     case "lock": return cmdLock();
@@ -563,6 +645,7 @@ async function dispatch(opts) {
     case "state": if (!opts.positional[0]) throw new UsageError("state <name>"); return cmdState(opts);
     case "shot": if (!opts.positional[0]) throw new UsageError("shot <name>"); return cmdShot(opts);
     case "stack": return cmdStack(opts);
+    case "help": case "--help": case "-h": console.log(helpText()); return undefined;
     case "states": console.log([...Object.keys(STATE_REGISTRY), ...TRACK_IDS.map((t) => `track:${t}`)].join("\n")); return undefined;
     case "with-lock": {
       const r = acquireLock();
@@ -579,7 +662,11 @@ async function dispatch(opts) {
 }
 
 export async function main(argv) {
-  try { await dispatch(parseArgs(argv)); return 0; }
+  try {
+    const g = extractGlobalOptions(argv);
+    runtime.metroPort = g.metroPort; runtime.allowLinkedNodeModules = g.allowLinkedNodeModules;
+    await dispatch(parseArgs(g.argv)); return 0;
+  }
   catch (e) {
     if (e instanceof UsageError) { console.error("usage error:", e.message, "\n(see header of uiReview.mjs)"); return 2; }
     if (e instanceof ExitError) { console.error(e.message); return e.code; }
