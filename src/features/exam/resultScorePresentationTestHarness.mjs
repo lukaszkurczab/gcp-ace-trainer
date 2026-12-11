@@ -61,6 +61,8 @@ function renderTree(element) {
     let node = value;
     while (typeof node.type === "function") node = node.type(node.props ?? {});
     nodes.push(node);
+    // A screen's sticky footer (D10) holds the result actions: visit it first, where the inline actions used to lead.
+    if (node.props?.footer) visit(node.props.footer);
     if (node.type === "Text" || node.type === "ResultText") collectText(node.props?.children);
     visit(node.props?.children);
   }
@@ -82,13 +84,15 @@ function createOverview({ locale = "en" } = {}) {
     const template = (plural && (translations[`${key}_${plural}`] ?? translations[`${key}_other`])) ?? translations[key] ?? key;
     return template.replace(/{{(\w+)}}/g, (_match, name) => String(options?.[name] ?? ""));
   };
-  const Overview = compileFunction(overviewSource, ["SessionResultOverview", "sessionResultHeadline", "OutcomeBar", "toneFill", "ResultText"], {
+  const context = {
     View: host("View"), Text: host("Text"), Card: host("Card"), Button: host("Button"),
     useThemedStyles: () => ({}),
     createStyles: () => ({}),
     useWindowDimensions: () => ({ fontScale: 1 }),
     useTranslation: () => ({ t: translate }),
-  });
+  };
+  const Overview = compileFunction(overviewSource, ["SessionResultOverview", "SessionResultActions", "sessionResultActionPlan", "sessionResultHeadline", "OutcomeBar", "toneFill", "ResultText"], context);
+  Overview.Actions = compileFunction(overviewSource, ["SessionResultActions", "sessionResultActionPlan"], context);
   return Overview;
 }
 
@@ -199,7 +203,7 @@ export async function runActualResultScreen({ firstSession = false, splitTopics 
       loadSessionRecord: async () => session,
     }),
     describeOperationalFailure: (_error, fallback) => fallback,
-    Screen: "Screen", EmptyState: "EmptyState", ErrorState: "ErrorState", SkeletonShape: "SkeletonShape", SessionResultOverview: overview,
+    Screen: "Screen", EmptyState: "EmptyState", ErrorState: "ErrorState", SkeletonShape: "SkeletonShape", SessionResultOverview: overview, SessionResultActions: overview.Actions,
     Text: "Text", View: "View", Card: "Card", Button: "Button",
     createStyles: () => ({}),
     ExamResultLoadingSkeleton: "ExamResultLoadingSkeleton", useThemedStyles: () => ({}), useSkeletonGlassMotion: () => ({}),

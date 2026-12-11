@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
-import { BackLink, Button, ErrorState, Screen, SessionResultOverview } from "../../components";
+import { BackLink, Button, ErrorState, Screen, SessionResultActions, SessionResultOverview, type SessionResultOverviewProps } from "../../components";
 import { ROUTES } from "../../constants";
 import type { RootStackParamList } from "../../navigation";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
@@ -34,26 +34,27 @@ export function AlgorithmsInterviewSimulationSummaryScreen({ navigation, route }
     return <Screen><ErrorState title={t("Session summary unavailable")} description={t("The completed session evidence is incomplete.")} /></Screen>;
   }
   const answeredCount = result.answeredOccurrenceIds.length;
+  const resultProps: SessionResultOverviewProps = {
+    activeTime: formatElapsed(result.elapsedForegroundMs),
+    answeredCount: answeredCount,
+    backTestID: runtimeSelectors.summary.backToPractice(result.sessionId),
+    completion: "completed",
+    context: { modeLabel: t("Coding Mock Interview"), trackLabel: t("Coding Interview") },
+    onBack: () => navigation.navigate(ROUTES.PRACTICE_HUB),
+    points: { earned: result.overallPointsEarned, max: score.maxPoints },
+    requestedCount: result.configuration.requestedLength,
+    review: { onPress: () => navigation.navigate(ROUTES.ALGORITHMS_INTERVIEW_SIMULATION_REVIEW, { sessionId: result.sessionId }), testID: runtimeSelectors.summary.reviewAnswers(result.sessionId) },
+    rootTestID: runtimeSelectors.summary.root(result.sessionId),
+    score: { correctCount: score.correctCount, incorrectCount: score.incorrectCount, partialCount: score.partialCount },
+    secondaryNote: { text: t("Feedback at session end") },
+    totalOccurrences: result.totalOccurrences,
+    unansweredCount: result.unansweredOccurrenceIds.length,
+    variant: "assessment",
+  };
   return (
-    <Screen>
+    <Screen footer={<SessionResultActions {...resultProps} actionsPlacement="footer" />} footerVariant="sticky">
       {result.reviewConflict ? <ReviewCycleConflictNotice /> : null}
-      <SessionResultOverview
-        activeTime={formatElapsed(result.elapsedForegroundMs)}
-        answeredCount={answeredCount}
-        backTestID={runtimeSelectors.summary.backToPractice(result.sessionId)}
-        completion="completed"
-        context={{ modeLabel: t("Coding Mock Interview"), trackLabel: t("Coding Interview") }}
-        onBack={() => navigation.navigate(ROUTES.PRACTICE_HUB)}
-        points={{ earned: result.overallPointsEarned, max: score.maxPoints }}
-        requestedCount={result.configuration.requestedLength}
-        review={{ onPress: () => navigation.navigate(ROUTES.ALGORITHMS_INTERVIEW_SIMULATION_REVIEW, { sessionId: result.sessionId }), testID: runtimeSelectors.summary.reviewAnswers(result.sessionId) }}
-        rootTestID={runtimeSelectors.summary.root(result.sessionId)}
-        score={{ correctCount: score.correctCount, incorrectCount: score.incorrectCount, partialCount: score.partialCount }}
-        secondaryNote={{ text: t("Feedback at session end") }}
-        totalOccurrences={result.totalOccurrences}
-        unansweredCount={result.unansweredOccurrenceIds.length}
-        variant="assessment"
-      />
+      <SessionResultOverview {...resultProps} actionsPlacement="footer" />
     </Screen>
   );
 }

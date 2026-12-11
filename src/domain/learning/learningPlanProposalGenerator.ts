@@ -408,6 +408,15 @@ function validateChapterStatuses(value: unknown): readonly ChapterCompletionStat
   }));
 }
 
+/**
+ * Re-assesses the target for an already generated proposal whose study days changed
+ * (schedule editor): the same rule the generator applies, so the review's shortfall
+ * always counts the days the plan will actually use.
+ */
+export function assessProposalTarget(outcome: Pick<ProposalOutcome, "completionState" | "sessionCapacity">, goalRecord: GoalRecord, localToday: string): TargetAssessment {
+  return buildTargetAssessment(goalRecord, outcome.completionState, localToday, resolveCapacity(outcome.sessionCapacity));
+}
+
 function buildTargetAssessment(record: GoalRecord, completion: PackageCompletionState, localToday: string, capacity: ResolvedCapacity): TargetAssessment {
   if (capacity.kind === "shortfall") return Object.freeze({ kind: "unavailable_due_to_shortfall" });
 

@@ -380,3 +380,57 @@ test("accepted plan freshness checks content version, artifact SHA, and timezone
   f.setContentContext({ contentVersion: "content-v2", artifactSha256: ARTIFACT_SHA256, planningPolicyIdentity: { contentVersion: "content-v2", artifactSha256: "c".repeat(64), policyVersion: "policy-v2" }, timezone: "Europe/Warsaw" });
   assert.deepEqual(await f.coordinator.startExistingEdit(TRACK_ID), { kind: "stale", reason: "identity" });
 });
+
+test("O14 W1: an accepted-plan schedule edit saves its days to the goal in one pair write; a time-only edit keeps the goal", async () => {
+  const f = await fixture();
+  const accepted = await f.coordinator.acceptProposal("proposal:one", TRACK_ID);
+  assert.equal(accepted.kind, "accepted");
+  if (accepted.kind !== "accepted") return;
+  const goalBefore = f.getGoal();
+  assert.ok(goalBefore);
+
+  const started = await f.coordinator.startExistingEdit(TRACK_ID);
+  assert.equal(started.kind, "ready");
+  if (started.kind !== "ready") return;
+  const allDays = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+  assert.equal(f.coordinator.updateDays(started.session.editorId, TRACK_ID, allDays).kind, "updated");
+  assert.equal(f.coordinator.updateSlotTime(started.session.editorId, TRACK_ID, "sat", "09:30").kind, "updated");
+  const saved = await f.coordinator.commit(started.session.editorId, TRACK_ID);
+  assert.equal(saved.kind, "saved");
+  if (saved.kind !== "saved") return;
+
+  const goalAfter = f.getGoal();
+  assert.deepEqual([...(goalAfter?.record.preferredDays ?? [])], [...allDays], "the goal summary reads the schedule's days");
+  assert.equal(goalAfter?.record.weeklySessionTarget, 7);
+  assert.equal(goalAfter?.revision, goalBefore.revision + 1);
+  assert.equal(saved.snapshot.plan.goalRevision, goalAfter?.revision, "the plan points at the goal revision with the same days");
+  assert.equal(saved.snapshot.plan.slots.find((slot) => slot.day === "sat")?.localTime, "09:30");
+  assert.equal(f.coordinator.getSession(started.session.editorId, TRACK_ID), null);
+
+  // The saved pair stays editable, and a time-only edit writes the plan alone.
+  const again = await f.coordinator.startExistingEdit(TRACK_ID);
+  assert.equal(again.kind, "ready");
+  if (again.kind !== "ready") return;
+  assert.equal(f.coordinator.updateSlotTime(again.session.editorId, TRACK_ID, "mon", "07:15").kind, "updated");
+  const timeOnly = await f.coordinator.commit(again.session.editorId, TRACK_ID);
+  assert.equal(timeOnly.kind, "saved");
+  assert.equal(f.getGoal()?.revision, goalAfter?.revision, "no goal write when the days did not change");
+  if (timeOnly.kind === "saved") assert.equal(timeOnly.snapshot.plan.goalRevision, goalAfter?.revision);
+});
+
+test("O14 W1: a lost response after the goal+plan schedule write is recognised on retry without a second write", async () => {
+  const f = await fixture();
+  const accepted = await f.coordinator.acceptProposal("proposal:one", TRACK_ID);
+  assert.equal(accepted.kind, "accepted");
+  const started = await f.coordinator.startExistingEdit(TRACK_ID);
+  assert.equal(started.kind, "ready");
+  if (started.kind !== "ready") return;
+  assert.equal(f.coordinator.updateDays(started.session.editorId, TRACK_ID, ["tue", "thu"]).kind, "updated");
+  f.setUncertainSave(true);
+  assert.deepEqual(await f.coordinator.commit(started.session.editorId, TRACK_ID), { kind: "storage_error" });
+  const writes = f.saveCount();
+  const retry = await f.coordinator.commit(started.session.editorId, TRACK_ID);
+  assert.equal(retry.kind, "saved");
+  assert.equal(f.saveCount(), writes);
+  assert.deepEqual([...(f.getGoal()?.record.preferredDays ?? [])], ["tue", "thu"]);
+});
