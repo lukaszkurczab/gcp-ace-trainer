@@ -29,6 +29,14 @@
  * Screenshots: .agent/private/ui-review-2026-12-09/after/<name>-<theme>.png (git-ignored).
  * `state` runs `reset` first (reinstall of the cached dev-client app) unless --no-reset; Metro is started on demand.
  * account-premium needs `stack up` (exit 4 if ports 19099/18081/8080 are held by a foreign process).
+ * account-premium LIMITATION: it is a backend-fixture entitlement, not an active store subscription. `stack up` starts dev:smoke with
+ *   PATTERNLY_LOCAL_SMOKE_ENTITLEMENT_STATE=active: a local RevenueCat reader fixture (state active, one APP_STORE source, expiry +30 days,
+ *   managementURL null) that marks the registered account Premium for the backend. The app has NO store purchase (no StoreKit/RevenueCat
+ *   sandbox transaction), so the client's storeActive stays false. Premium screens therefore show the verified/active status and the
+ *   "Manage subscription" button (from the backend entitlement), but "Manage" ends in "unavailable" (no management URL), Restore finds
+ *   nothing, and renewal/cancellation/expiry details of a real store subscription (renewal date, billing issue, paused/on hold) are not
+ *   shown. Do not use this state to judge renewal or store-management UI. Those need a StoreKit configuration file or a RevenueCat/App Store
+ *   sandbox purchase on the simulator (a sandbox account and a real SDK key: external setup, not available in the local stack).
  * Credentials for the test account are read from .env.smoke.local and never printed.
  * Exit codes: 1 failure, 2 usage, 3 simulator lock held, 4 foreign process on a stack port.
  *

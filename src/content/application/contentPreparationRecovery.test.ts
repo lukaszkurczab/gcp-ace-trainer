@@ -112,7 +112,7 @@ test("recovery surface centers recovery states and gives success its own concise
   assert.match(surface, /brandText: \{ \.\.\.typography\.heading, color: palette\.textPrimary, flexShrink: 1, minWidth: 0 \}/);
   assert.match(surface, /You can retry removal or return to the recovery options/);
   assert.match(surface, /\{canRetry \? <Button onPress=\{onRetryBootstrap\}/);
-  assert.match(surface, /title=\{t\("Unavailable data removal could not be completed"\)\}/);
+  assert.match(surface, /title=\{t\("We couldn’t remove the data"\)\}/);
   assert.match(surface, /<Text accessibilityRole="header" maxFontSizeMultiplier=\{2\} style=\{styles\.title\}>\{t\("Removing unavailable data"\)\}/);
   assert.match(surface, /status === "error"/);
   assert.match(surface, /accessibilityLiveRegion="assertive"/);

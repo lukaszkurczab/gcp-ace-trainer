@@ -796,7 +796,7 @@
   "Keep Patternly open while this finishes.": "Keep Patternly open while this finishes.",
   "Unavailable data removed": "Unavailable data removed",
   "The local data that couldn’t be opened has been removed. Account data saved in the cloud was not changed.": "The local data that couldn’t be opened has been removed. Account data saved in the cloud was not changed.",
-  "Unavailable data removal could not be completed": "Unavailable data removal could not be completed",
+  "We couldn’t remove the data": "We couldn’t remove the data",
   "Some local data may already have been removed. You can retry removal or return to the recovery options.": "Some local data may already have been removed. You can retry removal or return to the recovery options.",
   "Return": "Return",
   "Create plan": "Create plan",
