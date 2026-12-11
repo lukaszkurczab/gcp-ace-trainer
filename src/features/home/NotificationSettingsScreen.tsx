@@ -9,9 +9,10 @@ import type { RootStackParamList } from "../../navigation";
 import { useAppPreferences, useNotificationSettings, useThemedStyles } from "../../preferences";
 import type { LearningPlanReminderFailure } from "../../application/notificationPreferences";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
-import { getTrackDisplay, type GoalDay } from "../../domain";
+import { getTrackDisplay } from "../../domain";
 import { radius, spacing, typography, type AppColors } from "../../theme";
 import { getNotificationSettingsPresentation } from "../../preferences/notificationSettingsPresentation";
+import { WEEKDAY_LABEL_KEYS } from "./WeekdayPicker";
 
 type Props = NativeStackScreenProps<RootStackParamList, typeof ROUTES.NOTIFICATION_SETTINGS>;
 
@@ -47,13 +48,12 @@ const FIX_ACTIONS: Readonly<Partial<Record<LearningPlanReminderFailure, Readonly
 const PENDING_FAILURES: ReadonlySet<LearningPlanReminderFailure> = new Set(["permission_denied", "scheduler_failure", "concurrent_change"]);
 
 /** Same full day names as the goal and plan editors (learningPlan namespace). */
-const DAY_KEYS: Readonly<Record<GoalDay, string>> = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
 
 export function NotificationSettingsScreen({ navigation }: Props) {
   const styles = useThemedStyles(createStyles);
   const { colors } = useAppPreferences();
   const { t } = useTranslation("notifications");
-  const { t: tPlan } = useTranslation("learningPlan");
+  const { t: tCommon } = useTranslation("common");
   const context = t("settings");
   const copy = useMemo(() => ({ body: t("notificationBody"), title: t("notificationTitle") }), [t]);
   const notifications = useNotificationSettings(copy);
@@ -135,7 +135,7 @@ export function NotificationSettingsScreen({ navigation }: Props) {
           <Text maxFontSizeMultiplier={2} style={styles.cardTitle}>{activeTrack ? t(activeTrack.shortTitle, { ns: "common" }) : t("planSchedule")}</Text>
           {notifications.planSlots.length > 0 ? notifications.planSlots.map((slot) => (
             <View key={slot.slotId} style={styles.slotRow} testID={runtimeSelectors.notifications.slot(slot.slotId)}>
-              <Text maxFontSizeMultiplier={2} style={styles.slotDay}>{tPlan(DAY_KEYS[slot.day])}</Text>
+              <Text maxFontSizeMultiplier={2} style={styles.slotDay}>{tCommon(WEEKDAY_LABEL_KEYS[slot.day])}</Text>
               <Text maxFontSizeMultiplier={2} style={styles.slotTime}>{slot.localTime}</Text>
             </View>
           )) : <Text maxFontSizeMultiplier={2} style={styles.body}>{t("planScheduleEmpty")}</Text>}

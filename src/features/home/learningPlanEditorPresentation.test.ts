@@ -45,7 +45,7 @@ test("UI-09: one shared time by default, per-day time chips behind a switch", ()
   assert.match(screen, /setSeparateTimes\(scheduleUsesSeparateTimes\(session\.slots\)\)/, "mode follows the saved schedule");
   assert.match(ready, /\{separateTimes \? null : \([\s\S]*?<TimeChip[^>]*onChangeText=\{updateSharedTime\}[^>]*testID=\{runtimeSelectors\.learningPlan\.editorSharedTime\(\)\}/);
   assert.match(ready, /<Switch accessibilityLabel=\{t\("Different time per day"\)\}[^>]*onValueChange=\{changeSeparateTimes\}[^>]*testID=\{runtimeSelectors\.learningPlan\.editorSeparateTimes\(\)\}[^>]*trackColor=\{\{ false: palette\.border, true: palette\.primary \}\}/);
-  assert.match(ready, /\{separateTimes \? session\.slots\.map\(\(slot\) => \([\s\S]*?WEEKDAY_SHORT_LABEL_KEYS\[slot\.day\][\s\S]*?testID=\{runtimeSelectors\.learningPlan\.editorTime\(slot\.day\)\}/);
+  assert.match(ready, /\{separateTimes \? session\.slots\.map\(\(slot\) => \([\s\S]*?tCommon\(WEEKDAY_LABEL_KEYS\[slot\.day\]\)\}<\/Text>[\s\S]*?testID=\{runtimeSelectors\.learningPlan\.editorTime\(slot\.day\)\}/);
   assert.doesNotMatch(screen, /t\("Local times"\)/);
   assert.match(screen, /pendingScheduleTimes\(\{ separateTimes, slots: state\.session\.slots, draftTimes, sharedDraft \}\)/, "commit applies typed times of the visible mode");
   assert.match(screen, /!selected && !separateTimes\)[\s\S]*?updateSlotTime\(editorId, trackId, day, sharedDraft \?\? sharedScheduleTime/, "a day added in shared mode takes the shared time");

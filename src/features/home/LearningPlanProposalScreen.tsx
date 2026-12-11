@@ -20,7 +20,7 @@ import { useAppPreferences, useThemedStyles, type AppLocale } from "../../prefer
 import { targetCopy, type Translate } from "./homePlanUiContract";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 import { radius, spacing, typography, type AppColors } from "../../theme";
-import { WEEKDAY_LABEL_KEYS, WEEKDAY_SHORT_LABEL_KEYS } from "./WeekdayPicker";
+import { WEEKDAY_LABEL_KEYS, WeekdayChips } from "./WeekdayPicker";
 import { isPatternlySmokeRuntime } from "../../infrastructure/runtime/runtimeMode";
 import { readLearningPlanStorageScope } from "../../application/learningReadModels";
 import { useRouteLifetime } from "./routeLifetime";
@@ -313,16 +313,13 @@ function ReviewFactsCard({ goalType, locale, review, t, tCommon, testID }: Reado
     : review.daysToTarget === null
       ? formatReviewDate(review.targetDate, locale)
       : t("review.fact.targetDaysLeft", { count: review.daysToTarget, date: formatReviewDate(review.targetDate, locale) });
-  const dayNames = review.days.map((day) => tCommon(WEEKDAY_LABEL_KEYS[day])).join(", ");
   return (
     <Card testID={testID}>
       <View style={styles.facts}>
         <FactRow label={tCommon("Goal")}><Text maxFontSizeMultiplier={2} style={styles.factValue}>{tCommon(GOAL_LABELS[goalType])}</Text></FactRow>
         <FactRow label={tCommon("Target date")}><Text maxFontSizeMultiplier={2} style={styles.factValue}>{target}</Text></FactRow>
         <FactRow label={t("Days")}>
-          <View accessibilityLabel={dayNames} accessible style={styles.dayChips} testID="learning-plan-review-days">
-            {review.days.map((day) => <View key={day} style={styles.dayChip}><Text maxFontSizeMultiplier={2} style={styles.dayChipLabel}>{tCommon(WEEKDAY_SHORT_LABEL_KEYS[day])}</Text></View>)}
-          </View>
+          <WeekdayChips days={review.days} style={styles.dayChips} testID="learning-plan-review-days" />
         </FactRow>
         <FactRow label={t("review.fact.timePerDay")} last><Text maxFontSizeMultiplier={2} style={styles.factValue}>{tCommon("{{count}} min", { count: review.minutesPerStudyDay })}</Text></FactRow>
       </View>
@@ -464,9 +461,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   factLabel: { ...typography.small, color: palette.textSecondary },
   factValueSlot: { alignItems: "flex-end", flexGrow: 1, flexShrink: 1 },
   factValue: { ...typography.bodyStrong, color: palette.textPrimary, textAlign: "right" },
-  dayChips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs, justifyContent: "flex-end" },
-  dayChip: { backgroundColor: palette.primarySoft, borderRadius: radius.pill, minWidth: 40, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
-  dayChipLabel: { ...typography.small, color: palette.textPrimary, fontWeight: "700", textAlign: "center" },
+  dayChips: { justifyContent: "flex-end" },
   inlineRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   inlineCopy: { flex: 1, gap: spacing.xxs },
   warningAction: { marginTop: spacing.md },

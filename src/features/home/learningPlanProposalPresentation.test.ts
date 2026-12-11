@@ -85,7 +85,7 @@ test("a plan that does not fit leads with Adjust schedule, keeps Accept anyway (
 
 test("one facts card with local dates and day chips, one next-session line; no estimate ranges or internal jargon (UI-06)", () => {
   assert.match(screen, /const review = buildProposalReview\(state\.proposal\)/);
-  assert.match(screen, /function ReviewFactsCard\([\s\S]*?formatReviewDate\(review\.targetDate, locale\)[\s\S]*?WEEKDAY_SHORT_LABEL_KEYS\[day\][\s\S]*?review\.fact\.timePerDay/);
+  assert.match(screen, /function ReviewFactsCard\([\s\S]*?formatReviewDate\(review\.targetDate, locale\)[\s\S]*?<WeekdayChips days=\{review\.days\} style=\{styles\.dayChips\} testID="learning-plan-review-days" \/>[\s\S]*?review\.fact\.timePerDay/);
   assert.match(screen, /function NextSessionLine\(/);
   assert.match(screen, /tCommon\(GOAL_LABELS\[goalType\]\)/);
   for (const goalType of ["prepare_for_an_interview", "prepare_for_a_certification", "build_foundations", "refresh_and_maintain_skills", "learn_at_own_pace"]) {

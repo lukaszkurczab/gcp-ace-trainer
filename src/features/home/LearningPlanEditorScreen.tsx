@@ -20,13 +20,12 @@ import { runtimeSelectors } from "../../testing/runtimeSelectors";
 import { radius, spacing, typography, type AppColors } from "../../theme";
 import { scheduleDaysOf } from "./learningPlanScheduleDays";
 import { pendingScheduleTimes, scheduleUsesSeparateTimes, sharedScheduleTime } from "./learningPlanEditorTimes";
-import { WEEKDAY_LABEL_KEYS, WEEKDAY_SHORT_LABEL_KEYS, WeekdayPicker } from "./WeekdayPicker";
+import { WEEKDAY_LABEL_KEYS, WeekdayPicker } from "./WeekdayPicker";
 
 type Props = NativeStackScreenProps<RootStackParamList, typeof ROUTES.LEARNING_PLAN_EDITOR>;
 type EditorErrorSource = "commit" | "start-existing" | "mutation";
 type EditorState = { kind: "loading" } | { kind: "ready"; session: LearningPlanEditorSession } | { kind: "stale" } | { kind: "error"; source: EditorErrorSource; errorKind: "validation" | "storage"; message: string };
 
-const DAY_KEYS: Readonly<Record<GoalDay, string>> = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
 
 export function LearningPlanEditorScreen({ navigation, route }: Props) {
   const styles = useThemedStyles(createStyles);
@@ -208,7 +207,7 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
           </View>
           {separateTimes ? session.slots.map((slot) => (
             <View key={slot.slotId} style={[styles.timeRow, styles.rowDivider]}>
-              <Text maxFontSizeMultiplier={2} style={styles.slotDay}>{tCommon(WEEKDAY_SHORT_LABEL_KEYS[slot.day])}</Text>
+              <Text maxFontSizeMultiplier={2} style={styles.slotDay}>{tCommon(WEEKDAY_LABEL_KEYS[slot.day])}</Text>
               <TimeChip accessibilityLabel={t("Time for {{day}}", { day: tCommon(WEEKDAY_LABEL_KEYS[slot.day]) })} onChangeText={(value) => updateTime(slot.day, value)} testID={runtimeSelectors.learningPlan.editorTime(slot.day)} value={draftTimes[slot.day] ?? slot.localTime} />
             </View>
           )) : null}
@@ -235,6 +234,7 @@ function validationCopyKey(code: LearningPlanEditorValidationCode): string {
 }
 
 function SavedPlanView({ plan, t, busy, remindersPending, onEdit, onRetryReminders, header }: Readonly<{ plan: LearningPlan; t: (key: string, options?: Record<string, unknown>) => string; busy: boolean; remindersPending: boolean; onEdit(): void; onRetryReminders(): void; header: React.ReactNode }>) {
+  const { t: tCommon } = useTranslation("common");
   const styles = useThemedStyles(createStyles);
   // UI-09 (D10): one main action in the sticky footer; the reminder retry belongs to its warning, in the content; the header chevron is the only way back.
   return (
@@ -247,7 +247,7 @@ function SavedPlanView({ plan, t, busy, remindersPending, onEdit, onRetryReminde
             <Button loading={busy} onPress={onRetryReminders} testID={runtimeSelectors.learningPlan.editorReminderRetry()} variant="secondary">{t("Retry reminders")}</Button>
           </View>
         ) : null}
-        <Card>{plan.slots.map((slot) => <View key={slot.slotId} style={styles.slotRow}><Text maxFontSizeMultiplier={2} style={styles.slotDay}>{t(DAY_KEYS[slot.day])}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{slot.localTime}</Text></View>)}</Card>
+        <Card>{plan.slots.map((slot) => <View key={slot.slotId} style={styles.slotRow}><Text maxFontSizeMultiplier={2} style={styles.slotDay}>{tCommon(WEEKDAY_LABEL_KEYS[slot.day])}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{slot.localTime}</Text></View>)}</Card>
       </View>
     </Screen>
   );

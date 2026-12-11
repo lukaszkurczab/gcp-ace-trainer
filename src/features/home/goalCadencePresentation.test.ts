@@ -52,8 +52,7 @@ test("goal cadence is a reachable root route backed by the canonical repository"
   assert.doesNotMatch(screen, /styles\.trackDot|styles\.description/);
   assert.match(screen, /summaryCard:[\s\S]*?gap: 14[\s\S]*?padding: spacing\.lg/);
   assert.match(screen, /summaryDivider:[\s\S]*?height: StyleSheet\.hairlineWidth/);
-  assert.match(screen, /dayBadges:[\s\S]*?gap: 6/);
-  assert.match(screen, /dayBadge:[\s\S]*?backgroundColor: colorWithOpacity\(palette\.primary, 0\.12\)/);
+  assert.doesNotMatch(screen, /dayBadge/, "summary day chips come from the shared WeekdayChips");
   assert.doesNotMatch(screen, /getKeyValueStorage|MMKV/);
 });
 
@@ -150,7 +149,7 @@ test("preferred-day shortcuts preserve domain ids and translate every EN/PL labe
   assert.match(goalForm, /<WeekdayPicker invalid=\{Boolean\(fieldErrors\.days\)\} onToggleDay=\{onToggleDay\} selectedDays=\{selectedDays\} testIDForDay=\{runtimeSelectors\.goal\.day\} \/>/);
   assert.match(weekdayPicker, /const selected = selectedDays\.includes\(day\)/);
   assert.match(weekdayPicker, /\{t\(WEEKDAY_SHORT_LABEL_KEYS\[day\]\)\}/);
-  assert.match(activeGoalSummary, /\{t\(WEEKDAY_SHORT_LABEL_KEYS\[day\]\)\}/);
+  assert.match(activeGoalSummary, /<WeekdayChips days=\{goal\.preferredDays\} \/>/);
   assert.doesNotMatch(screen, /DAY_SHORT_LABELS|DAY_LABELS/, "one source of weekday keys (WeekdayPicker)");
   assert.match(screen, /const preferredDays = togglePreferredDay\(currentDraft\.preferredDays, day\)/);
   assert.match(screen, /preferredDays, weeklySessionTarget: preferredDays\.length/);

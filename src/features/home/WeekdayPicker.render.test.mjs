@@ -22,10 +22,10 @@ vm.runInNewContext(code, { module, exports: module.exports, Object, require: nam
   if (name === 'react-i18next') return { useTranslation: () => ({ t: key => `t:${key}` }) };
   if (name.endsWith('/domain')) return { GOAL_DAY_IDS: DAYS };
   if (name.endsWith('/preferences')) return { useThemedStyles: factory => factory(colors) };
-  if (name.endsWith('/theme')) return { radius: { md: 10 }, spacing: { xs: 4, sm: 8 } };
+  if (name.endsWith('/theme')) return { radius: { md: 10, pill: 999 }, spacing: { xxs: 2, xs: 4, sm: 8 }, typography: { small: { fontSize: 13 } } };
   return require(name);
 } });
-const { WeekdayPicker, WEEKDAY_LABEL_KEYS, WEEKDAY_SHORT_LABEL_KEYS } = module.exports;
+const { WeekdayChips, WeekdayPicker, WEEKDAY_LABEL_KEYS, WEEKDAY_SHORT_LABEL_KEYS } = module.exports;
 
 async function render(props) {
   let tree;
@@ -87,4 +87,14 @@ test('goal form and schedule editor share the one picker', () => {
   assert.match(goal, /<WeekdayPicker [^>]*testIDForDay=\{runtimeSelectors\.goal\.day\}/);
   assert.match(editor, /<WeekdayPicker [^>]*testIDForDay=\{runtimeSelectors\.learningPlan\.editorDay\}/);
   assert.doesNotMatch(goal + editor, /GOAL_DAY_IDS\.map|DAYS\.map/, 'no screen renders its own day chips');
+});
+
+test('read-only WeekdayChips show the picker short labels and announce the full names once', async () => {
+  let tree;
+  await act(async () => { tree = create(React.createElement(WeekdayChips, { days: ['mon', 'thu'], testID: 'days' })); });
+  const root = tree.root.findAll((node) => node.type === 'View' && node.props.testID === 'days')[0];
+  assert.equal(root.props.accessible, true);
+  assert.equal(root.props.accessibilityLabel, `t:${WEEKDAY_LABEL_KEYS.mon}, t:${WEEKDAY_LABEL_KEYS.thu}`);
+  assert.deepEqual(tree.root.findAllByType('Text').map((text) => text.props.children), ['mon', 'thu'].map((day) => `t:${WEEKDAY_SHORT_LABEL_KEYS[day]}`));
+  assert.equal(tree.root.findAllByType('Pressable').length, 0);
 });

@@ -35,14 +35,14 @@ import { getGoalPolicy, requireGoalPolicy } from "../../domain/tracks/trackGoalP
 import { getTrackDisplay, isRegisteredTrackId, type TrackId } from "../../domain";
 import type { GoalCadenceReturnTo, RootStackParamList } from "../../navigation";
 import { useAppPreferences, useNotificationSettings, useThemedStyles, type AppLocale } from "../../preferences";
-import { colorWithOpacity, radius, spacing, typography, type AppColors } from "../../theme";
+import { radius, spacing, typography, type AppColors } from "../../theme";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 import type { LearningPlanReminderFailure, LearningPlanReminderResult } from "../../application/notificationPreferences";
 import { targetDatePickerValue, targetDateToLocalIso } from "./goalTargetDatePicker";
 import { GoalTargetDateCalendar } from "./GoalTargetDateCalendar";
 import { useRouteLifetime } from "./routeLifetime";
 import { goalScreenPersistedState } from "./goalScreenFreshness";
-import { WEEKDAY_SHORT_LABEL_KEYS, WeekdayPicker } from "./WeekdayPicker";
+import { WeekdayChips, WeekdayPicker } from "./WeekdayPicker";
 import {
   clearGoalFormFieldError,
   firstInvalidGoalFormField,
@@ -673,13 +673,7 @@ function ActiveGoalSummary({ canPause, goal, locale, onOpenReminders, onTogglePa
         <View style={styles.summaryRow}>
           <Text maxFontSizeMultiplier={2} style={styles.summaryLabel}>{t("Preferred days")}</Text>
           {goal.preferredDays.length ? (
-            <View style={styles.dayBadges}>
-              {goal.preferredDays.map((day) => (
-                <View key={day} style={styles.dayBadge}>
-                  <Text maxFontSizeMultiplier={2} style={styles.dayBadgeLabel}>{t(WEEKDAY_SHORT_LABEL_KEYS[day])}</Text>
-                </View>
-              ))}
-            </View>
+            <WeekdayChips days={goal.preferredDays} />
           ) : <Text maxFontSizeMultiplier={2} style={styles.summaryValue}>{t("Choose at least one practice day.")}</Text>}
         </View>
         {/* UI-15: one "Reminders: On/Off" row instead of a draft card that repeated the preferred days. Reminders exist only for an accepted plan of the active track. */}
@@ -834,9 +828,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   summaryDivider: { backgroundColor: palette.effects.divider, height: StyleSheet.hairlineWidth, width: "100%" },
   summaryLabel: { color: palette.primary, fontSize: 12, fontWeight: "400", lineHeight: 15 },
   summaryValue: { color: palette.textPrimary, fontSize: 14, fontWeight: "500", lineHeight: 18 },
-  dayBadges: { flexDirection: "row", gap: 6 },
-  dayBadge: { backgroundColor: colorWithOpacity(palette.primary, 0.12), borderRadius: 6, paddingHorizontal: spacing.sm },
-  dayBadgeLabel: { color: palette.primary, fontSize: 12, fontWeight: "500", lineHeight: 15 },
   summarySwitchRow: { alignItems: "center", flexDirection: "row", gap: spacing.md, justifyContent: "space-between", minHeight: 44 },
   summarySwitchLabel: { flexShrink: 1 },
   summaryLinkValue: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
