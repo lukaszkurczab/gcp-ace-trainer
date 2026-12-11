@@ -12,7 +12,7 @@ function navigator(length: number): readonly SimulationNavigatorPosition[] {
 }
 
 function projection(state: SimulationSurfaceProjection["state"], completion?: SimulationSurfaceProjection["completion"]): SimulationSurfaceProjection {
-  return { state, title: "Interview Simulation", ...(completion ? { completion } : {}) };
+  return { state, title: "Coding Mock Interview", ...(completion ? { completion } : {}) };
 }
 
 test("Simulation navigator accepts complete unique projections for each supported session length", () => {

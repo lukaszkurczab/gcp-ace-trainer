@@ -187,6 +187,7 @@
   "homePlan.day.scheduledPassed": "Kavandatud kell {{time}} — täna veel võimalik",
   "homePlan.day.completed": "Täna lõpetatud",
   "homePlan.day.skipped": "Täna vahele jäetud",
+  "homePlan.day.endedEarly": "Sessioon lõpetati ennetähtaegselt",
   "homePlan.day.rest": "Puhkepäev",
   "homePlan.todayDetail": "{{status}} · {{count}} küsimust · {{area}} · Täna kordamisi: {{reviews}}. {{message}}",
   "homePlan.purpose.interleaved": "Segaharjutus: küsimused juba harjutatud teemadest segamini, et õpiksid neid eristama.",

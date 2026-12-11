@@ -160,7 +160,6 @@ export function YourDataScreen({ navigation }: YourDataScreenProps) {
         /> : <SettingsNavigationRow
           detail={actionDetail}
           disabled={busy || (presentation.action.kind === "export" && remainingSeconds > 0)}
-          hideChevron
           icon={presentation.action.icon}
           onPress={() => handleAction(presentation.action.kind)}
           testID={presentation.action.testID}

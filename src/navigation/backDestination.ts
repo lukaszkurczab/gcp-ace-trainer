@@ -40,7 +40,7 @@ const fixedDestinations: Readonly<Record<string, BackDestinationTranslation>> = 
   [ROUTES.ALGORITHMS_PRACTICE_ANSWER_LIST]: { namespace: "common", key: "Answer review" },
   [ROUTES.ALGORITHMS_PRACTICE_REVIEW]: { namespace: "common", key: "Answer review" },
   [ROUTES.ALGORITHMS_PRACTICE_SUMMARY]: { namespace: "common", key: "Session result" },
-  [ROUTES.ALGORITHMS_INTERVIEW_SIMULATION]: { namespace: "common", key: "Interview Simulation" },
+  [ROUTES.ALGORITHMS_INTERVIEW_SIMULATION]: { namespace: "common", key: "Coding Mock Interview" },
   [ROUTES.ALGORITHMS_INTERVIEW_SIMULATION_SUMMARY]: { namespace: "common", key: "Simulation result" },
   [ROUTES.ALGORITHMS_INTERVIEW_SIMULATION_REVIEW]: { namespace: "common", key: "Simulation review" },
   [ROUTES.DESIGN_INTERVIEW_SIMULATION]: { namespace: "common", key: "Design Interview Simulation" },

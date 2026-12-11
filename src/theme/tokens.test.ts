@@ -124,3 +124,20 @@ test("UI-40b: placeholder colour (textSecondary) keeps normal-text contrast on i
     for (const surface of ["surface", "surfaceInput"] as const) assert.ok(contrastRatio(palette.textSecondary, palette[surface]) >= 4.5, `${mode} placeholder on ${surface}`);
   }
 });
+
+test("hold-to-confirm label keeps normal-text contrast on both fill states in both themes", () => {
+  const minimumNormalTextContrast = 4.5;
+  for (const mode of ["light", "dark"] as const) {
+    const palette = colors[mode];
+    const pairs: ReadonlyArray<readonly [string, string, string]> = [
+      ["destructive idle", palette.danger, palette.dangerSoft],
+      ["destructive filled", palette.onDanger, palette.danger],
+      ["secondary idle", palette.textSecondary, palette.surface],
+      ["secondary filled", palette.onPrimary, palette.primary],
+    ];
+    for (const [name, foreground, background] of pairs) {
+      const ratio = contrastRatio(foreground, background);
+      assert.ok(ratio >= minimumNormalTextContrast, `${mode} ${name}: ${ratio.toFixed(2)}`);
+    }
+  }
+});
