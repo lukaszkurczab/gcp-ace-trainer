@@ -33,17 +33,18 @@ def expected_texts(scene, locale, root):
     elif scene.startswith('active-'):
         keys=['We can’t open this session','The unavailable session could not be abandoned.' if scene=='active-error' else 'Some questions in your unfinished session are no longer available. Try again, or abandon it to start a new session.','Try again','Abandon session']
     elif scene.startswith('ready-resume-'):
-        return [common['Session in progress'],common['Practice']+' · '+plan['Premium access required' if scene=='ready-resume-denied' else 'Premium access unavailable'],common['Resume session']]
+        denied=scene=='ready-resume-denied'
+        return [common['Session in progress'],common['Practice'],plan['Premium access required'] if denied else common['Reconnect to verify Premium access, then try again.'],common['Review Premium access' if denied else 'Try again']]
     elif scene=='recovery-success': keys=['Unavailable data removed','The local data that couldn’t be opened has been removed. Account data saved in the cloud was not changed.','Continue']
+    elif scene=='recovery-removing': keys=['Removing unavailable data','Unsent sessions and guest progress are being removed. Account data saved in the cloud will remain.','Keep Patternly open while this finishes.']
+    elif scene=='recovery-error': keys=['Unavailable data removal could not be completed','Some local data may already have been removed. You can retry removal or return to the recovery options.','Hold to retry removal','Return']
     elif scene.startswith('recovery-'):
-        keys=['Patternly','Data on this device can’t be opened','The key protecting local data is missing. Try again. If the key cannot be recovered, you can remove the unavailable data from this device.']
+        keys=['Data on this device can’t be opened','The key protecting local data is missing. Try again. If the key cannot be recovered, you can remove the unavailable data from this device.']
         # Brand is not a translation key.
-        result=['Patternly'];keys=keys[1:]
-        if scene in ['recovery-base','recovery-retry-limit']: keys+=['Removing unavailable data permanently deletes unsent sessions and Guest progress stored only on this device.','Remove unavailable data']
-        if scene in ['recovery-base','recovery-removing']: keys+=['Try again']
+        result=['Patternly']
+        if scene=='recovery-base': keys+=['Try again']
+        keys+=['Removing unavailable data permanently deletes unsent sessions and Guest progress stored only on this device.','Remove unavailable data']
         if scene=='recovery-retry-limit': keys+=['You’ve reached the retry limit. You can remove unavailable local data to continue.']
-        if scene=='recovery-removing': keys+=['Removing unavailable data','Unsent sessions and guest progress are being removed. Account data saved in the cloud will remain.','Remove unavailable data','Keep Patternly open while this finishes.']
-        if scene=='recovery-error': keys+=['Unavailable data removal could not be completed','Some local data may already have been removed. You can retry removal or return to the recovery options.','Hold to retry removal','Return']
         return result+[common[key] for key in keys]
     elif scene=='profile-transition-retry': return [common['Preparing Patternly'],account['profileTransitionRetry']]
     else: keys=['Preparing Patternly']

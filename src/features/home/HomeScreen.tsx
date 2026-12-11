@@ -749,9 +749,13 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const plannedActiveSession = data.homePlan?.kind === "ready" ? data.homePlan.activeSession : data.homePlan?.kind === "unavailable" ? null : data.activeSession;
   const unavailableResumeSession = homeResumeContext?.unavailable?.sessionId === data.activeSession?.id ? data.activeSession : null;
   const homeActiveSession = unavailableResumeSession ?? plannedActiveSession;
-  const resumeUnavailableReason = homeResumeContext?.unavailable && homeResumeContext.unavailable.sessionId === homeActiveSession?.id
+  const storedResumeUnavailableReason = homeResumeContext?.unavailable && homeResumeContext.unavailable.sessionId === homeActiveSession?.id
     ? homeResumeContext.unavailable.reason
     : undefined;
+  // A denial recorded at startup goes stale once Premium is granted (for example after a purchase); then the card resumes again.
+  const resumeUnavailableReason = storedResumeUnavailableReason === "premium_entitlement_denied" && account.readCurrentPremiumAccess() === "allowed"
+    ? undefined
+    : storedResumeUnavailableReason;
 
   return (
     <View style={styles.shell}>

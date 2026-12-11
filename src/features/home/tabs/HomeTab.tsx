@@ -215,7 +215,7 @@ export function HomeTab({
       ? "Review weak areas"
       : recommendation?.title ?? formatPracticeTopicTitle(model.heroTitle, t);
   const decisionDetail = hasActiveSession
-    ? `${t(modeLabel(activeSession.modeId))}${resumeUnavailableReason ? ` · ${tPlan(resumeUnavailableReason === "premium_entitlement_denied" ? "Premium access required" : "Premium access unavailable")}` : ""}`
+    ? t(modeLabel(activeSession.modeId))
     : homePlanPresentation && readyHomePlan
       ? readyHomePlan.guidance.home.primary.kind === "access_premium"
         ? tPlan("Premium access is required to continue covering the remaining exam topics.")
@@ -240,7 +240,17 @@ export function HomeTab({
     : recommendation
       ? t(recommendation.unavailableReason ?? recommendation.detail)
     : formatPracticeTopicDetail(model.heroSubtitle, t);
-  const decisionLabel = hasActiveSession
+  // UI-38: a session that cannot resume says why on its own line and offers the action that fits the reason.
+  const premiumResumeDenied = hasActiveSession && resumeUnavailableReason === "premium_entitlement_denied";
+  const premiumResumeUnverified = hasActiveSession && resumeUnavailableReason === "premium_entitlement_unavailable";
+  const decisionReason = premiumResumeDenied
+    ? tPlan("Premium access required")
+    : premiumResumeUnverified ? t("Reconnect to verify Premium access, then try again.") : undefined;
+  const decisionLabel = premiumResumeDenied
+    ? "Review Premium access"
+    : premiumResumeUnverified
+      ? "Try again"
+      : hasActiveSession
     ? "Resume session"
     : homePlanPresentation?.primaryLabel ?? (homePlanUnavailable ? tPlan("Try again") : recommendation?.primaryLabel ?? model.primaryLabel);
   const isCodingInterviewTrack = activeTrack.id === "coding-interview-dsa-problem-solving";
@@ -310,6 +320,10 @@ export function HomeTab({
   }, [firstScreenView, onFirstScreenView, dashboardError]);
 
   function runPrimary(): void {
+    if (premiumResumeDenied) {
+      onHomePlanAction({ kind: "access_premium", destination: "PremiumPurchase" });
+      return;
+    }
     if (homePlanReady) {
       onHomePlanAction(readyHomePlan.guidance.home.primary);
       return;
@@ -417,7 +431,7 @@ export function HomeTab({
       <HomeDecisionCard
         largeText={largeText} stretchCopy={largeText && activeTrack.id === "claude-certified-architect-professional-certification"}
         icon={decisionIcon} muted={decisionTone === "muted"} enabled={decisionEnabled}
-        title={renderedTitle} detail={decisionDetail}
+        title={renderedTitle} detail={decisionDetail} reason={decisionReason}
         primaryLabel={renderedPrimaryLabel}
         secondary={hasActiveSession || isFirstUse ? undefined : { label: t(isRecommendationSettingsAction ? "Manage settings" : "Choose another topic"), chevron: !isRecommendationSettingsAction, onPress: isRecommendationSettingsAction ? onOpenSettings : onChooseTopic }}
         headingTestID={resumeSessionId
@@ -433,6 +447,8 @@ export function HomeTab({
                   : homePlanUnavailable
                     ? runtimeSelectors.targetDateGuidance.state("home", "unavailable")
                   : undefined}
+
+        reasonTestID={resumeSessionId ? runtimeSelectors.resume.reason(resumeSessionId) : undefined}
 
         detailTestID={resumeSessionId
                 ? runtimeSelectors.resume.status(resumeSessionId)
