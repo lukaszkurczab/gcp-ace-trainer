@@ -17,7 +17,7 @@ const CODING_INTERVIEW_DSA: Readonly<Record<string, IconName>> = {
   prefix_sums: "progress",
   sorting_based: "layers",
   stack: "server-stack",
-  binary_search: "target",
+  binary_search: "flag-filled",
   strategy_selection_core: "flag",
   contrast_hash_map_vs_sorting: "copy",
   contrast_two_pointers_vs_sliding_window: "copy",
@@ -136,7 +136,7 @@ const AZURE_AZ_104: Readonly<Record<string, IconName>> = {
 
 const AZURE_AI_901: Readonly<Record<string, IconName>> = {
   responsible_ai_model_foundations_and_deployment_choices: "shield-check",
-  ai_workload_recognition_and_capability_boundaries: "target",
+  ai_workload_recognition_and_capability_boundaries: "info-circle",
   foundry_generative_ai_apps_agents_and_client_interaction: "cpu",
   text_speech_and_conversational_ai_solutions: "book-open",
   vision_image_generation_and_content_understanding_solutions: "eye",
@@ -166,5 +166,6 @@ export const TOPIC_ICONS: Readonly<Record<TrackId, Readonly<Record<string, IconN
 
 export function topicIconFor(trackId: TrackId, topicId: string): IconName {
   const table = Object.hasOwn(TOPIC_ICONS, trackId) ? TOPIC_ICONS[trackId] : undefined;
-  return table && Object.hasOwn(table, topicId) ? table[topicId] : TOPIC_ICON_FALLBACK;
+  const icon = table && Object.hasOwn(table, topicId) ? table[topicId] : undefined;
+  return icon ?? TOPIC_ICON_FALLBACK;
 }

@@ -13,7 +13,7 @@ test("every topic of every track gets a specific, non-sparkle icon", () => {
   assert.deepEqual(Object.keys(TOPIC_ICONS).sort(), Object.keys(ids).sort());
   for (const [trackId, topicIds] of Object.entries(ids)) {
     assert.ok(topicIds.length > 0, trackId);
-    assert.deepEqual(Object.keys(TOPIC_ICONS[trackId]).sort(), [...topicIds].sort(), `${trackId} ids match`);
+    assert.deepEqual(Object.keys(TOPIC_ICONS[trackId] ?? {}).sort(), [...topicIds].sort(), `${trackId} ids match`);
     for (const id of topicIds) {
       const icon = topicIconFor(trackId, id);
       assert.notEqual(icon, "sparkle", `${trackId}/${id}`);
