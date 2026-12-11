@@ -9,7 +9,7 @@ import {
 } from "../../application/coding-interview";
 import { loadIsFirstCompletedSession } from "../../application/learningReadModels";
 import { describeOperationalFailure } from "../../application/operationalDiagnostics";
-import { ErrorState, Screen, SessionResultOverview, SkeletonShape, useSkeletonGlassMotion } from "../../components";
+import { ErrorState, Screen, SessionResultActions, SessionResultOverview, type SessionResultOverviewProps, SkeletonShape, useSkeletonGlassMotion } from "../../components";
 import { ROUTES } from "../../constants";
 import type { RootStackParamList } from "../../navigation";
 import { useThemedStyles } from "../../preferences";
@@ -69,28 +69,29 @@ export function AlgorithmsPracticeSummaryScreen({ navigation, route }: Props) {
     ? `${result.configuration.actualLength} ${t("items")} · ${t(result.configuration.feedbackTiming === "atSessionEnd" ? "Feedback at session end" : "Feedback after each answer")}`
     : undefined;
 
-  return (
-    <Screen edges={["top", "bottom"]}>
-      <SessionResultOverview
-        activeTime={formatElapsed(result.elapsedForegroundMs)}
-        answeredCount={answeredCount}
-        backTestID={runtimeSelectors.summary.backToPractice(result.sessionId)}
-        completion={result.completionKind === "completed" ? "completed" : "endedEarly"}
-        configurationTestID={runtimeSelectors.summary.configuration(result.sessionId, result.configuration.actualLength, result.configuration.feedbackTiming)}
-        context={{ modeLabel: t(getAlgorithmMode(result.modeId).title), trackLabel: t("Coding Interview") }}
-        firstSession={readState.firstSession && result.completionKind === "completed"}
-        onBack={() => { markStartup("summary_exit_press"); navigation.navigate(ROUTES.PRACTICE_HUB); }}
-        points={result.completionKind === "completed" && result.overallPointsEarned !== null && normalizedDetails.points
+  const resultProps: SessionResultOverviewProps = {
+    activeTime: formatElapsed(result.elapsedForegroundMs),
+    answeredCount: answeredCount,
+    backTestID: runtimeSelectors.summary.backToPractice(result.sessionId),
+    completion: result.completionKind === "completed" ? "completed" : "endedEarly",
+    configurationTestID: runtimeSelectors.summary.configuration(result.sessionId, result.configuration.actualLength, result.configuration.feedbackTiming),
+    context: { modeLabel: t(getAlgorithmMode(result.modeId).title), trackLabel: t("Coding Interview") },
+    firstSession: readState.firstSession && result.completionKind === "completed",
+    onBack: () => { markStartup("summary_exit_press"); navigation.navigate(ROUTES.PRACTICE_HUB); },
+    points: result.completionKind === "completed" && result.overallPointsEarned !== null && normalizedDetails.points
           ? { earned: result.overallPointsEarned, max: normalizedDetails.points.max }
-          : undefined}
-        requestedCount={result.configuration.requestedLength}
-        review={feedbackAvailable ? { onPress: (filter) => navigation.navigate(ROUTES.ALGORITHMS_PRACTICE_ANSWER_LIST, { sessionId: result.sessionId, filter }), testID: runtimeSelectors.summary.reviewAnswers(result.sessionId) } : undefined}
-        rootTestID={runtimeSelectors.summary.root(result.sessionId)}
-        score={normalizedDetails.score}
-        secondaryNote={configurationNote ? { text: configurationNote } : undefined}
-        totalOccurrences={totalOccurrences}
-        unansweredCount={unansweredCount}
-      />
+          : undefined,
+    requestedCount: result.configuration.requestedLength,
+    review: feedbackAvailable ? { onPress: (filter) => navigation.navigate(ROUTES.ALGORITHMS_PRACTICE_ANSWER_LIST, { sessionId: result.sessionId, filter }), testID: runtimeSelectors.summary.reviewAnswers(result.sessionId) } : undefined,
+    rootTestID: runtimeSelectors.summary.root(result.sessionId),
+    score: normalizedDetails.score,
+    secondaryNote: configurationNote ? { text: configurationNote } : undefined,
+    totalOccurrences: totalOccurrences,
+    unansweredCount: unansweredCount,
+  };
+  return (
+    <Screen edges={["top", "bottom"]} footer={<SessionResultActions {...resultProps} actionsPlacement="footer" />} footerVariant="sticky">
+      <SessionResultOverview {...resultProps} actionsPlacement="footer" />
     </Screen>
   );
 }

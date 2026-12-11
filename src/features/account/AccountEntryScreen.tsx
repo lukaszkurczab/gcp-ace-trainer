@@ -628,9 +628,13 @@ export function AccountEntryScreen({ navigation, route }: AccountEntryProps) {
         {text.accountBindingMismatchGuestDescription}
       </AuthText>
     ) : null;
+    // W9: sign-in always has a way out — back to the previous screen (e.g. Settings), else to the first-start welcome.
+    const signInBackAction: BackAction = backAction ?? (initialMode === "signIn" ? undefined : {
+      onPress: () => { setFeedback(null); setMode("entry"); },
+    });
     return (
       <AuthLayout
-        backAction={undefined}
+        backAction={signInBackAction}
         footer={
           <Button
             labelStyle={styles.authPrimaryLabel}
@@ -847,7 +851,8 @@ export function AccountEntryScreen({ navigation, route }: AccountEntryProps) {
 type BackAction = Readonly<{ destinationLabel?: string; onPress: () => void }> | undefined;
 function AuthLayout({ backAction, children, description, footer, largeText, title }: Readonly<{ backAction: BackAction; children: ReactNode; description?: string | null; footer: ReactNode; largeText: boolean; title: string }>) {
   const styles = useThemedStyles(createStyles);
-  // UI-43: sign-in, register, recovery and reset share one layout: title on top, fields, one primary action in the sticky footer.
+  // UI-43: sign-in, register, recovery and reset share one layout: title, fields, one primary action in the sticky footer.
+  // W10: the block is centred vertically; with the keyboard open the screen scrolls to keep the field visible.
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.authKeyboardAvoiding}>
       <Screen
@@ -2189,7 +2194,8 @@ function isAuthFieldFailure(
     },
     radioCopy: { flex: 1, gap: spacing.xs, minWidth: 0 },
     authKeyboardAvoiding: { flex: 1 },
-    authScreen: { justifyContent: "flex-start" },
+    // W10 (owner 11.12.2026): the title and form sit centred in the height between the header and the sticky action.
+    authScreen: { justifyContent: "center" },
     authScreenLargeText: { paddingTop: spacing.md },
     authPanel: { alignSelf: "stretch", gap: spacing.md, minWidth: 0 },
     authPanelLargeText: { gap: spacing.lg },

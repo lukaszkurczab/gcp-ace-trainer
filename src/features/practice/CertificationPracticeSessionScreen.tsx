@@ -46,6 +46,8 @@ import { PracticeSessionLoadingSkeleton, PracticeSessionSurface } from "./Practi
 import { getCertificationMode } from "../../tracks/certification";
 import { toCertificationQuestionViewModel } from "./canonicalQuestionViewModel";
 import { buildCertificationPracticeTarget } from "./sessionConfig";
+import { conflictSessionLabel, resumeConflictingSession } from "./activeSessionConflict";
+import { selectActiveTrack } from "../../application/learningReadModels";
 import { captureProfileReadFence } from "../../application/profileReadFence";
 
 const certificationResponseBindings = new Map([...builtinPracticeResponseRenderers, ["decision_matrix", CertificationStatementControls] as const]);
@@ -220,11 +222,13 @@ export function CertificationPracticeSessionScreen({ navigation, route }: Props)
     const ordinaryCertification = getTrackRegistration(conflict.trackId).familyId === "certification" && isCertificationPracticeModeId(conflict.modeId);
     const certificationExam = getTrackRegistration(conflict.trackId).familyId === "certification" && conflict.modeId === "certification-exam-simulation";
     const continueActive = () => {
-      if (ordinaryCertification) navigation.replace(ROUTES.PRACTICE_SESSION, { ...route.params, mode: conflict.modeId, expectedSessionId: conflict.id });
-      else if (certificationExam) navigation.replace(ROUTES.EXAM, { trackId: conflict.trackId, expectedSessionId: conflict.id });
-      else navigation.navigate(ROUTES.HOME);
+      const sameTrack = conflict.trackId === route.params.trackId;
+      if (sameTrack && ordinaryCertification) navigation.replace(ROUTES.PRACTICE_SESSION, { ...route.params, mode: conflict.modeId, expectedSessionId: conflict.id });
+      else if (sameTrack && certificationExam) navigation.replace(ROUTES.EXAM, { trackId: conflict.trackId, expectedSessionId: conflict.id });
+      // W5: a session of another track switches the active track and opens its own exact route.
+      else void resumeConflictingSession({ navigation, params: route.params, selectTrack: selectActiveTrack, session: conflict });
     };
-    return <Screen backAction={{ destinationLabel: t("Practice"), onPress: () => navigation.navigate(ROUTES.PRACTICE_HUB) }} edges={["top", "bottom"]}><EmptyState title={t("Another session is active")} description={t("Resume your active session, or return to Practice.")} actionLabel={t(ordinaryCertification ? "Continue active practice" : certificationExam ? "Continue active exam" : "Go home")} onActionPress={continueActive} /><Button onPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} variant="secondary">{t("Back to practice")}</Button></Screen>;
+    return <Screen backAction={{ destinationLabel: t("Practice"), onPress: () => navigation.navigate(ROUTES.PRACTICE_HUB) }} edges={["top", "bottom"]}><EmptyState title={t("Another session is active")} description={t("Resume your active session, or return to Practice.")} actionLabel={ordinaryCertification ? t("Continue active practice") : certificationExam ? t("Continue active exam") : t("Resume {{mode}}", { mode: conflictSessionLabel(conflict, t, route.params.trackId) })} onActionPress={continueActive} /><Button onPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} variant="secondary">{t("Back to practice")}</Button></Screen>;
   }
   if (error) return <Screen backAction={{ destinationLabel: t("Practice"), onPress: () => navigation.navigate(ROUTES.PRACTICE_HUB) }} edges={["top", "bottom"]}><ErrorState title={t("Cloud Practice unavailable")} description={t(error)} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
   if (!projection) return <Screen backAction={{ destinationLabel: t("Practice"), onPress: () => navigation.navigate(ROUTES.PRACTICE_HUB) }} edges={["top", "bottom"]}><PracticeSessionLoadingSkeleton /></Screen>;

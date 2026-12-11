@@ -46,7 +46,7 @@ test("ACM answer review is a separate history-only list route opened from the re
   assert.match(list, /navigation\.navigate\(ROUTES\.APPROACH_CHALLENGE_REVIEW, \{ sessionId, approachOccurrenceId, filter \}\)/u);
   assert.match(list, /navigation\.popTo\(ROUTES\.APPROACH_CHALLENGE, \{ sessionId \}\)/u);
   const screen = source("./ApproachChallengeScreen.tsx");
-  assert.match(screen, /onReview=\{filter => navigation\.navigate\(ROUTES\.APPROACH_CHALLENGE_ANSWER_LIST, \{ sessionId: model\.detail\.sessionId, filter \}\)\}/u);
+  assert.match(screen, /onReview: filter => navigation\.navigate\(ROUTES\.APPROACH_CHALLENGE_ANSWER_LIST, \{ sessionId: model\.detail\.sessionId, filter \}\),/u);
   const summary = source("./ApproachChallengeSummary.tsx");
   assert.doesNotMatch(summary, /useState|expanded|content:|acm-summary-item-|Pressable/u);
   const review = source("./ApproachChallengeReviewScreen.tsx");

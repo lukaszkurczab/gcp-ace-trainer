@@ -36,7 +36,7 @@ export function projectCodingHomeRecommendation(input: Readonly<{ activeTrack: T
   }];
   return [{
     action: { kind: "start_supported_mode", trackId: input.activeTrack.id, modeId: ALGORITHM_MODE_IDS.guidedPractice, nodeId: currentNodeId },
-    detail: "Practice the track's current mental units with guided feedback.",
+    detail: "Practice questions from this topic.",
     enabled: true, icon: "cpu", label: "Recommended", primaryLabel: "Start session", title: "Guided Practice", tone: "info",
   }];
 }

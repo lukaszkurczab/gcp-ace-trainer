@@ -521,9 +521,10 @@ export function HomeTab({
         <Text maxFontSizeMultiplier={2} style={styles.sectionLabel}>{t("Current focus")}</Text>
         <View style={[styles.focusRow, largeText ? styles.focusRowLargeText : null]}>
           <Text maxFontSizeMultiplier={2} style={styles.currentFocusTitle}>{formatPracticeTopicTitle(model.heroTitle, t)}</Text>
-          <View key={`focus-action-${actionMeasurementKey}`} style={[styles.actionWidthWrapper, actionWidth > 0 ? { width: actionWidth } : null]}>
+          <View key={`focus-action-${actionMeasurementKey}`} style={[styles.actionWidthWrapper, styles.focusActionWrapper, actionWidth > 0 ? { width: actionWidth } : null]}>
             <View onLayout={({ nativeEvent }) => recordActionWidth("focus", nativeEvent.layout.width)} style={styles.measuredControl}>
               <Button
+                labelNumberOfLines={1}
                 labelStyle={styles.focusActionLabel}
                 onPress={onChooseTopic}
                 style={styles.measuredAction}
@@ -872,6 +873,9 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   },
   measuredControl: {
     alignSelf: "center",
+  },
+  focusActionWrapper: {
+    flexShrink: 0,
   },
   measuredAction: {
     alignSelf: "center",

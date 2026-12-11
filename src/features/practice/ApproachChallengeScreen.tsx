@@ -4,7 +4,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { usePreventRemove, type NavigationAction } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
-import { AnswerOption, Button, Card, EmptyState, ErrorState, InfoBlock, Screen, ScreenHeader } from "../../components";
+import { AnswerOption, Button, Card, EmptyState, ErrorState, InfoBlock, Screen, ScreenHeader, SessionResultActions, SessionResultOverview } from "../../components";
 import { useAppPreferences, useThemedStyles } from "../../preferences";
 import { useApproachChallengeAccess } from "./approachChallengeAccess";
 import type { AppColors } from "../../theme";
@@ -18,7 +18,7 @@ import { captureProfileReadFence } from "../../application/profileReadFence";
 import { confirmApproachChallengeShortening, type ApproachChallengeSelection } from "../../application/coding-interview/approachChallengeSelection";
 import { advanceApproachChallengeStage, completeApproachChallengeSession, getApproachChallengeDetailedHistory, getApproachChallengeStageProjection, recoverApproachChallengeOperation, retryApproachChallengeStageSubmission, selectCurrentApproachChallengeProblems, startApproachChallengeSession, submitApproachChallengeStage, type ApproachChallengeDetailedHistory, type ApproachChallengeStageProjection } from "../../application/coding-interview";
 import { ApproachChallengeFeedback } from "./ApproachChallengeFeedback";
-import { ApproachChallengeSummary } from "./ApproachChallengeSummary";
+import { approachChallengeResultProps } from "./ApproachChallengeSummary";
 import { approachChallengeOptionState, readOptions, readSelectedOption, resultTitle } from "./approachChallengePresentation";
 import { resolveApproachChallengeEntry } from "./approachChallengeEntry";
 import { ALL_APPROACH_CHALLENGE_FAMILY_IDS, normalizeApproachChallengeSetupSettings, type ApproachChallengeSetupSettings } from "./approachChallengeSetupSettings";
@@ -409,12 +409,16 @@ export function ApproachChallengeScreen({ navigation, route }: Props) {
         onAbandon={() => { if (exitOwner.current) void endSession("end", exitOwner.current); }} /> : null}
     </Screen>;
   }
+  const resultProps = approachChallengeResultProps({
+    detail: model.detail,
+    onBack: () => navigation.popTo(ROUTES.ACTIVITY),
+    onReview: filter => navigation.navigate(ROUTES.APPROACH_CHALLENGE_ANSWER_LIST, { sessionId: model.detail.sessionId, filter }),
+    t,
+  });
   return (
-    <Screen backAction={{ destinationLabel: t("Activity"), onPress: () => navigation.popTo(ROUTES.ACTIVITY) }} edges={["top", "bottom"]}>
+    <Screen backAction={{ destinationLabel: t("Activity"), onPress: () => navigation.popTo(ROUTES.ACTIVITY) }} edges={["top", "bottom"]} footer={<SessionResultActions {...resultProps} actionsPlacement="footer" />} footerVariant="sticky">
       {preferencesWarning}
-      <ApproachChallengeSummary key={model.detail.sessionId} detail={model.detail}
-        onBack={() => navigation.popTo(ROUTES.ACTIVITY)}
-        onReview={filter => navigation.navigate(ROUTES.APPROACH_CHALLENGE_ANSWER_LIST, { sessionId: model.detail.sessionId, filter })} />
+      <SessionResultOverview key={model.detail.sessionId} {...resultProps} actionsPlacement="footer" />
     </Screen>
   );
 }

@@ -82,7 +82,12 @@ test("Settings opens the shared goal screen with its return context", () => {
 
 test("UI-16 the goal summary has one button, Edit in the header and pause as a switch", () => {
   const summary = screen.slice(screen.indexOf("function ActiveGoalSummary"), screen.indexOf("function GoalOptionsSheet"));
-  assert.match(screen, /footer=\{editing \? \([\s\S]*?tLearningPlan\("Review your learning plan"\)[\s\S]*?\) : \([\s\S]*?testID=\{runtimeSelectors\.learningPlan\.create\(\)\}>\{t\("Create plan"\)\}<\/Button>\s*\)\}/);
+  assert.match(screen, /footer=\{editing \? \([\s\S]*?tLearningPlan\("Review your learning plan"\)[\s\S]*?\) : \([\s\S]*?acceptedPlan \? \([\s\S]*?testID=\{runtimeSelectors\.learningPlan\.editSchedule\(\)\}>\{tLearningPlan\("Edit schedule"\)\}<\/Button>\s*\) : \([\s\S]*?testID=\{runtimeSelectors\.learningPlan\.create\(\)\}>\{t\("Create plan"\)\}<\/Button>\s*\)\s*\)\}/);
+  // O14 W1: an accepted plan opens its own editor; a stale one is reviewed again as a new proposal.
+  const openExisting = screen.slice(screen.indexOf("async function openExistingPlan"), screen.indexOf("async function togglePause"));
+  assert.match(openExisting, /learningPlanEditorCoordinator\.startExistingEdit\(selectedTrackId\)/);
+  assert.match(openExisting, /navigation\.navigate\(ROUTES\.LEARNING_PLAN_EDITOR, \{ editorId: result\.session\.editorId, trackId: selectedTrackId \}\)/);
+  assert.match(openExisting, /result\.kind === "stale"\) \{\s*await createAndOpenPlan\(selectedTrackId\);/);
   assert.match(screen, /onPress=\{\(\) => \{ setDraft\(\{ \.\.\.current, preferredDays: \[\.\.\.current\.preferredDays\] \}\); setSaveError\(null\); setFieldErrors\(\{\}\); \}\}[\s\S]*?testID=\{runtimeSelectors\.goalSummary\.edit\(\)\}[\s\S]*?\{t\("Edit"\)\}/);
   assert.match(screen, /onTogglePause=\{\(\) => \{ void togglePause\(\); \}\}/);
   assert.match(screen, /canPause=\{acceptedPlan \|\| current\.status === "paused"\}/);

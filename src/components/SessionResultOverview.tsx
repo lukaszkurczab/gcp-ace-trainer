@@ -66,20 +66,48 @@ export type SessionResultOverviewProps = Readonly<{
   totalOccurrences: number;
   unansweredCount: number;
   variant?: SessionResultVariant;
+  /** "footer": the screen renders `SessionResultActions` in its sticky footer (D10: main action pinned at the bottom). */
+  actionsPlacement?: "inline" | "footer";
 }>;
 
+/** Which action leads: review only while there is something to fix; a clean result leads back to practice (D8). */
+export function sessionResultActionPlan({ answeredCount, review, score, variant = "practice" }: Readonly<Pick<SessionResultOverviewProps, "answeredCount" | "review" | "score" | "variant">>): Readonly<{ reviewLeads: boolean; reviewMistakes: boolean; toReviewCount: number }> {
+  const visibleScore = answeredCount === 0 ? null : score;
+  const toReviewCount = visibleScore ? visibleScore.incorrectCount + visibleScore.partialCount : 0;
+  return { reviewLeads: review !== undefined && toReviewCount > 0, reviewMistakes: variant === "practice" && toReviewCount > 0, toReviewCount };
+}
+
+/** The result's actions (review and back); inline under the card by default, or in the screen's sticky footer. */
+export function SessionResultActions(props: SessionResultOverviewProps) {
+  const styles = useThemedStyles(createStyles);
+  const { t } = useTranslation("common");
+  const { backLabel, backTestID, onBack, review } = props;
+  const { reviewLeads, reviewMistakes, toReviewCount } = sessionResultActionPlan(props);
+  const reviewLabel = reviewMistakes ? t("result.reviewMistakes", { count: toReviewCount }) : t("Review answers");
+  const reviewAction = review ? (
+    <Button onPress={() => review.onPress(reviewMistakes ? "toRevisit" : "all")} testID={review.testID} variant={reviewLeads ? "primary" : "secondary"}>{reviewLabel}</Button>
+  ) : null;
+  const backAction = <Button onPress={onBack} testID={backTestID} variant={reviewLeads ? "secondary" : "primary"}>{t(backLabel ?? "Back to practice")}</Button>;
+  return (
+    <View style={styles.actions}>
+      {reviewLeads ? reviewAction : null}
+      {backAction}
+      {reviewLeads ? null : reviewAction}
+    </View>
+  );
+}
+
 /** Pure presentation for the durable result shared by every practice family. */
-export function SessionResultOverview({
+export function SessionResultOverview(props: SessionResultOverviewProps) {
+  const {
   completionTitle,
-  backLabel,
   activeTime,
+  actionsPlacement = "inline",
   answeredCount,
-  backTestID,
   completion,
   configurationTestID,
   context,
   firstSession = false,
-  onBack,
   points,
   requestedCount,
   review,
@@ -89,7 +117,7 @@ export function SessionResultOverview({
   totalOccurrences,
   unansweredCount,
   variant = "practice",
-}: SessionResultOverviewProps) {
+  } = props;
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation("common");
   const noAnswers = answeredCount === 0;
@@ -117,14 +145,6 @@ export function SessionResultOverview({
     ] : []),
     ...(unansweredCount > 0 && (visibleScore !== null || noAnswers) ? [{ label: t("Unanswered"), tone: "secondary" as const, value: unansweredCount }] : []),
   ];
-  // Review leads only while there is something to fix; a clean result leads back to practice (D8).
-  const reviewLeads = review !== undefined && toReviewCount > 0;
-  const reviewMistakes = variant === "practice" && toReviewCount > 0;
-  const reviewLabel = reviewMistakes ? t("result.reviewMistakes", { count: toReviewCount }) : t("Review answers");
-  const reviewAction = review ? (
-    <Button onPress={() => review.onPress(reviewMistakes ? "toRevisit" : "all")} testID={review.testID} variant={reviewLeads ? "primary" : "secondary"}>{reviewLabel}</Button>
-  ) : null;
-  const backAction = <Button onPress={onBack} testID={backTestID} variant={reviewLeads ? "secondary" : "primary"}>{t(backLabel ?? "Back to practice")}</Button>;
 
   return (
     <View style={styles.root} testID={rootTestID}>
@@ -157,11 +177,7 @@ export function SessionResultOverview({
         </View>
       </Card>
 
-      <View style={styles.actions}>
-        {reviewLeads ? reviewAction : null}
-        {backAction}
-        {reviewLeads ? null : reviewAction}
-      </View>
+      {actionsPlacement === "footer" ? null : <SessionResultActions {...props} />}
     </View>
   );
 }

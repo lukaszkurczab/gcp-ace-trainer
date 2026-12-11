@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { getTrainingLifecycleUseCases, simulationHasReviewConflict } from "../../application/trainingLifecycle";
 import { describeOperationalFailure } from "../../application/operationalDiagnostics";
-import { Button, Card, ErrorState, Screen, SessionResultOverview, SkeletonShape, useSkeletonGlassMotion } from "../../components";
+import { Button, Card, ErrorState, Screen, SessionResultActions, SessionResultOverview, type SessionResultOverviewProps, SkeletonShape, useSkeletonGlassMotion } from "../../components";
 import { ROUTES } from "../../constants";
 import { getTrackDisplay } from "../../domain";
 import type { RootStackParamList } from "../../navigation";
@@ -142,35 +142,36 @@ export function ResultScreen({ navigation, route, readSummary, fixtureNotice, on
     : session.modeId === "certification-diagnostic-baseline"
     ? t("Diagnostic Baseline")
     : t(formatMode(session.modeId));
-  return (
-    <Screen>
-      {fixtureNotice}
-      {summary.reviewConflict ? <ReviewCycleConflictNotice /> : null}
-      <SessionResultOverview
-        completionTitle={session.caseState ? "Case complete" : undefined}
-        backLabel={session.caseState ? "Done for today" : undefined}
-        activeTime={formatElapsed(session.activeForegroundMs)}
-        answeredCount={answeredCount}
-        backTestID={runtimeSelectors.summary.backToPractice(route.params.sessionId)}
-        completion="completed"
-        context={{ modeLabel, topicLabel: domainPresentation, trackLabel: t(getTrackDisplay(session.trackId).title) }}
-        firstSession={summary.firstSession === true}
-        onBack={() => onFixtureExit ? onFixtureExit() : navigation.navigate(session.caseState ? ROUTES.HOME : ROUTES.PRACTICE_HUB)}
-        points={displayedPoints}
-        requestedCount={session.requestedLength}
-        configurationTestID={certificationPractice ? runtimeSelectors.summary.configuration(route.params.sessionId, session.actualLength, session.configurationSnapshot.feedbackMode === "atSessionEnd" ? "atSessionEnd" : "afterEachAnswer") : undefined}
-        review={certificationPractice || certificationExam ? { onPress: () => navigation.navigate(ROUTES.EXAM_REVIEW, { sessionId: route.params.sessionId }), testID: runtimeSelectors.summary.reviewAnswers(route.params.sessionId) } : undefined}
-        rootTestID={runtimeSelectors.summary.root(route.params.sessionId)}
-        score={normalizedDetails.score}
-        secondaryNote={certificationExam && summary.certificationExam
+  const resultProps: SessionResultOverviewProps = {
+    completionTitle: session.caseState ? "Case complete" : undefined,
+    backLabel: session.caseState ? "Done for today" : undefined,
+    activeTime: formatElapsed(session.activeForegroundMs),
+    answeredCount: answeredCount,
+    backTestID: runtimeSelectors.summary.backToPractice(route.params.sessionId),
+    completion: "completed",
+    context: { modeLabel, topicLabel: domainPresentation, trackLabel: t(getTrackDisplay(session.trackId).title) },
+    firstSession: summary.firstSession === true,
+    onBack: () => onFixtureExit ? onFixtureExit() : navigation.navigate(session.caseState ? ROUTES.HOME : ROUTES.PRACTICE_HUB),
+    points: displayedPoints,
+    requestedCount: session.requestedLength,
+    configurationTestID: certificationPractice ? runtimeSelectors.summary.configuration(route.params.sessionId, session.actualLength, session.configurationSnapshot.feedbackMode === "atSessionEnd" ? "atSessionEnd" : "afterEachAnswer") : undefined,
+    review: certificationPractice || certificationExam ? { onPress: () => navigation.navigate(ROUTES.EXAM_REVIEW, { sessionId: route.params.sessionId }), testID: runtimeSelectors.summary.reviewAnswers(route.params.sessionId) } : undefined,
+    rootTestID: runtimeSelectors.summary.root(route.params.sessionId),
+    score: normalizedDetails.score,
+    secondaryNote: certificationExam && summary.certificationExam
           ? { text: session.configurationSnapshot.scoringPolicyId === "patternly-ccarp-complete-item-v1"
             ? `${t("Raw practice score")}: ${summary.certificationExam.overallPointsEarned} / ${summary.certificationExam.maxPoints} (${Math.round(summary.certificationExam.overallPointsEarned / summary.certificationExam.maxPoints * 100)}%). ${t("One point per fully correct item; all other items receive zero. This is not an official scaled score or a prediction of passing.")}`
             : `${t("Points")}: ${summary.certificationExam.overallPointsEarned} / ${summary.certificationExam.maxPoints}` }
-          : certificationPractice ? { text: t(session.configurationSnapshot.feedbackMode === "atSessionEnd" ? "Feedback at session end" : "Feedback after each answer") } : undefined}
-        totalOccurrences={actualCount}
-        unansweredCount={unansweredCount}
-        variant={certificationExam ? "assessment" : "practice"}
-      />
+          : certificationPractice ? { text: t(session.configurationSnapshot.feedbackMode === "atSessionEnd" ? "Feedback at session end" : "Feedback after each answer") } : undefined,
+    totalOccurrences: actualCount,
+    unansweredCount: unansweredCount,
+    variant: certificationExam ? "assessment" : "practice",
+  };
+  return (
+    <Screen footer={<SessionResultActions {...resultProps} actionsPlacement="footer" />} footerVariant="sticky">
+      {fixtureNotice}
+      {summary.reviewConflict ? <ReviewCycleConflictNotice /> : null}
+      <SessionResultOverview {...resultProps} actionsPlacement="footer" />
       {summary.reviewSchedule ? <SessionReviewScheduleCard schedule={summary.reviewSchedule} /> : null}
       {summary.weakTopics?.length ? <SessionWeakTopicsCard
         topics={summary.weakTopics}

@@ -822,7 +822,16 @@ function realPlanEditorForTest(content: Awaited<ReturnType<typeof contentPackage
     loadLearningPlanSnapshot: (trackId) => getLearningPlanSnapshot(trackId, requireGoalPolicy(trackId)),
     loadContentContext: async (trackId) => contentContext(trackId as typeof guestTrack),
     saveLearningPlan: saveLearningPlanAtomically,
-    acceptGoalPlan: async () => { throw new Error("Proposal acceptance is not used by the accepted-plan account fixture."); },
+    // O14 W1: an accepted-plan edit whose days differ from the goal saves the goal and the plan together.
+    // The app's journaled pair owner needs the encrypted profile this account fixture does not open, so the
+    // fixture writes the same pair through the repositories it already uses, honouring the revision guard.
+    acceptGoalPlan: async (input) => {
+      input.revalidate();
+      const policy = requireGoalPolicy(input.trackId);
+      const goal = await saveGoalSnapshot(input.proposedGoal, input.expectedGoalRevision, policy);
+      const plan = saveLearningPlanAtomically({ policy, plan: Object.freeze({ ...input.plan, goalRevision: goal.revision }), expectedGoalRevision: goal.revision, expectedPlanStorageRevision: input.expectedPlanStorageRevision });
+      return Object.freeze({ goal, plan });
+    },
     createEditorId: () => `p18-editor:${++editorSequence}`,
     now: () => "2026-10-08T10:00:00.000Z",
   });

@@ -2,11 +2,12 @@ import { projectLearningEvidence } from "./learningEvidenceProjection";
 import { ContentError } from "../../content/errors";
 import type { ResolvedPackageRuntime } from "../contentPackageRuntimeOwner";
 import type { GoalRecord } from "../../domain/goals/goalContracts";
-import { GOAL_DAY_IDS } from "../../domain/goals/goalContracts";
+import { GOAL_DAY_IDS, normalizeGoalRecord } from "../../domain/goals/goalContracts";
 import type { LearningPlan } from "../../domain/learning/learningPlan";
 import { contentPackageRuntimeOwner } from "../contentPackageRuntimeOwner";
 import {
   acceptedTargetFromGoal,
+  assessProposalTarget,
   InvalidLearningPlanProposalInputError,
   generateLearningPlanProposal,
   type ProposalIdentity,
@@ -385,9 +386,18 @@ export class LearningPlanProposalCoordinator {
     const scheduled = Object.freeze(slots.map((slot) => Object.freeze({ ...slot, slotId: createProposalSlotId(`proposal-slot:v1:${slot.day}:18-00`) })));
     const context = withCalendarSchedule(stored.context, scheduled, now, timezone);
     const localTimes = sessionTimesByDay(scheduled);
-    // Capacity follows the staged schedule: a removed day is no study window
-    // and an added day is one. The proposed goal record itself is unchanged.
-    const calendarGoal = goalForScheduledDays(context.goalRecord, scheduled);
+    // One source of truth (O14 W1): the staged schedule's days become the
+    // proposed goal's preferred days and weekly target, so the review's fit,
+    // the accepted goal and the goal summary all count the same days. Capacity
+    // follows the staged schedule too: a removed day is no study window and an
+    // added day is one. `context.goalRecord` stays the requested input so the
+    // proposal freshness fingerprint is unchanged.
+    let calendarGoal: GoalRecord;
+    let targetAssessment: ProposalOutcome["targetAssessment"];
+    try {
+      calendarGoal = normalizeGoalRecord(goalForScheduledDays(stored.proposal.outcome.goal, scheduled), requireGoalPolicy(trackId));
+      targetAssessment = assessProposalTarget(stored.proposal.outcome, calendarGoal, context.localToday);
+    } catch { return false; }
     const nextSessionCalendar = buildNextSessionCalendar({ goal: calendarGoal, minutesPerStudyDay: context.minutesPerStudyDay, localToday: context.localToday,
       timezone: context.timezone, now, sessions: stored.calendarInputs.sessions,
       legalSessions: legalOptionsForNextSession(stored.calendarInputs.legalSessions, stored.proposal.outcome.nextSession.requestedLength),
@@ -396,7 +406,7 @@ export class LearningPlanProposalCoordinator {
       timezone: context.timezone, now, sessions: stored.calendarInputs.sessions, legalSessions: stored.calendarInputs.legalSessions,
       sessionLocalTimesByDay: localTimes, dueObligations: stored.calendarInputs.dueObligations, sessionDemands: stored.calendarInputs.sessionDemands });
     const fullGoalTimeCapacity = assessFullGoalTimeCapacity({ workload: stored.proposal.fullGoalWorkload, calendar: fullGoalCalendar.kind === "available" ? fullGoalCalendar.calendar : null });
-    const outcome = Object.freeze({ ...stored.proposal.outcome, slots: scheduled });
+    const outcome = Object.freeze({ ...stored.proposal.outcome, goal: calendarGoal, targetAssessment, slots: scheduled });
     const proposal = Object.freeze({ ...stored.proposal, outcome, nextSessionCalendar, fullGoalCalendar, fullGoalTimeCapacity });
     this.proposals.set(proposalId, Object.freeze({ ...stored, context, proposal }));
     return true;

@@ -17,7 +17,8 @@ test("sign-in, registration, recovery and reset share one layout with the primar
   // The forms no longer carry their own submit button.
   const forms = screen.slice(screen.indexOf("function SignInForm"), screen.indexOf("function Divider")) + screen.slice(screen.indexOf("function CredentialsForm"), screen.indexOf("function renderFeedback"));
   assert.doesNotMatch(forms, /<Button\b/u);
-  assert.doesNotMatch(screen, /authScreen: \{ justifyContent: "center" \}/u);
+  // W10 (owner 11.12.2026) replaces the UI-43 "title on top": the block is centred between the header and the sticky action.
+  assert.match(screen, /authScreen: \{ justifyContent: "center" \}/u);
 });
 
 test("registration button keeps its primary style when disabled (UI-43)", () => {
@@ -35,4 +36,10 @@ test("every secondary link on the account entry screens uses the one AuthLink st
   assert.doesNotMatch(screen, /textActionLabel|guestActionLabel|registrationSignInLink/u);
   assert.match(screen, /authLinkLabel: \{[^}]*color: palette\.primary[^}]*\}/u);
   assert.doesNotMatch(screen.slice(screen.indexOf("authLinkLabel: {"), screen.indexOf("authLinkLabel: {") + 200), /underline/u);
+});
+
+test("sign-in always offers a way back: the previous screen, else the first-start welcome (W9)", () => {
+  assert.doesNotMatch(screen, /backAction=\{undefined\}/u);
+  assert.match(screen, /const signInBackAction: BackAction = backAction \?\? \(initialMode === "signIn" \? undefined : \{[\s\S]{0,120}setMode\("entry"\)/u);
+  assert.match(screen, /<AuthLayout\s+backAction=\{signInBackAction\}/u);
 });

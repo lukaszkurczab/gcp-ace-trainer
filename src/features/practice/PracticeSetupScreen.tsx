@@ -3,16 +3,16 @@ import { useIsFocused } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import { showSheetDialog } from "../../components/SheetDialog";
 
 import { Button, Card, ChoiceRow, EmptyState, ErrorState, Icon, Screen, ScreenHeader, SectionHeader, SkeletonShape, useSkeletonGlassMotion } from "../../components";
 import { ROUTES } from "../../constants/routes";
 import { CODING_INTERVIEW_TRACK_ID, getTrackDisplay } from "../../domain";
 import { goBackOrHome } from "../../navigation/goBackOrHome";
 import type { RootStackParamList } from "../../navigation/types";
-import { abandonAlgorithmsSession } from "../../application/coding-interview";
-import { loadActiveTrainingSession } from "../../application/learningReadModels";
-import { navigateToConflictResumeTarget, openPracticeSessionOrAskAboutConflict } from "./activeSessionConflict";
+import { loadActiveTrainingSession, selectActiveTrack } from "../../application/learningReadModels";
+import { abandonConflictingTrainingSession } from "../../application/practice/abandonConflictingSession";
+import { openPracticeSessionOrAskAboutConflict, resumeConflictingSession } from "./activeSessionConflict";
+import { useActiveSessionConflictSheet } from "./ActiveSessionConflictSheet";
 import { contentPackageRuntimeOwner } from "../../application/contentPackageRuntimeOwner";
 import { usePatternlyAccount } from "../../application/account/AccountSessionProvider";
 import { listAvailablePremiumNodeOffers } from "../../content/application/premiumNodeOfferAccess";
@@ -190,6 +190,7 @@ export function PracticeSetupLoadingSkeleton({ mode }: Readonly<{ mode?: Canonic
 export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenProps) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation("common");
+  const conflictSheet = useActiveSessionConflictSheet();
   const isFocused = useIsFocused();
   const focusEpochRef = useRef(0);
   useEffect(() => {
@@ -446,14 +447,13 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
         trackId: activeTrack.id,
       });
     const open = () => navigation.navigate(ROUTES.PRACTICE_SESSION, params);
-    if (activeTrack.id !== CODING_INTERVIEW_TRACK_ID) { open(); return; }
     void openPracticeSessionOrAskAboutConflict({
-      abandonActiveSession: abandonAlgorithmsSession,
-      alert: (title, message, buttons) => showSheetDialog(title, message, buttons),
+      abandonActiveSession: abandonConflictingTrainingSession,
+      alert: conflictSheet.alert,
       loadActiveSession: loadActiveTrainingSession,
       open,
       params,
-      resume: (target) => navigateToConflictResumeTarget(navigation, target),
+      resume: (session) => { void resumeConflictingSession({ navigation, params, selectTrack: selectActiveTrack, session }); },
       t,
     });
   }
@@ -605,6 +605,7 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
           <Button disabled={premiumOfferBusyId !== null} loading={premiumOfferBusyId !== null} onPress={startSession} testID={runtimeSelectors.practice.startSession()}>{t("Start session")}</Button>
         </View> : null}
       </Screen>
+      {conflictSheet.sheet}
     </View>
   );
 }

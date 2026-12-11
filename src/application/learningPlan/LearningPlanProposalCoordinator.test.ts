@@ -318,6 +318,44 @@ test("staging a schedule without a day removes that day from the recomputed cale
   assert.equal(resolved.proposal.fullGoalTimeCapacity.availableMinutes, before! - 60, "removing one 60-minute day lowers the available time");
 });
 
+test("O14 W1: a staged schedule becomes the proposed goal's days and re-counts the target shortfall, and acceptance saves those days", async () => {
+  const f = await fixture();
+  const policy = requireGoalPolicy(TRACK);
+  const goal = normalizeGoalRecord({ ...createDefaultGoal(policy), preferredDays: ["mon", "wed", "sat"], weeklySessionTarget: 3, targetDate: "2026-10-31" }, policy);
+  const created = await f.coordinator.create(TRACK, { goal, minutesPerStudyDay: 30 });
+  assert.ok("proposal" in created, `expected a proposal, got ${created.kind}`);
+  const before = created.proposal.outcome.targetAssessment;
+  assert.equal(before.kind, "minimum_volume_exceeds_capacity", "fixture: three days a week do not fit the target");
+  if (before.kind !== "minimum_volume_exceeds_capacity") return;
+
+  const template = created.proposal.outcome.slots[0]!;
+  const allDays = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+  const everyDay = allDays.map((day) => ({ ...(created.proposal.outcome.slots.find((slot) => slot.day === day) ?? { ...template, day }), ...(day === "sat" ? { localTime: "09:30" } : {}) }));
+  assert.equal(f.coordinator.updateSchedule(created.proposal.proposalId, TRACK, everyDay), true);
+
+  const resolved = await f.coordinator.resolve(created.proposal.proposalId, TRACK);
+  assert.ok("proposal" in resolved, `staged proposal stays fresh, got ${resolved.kind}`);
+  const outcome = resolved.proposal.outcome;
+  assert.deepEqual([...outcome.goal.preferredDays], [...allDays]);
+  assert.equal(outcome.goal.weeklySessionTarget, 7);
+  assert.equal(outcome.goal.targetDate, "2026-10-31", "only the days change; the target stays");
+  const after = outcome.targetAssessment;
+  assert.ok(after.kind === "minimum_volume_fits" || after.kind === "minimum_volume_exceeds_capacity");
+  if (after.kind !== "minimum_volume_fits" && after.kind !== "minimum_volume_exceeds_capacity") return;
+  assert.ok(after.occurrences > before.occurrences, `seven days count more sessions (${before.occurrences} -> ${after.occurrences})`);
+  assert.equal(after.remainingAttempts, before.remainingAttempts);
+
+  const editor = createEditorForRouteFixture(f);
+  const accepted = await editor.coordinator.acceptProposal(created.proposal.proposalId, TRACK);
+  assert.equal(accepted.kind, "accepted", `fixture commit error: ${editor.getAcceptFailure() ?? "none"}`);
+  const savedGoal = readGoalSnapshot(TRACK, policy);
+  assert.deepEqual([...(savedGoal?.record.preferredDays ?? [])], [...allDays], "the accepted goal keeps the schedule's days");
+  assert.equal(savedGoal?.record.weeklySessionTarget, 7);
+  const savedPlan = getLearningPlanSnapshot(TRACK, policy);
+  assert.equal(savedPlan?.plan.goalRevision, savedGoal?.revision);
+  assert.equal(savedPlan?.plan.slots.find((slot) => slot.day === "sat")?.localTime, "09:30");
+});
+
 test("unchanged persisted GCP inputs stay ready through the synchronous commit guard", async () => {
   const f = await fixture();
   const created = await createProposal(f);

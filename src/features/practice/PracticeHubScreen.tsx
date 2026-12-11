@@ -1,13 +1,13 @@
 import { captureProfileReadFence } from "../../application/profileReadFence";
-import { loadActiveTrainingSession } from "../../application/learningReadModels";
-import { abandonAlgorithmsSession } from "../../application/coding-interview";
-import { navigateToConflictResumeTarget, openPracticeSessionOrAskAboutConflict } from "./activeSessionConflict";
+import { loadActiveTrainingSession, selectActiveTrack } from "../../application/learningReadModels";
+import { abandonConflictingTrainingSession } from "../../application/practice/abandonConflictingSession";
+import { openPracticeSessionOrAskAboutConflict, resumeConflictingSession } from "./activeSessionConflict";
+import { useActiveSessionConflictSheet } from "./ActiveSessionConflictSheet";
 import { getTrackIconName } from "../../components/trackIcon";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import { showSheetDialog } from "../../components/SheetDialog";
 
 import {
   Badge,
@@ -140,6 +140,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
   const styles = useThemedStyles(createStyles);
   const { colors: palette } = useAppPreferences();
   const { t } = useTranslation("common");
+  const conflictSheet = useActiveSessionConflictSheet();
   const account = usePatternlyAccount();
   const { fontScale } = useWindowDimensions();
   const largeText = fontScale >= 1.3;
@@ -259,15 +260,14 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
     }
   }
   /**
-   * Algorithms Practice: a conflicting active session is surfaced as a dialog before the session route opens
-   * (the route keeps its own conflict screen for deep links). Other tracks navigate directly.
+   * A conflicting active session (any track) is surfaced as a single dialog before the session route opens
+   * (the route keeps its own conflict screen for deep links).
    */
   function openPracticeSession(params: ReturnType<typeof buildPracticeSessionConfig>) {
     const open = () => navigation.navigate(ROUTES.PRACTICE_SESSION, params);
-    if (!isCodingInterviewTrack) { open(); return; }
     void openPracticeSessionOrAskAboutConflict({
-      abandonActiveSession: abandonAlgorithmsSession,
-      alert: (title, message, buttons) => showSheetDialog(title, message, buttons),
+      abandonActiveSession: abandonConflictingTrainingSession,
+      alert: conflictSheet.alert,
       loadActiveSession: async () => {
         const assertProfile = captureProfileReadFence();
         const active = await loadActiveTrainingSession();
@@ -276,7 +276,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
       },
       open,
       params,
-      resume: (target) => navigateToConflictResumeTarget(navigation, target),
+      resume: (session) => { void resumeConflictingSession({ navigation, params, selectTrack: selectActiveTrack, session }); },
       t,
     });
   }
@@ -586,6 +586,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
 
       </Screen>
       <AppBottomNavigation activeId="practice" navigation={navigation} />
+      {conflictSheet.sheet}
     </View>
   );
 }

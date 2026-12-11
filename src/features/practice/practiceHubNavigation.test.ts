@@ -16,7 +16,7 @@ import { requiresPremiumProductMode } from "../../application/trainingLifecycle/
 import { isDesignInterviewModeId } from "../../tracks/design-interview";
 import { resolveCertificationExamAccess, type PremiumSessionAdmission } from "./certificationExamAccess";
 import { buildPracticeModes, getCanonicalFreePracticeNodeId } from "./practiceFlowModel";
-import { navigateToConflictResumeTarget, openPracticeSessionOrAskAboutConflict } from "./activeSessionConflict";
+import { openPracticeSessionOrAskAboutConflict, resumeConflictingSession } from "./activeSessionConflict";
 import { buildPracticeSessionConfig, getGeneralPracticeReviewSource } from "./sessionConfig";
 
 // Execute the production command and its actual wired callbacks, following the
@@ -77,7 +77,7 @@ function harness(trackId: TrackId, admit: () => Promise<PremiumSessionAdmission>
     setDesignAdmissionRequest: (value: unknown) => { context.designAdmissionRequest = value; },
     setExamAdmissionPending: () => {}, setExamAccessUnavailable: () => {},
     setCodingAdmissionPending: () => {}, setCodingAccessUnavailable: () => {},
-    openPracticeSessionOrAskAboutConflict, navigateToConflictResumeTarget, abandonAlgorithmsSession: async () => undefined, Alert: { alert: () => undefined }, t: (key: string) => key,
+    openPracticeSessionOrAskAboutConflict, resumeConflictingSession, abandonConflictingTrainingSession: async () => undefined, selectActiveTrack: async () => undefined, conflictSheet: { alert: () => undefined, sheet: null }, t: (key: string) => key,
     ROUTES, ALGORITHM_MODE_IDS, buildPracticeSessionConfig, getGeneralPracticeReviewSource,
     isDesignInterviewModeId, requiresPremiumProductMode, resolveCertificationExamAccess, contentPackageRuntimeOwner,
     getProductSimulationModeConfig, getAlgorithmsInterviewSimulationEntry,
