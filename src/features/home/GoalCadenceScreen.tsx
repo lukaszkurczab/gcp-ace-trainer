@@ -494,7 +494,8 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
     }
   }
 
-  const backDestinationLabel = navigation.canGoBack() ? undefined : context;
+  // While a saved goal is edited, Back returns to its summary, so the header names the summary, not the tab behind the screen.
+  const backDestinationLabel = editingSavedGoal ? t("Learning rhythm") : navigation.canGoBack() ? undefined : context;
   if (loading) return <GoalLoadingSkeleton destinationLabel={backDestinationLabel} onBack={handleBack} />;
   if (loadError || !track || !current) {
     return (

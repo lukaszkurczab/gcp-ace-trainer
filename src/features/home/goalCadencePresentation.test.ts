@@ -336,3 +336,7 @@ test("goal edit path copy is translated in every locale, not copied from EN", ()
     assert.equal("Sessions/week" in copy, false);
   }
 });
+
+test("goal edit path: while a saved goal is edited, the back label names the goal summary it returns to", () => {
+  assert.match(screen, /const backDestinationLabel = editingSavedGoal \? t\("Learning rhythm"\) : navigation\.canGoBack\(\) \? undefined : context;/);
+});
