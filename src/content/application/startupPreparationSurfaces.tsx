@@ -1,4 +1,5 @@
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useAppPreferences, useThemedStyles } from "../../preferences/appPreferencesContext";
 import { spacing, typography } from "../../theme";
@@ -6,8 +7,9 @@ import type { AppColors } from "../../theme";
 import { Button } from "../../components/Button";
 import { ErrorState } from "../../components/ErrorState";
 import { Screen } from "../../components/Screen";
+import { SettingsBottomSheet } from "../../components/SettingsBottomSheet";
 import { AccountProfileTransitionLoadingState } from "../../application/account/AccountProfileTransitionLoadingState";
-import { presentAbandonUnavailableSessionDialog } from "./abandonUnavailableSessionDialog";
+import { abandonUnavailableSessionCopy } from "./abandonUnavailableSessionDialog";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 
 export function ContentBootstrapLoadingSkeleton() {
@@ -31,7 +33,10 @@ export function UnavailableActiveSurface({ error, pending, onConfirm, onRetry }:
   const { t } = useTranslation("common");
   const styles = useThemedStyles(createUnavailableActiveStyles);
   const { colors: palette } = useAppPreferences();
-  const ask = () => presentAbandonUnavailableSessionDialog({ alert: (title, message, buttons) => Alert.alert(title, message, buttons.map((button) => ({ ...button }))), onConfirm, t });
+  const [abandonSheetOpen, setAbandonSheetOpen] = useState(false);
+  const copy = abandonUnavailableSessionCopy(t);
+  const openSheet = () => setAbandonSheetOpen(true);
+  const closeSheet = () => setAbandonSheetOpen(false);
   return <View style={{ flex: 1 }} testID={runtimeSelectors.content.unavailableActive()}><Screen edges={["top", "bottom"]} style={{ justifyContent: "center" }}>
     <View style={styles.copy}>
       <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.title}>{t("We can’t open this session")}</Text>
@@ -39,8 +44,15 @@ export function UnavailableActiveSurface({ error, pending, onConfirm, onRetry }:
     </View>
     <View style={styles.actions}>
       <Button disabled={pending} onPress={onRetry} testID={runtimeSelectors.content.unavailableActiveRetry()}>{t("Try again")}</Button>
-      <Button labelStyle={{ color: palette.danger }} loading={pending} onPress={ask} testID={runtimeSelectors.content.unavailableActiveAbandon()} variant="secondary">{t("Abandon session")}</Button>
+      <Button labelStyle={{ color: palette.danger }} loading={pending} onPress={openSheet} testID={runtimeSelectors.content.unavailableActiveAbandon()} variant="secondary">{t("Abandon session")}</Button>
     </View>
+    <SettingsBottomSheet closeLabel={t("Cancel")} onClose={closeSheet} title={copy.title} visible={abandonSheetOpen}>
+      <View style={styles.sheetActions}>
+        <Text maxFontSizeMultiplier={2} style={styles.sheetMessage}>{copy.message}</Text>
+        <Button onPress={closeSheet} testID={runtimeSelectors.content.unavailableActiveKeep()}>{copy.keepLabel}</Button>
+        <Button labelStyle={styles.dangerLabel} onPress={() => { closeSheet(); onConfirm(); }} testID={runtimeSelectors.content.unavailableActiveAbandonConfirm()} variant="secondary">{copy.abandonLabel}</Button>
+      </View>
+    </SettingsBottomSheet>
   </Screen></View>;
 }
 
@@ -49,4 +61,7 @@ const createUnavailableActiveStyles = (palette: AppColors) => StyleSheet.create(
   title: { ...typography.title, color: palette.textPrimary, textAlign: "center" },
   description: { ...typography.statusDescription, color: palette.textSecondary, textAlign: "center" },
   actions: { gap: spacing.md },
+  sheetActions: { gap: spacing.md },
+  sheetMessage: { ...typography.body, color: palette.textSecondary },
+  dangerLabel: { color: palette.danger },
 });

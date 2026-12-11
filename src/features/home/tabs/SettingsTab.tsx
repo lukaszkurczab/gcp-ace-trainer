@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { showSheetDialog } from "../../../components/SheetDialog";
 import { useTranslation } from "react-i18next";
 
 import { Button, IconTile, InfoBlock, ScreenHeader, SettingsGroup, SettingsNavigationRow, SkeletonShape, useSkeletonGlassMotion } from "../../../components";
@@ -165,7 +166,7 @@ export function SettingsTab({
 
   function confirmSignOut(): void {
     if (!account.canSignOut) return;
-    Alert.alert(text.signOutConfirmTitle, text.signOutConfirmBody, [
+    showSheetDialog(text.signOutConfirmTitle, text.signOutConfirmBody, [
       { text: text.cancel, style: "cancel" },
       { text: text.signOut, onPress: signOut },
     ]);

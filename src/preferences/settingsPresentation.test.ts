@@ -384,7 +384,11 @@ test("settings bottom sheets use the Figma elevated shell and modal accessibilit
   assert.match(bottomSheet, /backgroundColor:\s*palette\.bottomSheet\.surface/);
   assert.match(bottomSheet, /borderTopLeftRadius:\s*radius\.sheet/);
   assert.match(bottomSheet, /shadowOffset:\s*\{ height:\s*-4, width:\s*0 \}/);
-  assert.doesNotMatch(bottomSheet, /settings-bottom-sheet-close|<Button/);
+  assert.doesNotMatch(bottomSheet, /settings-bottom-sheet-close/);
+  // UI-55: the only buttons are the in-sheet "Discard changes?" confirmation, never a close button.
+  const discardBlock = bottomSheet.split('testID="settings-bottom-sheet-discard"')[1]!.split("</View>")[0]!;
+  assert.equal((bottomSheet.match(/<Button/g) ?? []).length, 2);
+  assert.equal((discardBlock.match(/<Button/g) ?? []).length, 2);
   assert.match(bottomSheet, /onRequestClose=\{requestDismiss\}/);
   assert.match(bottomSheet, /KeyboardAvoidingView behavior=\{Platform\.OS === "ios" \? "padding" : "height"\}/);
   assert.match(tokens, /bottomSheet:\s*\{[\s\S]*?surface:\s*"#F7FAF9"[\s\S]*?border:\s*"#E3EAE9"/);
@@ -425,7 +429,7 @@ test("UI-46: Sign out is a confirmed secondary action and Delete account is a se
   assert.ok(signOutAt > 0 && deleteAt > signOutAt, "Delete account sits below Sign out");
   assert.match(settingsTab, /onPress=\{confirmSignOut\} testID="settings-sign-out" variant="secondary"/);
   assert.doesNotMatch(settingsTab, /testID="settings-sign-out" variant="destructive"/);
-  assert.match(settingsTab, /Alert\.alert\(text\.signOutConfirmTitle, text\.signOutConfirmBody/);
+  assert.match(settingsTab, /showSheetDialog\(text\.signOutConfirmTitle, text\.signOutConfirmBody/);
   assert.match(settingsTab, /labelStyle=\{\{ color: colors\.danger \}\}[\s\S]*?style=\{\{ borderColor: colors\.danger \}\} testID="settings-delete-account" variant="secondary"/);
   assert.match(settingsTab, /deleteAccount: \{[^}]*borderTopWidth/);
   for (const locale of ["en", "pl", "de", "fr", "es", "it", "et"]) {
