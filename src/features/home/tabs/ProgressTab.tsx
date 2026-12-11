@@ -216,7 +216,8 @@ export function ProgressTab({
               {t(goal ? "Manage goal" : "Set a goal")}
             </Button>
           ) : null}
-          {onOpenActivity && model.activity.length === 0 ? (
+          {/* Review 11.12: the global activity link only when another track has sessions; with none anywhere it leads to an empty list. */}
+          {onOpenActivity && model.activity.length === 0 && activityRecords.length > 0 ? (
             <Button labelStyle={styles.activityLink} onPress={onOpenActivity} testID={runtimeSelectors.progress.activity()} variant="ghost">
               {t("View all activity")}
             </Button>

@@ -18,7 +18,7 @@ test("empty progress keeps practice as the primary action and exposes global act
   assert.match(progress, /onOpenPractice\?: \(\) => void/);
   assert.match(emptyBranch, /\) : onOpenPractice \? \(/);
   assert.match(emptyBranch, /onPress=\{onOpenPractice\}/);
-  assert.match(emptyBranch, /onOpenActivity && model\.activity\.length === 0/);
+  assert.match(emptyBranch, /onOpenActivity && model\.activity\.length === 0 && activityRecords\.length > 0/);
   assert.match(emptyBranch, /model\.activity\.length > 0 \? <ActivitySection/);
   assert.match(progress, /onOpenActivityItem\?: \(item: ActivityItem\) => void/);
   assert.match(emptyBranch, /testID=\{runtimeSelectors\.progress\.activity\(\)\}/);
