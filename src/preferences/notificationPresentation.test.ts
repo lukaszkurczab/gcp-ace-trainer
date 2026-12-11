@@ -117,8 +117,7 @@ test("seven locales have distinct reminder-draft and cancellation copy with no g
       assert.ok(copy[key]!.trim().length > 0, `${locale} empty ${key}`);
     }
     for (const key of ["activeReminderDetail", "disabledReminderDetail", "draftPlanReminderDetail", "reminderStatusUnavailableDetail"]) {
-      assert.equal(typeof copy[key], "string", `${locale} missing ${key}`);
-      assert.ok(copy[key]!.trim().length > 0, `${locale} empty ${key}`);
+      assert.equal(key in copy, false, `${locale} retained dead reminder-draft copy ${key}`);
     }
     assert.equal("backToGoal" in copy, false, `${locale} retained dead goal return copy`);
     assert.equal("goal" in copy, false, `${locale} retained dead goal context copy`);
@@ -129,9 +128,8 @@ test("seven locales have distinct reminder-draft and cancellation copy with no g
 
 test("goal summary reports canonical reminder state and proposal errors announce accessibly", () => {
   assert.match(goalScreen, /useNotificationSettings\(reminderCopy\)/);
-  assert.match(goalScreen, /state\.status === "synced"\) return "activeReminderDetail"/);
-  assert.match(goalScreen, /state\.status === "disabled"\) return "disabledReminderDetail"/);
-  assert.match(goalScreen, /state\.draft \? <Text[\s\S]*?draftPlanReminderDetail/);
+  assert.match(goalScreen, /t\(reminderState\.status === "synced" \? "On" : "Off"\)/);
+  assert.doesNotMatch(goalScreen, /activeReminderDetail|disabledReminderDetail|draftPlanReminderDetail/);
   assert.match(proposalScreen, /accessibilityLiveRegion="assertive" accessibilityRole="alert" accessible/);
 });
 

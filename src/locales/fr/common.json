@@ -521,15 +521,9 @@
   "Preferred days": "Jours préférés",
   "Choose at least one practice day.": "Choisissez au moins un jour d’entraînement.",
   "Reminders": "Rappels",
-  "Reminder draft": "Aperçu des rappels",
-  "Accept a learning plan first.": "Acceptez d’abord un plan d’apprentissage.",
-  "Choose exact reminder times next.": "Choisissez ensuite\nles horaires précis\ndes rappels.",
-  "Then you can turn reminders on.": "Vous pourrez alors activer les rappels.",
   "Time available for this track": "Temps disponible pour ce parcours",
-  "Minutes on each chosen study day. This applies to this track only.": "Minutes disponibles chaque jour choisi. Cette durée concerne uniquement ce parcours.",
   "{{count}} min": "{{count}} min",
   "Custom minutes per study day for this track": "Minutes personnalisées par jour pour ce parcours",
-  "Or enter 1–1440 minutes": "Ou saisissez entre 1 et 1 440 minutes",
   "Save goal": "Enregistrer l’objectif",
   "Save changes": "Enregistrer les modifications",
   "Loading goal": "Chargement de l’objectif",
@@ -1093,5 +1087,8 @@
   "Back to Today": "Retour à Aujourd’hui",
   "We couldn’t show this screen.": "Nous n’avons pas pu afficher cet écran.",
   "Your saved progress is safe on this device.": "Votre progression enregistrée est en sécurité sur cet appareil.",
-  "We couldn’t load your activity": "Nous n’avons pas pu charger votre activité"
+  "We couldn’t load your activity": "Nous n’avons pas pu charger votre activité",
+  "Minutes per study day": "Minutes par jour d’étude",
+  "min / day": "min / jour",
+  "Other (1–1440)": "Autre (1–1 440)"
 }

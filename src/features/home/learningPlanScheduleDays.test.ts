@@ -10,7 +10,9 @@ test("schedule days follow plan slots in week order and ignore duplicates", () =
 });
 
 test("proposal Days card shows plan schedule days, not goal preferredDays (D-T1 variant B)", () => {
+  const review = readFileSync("src/features/home/learningPlanProposalReview.ts", "utf8");
   const screen = readFileSync("src/features/home/LearningPlanProposalScreen.tsx", "utf8");
-  assert.match(screen, /scheduleDaysOf\(outcome\.slots\)\.map/);
+  assert.match(review, /days: scheduleDaysOf\(outcome\.slots\)/);
+  assert.doesNotMatch(review, /preferredDays/);
   assert.doesNotMatch(screen, /outcome\.goal\.preferredDays/);
 });

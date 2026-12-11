@@ -162,7 +162,14 @@ final class Scenarios: DeviceCase {
         // so a repeated run never toggles the day back out of the plan.
         if !dayBtn.isSelected { dayBtn.tap(); sleep(1) }
         XCTAssertTrue(dayBtn.isSelected, "today is not selected in the schedule editor")
+        // UI-09: one shared time by default; per-day times sit behind the "Different time per day" switch.
         let time = el("patternly:learning-plan:editor:time:" + today)
+        if !time.exists {
+            let separate = el("patternly:learning-plan:editor:separate-times")
+            scrollTo(separate)
+            tap(separate)
+            sleep(1)
+        }
         scrollTo(time)
         tap(time)
         let current = (time.value as? String) ?? ""
