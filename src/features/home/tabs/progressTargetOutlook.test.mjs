@@ -64,13 +64,15 @@ test('chapters are rows with a counter, not sentences glued with " · ", and Pre
   const rows = list.props.children;
   assert.equal(rows.length, NODES.length);
   for (const row of rows) assert.doesNotMatch(rendered.textOf(row), / · /u);
-  assert.ok(rendered.textOf(rows[1]).includes('12/20'));
+  // F0 (11.12): rows follow the roadmap path order, so they are found by chapter, not by position.
+  const rowOf = (nodeId) => rows.find((row) => row.key === nodeId);
+  assert.ok(rendered.textOf(rowOf(NODES[1])).includes('12/20'));
   assert.ok(rendered.nodes.some((node) => node.type === 'Icon' && node.props.name === 'check'), 'completed chapter shows a check');
   const badges = rendered.nodes.filter((node) => node.type === 'Badge');
   assert.equal(badges.length, 2);
   assert.ok(badges.every((badge) => badge.props.label === 'Premium'));
   assert.doesNotMatch(rendered.textOf(list), /Premium access required/u, 'the lock reason is not repeated as visible text');
-  assert.match(rows[5].props.accessibilityLabel, /Premium access required/u);
+  assert.match(rowOf(NODES[5]).props.accessibilityLabel, /Premium access required/u);
 });
 
 test('the chapter list starts collapsed to the nearest unfinished chapters with one toggle', () => {

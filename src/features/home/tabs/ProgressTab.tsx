@@ -357,6 +357,7 @@ function ProgressPlanSection({ model, onAction, onRetry }: Readonly<{
   const chapterRows = completion && model.kind === "ready" ? planChapterRows({
     chapters: completion.chapters,
     chapterAccess: model.chapterAccess,
+    pathOrder: getTrackRoadmapCatalog(model.trackId).map((node) => node.id),
     titleOf: (nodeId) => {
       const title = getTrackRoadmapCatalog(model.trackId).find((node) => node.id === nodeId)?.title;
       return title === undefined ? undefined : tCommon(title);

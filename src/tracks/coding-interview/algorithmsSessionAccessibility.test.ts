@@ -60,7 +60,8 @@ test("interactive Algorithms session controls use real 48-point minimum geometry
   assert.match(button, /base:\s*\{[\s\S]*?minHeight:\s*48[\s\S]*?minWidth:\s*48/);
   assert.match(answerOption, /<Text(?:\s+key=\{[^>]*\})?\s+maxFontSizeMultiplier=\{2\}\s+style=\{\[styles\.letterText, correctness\]\}>\{letter\}<\/Text>/);
   assert.match(practiceControls, /moveButton:\s*\{[^}]*minHeight:\s*48[^}]*minWidth:\s*48/);
-  assert.match(practiceControls, /valueOption:\s*\{[^}]*minHeight:\s*48[^}]*minWidth:\s*48/);
+  // UI-22: dimension values reuse the AnswerOption card (minHeight 54, asserted above) instead of a chip style.
+  assert.match(practiceControls, /OptionComponent=\{AnswerOption\}/);
   assert.match(feedback, /<DetailsDisclosure expanded=\{detailsOpen\}/);
   assert.match(feedback, /<Text key=\{`reason-label:\$\{fontScale\}`\} maxFontSizeMultiplier=\{2\} style=\{styles\.reasonLabel\}/);
   assert.match(feedback, /maxFontSizeMultiplier=\{2\} style=\{styles\.reason\}/);

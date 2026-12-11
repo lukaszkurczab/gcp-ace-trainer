@@ -93,10 +93,17 @@ export function planChapterRows(input: Readonly<{
   chapters: readonly CompletionChapter[];
   chapterAccess: readonly Readonly<{ nodeId: string; access: PlanChapterRow["access"] }>[];
   titleOf: (nodeId: string) => string | undefined;
+  /** The track's learning-path order (the topic map's node order); chapters follow it, never their names (F0, 11.12). */
+  pathOrder: readonly string[];
   t: Translate;
   tCommon: Translate;
 }>): PlanChapterRow[] {
-  return input.chapters.map((chapter) => {
+  const position = new Map(input.pathOrder.map((nodeId, index) => [nodeId, index] as const));
+  const rank = (nodeId: string) => position.get(nodeId) ?? Number.MAX_SAFE_INTEGER;
+  const ordered = input.chapters.map((chapter, index) => ({ chapter, index }))
+    .sort((left, right) => rank(left.chapter.nodeId) - rank(right.chapter.nodeId) || left.index - right.index)
+    .map(({ chapter }) => chapter);
+  return ordered.map((chapter) => {
     const access = input.chapterAccess.find((entry) => entry.nodeId === chapter.nodeId)?.access ?? "unavailable";
     const complete = chapter.status === "completed";
     const note = complete ? null
@@ -118,8 +125,14 @@ export function planChapterRows(input: Readonly<{
 
 /** Collapsed chapter list: the first chapters still to finish, in learning order. */
 export const COLLAPSED_CHAPTER_COUNT = 5;
+/**
+ * Five rows in path order, starting at the chapter the learner is working on (the first open chapter with answers),
+ * then the chapters after it on the path; earlier open chapters fill the remaining rows (F0, 11.12).
+ */
 export function collapsedChapterRows(rows: readonly PlanChapterRow[]): readonly PlanChapterRow[] {
   if (rows.length <= COLLAPSED_CHAPTER_COUNT) return rows;
   const open = rows.filter((row) => !row.complete);
-  return (open.length > 0 ? open : rows).slice(0, COLLAPSED_CHAPTER_COUNT);
+  if (open.length === 0) return rows.slice(0, COLLAPSED_CHAPTER_COUNT);
+  const started = Math.max(0, open.findIndex((row) => row.answered > 0));
+  return [...open.slice(started), ...open.slice(0, started)].slice(0, COLLAPSED_CHAPTER_COUNT);
 }

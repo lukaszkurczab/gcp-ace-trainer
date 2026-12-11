@@ -8,6 +8,8 @@ import { AnswerOption, Button, Card, FlagToggle, Icon, Screen, SkeletonShape, us
 import { radius, spacing, typography } from "../../theme";
 import { complexityValueAccessibilityLabel, orderingMoveAccessibilityLabel } from "../coding-interview/session/sessionAccessibility";
 import { SessionShell } from "../coding-interview/session/SessionShell";
+import { dimensionTitle } from "../practice/dimensionTitle";
+import { PracticeDimensionValueButton } from "../practice/PracticeDimensionValueButton";
 import type { SimulationAction, SimulationResponseChange, SimulationResponseControl, SimulationSurfaceProjection } from "./simulationProjection";
 import { mayRenderSimulationCompletion } from "./simulationViewModel";
 import { useAppPreferences, useThemedStyles } from "../../preferences";
@@ -15,6 +17,7 @@ import type { AppColors } from "../../theme";
 import { isRuntimeSelectorId, runtimeSelectors } from "../../testing/runtimeSelectors";
 import { SimulationQuestionNavigator, useReducedMotion } from "./navigator/SimulationQuestionNavigator";
 import { isSimulationOperationNotice, SimulationOperationPanel } from "./operation/SimulationOperationPanel";
+
 
 
 type SimulationSessionSurfaceProps = Readonly<{ projection: SimulationSurfaceProjection }>;
@@ -179,7 +182,8 @@ function ResponseControl({ control, disabled, itemId, onChange, sessionId, varia
   if (control.kind === "ordering") {
     return <View style={[styles.controls, variant === "simulation" ? styles.simulationControls : null, variant === "simulationSaved" ? styles.savedControls : null]}>{control.elements.map((element, index) => <View key={element.id} style={styles.orderRow} testID={simulationOptionSelector(itemId, element.id)}><Text maxFontSizeMultiplier={2} style={styles.orderLabel}>{`${index + 1}. ${element.label}`}</Text><View style={styles.orderActions}><Button accessibilityLabel={orderingMoveAccessibilityLabel(element.label, index, control.elements.length, "up", t)} disabled={disabled || index === 0} onPress={() => onChange?.({ elementId: element.id, kind: "ordering", movement: "up" })} testID={sessionId ? runtimeSelectors.simulation.action(sessionId, `${element.id}:move:up`) : undefined} variant="secondary">{t("Up")}</Button><Button accessibilityLabel={orderingMoveAccessibilityLabel(element.label, index, control.elements.length, "down", t)} disabled={disabled || index === control.elements.length - 1} onPress={() => onChange?.({ elementId: element.id, kind: "ordering", movement: "down" })} testID={sessionId ? runtimeSelectors.simulation.action(sessionId, `${element.id}:move:down`) : undefined} variant="secondary">{t("Down")}</Button></View></View>)}</View>;
   }
-  return <View style={[styles.controls, variant === "simulation" ? styles.simulationControls : null, variant === "simulationSaved" ? styles.savedControls : null]}>{control.dimensions.map((dimension) => <View key={dimension.id} style={styles.dimension}><Text maxFontSizeMultiplier={2} style={styles.dimensionLabel}>{dimension.label}</Text><View style={styles.valueRow}>{dimension.values.map((value) => { const selected = dimension.selectedValues?.includes(value.id) ?? false; return <Button accessibilityLabel={complexityValueAccessibilityLabel(dimension.label, value.label)} accessibilityRole="checkbox" accessibilityState={{ checked: selected }} disabled={disabled} key={value.id} onPress={() => onChange?.({ dimensionId: dimension.id, kind: "complexity", value: value.id })} testID={simulationOptionSelector(itemId, `${dimension.id}:${value.id}`)} variant={selected ? "primary" : "secondary"}>{value.label}</Button>; })}</View></View>)}</View>;
+  // UI-22: same dimension sections and A–D answer-option cards as practice (PracticeResponseControls).
+  return <View style={styles.dimensionStack}>{control.dimensions.map((dimension) => { const title = dimensionTitle({ id: dimension.id, label: dimension.label }); return <View key={dimension.id} style={styles.dimension}><Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.dimensionLabel}>{title}</Text><View style={[styles.controls, variant === "simulation" ? styles.simulationControls : null, variant === "simulationSaved" ? styles.savedControls : null]}>{dimension.values.map((value, index) => <PracticeDimensionValueButton OptionComponent={AnswerOption} accessibilityLabel={complexityValueAccessibilityLabel(title, value.label)} checked={dimension.selectedValues?.includes(value.id) ?? false} editable={!disabled} index={index} key={value.id} onPress={() => onChange?.({ dimensionId: dimension.id, kind: "complexity", value: value.id })} testID={simulationOptionSelector(itemId, `${dimension.id}:${value.id}`)} text={value.label} />)}</View></View>; })}</View>;
 }
 
 function simulationOptionSelector(itemId: string | undefined, optionId: string): string | undefined {
@@ -277,8 +281,9 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   outcomeLabel: { ...typography.body, color: palette.textPrimary, flex: 1 },
   outcomeValue: { color: palette.textPrimary, fontSize: 16, fontWeight: "600", lineHeight: 20 },
   controls: { gap: spacing.sm },
-  dimension: { gap: spacing.xs },
-  dimensionLabel: { ...typography.bodyStrong, color: palette.textPrimary },
+  dimension: { gap: spacing.md },
+  dimensionLabel: { ...typography.navigationContext, color: palette.textPrimary },
+  dimensionStack: { gap: spacing.xxl },
   error: { backgroundColor: palette.dangerSoft, borderColor: palette.danger },
   actionBar: { gap: spacing.sm, width: "100%" },
   sessionActionLabel: { fontSize: 13, fontWeight: "600", lineHeight: 16 },
@@ -324,5 +329,4 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   savedStatus: { alignItems: "center", flexDirection: "row", gap: 6, minHeight: 17 },
   savedStatusDot: { backgroundColor: palette.primary, borderRadius: radius.pill, height: 6, width: 6 },
   savedStatusLabel: { color: palette.primary, fontSize: 12, fontWeight: "500", lineHeight: 17 },
-  valueRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
 });

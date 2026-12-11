@@ -1,27 +1,54 @@
 import { createElement, type ComponentType } from "react";
 
-type HostComponent = ComponentType<Record<string, unknown>>;
+/** Props the dimension value card passes; a strict subset of AnswerOption's props, so AnswerOption is accepted directly. */
+export type PracticeDimensionValueCardProps = Readonly<{
+  accessibilityLabel: string;
+  accessibilityRole: "checkbox";
+  accessibilityState: Readonly<{ checked: boolean; disabled: boolean; selected: boolean }>;
+  disabled: boolean;
+  letter: string;
+  marker: "letter";
+  onPress: () => void;
+  state: PracticeDimensionValueState;
+  testID?: string;
+  text: string;
+}>;
 
-/** Small production leaf that forwards accessible toggle semantics to its platform primitives. */
+/** Answer-option state a dimension value card can show (subset of AnswerOptionState). */
+export type PracticeDimensionValueState = "default" | "selected" | "not_selected";
+
+export function practiceDimensionValueState(checked: boolean, editable: boolean): PracticeDimensionValueState {
+  if (checked) return "selected";
+  return editable ? "default" : "not_selected";
+}
+
+/**
+ * Small production leaf for one value of a dimension (complexity / decision matrix).
+ * UI-22: it renders the same full-width answer-option card as the A–D options
+ * (OptionComponent is `AnswerOption` in production), with a letter badge per value,
+ * and forwards accessible toggle semantics (checkbox + checked).
+ */
 export function PracticeDimensionValueButton(props: Readonly<{
-  PressableComponent: HostComponent;
-  TextComponent: HostComponent;
+  OptionComponent: ComponentType<PracticeDimensionValueCardProps>;
   accessibilityLabel: string;
   checked: boolean;
   editable: boolean;
+  index: number;
   onPress: () => void;
-  style: unknown;
   text: string;
-  textStyle: unknown;
   testID?: string;
 }>) {
-  return createElement(props.PressableComponent, {
+  const cardProps: PracticeDimensionValueCardProps = {
     accessibilityLabel: props.accessibilityLabel,
     accessibilityRole: "checkbox",
-    accessibilityState: { checked: props.checked, disabled: !props.editable },
+    accessibilityState: { checked: props.checked, disabled: !props.editable, selected: props.checked },
     disabled: !props.editable,
+    letter: String.fromCharCode(65 + props.index),
+    marker: "letter",
     onPress: props.onPress,
-    style: props.style,
+    state: practiceDimensionValueState(props.checked, props.editable),
     testID: props.testID,
-  }, createElement(props.TextComponent, { maxFontSizeMultiplier: 2, style: props.textStyle }, props.text));
+    text: props.text,
+  };
+  return createElement(props.OptionComponent, cardProps);
 }
