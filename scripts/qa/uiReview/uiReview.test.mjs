@@ -119,6 +119,9 @@ test("adoption and legal states are registered with their flows, stack needs and
   const legal = resolveState("guest-legal-complaint");
   assert.equal(legal.needsStack, false);
   assert.ok(fs.existsSync(path.join(FLOWS, legal.flow)));
+  const diagnostics = resolveState("guest-backend-diagnostics");
+  assert.equal(diagnostics.needsStack, false);
+  assert.ok(fs.existsSync(path.join(FLOWS, diagnostics.flow)));
   for (const lower of [...PREREQUISITES["guest-adoption-keep"], ...PREREQUISITES["guest-adoption-active-session"]]) assert.ok(STATE_REGISTRY[lower]);
 });
 

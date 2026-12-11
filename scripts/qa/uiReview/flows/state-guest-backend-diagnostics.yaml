@@ -1,0 +1,19 @@
+appId: com.lkurczab.patternly
+# State guest-backend-diagnostics. Precondition: Today as guest (after reset) in the smoke profile. Settings -> Developer verification -> Backend diagnostics (UI-34 footer).
+---
+- runFlow: dismiss-toast.yaml
+- tapOn:
+    id: "main-tab-bar-settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-backend-diagnostics"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "settings-backend-diagnostics"
+- extendedWaitUntil:
+    visible:
+      id: "backend-e2e-rerun"
+    timeout: 20000
+- runFlow: dismiss-toast.yaml
+- runFlow: settle.yaml
