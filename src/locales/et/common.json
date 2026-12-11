@@ -526,10 +526,8 @@
   "Choose exact reminder times next.": "Vali\njärgmisena täpsed\nmeeldetuletusajad.",
   "Then you can turn reminders on.": "Seejärel saad meeldetuletused sisse lülitada.",
   "Time available for this track": "Selle õpitee jaoks saadaolev aeg",
-  "Minutes on each chosen study day. This applies to this track only.": "Minutid igal valitud õppepäeval. See kehtib ainult selle õpitee kohta.",
   "{{count}} min": "{{count}} minutit",
   "Custom minutes per study day for this track": "Selle õpitee kohandatud minutid õppepäeva kohta",
-  "Or enter 1–1440 minutes": "Või sisesta 1–1440 minutit",
   "Save goal": "Salvesta eesmärk",
   "Save changes": "Salvesta muudatused",
   "Loading goal": "Eesmärgi laadimine",
@@ -1087,5 +1085,8 @@
   "Back to Today": "Tagasi vaatesse Täna",
   "We couldn’t show this screen.": "Me ei saanud seda vaadet kuvada.",
   "Your saved progress is safe on this device.": "Sinu salvestatud edenemine on selles seadmes turvaliselt alles.",
-  "We couldn’t load your activity": "Me ei saanud sinu tegevusi laadida"
+  "We couldn’t load your activity": "Me ei saanud sinu tegevusi laadida",
+  "Minutes per study day": "Minutid õppepäeva kohta",
+  "min / day": "min / päev",
+  "Other (1–1440)": "Muu (1–1440)"
 }

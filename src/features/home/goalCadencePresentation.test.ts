@@ -36,7 +36,7 @@ test("goal cadence is a reachable root route backed by the canonical repository"
   assert.match(screen, /weeklySessionTarget: preferredDays\.length/);
   assert.doesNotMatch(screen, /No preferred days/);
   assert.doesNotMatch(screen, /stepper|onSetWeeklyTarget|Weekly cadence|Sessions per week|Decrease sessions per week|Increase sessions per week/);
-  assert.match(screen, /<ReminderDraft preferredDays=\{selectedDays\} state=\{reminderState\} t=\{t\} tNotifications=\{tNotifications\} \/>/);
+  assert.doesNotMatch(screen.slice(screen.indexOf("function CreateGoalForm"), screen.indexOf("function ActiveGoalSummary")), /ReminderDraft|reminderState/, "UI-05: the goal form has no reminder draft");
   assert.match(screen, /<ReminderDraft preferredDays=\{goal\.preferredDays\} state=\{reminderState\} t=\{t\} tNotifications=\{tNotifications\} \/>/);
   assert.match(screen, /testID="goal-reminder-draft"/);
   assert.match(screen, /Accept a learning plan first\./);
@@ -157,7 +157,7 @@ test("preferred-day shortcuts preserve domain ids and translate every EN/PL labe
   assert.doesNotMatch(screen.slice(screen.indexOf("async function save()"), screen.indexOf("async function createAndOpenPlan")), /persistGoal|reconcileDeviceReminder/);
 });
 
-test("goal reminders are a read-only preferred-day draft in both create and active summary", () => {
+test("goal reminders are a read-only preferred-day draft in the active summary only", () => {
   const required = [
     "Reminder draft",
     "Accept a learning plan first.",
@@ -197,6 +197,26 @@ test("the reminder-time instruction preserves its full translation across author
     assert.equal(value.replace(/\s+/gu, " "), expected[index]);
   }
   assert.doesNotMatch(screen, /ReminderProbe|probeFrame|isPatternlySmokeRuntime|reminder-layout-probe/);
+});
+
+test("UI-05: the goal form names the minutes field once, with a unit, and drops instruction captions", () => {
+  const form = screen.slice(screen.indexOf("function CreateGoalForm"), screen.indexOf("function ActiveGoalSummary"));
+  assert.match(form, /style=\{styles\.sectionTitle\}>\{t\("Minutes per study day"\)\}/);
+  assert.match(form, /\{t\("min \/ day"\)\}/);
+  assert.match(form, /placeholder=\{t\("Other \(1–1440\)"\)\}/);
+  assert.doesNotMatch(form, /Time available for this track|Minutes on each chosen study day|Or enter 1–1440 minutes/);
+  assert.doesNotMatch(form, /sectionSubtitle\}>\{t\("Choose at least one practice day\."\)/, "the minimum-days rule is a validation error, not a caption");
+  assert.match(screen, /minuteChoiceSelected: \{ backgroundColor: palette\.primary, borderColor: palette\.primary \}/, "D10: selection uses primary");
+  assert.doesNotMatch(screen, /palette\.success[^\n]*(?:dayButtonSelected|minuteChoiceSelected)|(?:dayButtonSelected|minuteChoiceSelected)[^\n]*palette\.success/);
+  for (const key of ["Minutes per study day", "min / day", "Other (1–1440)"]) {
+    const translations = targetDateLocaleCopy.map((copy) => copy[key]);
+    assert.ok(translations.every((value) => value?.trim()), `${key} must exist in every locale`);
+    assert.equal(new Set(translations).size, targetDateLocaleCopy.length, `${key} must be translated, not copied from EN`);
+  }
+  for (const copy of targetDateLocaleCopy) {
+    assert.equal("Minutes on each chosen study day. This applies to this track only." in copy, false);
+    assert.equal("Or enter 1–1440 minutes" in copy, false);
+  }
 });
 
 test("time-budget translations use the canonical source keys in every locale", () => {

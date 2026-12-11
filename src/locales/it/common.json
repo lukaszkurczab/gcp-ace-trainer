@@ -526,10 +526,8 @@
   "Choose exact reminder times next.": "Poi scegli\ngli orari esatti\ndei promemoria.",
   "Then you can turn reminders on.": "Infine potrai attivare i promemoria.",
   "Time available for this track": "Tempo disponibile per questo percorso",
-  "Minutes on each chosen study day. This applies to this track only.": "Minuti per ogni giorno di studio scelto. Questa durata vale solo per questo percorso.",
   "{{count}} min": "{{count}} minuti",
   "Custom minutes per study day for this track": "Minuti personalizzati al giorno per questo percorso",
-  "Or enter 1–1440 minutes": "Oppure inserisci da 1 a 1440 minuti",
   "Save goal": "Salva obiettivo",
   "Save changes": "Salva modifiche",
   "Loading goal": "Caricamento dell’obiettivo",
@@ -1087,5 +1085,8 @@
   "Back to Today": "Torna a Oggi",
   "We couldn’t show this screen.": "Non siamo riusciti a mostrare questa schermata.",
   "Your saved progress is safe on this device.": "I tuoi progressi salvati sono al sicuro su questo dispositivo.",
-  "We couldn’t load your activity": "Non siamo riusciti a caricare la tua attività"
+  "We couldn’t load your activity": "Non siamo riusciti a caricare la tua attività",
+  "Minutes per study day": "Minuti per giorno di studio",
+  "min / day": "min / giorno",
+  "Other (1–1440)": "Altro (1–1440)"
 }

@@ -52,6 +52,8 @@ const GOAL_COPY: Readonly<Record<GoalTemplateId, Readonly<{ detail: string; titl
   learn_at_own_pace: { detail: "Flexible schedule with no target date", title: "Self-paced" },
 };
 
+const MINUTE_PRESETS: readonly number[] = [15, 30, 45, 60, 90];
+
 const DAY_LABELS: Readonly<Record<GoalDay, string>> = {
   mon: "Monday",
   tue: "Tuesday",
@@ -422,12 +424,10 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
             onToggleDay={toggleDay}
             palette={palette}
             selectedDays={current.preferredDays}
-            reminderState={{ acceptedPlan, draft: true, matchesTrack: notificationSettings.trackId === trackId, loading: notificationSettings.loading, status: notificationSettings.status }}
             selectedGoalType={current.goalType}
             selectedMinutes={minutesPerStudyDay}
             templates={templates}
             t={t}
-            tNotifications={tNotifications}
           />
         ) : (
           <ActiveGoalSummary
@@ -448,7 +448,7 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
   );
 }
 
-function CreateGoalForm({ dateInput, locale, onChangeDate, onSelectGoalType, onSelectMinutes, onToggleDay, palette, selectedDays, reminderState, selectedGoalType, selectedMinutes, templates, t, tNotifications }: Readonly<{
+function CreateGoalForm({ dateInput, locale, onChangeDate, onSelectGoalType, onSelectMinutes, onToggleDay, palette, selectedDays, selectedGoalType, selectedMinutes, templates, t }: Readonly<{
   dateInput: string;
   locale: AppLocale;
   onChangeDate: (value: string) => void;
@@ -457,12 +457,10 @@ function CreateGoalForm({ dateInput, locale, onChangeDate, onSelectGoalType, onS
   onToggleDay: (value: GoalDay) => void;
   palette: AppColors;
   selectedDays: readonly GoalDay[];
-  reminderState: ReminderPresentationState;
   selectedGoalType: GoalTemplateId;
   selectedMinutes: number | null;
   templates: readonly GoalTemplateId[];
   t: (value: string, options?: Record<string, unknown>) => string;
-  tNotifications: (value: string) => string;
 }>) {
   const styles = useThemedStyles(createStyles);
   const [datePickerVisible, setDatePickerVisible] = useState(false);
@@ -509,27 +507,29 @@ function CreateGoalForm({ dateInput, locale, onChangeDate, onSelectGoalType, onS
       </View>
 
       <View style={styles.formSection} testID="goal-track-availability">
-        <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Time available for this track")}</Text>
-        <Text maxFontSizeMultiplier={2} style={styles.sectionSubtitle}>{t("Minutes on each chosen study day. This applies to this track only.")}</Text>
+        <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Minutes per study day")}</Text>
         <View style={styles.minutesChoices}>
-          {[15, 30, 45, 60, 90].map((minutes) => {
+          {MINUTE_PRESETS.map((minutes) => {
             const selected = selectedMinutes === minutes;
             return <Pressable accessibilityRole="button" accessibilityState={{ selected }} key={minutes} onPress={() => onSelectMinutes(minutes)} style={[styles.minuteChoice, selected ? styles.minuteChoiceSelected : null]}><Text maxFontSizeMultiplier={2} style={[styles.minuteChoiceText, selected ? styles.minuteChoiceTextSelected : null]}>{t("{{count}} min", { count: minutes })}</Text></Pressable>;
           })}
         </View>
-        <TextInput
-          accessibilityLabel={t("Custom minutes per study day for this track")}
-          keyboardType="number-pad"
-          maxLength={4}
-          onChangeText={(value) => {
-            const validValue = /^\d{1,4}$/u.test(value) && Number(value) >= 1 && Number(value) <= 1440 ? Number(value) : null;
-            onSelectMinutes(validValue);
-          }}
-          placeholder={t("Or enter 1–1440 minutes")}
-          placeholderTextColor={palette.textSecondary}
-          style={styles.minutesInput}
-          value={selectedMinutes !== null && ![15, 30, 45, 60, 90].includes(selectedMinutes) ? String(selectedMinutes) : ""}
-        />
+        <View style={styles.minutesField}>
+          <TextInput
+            accessibilityLabel={t("Custom minutes per study day for this track")}
+            keyboardType="number-pad"
+            maxLength={4}
+            onChangeText={(value) => {
+              const validValue = /^\d{1,4}$/u.test(value) && Number(value) >= 1 && Number(value) <= 1440 ? Number(value) : null;
+              onSelectMinutes(validValue);
+            }}
+            placeholder={t("Other (1–1440)")}
+            placeholderTextColor={palette.textSecondary}
+            style={styles.minutesInput}
+            value={selectedMinutes !== null && !MINUTE_PRESETS.includes(selectedMinutes) ? String(selectedMinutes) : ""}
+          />
+          <Text accessibilityElementsHidden importantForAccessibility="no" maxFontSizeMultiplier={2} style={styles.minutesUnit}>{t("min / day")}</Text>
+        </View>
       </View>
 
       {selectedGoalType === "learn_at_own_pace" ? (
@@ -561,10 +561,7 @@ function CreateGoalForm({ dateInput, locale, onChangeDate, onSelectGoalType, onS
       )}
 
       <View style={styles.formSection}>
-        <View style={styles.sectionCopy}>
-          <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Preferred days")}</Text>
-          <Text maxFontSizeMultiplier={2} style={styles.sectionSubtitle}>{t("Choose at least one practice day.")}</Text>
-        </View>
+        <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Preferred days")}</Text>
         <View style={styles.daysRow}>
           {GOAL_DAY_IDS.map((day) => {
             const selected = selectedDays.includes(day);
@@ -584,8 +581,6 @@ function CreateGoalForm({ dateInput, locale, onChangeDate, onSelectGoalType, onS
           })}
         </View>
       </View>
-
-      <ReminderDraft preferredDays={selectedDays} state={reminderState} t={t} tNotifications={tNotifications} />
     </View>
   );
 }
@@ -762,8 +757,10 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   minuteChoiceSelected: { backgroundColor: palette.primary, borderColor: palette.primary },
   minuteChoiceText: { color: palette.textSecondary, fontSize: 13, fontWeight: "600" },
   minuteChoiceTextSelected: { color: palette.onPrimary },
-  minutesInput: { ...typography.body, backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.md, borderWidth: 1, color: palette.textPrimary, minHeight: 48, paddingHorizontal: spacing.md },
-  sectionCopy: { flex: 1, gap: spacing.xs },
+  minutesField: { alignItems: "center", backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.md, borderWidth: 1, flexDirection: "row", gap: spacing.sm, minHeight: 48, paddingHorizontal: spacing.md },
+  // No lineHeight on the input: on iOS it pushes single-line text below the vertical centre.
+  minutesInput: { color: palette.textPrimary, flex: 1, fontSize: typography.body.fontSize, minHeight: 46, paddingVertical: 0 },
+  minutesUnit: { ...typography.small, color: palette.textSecondary },
   sectionTitle: { color: palette.textPrimary, fontSize: 14, fontWeight: "700", lineHeight: 18 },
   sectionSubtitle: { ...typography.small, color: palette.textSecondary, lineHeight: 18 },
   choiceGroup: { gap: spacing.md },

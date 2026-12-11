@@ -526,9 +526,7 @@
   "Choose exact reminder times next.": "Wähle als Nächstes\ngenaue\nErinnerungszeiten.",
   "Then you can turn reminders on.": "Danach kannst du Erinnerungen aktivieren.",
   "Time available for this track": "Verfügbare Zeit für diesen Lernpfad",
-  "Minutes on each chosen study day. This applies to this track only.": "Minuten an jedem gewählten Lerntag. Diese Angabe gilt nur für diesen Lernpfad.",
   "Custom minutes per study day for this track": "Eigene Minuten pro Lerntag für diesen Lernpfad",
-  "Or enter 1–1440 minutes": "Oder 1–1440 Minuten eingeben",
   "Save goal": "Ziel speichern",
   "Save changes": "Änderungen speichern",
   "Loading goal": "Ziel wird geladen",
@@ -1087,5 +1085,8 @@
   "Back to Today": "Zurück zu Heute",
   "We couldn’t show this screen.": "Wir konnten diesen Bildschirm nicht anzeigen.",
   "Your saved progress is safe on this device.": "Dein gespeicherter Fortschritt ist auf diesem Gerät sicher.",
-  "We couldn’t load your activity": "Wir konnten deine Aktivität nicht laden"
+  "We couldn’t load your activity": "Wir konnten deine Aktivität nicht laden",
+  "Minutes per study day": "Minuten pro Lerntag",
+  "min / day": "Min. / Tag",
+  "Other (1–1440)": "Andere (1–1440)"
 }

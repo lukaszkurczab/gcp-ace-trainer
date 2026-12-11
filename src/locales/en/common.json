@@ -526,11 +526,9 @@
   "Choose exact reminder times next.": "Choose exact reminder\ntimes next.",
   "Then you can turn reminders on.": "Then you can turn reminders on.",
   "Time available for this track": "Time available for this track",
-  "Minutes on each chosen study day. This applies to this track only.": "Minutes on each chosen study day. This applies to this track only.",
   "Choose how much time you can spend on this track each study day.": "Choose how much time you can spend on this track each study day.",
   "{{count}} min": "{{count}} min",
   "Custom minutes per study day for this track": "Custom minutes per study day for this track",
-  "Or enter 1–1440 minutes": "Or enter 1–1440 minutes",
   "Save goal": "Save goal",
   "Save changes": "Save changes",
   "Loading goal": "Loading goal",
@@ -1087,5 +1085,8 @@
   "Back to Today": "Back to Today",
   "We couldn’t show this screen.": "We couldn’t show this screen.",
   "Your saved progress is safe on this device.": "Your saved progress is safe on this device.",
-  "We couldn’t load your activity": "We couldn’t load your activity"
+  "We couldn’t load your activity": "We couldn’t load your activity",
+  "Minutes per study day": "Minutes per study day",
+  "min / day": "min / day",
+  "Other (1–1440)": "Other (1–1440)"
 }
