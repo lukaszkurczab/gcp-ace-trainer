@@ -14,12 +14,15 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 // the test can drive drag callbacks directly; Alert records its buttons.
 const alerts = [];
 let reduceMotionEnabled = false;
+let keyboardVisible = false;
+let keyboardDismissals = 0;
 class AnimatedValue { constructor(value) { this.value = value; } setValue(value) { this.value = value; } }
 const animation = (value, config) => ({ start: done => { value.setValue(config.toValue); done?.(); } });
 const native = {
   AccessibilityInfo: { addEventListener: () => ({ remove: () => {} }), isReduceMotionEnabled: () => Promise.resolve(reduceMotionEnabled) },
   Alert: { alert: (title, message, buttons) => { alerts.push({ buttons, message, title }); } },
   Animated: { spring: animation, timing: animation, Value: AnimatedValue, View: 'AnimatedView' },
+  Keyboard: { dismiss: () => { keyboardDismissals += 1; keyboardVisible = false; }, isVisible: () => keyboardVisible },
   KeyboardAvoidingView: 'KeyboardAvoidingView', Modal: 'Modal', Pressable: 'Pressable', ScrollView: 'ScrollView', Text: 'Text', View: 'View',
   PanResponder: { create: config => ({ panHandlers: { panConfig: config } }) },
   Platform: { OS: 'ios' }, StyleSheet: { create: value => value, absoluteFill: {}, hairlineWidth: 1 },
@@ -166,6 +169,37 @@ test('a dismiss guard with unsaved changes asks inside the sheet before backdrop
     assert.equal(discarded, 1);
     assert.equal(closed, 1);
   } finally {
+    await act(async () => { tree.unmount(); });
+  }
+});
+
+// Portion F (11.12): with the keyboard up the first tap on the backdrop asks at once (no tap that only hides the keyboard).
+test('with the keyboard up, the first backdrop tap asks "Discard changes?" and hides the keyboard', async () => {
+  let closed = 0;
+  keyboardVisible = true;
+  keyboardDismissals = 0;
+  const tree = await render({ dismissGuard: { hasUnsavedChanges: true, onDiscard: () => {} }, onClose: () => { closed += 1; } });
+  try {
+    const backdrop = tree.root.findByProps({ testID: 'settings-bottom-sheet-backdrop' });
+    await act(async () => {
+      backdrop.props.onTouchStart({ nativeEvent: { pageX: 100, pageY: 100 } });
+      backdrop.props.onTouchEnd({ nativeEvent: { pageX: 102, pageY: 101 } });
+      // The press that may follow the same tap does not toggle the question back.
+      backdrop.props.onPress();
+    });
+    assert.ok(texts(tree.root).includes('Discard changes?'));
+    assert.equal(keyboardDismissals, 1);
+    assert.equal(closed, 0);
+    // A drag that starts on the backdrop is not a tap.
+    await act(async () => { tree.root.findByProps({ testID: 'settings-bottom-sheet-keep-editing' }).props.onPress(); });
+    keyboardVisible = true;
+    await act(async () => {
+      backdrop.props.onTouchStart({ nativeEvent: { pageX: 100, pageY: 100 } });
+      backdrop.props.onTouchEnd({ nativeEvent: { pageX: 100, pageY: 180 } });
+    });
+    assert.ok(!texts(tree.root).includes('Discard changes?'));
+  } finally {
+    keyboardVisible = false;
     await act(async () => { tree.unmount(); });
   }
 });

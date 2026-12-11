@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { AccessibilityInfo, Animated, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Animated, Keyboard, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View, type GestureResponderEvent } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -83,6 +83,7 @@ export function SettingsBottomSheet({ children, closeLabel, dismissGuard, intro,
       if (confirming) { settle(); setConfirmingDiscard(false); return; }
       if (!guard?.hasUnsavedChanges) { close(); return; }
       settle();
+      Keyboard.dismiss();
       setConfirmingDiscard(true);
     }
     function release(dy: number, vy: number): void {
@@ -102,10 +103,31 @@ export function SettingsBottomSheet({ children, closeLabel, dismissGuard, intro,
     return { requestDismiss: dismiss, panHandlers: responder.panHandlers };
   }, [translateY]);
 
+  // Portion F (11.12): with the keyboard up, an ancestor scroll view takes the first tap to hide the keyboard, so
+  // the backdrop's onPress never fires and "Discard changes?" needed a second tap. A raw touch on the backdrop is
+  // delivered regardless of responder negotiation: while the keyboard is visible it dismisses at once, and the
+  // press that may follow is ignored so the same tap does not toggle the confirmation back.
+  const backdropTouch = useRef<{ x: number; y: number } | null>(null);
+  const backdropHandledAt = useRef(0);
+  const onBackdropTouchStart = (event: GestureResponderEvent) => {
+    backdropTouch.current = Keyboard.isVisible() ? { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY } : null;
+  };
+  const onBackdropTouchEnd = (event: GestureResponderEvent) => {
+    const start = backdropTouch.current;
+    backdropTouch.current = null;
+    if (!start || Math.abs(event.nativeEvent.pageX - start.x) > 10 || Math.abs(event.nativeEvent.pageY - start.y) > 10) return;
+    backdropHandledAt.current = Date.now();
+    requestDismiss();
+  };
+  const onBackdropPress = () => {
+    if (Date.now() - backdropHandledAt.current < 600) return;
+    requestDismiss();
+  };
+
   return (
     <Modal animationType={reduceMotion ? "fade" : "slide"} onRequestClose={requestDismiss} statusBarTranslucent transparent visible={visible}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.root}>
-        <Pressable accessibilityLabel={closeLabel} accessibilityRole="button" onPress={requestDismiss} style={styles.backdrop} testID="settings-bottom-sheet-backdrop" />
+        <Pressable accessibilityLabel={closeLabel} accessibilityRole="button" onPress={onBackdropPress} onTouchEnd={onBackdropTouchEnd} onTouchStart={onBackdropTouchStart} style={styles.backdrop} testID="settings-bottom-sheet-backdrop" />
         <Animated.View accessibilityViewIsModal onAccessibilityEscape={requestDismiss} onLayout={(event) => { sheetHeight.current = event.nativeEvent.layout.height; }} style={[styles.sheet, { transform: [{ translateY }] }]}>
           <View {...panHandlers} style={styles.dragRegion} testID="settings-bottom-sheet-drag-region">
             <View style={styles.handle} />
