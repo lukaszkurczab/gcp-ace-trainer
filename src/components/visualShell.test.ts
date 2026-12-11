@@ -296,11 +296,8 @@ test("representative Home, Settings, setup, session, and result routes keep cano
   assert.match(decisionCard, /decisionTitle:[\s\S]*?letterSpacing:\s*-0\.3/);
   // UI-42 (D3): Today keeps the decision card and goal; overview, focus and activity moved to Progress.
   assert.doesNotMatch(homeTab, /overviewValue|currentFocusTitle|runtimeSelectors\.home\.activity\(\)/);
-  assert.doesNotMatch(homeTab, /activityList/);
-  assert.match(homeTab, /activityRow:\s*\{[\s\S]*?justifyContent:\s*"space-between"[\s\S]*?minHeight:\s*44/);
-  assert.match(homeTab, /activityAction:\s*\{[\s\S]*?flexShrink:\s*0[\s\S]*?minHeight:\s*44/);
+  assert.doesNotMatch(homeTab, /activityList|activityRow|activityAction/);
   assert.match(decisionCard, /secondaryActionText:[\s\S]*?color:\s*palette\.primary[\s\S]*?lineHeight:\s*18/);
-  assert.match(homeTab, /activityActionText:[\s\S]*?color:\s*palette\.primary[\s\S]*?lineHeight:\s*18/);
   assert.match(button, /labelStyle\?: StyleProp<TextStyle>/);
   assert.match(button, /label:\s*\{[\s\S]*\.\.\.typography\.button/);
   assert.match(button, /styles\.label, styles\[`\$\{variant\}Label`\], labelStyle/);

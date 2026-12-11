@@ -33,7 +33,7 @@ export function renderProgressPlanSection(model, { locale = 'en', fontScale = 1,
     useThemedStyles: () => ({}), createStyles: () => ({}),
     useTranslation: namespace => ({ t: i18n.getFixedT(locale, namespace) }),
     useAppPreferences: () => ({ colors: {} }), useWindowDimensions: () => ({ fontScale }),
-    View: 'View', Text: 'Text', Card: 'Card', Button: 'Button', InfoBlock: 'InfoBlock', ProgressBar: 'ProgressBar',
+    View: 'View', Text: 'Text', Card: 'Card', Button: 'Button', InfoBlock: 'InfoBlock', ProgressBar: 'ProgressBar', SectionLabel: 'SectionLabel',
   };
   vm.runInNewContext(code, context, { filename: 'actual-ProgressPlanSection.cjs' });
   const element = context.module.exports({ model, onAction, onRetry });
@@ -46,7 +46,8 @@ export function renderProgressPlanSection(model, { locale = 'en', fontScale = 1,
   function text(value) {
     if (Array.isArray(value)) return value.map(text).join('');
     if (typeof value === 'string' || typeof value === 'number') return String(value);
-    return value && typeof value === 'object' && value.props ? text(value.props.children) : '';
+    // UI-42: a SectionLabel host carries its header in `title`.
+    return value && typeof value === 'object' && value.props ? (value.type === 'SectionLabel' ? String(value.props.title ?? '') : '') + text(value.props.children) : '';
   }
   return { element, nodes, text: text(element), i18n, byTestId: id => nodes.find(node => node.props.testID === id), textOf: text };
 }
