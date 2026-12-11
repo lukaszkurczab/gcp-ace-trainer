@@ -225,7 +225,12 @@ export function LearningPlanProposalScreen({ navigation, route, runtime = produc
 
   const outcome = state.proposal.outcome;
   const review = buildProposalReview(state.proposal);
-  const openGoal = () => navigation.navigate(ROUTES.GOAL_CADENCE, { trackId, returnTo: "progress" });
+  // Coming from the goal form, go back to it so the draft (and the date the user wants to move) is kept.
+  const openGoal = () => {
+    const routes = navigation.getState()?.routes ?? [];
+    if (routes[routes.length - 2]?.name === ROUTES.GOAL_CADENCE) navigation.goBack();
+    else navigation.navigate(ROUTES.GOAL_CADENCE, { trackId, returnTo: "progress" });
+  };
   if (state.kind === "shortfall") {
     const capacity = outcome.sessionCapacity;
     if (capacity.kind !== "shortfall") return null;
