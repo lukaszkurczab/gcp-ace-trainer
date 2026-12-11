@@ -12,6 +12,7 @@ const stickyFooterScreens = [
   "features/home/GuestPrivacyRequestOpenScreen.tsx",
   "features/account/AccountSecurityScreen.tsx",
   "features/home/LearningPlanEditorScreen.tsx",
+  "features/home/LearningPlanProposalScreen.tsx",
 ];
 
 // Screens that keep their actions in the content, each with the reason. New screens with one main action must join the list above.

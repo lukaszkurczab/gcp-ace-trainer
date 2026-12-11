@@ -10,18 +10,17 @@ import {
   type LearningPlanProposalResult,
 } from "../../application/learningPlan";
 import { productionLearningPlanProposalRuntime, type LearningPlanProposalScreenRuntime } from "./learningPlanProposalRuntime";
-import { AppShellHeader, Button, Card, EmptyState, Icon, Screen, SkeletonShape, useSkeletonGlassMotion } from "../../components";
+import { AppShellHeader, Button, Card, EmptyState, IconTile, Screen, SkeletonShape, useSkeletonGlassMotion } from "../../components";
 import { ROUTES } from "../../constants/routes";
-import { scheduleDaysOf } from "./learningPlanScheduleDays";
-import { type GoalDay, type LearningPlan, type PlanningWorkEstimateResult, type ProposalOutcome } from "../../domain";
+import { buildProposalReview, formatReviewDate, type ProposalReview, type ProposalReviewFit, type ProposalReviewNext } from "./learningPlanProposalReview";
+import { type LearningPlan, type ProposalOutcome } from "../../domain";
 import { getTrackDisplay, type TrackId } from "../../domain";
 import type { RootStackParamList } from "../../navigation";
 import { useAppPreferences, useThemedStyles, type AppLocale } from "../../preferences";
-import { completionCopy, targetCopy, type Translate } from "./homePlanUiContract";
+import { targetCopy, type Translate } from "./homePlanUiContract";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 import { radius, spacing, typography, type AppColors } from "../../theme";
-import { TRACK_DENSITY_DESCRIPTORS } from "../../domain/tracks/trackAdmission";
-import { buildLearningPlanWorkloadPresentation, proposalChapterTitles } from "./learningPlanWorkloadPresentation";
+import { WEEKDAY_LABEL_KEYS, WEEKDAY_SHORT_LABEL_KEYS } from "./WeekdayPicker";
 import { isPatternlySmokeRuntime } from "../../infrastructure/runtime/runtimeMode";
 import { readLearningPlanStorageScope } from "../../application/learningReadModels";
 import { useRouteLifetime } from "./routeLifetime";
@@ -33,11 +32,6 @@ type ProposalActionError = "accept-validation" | "accept-storage" | "accept-remi
 function currentScopeMatches(expected: object): boolean {
   try { return readLearningPlanStorageScope() === expected; } catch { return false; }
 }
-
-const DAY_KEYS: Readonly<Record<GoalDay, string>> = {
-  mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday",
-  fri: "Friday", sat: "Saturday", sun: "Sunday",
-};
 
 export function LearningPlanProposalScreen({ navigation, route, runtime = productionLearningPlanProposalRuntime }: Props & Readonly<{ runtime?: LearningPlanProposalScreenRuntime }>) {
   const styles = useThemedStyles(createStyles);
@@ -51,7 +45,6 @@ export function LearningPlanProposalScreen({ navigation, route, runtime = produc
   const [updating, setUpdating] = useState(false);
   const [acceptedPlan, setAcceptedPlan] = useState<LearningPlanSnapshot | null>(null);
   const [actionError, setActionError] = useState<ProposalActionError | null>(null);
-  const [workloadDetailsExpanded, setWorkloadDetailsExpanded] = useState(false);
   const notification = { body: t("notificationBody", { ns: "notifications" }), title: t("notificationTitle", { ns: "notifications" }) };
   const track = getTrackDisplay(trackId);
 
@@ -199,13 +192,14 @@ export function LearningPlanProposalScreen({ navigation, route, runtime = produc
   }
 
   const backDestinationLabel = navigation.canGoBack() ? undefined : tCommon("Today");
-  const header = <AppShellHeader backAction={{ destinationLabel: backDestinationLabel, onPress: goBack }} context={t("Learning plan")} placement="stack" />;
+  const headerWith = (trailingAction?: ReactNode) => <AppShellHeader backAction={{ destinationLabel: backDestinationLabel, onPress: goBack }} context={t("Learning plan")} placement="stack" trailingAction={trailingAction} />;
+  const header = headerWith();
 
   if (state.kind === "loading" || !identityMatches) {
     return <LearningPlanProposalLoadingSkeleton header={header} />;
   }
   if (acceptedPlan) {
-    return <PersistedPlanView plan={acceptedPlan.plan} track={tCommon(track.shortTitle)} t={t} updating={updating} actionError={actionError} onEdit={() => { void editAcceptedPlan(); }} onRetryReminders={() => { void retryReminders(); }} onBack={goBack} backDestinationLabel={backDestinationLabel} />;
+    return <PersistedPlanView plan={acceptedPlan.plan} track={tCommon(track.shortTitle)} t={t} tCommon={tCommon} updating={updating} actionError={actionError} onEdit={() => { void editAcceptedPlan(); }} onRetryReminders={() => { void retryReminders(); }} onBack={goBack} backDestinationLabel={backDestinationLabel} />;
   }
 
   if (state.kind === "stale") {
@@ -230,47 +224,47 @@ export function LearningPlanProposalScreen({ navigation, route, runtime = produc
   }
 
   const outcome = state.proposal.outcome;
+  const review = buildProposalReview(state.proposal);
+  const openGoal = () => navigation.navigate(ROUTES.GOAL_CADENCE, { trackId, returnTo: "progress" });
   if (state.kind === "shortfall") {
     const capacity = outcome.sessionCapacity;
     if (capacity.kind !== "shortfall") return null;
     return (
       <Screen
         edges={["bottom"]}
-        footer={<View style={styles.footerActions}><Button onPress={() => navigation.navigate(ROUTES.PRACTICE_HUB, { trackId })} testID={runtimeSelectors.learningPlan.backToPractice()}>{t("Back to Practice")}</Button><Button onPress={() => navigation.navigate(ROUTES.GOAL_CADENCE, { trackId, returnTo: "progress" })} testID={runtimeSelectors.learningPlan.adjustGoal()} variant="secondary">{t("Adjust goal")}</Button></View>}
+        footer={<View style={styles.footerActions}><Button onPress={() => navigation.navigate(ROUTES.PRACTICE_HUB, { trackId })} testID={runtimeSelectors.learningPlan.backToPractice()}>{t("Back to Practice")}</Button><Button onPress={openGoal} testID={runtimeSelectors.learningPlan.adjustGoal()} variant="secondary">{t("Adjust goal")}</Button></View>}
         footerVariant="sticky"
         header={header}
       >
         <View style={styles.root} testID={runtimeSelectors.learningPlan.state("shortfall")}>
           <PlanHeader subtitle={t("A proposal based on your current goal")} title={t("Not enough material for this plan")} track={tCommon(track.shortTitle)} />
           <Card variant="warning"><Text maxFontSizeMultiplier={2} style={styles.body}>{t("The package needs {{requested}} eligible questions per session, but only {{available}} are available. {{missing}} more are required.", { available: capacity.eligibleItemCount, missing: capacity.missingItemCount, requested: capacity.requestedLength })}</Text></Card>
-          <GoalContext outcome={outcome} t={t} tCommon={tCommon} />
-          <CalendarAndScopeSummary calendar={state.proposal.nextSessionCalendar} locale={locale} t={t} />
-          <FullGoalWorkloadSummary trackId={trackId} workload={state.proposal.fullGoalWorkload} calendar={state.proposal.fullGoalCalendar} capacity={state.proposal.fullGoalTimeCapacity} locale={locale} t={t} tCommon={tCommon} expanded={workloadDetailsExpanded} onToggleDetails={() => setWorkloadDetailsExpanded((expanded) => !expanded)} />
-          <FactCard label={t("Target outlook")} value={targetCopy(outcome.targetAssessment, t)} />
+          <ReviewFactsCard goalType={outcome.goal.goalType} locale={locale} review={review} t={t} tCommon={tCommon} />
           <FixtureCallDiagnostics runtime={runtime} />
         </View>
       </Screen>
     );
   }
 
+  // UI-06: a plan that does not fit before the target keeps "Accept anyway" (D1) but leads with "Adjust schedule".
+  const doesNotFit = review.fit.kind === "does_not_fit";
+  const footer = doesNotFit
+    ? <View style={styles.footerActions}><Button loading={updating} onPress={() => { void editProposal(); }} testID={runtimeSelectors.learningPlan.editSchedule()}>{t("review.action.adjustSchedule")}</Button><Button loading={updating} onPress={() => { void acceptProposal(); }} testID={runtimeSelectors.learningPlan.accept()} variant="ghost">{t("review.action.acceptAnyway")}</Button></View>
+    : <Button loading={updating} onPress={() => { void acceptProposal(); }} testID={runtimeSelectors.learningPlan.accept()}>{t("Accept plan")}</Button>;
+  const editAction = doesNotFit ? undefined : <HeaderTextAction disabled={updating} label={t("Edit schedule")} onPress={() => { void editProposal(); }} testID={runtimeSelectors.learningPlan.editSchedule()} />;
+
   return (
-    <Screen edges={["bottom"]} footer={<View style={styles.footerActions}><Button loading={updating} onPress={() => { void editProposal(); }} testID={runtimeSelectors.learningPlan.editSchedule()} variant="secondary">{t("Edit schedule")}</Button><Button loading={updating} onPress={() => { void acceptProposal(); }} testID={runtimeSelectors.learningPlan.accept()}>{t("Accept plan")}</Button></View>} footerVariant="sticky" header={header}>
+    <Screen edges={["bottom"]} footer={footer} footerVariant="sticky" header={headerWith(editAction)}>
       <View style={styles.root} testID={runtimeSelectors.learningPlan.root()}>
         <PlanHeader testID={__DEV__ && isPatternlySmokeRuntime() ? runtimeSelectors.learningPlan.proposalIdentity(proposalId) : undefined} title={t("Review your learning plan")} track={tCommon(track.shortTitle)} />
-        <GoalContext outcome={outcome} t={t} tCommon={tCommon} />
-        <ExecutionSummary outcome={outcome} estimate={state.proposal.nextSessionTimeEstimate} t={t} />
-        <CalendarAndScopeSummary calendar={state.proposal.nextSessionCalendar} locale={locale} t={t} />
-          <FullGoalWorkloadSummary trackId={trackId} workload={state.proposal.fullGoalWorkload} calendar={state.proposal.fullGoalCalendar} capacity={state.proposal.fullGoalTimeCapacity} locale={locale} t={t} tCommon={tCommon} expanded={workloadDetailsExpanded} onToggleDetails={() => setWorkloadDetailsExpanded((expanded) => !expanded)} />
+        <ReviewFactsCard goalType={outcome.goal.goalType} locale={locale} review={review} t={t} tCommon={tCommon} testID={runtimeSelectors.learningPlan.state(state.kind)} />
+        {review.fit.kind === "does_not_fit" ? <FitWarning fit={review.fit} locale={locale} onChangeDate={openGoal} t={t} /> : null}
+        <NextSessionLine locale={locale} next={review.next} t={t} tCommon={tCommon} />
+        {review.fit.kind === "fits" ? <FitConfirmation fit={review.fit} locale={locale} t={t} /> : null}
+        {review.fit.kind === "uncertain" ? <Card><Text maxFontSizeMultiplier={2} style={styles.body}>{targetCopy(outcome.targetAssessment, t)}</Text></Card> : null}
         {state.kind === "shortened" && outcome.sessionCapacity.kind === "shortened" ? (
           <Card variant="warning"><Text maxFontSizeMultiplier={2} style={styles.cardTitle}>{t("A shorter path is available")}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{t("The package explicitly supports shorter sessions. Your proposal uses {{count}} questions instead of {{requested}}.", { count: outcome.sessionCapacity.actualLength, requested: outcome.sessionCapacity.requestedLength })}</Text></Card>
         ) : null}
-        <Card testID={runtimeSelectors.learningPlan.state(state.kind)}>
-          <Text maxFontSizeMultiplier={2} style={styles.cardTitle}>{t("Weekly schedule")}</Text>
-          {outcome.slots.map((slot) => <View key={slot.slotId} style={styles.slot} testID={runtimeSelectors.learningPlan.slot(slot.slotId)}><Text maxFontSizeMultiplier={2} style={styles.slotDay}>{t(DAY_KEYS[slot.day])}</Text><Text maxFontSizeMultiplier={2} style={styles.slotDetail}>{slot.localTime} · {t("{{count}} question", { count: slot.sessionLength })}</Text></View>)}
-        </Card>
-        <FactCard label={t("Material priority")} value={outcome.materialPriority.kind === "due_review" ? t("Due reviews first") : t("Primary package scope: {{scope}}", { scope: outcome.materialPriority.label })} />
-        <FactCard label={t("Completion rule")} value={completionCopy(outcome, t)} />
-        <FactCard label={t("Target outlook")} value={targetCopy(outcome.targetAssessment, t)} />
         {actionError ? <PlanActionError kind={actionError} t={t} /> : null}
         <FixtureCallDiagnostics runtime={runtime} />
       </View>
@@ -300,167 +294,94 @@ const GOAL_LABELS: Readonly<Record<ProposalOutcome["goal"]["goalType"], string>>
   learn_at_own_pace: "Self-paced",
 };
 
-function GoalContext({ outcome, t, tCommon }: Readonly<{ outcome: ProposalOutcome; t: Translate; tCommon: Translate }>) {
+/** Edit action in the stack header (UI-06): text button with a 44 pt target. */
+function HeaderTextAction({ disabled, label, onPress, testID }: Readonly<{ disabled?: boolean; label: string; onPress(): void; testID?: string }>) {
   const styles = useThemedStyles(createStyles);
-  const target = outcome.goal.targetDate ?? tCommon("No target date");
-  const days = scheduleDaysOf(outcome.slots).map((day) => t(DAY_KEYS[day])).join(", ");
-  return <Card><Text maxFontSizeMultiplier={2} style={styles.cardTitle}>{tCommon(GOAL_LABELS[outcome.goal.goalType])}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{t("Target: {{target}}", { target })}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{t("Days: {{days}}", { days })}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{tCommon("Time available for this track")}: {tCommon("{{count}} min", { count: outcome.minutesPerStudyDay })}</Text></Card>;
+  return <Pressable accessibilityRole="button" accessibilityState={{ disabled: Boolean(disabled) }} disabled={disabled} hitSlop={spacing.xs} onPress={onPress} style={({ pressed }) => [styles.headerAction, pressed ? styles.pressed : null, disabled ? styles.disabled : null]} testID={testID}><Text maxFontSizeMultiplier={1.6} style={styles.headerActionLabel}>{label}</Text></Pressable>;
 }
 
-function ExecutionSummary({ outcome, estimate, t }: Readonly<{ outcome: ProposalOutcome; estimate: PlanningWorkEstimateResult; t: Translate }>) {
+/** One card of label–value facts (UI-06): goal, local target date, schedule days as chips, time per study day. */
+function ReviewFactsCard({ goalType, locale, review, t, tCommon, testID }: Readonly<{ goalType: ProposalOutcome["goal"]["goalType"]; locale: AppLocale; review: ProposalReview; t: Translate; tCommon: Translate; testID?: string }>) {
   const styles = useThemedStyles(createStyles);
-  const awaitingRequiredTopicAccess = outcome.nextSession.kind !== "continue_existing" && outcome.completionState.kind === "in_progress" &&
-    outcome.completionState.chapters.some((chapter) => chapter.coverage.length > 0);
-  const next = awaitingRequiredTopicAccess
-    ? t("The next practice topic and session length will be confirmed after checking access to the required topics.")
-    : outcome.nextSession.kind === "continue_existing"
-    ? t("Continue your existing {{length}}-question session.", { length: outcome.nextSession.requestedLength })
-    : outcome.nextSession.kind === "diagnosis"
-    ? t("The first session is a one-time diagnostic with {{count}} questions.", { count: outcome.nextSession.requestedLength })
-    : outcome.nextSession.kind === "review"
-      ? t("Next session: {{count}} due-review questions.", { count: outcome.nextSession.requestedLength })
-      : t("Next session: {{count}} practice questions.", { count: outcome.nextSession.requestedLength });
-  const diagnosisNote = outcome.diagnosisStatus === "active" ? t("Your diagnostic is in progress and will resume.")
-    : outcome.diagnosisStatus === "completed" ? t("Your initial diagnostic is complete.")
-      : outcome.diagnosisStatus === "abandoned" ? t("Your diagnostic stopped before completion. It will not restart automatically; you can start it manually.")
-        : null;
-  const estimateCopy = awaitingRequiredTopicAccess
-    ? t("An estimate for the next session is not available yet.")
-    : estimate.kind === "estimated"
-    ? t("Estimated time: {{min}}–{{max}} min. {{source}}.", { min: estimate.minMinutes, max: estimate.maxMinutes, source: t(estimate.provenance === "authored" ? "Based on an authored estimate" : estimate.provenance === "observed" ? "Based on your completed sessions" : "Combines authored and observed estimates") })
-    : t(estimate.reason === "empty_pool" ? "Time estimate unavailable because no eligible material was selected." : "An estimate for the next session is not available yet.");
-  const remaining = estimate.kind === "estimated" ? estimate.newResponses + estimate.dueReviewResponses : null;
-  const recurringPractice = awaitingRequiredTopicAccess
-    ? t("Practice sessions contain up to {{count}} questions, depending on the selected topic.", { count: outcome.executionPolicy.practice.requestedLength })
-    : t("Recurring practice: {{count}} questions in each scheduled session.", { count: outcome.executionPolicy.practice.requestedLength });
-  return <Card><Text maxFontSizeMultiplier={2} style={styles.body}>{next}</Text>{outcome.nextSession.kind === "continue_existing" && remaining !== null ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("{{count}} responses remain in this session.", { count: remaining })}</Text> : null}<Text maxFontSizeMultiplier={2} style={styles.body}>{estimateCopy}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{recurringPractice}</Text>{diagnosisNote ? <Text maxFontSizeMultiplier={2} style={styles.body}>{diagnosisNote}</Text> : null}</Card>;
+  const target = review.targetDate === null
+    ? tCommon("No target date")
+    : review.daysToTarget === null
+      ? formatReviewDate(review.targetDate, locale)
+      : t("review.fact.targetDaysLeft", { count: review.daysToTarget, date: formatReviewDate(review.targetDate, locale) });
+  const dayNames = review.days.map((day) => tCommon(WEEKDAY_LABEL_KEYS[day])).join(", ");
+  return (
+    <Card testID={testID}>
+      <View style={styles.facts}>
+        <FactRow label={tCommon("Goal")}><Text maxFontSizeMultiplier={2} style={styles.factValue}>{tCommon(GOAL_LABELS[goalType])}</Text></FactRow>
+        <FactRow label={tCommon("Target date")}><Text maxFontSizeMultiplier={2} style={styles.factValue}>{target}</Text></FactRow>
+        <FactRow label={t("Days")}>
+          <View accessibilityLabel={dayNames} accessible style={styles.dayChips} testID="learning-plan-review-days">
+            {review.days.map((day) => <View key={day} style={styles.dayChip}><Text maxFontSizeMultiplier={2} style={styles.dayChipLabel}>{tCommon(WEEKDAY_SHORT_LABEL_KEYS[day])}</Text></View>)}
+          </View>
+        </FactRow>
+        <FactRow label={t("review.fact.timePerDay")} last><Text maxFontSizeMultiplier={2} style={styles.factValue}>{tCommon("{{count}} min", { count: review.minutesPerStudyDay })}</Text></FactRow>
+      </View>
+    </Card>
+  );
 }
 
-function CalendarAndScopeSummary({ calendar, locale, t }: Readonly<{
-  calendar: import("../../application/learningPlan/LearningPlanProposalCoordinator").CoordinatedLearningPlanProposal["nextSessionCalendar"];
-  locale: AppLocale;
-  t: Translate;
-}>) {
+function FactRow({ children, label, last = false }: Readonly<{ children: ReactNode; label: string; last?: boolean }>) {
   const styles = useThemedStyles(createStyles);
-  let calendarText: string;
-  if (calendar.kind === "unavailable") calendarText = t("An estimate for the next session is not available yet.");
-  else {
-    const selectedDay = calendar.calendar.availableDays.find((day) => day.selectedSession !== null);
-    if (calendar.calendar.kind === "capacity_unknown") calendarText = t("Today’s remaining time is unknown because an active session spans a local-day boundary.");
-    else if (selectedDay?.selectedSession) {
-      const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${selectedDay.localDate}T00:00:00.000Z`));
-      calendarText = t("Next legal session: {{date}} at {{time}}; estimated {{min}}–{{max}} min.", { date, time: "18:00", min: selectedDay.selectedSession.minMinutes, max: selectedDay.selectedSession.maxMinutes });
-    } else if (calendar.calendar.kind === "shortfall" || calendar.calendar.kind === "past_target") calendarText = t("No legal session fits before this goal’s target.");
-    else calendarText = t("No legal session fits this track’s daily time budget.");
-  }
-  const sessionLines = calendar.kind === "available" ? [
-    ...(calendar.calendar.unscheduledSessionCount > 0 ? [t("{{count}} required session(s) cannot fit in the known calendar windows.", { count: calendar.calendar.unscheduledSessionCount })] : []),
-    ...(calendar.calendar.unknownRequiredSessionCount > 0 ? [t("Capacity for {{count}} required session(s) is unknown today.", { count: calendar.calendar.unknownRequiredSessionCount })] : []),
-    ...(calendar.calendar.unscheduledReviewObligationIds.length > 0 ? [t("{{count}} real due review(s) have no legal window before the target.", { count: calendar.calendar.unscheduledReviewObligationIds.length })] : []),
-  ] : [];
-  return <Card testID="learning-plan-next-session-summary"><Text maxFontSizeMultiplier={2} style={styles.body}>{calendarText}</Text>{sessionLines.map((line, index) => <Text key={`${index}:${line}`} maxFontSizeMultiplier={2} style={styles.body}>{line}</Text>)}</Card>;
+  return <View style={[styles.factRow, last ? null : styles.factRowDivider]}><Text maxFontSizeMultiplier={2} style={styles.factLabel}>{label}</Text><View style={styles.factValueSlot}>{children}</View></View>;
 }
 
-function FullGoalWorkloadSummary({ trackId, workload, calendar, capacity, locale, t, tCommon, expanded, onToggleDetails }: Readonly<{
-  trackId: import("../../domain").TrackId;
-  workload: import("../../application/learningPlan/fullGoalWorkloadProjection").FullGoalWorkloadProjection;
-  calendar: import("../../application/learningPlan/LearningPlanProposalCoordinator").CoordinatedLearningPlanProposal["fullGoalCalendar"];
-  capacity: import("../../application/learningPlan/fullGoalTimeCapacity").FullGoalTimeCapacity;
-  locale: AppLocale;
-  t: Translate;
-  tCommon: Translate;
-  expanded: boolean;
-  onToggleDetails(): void;
-}>) {
+/** The one "what's next" line: when, and how many questions for about how long (UI-06). */
+function NextSessionLine({ locale, next, t, tCommon }: Readonly<{ locale: AppLocale; next: ProposalReviewNext; t: Translate; tCommon: Translate }>) {
   const styles = useThemedStyles(createStyles);
-  const chapterTitles = proposalChapterTitles(trackId);
-  const trackDescriptor = TRACK_DENSITY_DESCRIPTORS.find((descriptor) => descriptor.trackId === trackId);
-  const view = buildLearningPlanWorkloadPresentation({ workload, capacity, chapterTitles, freeNodeId: trackDescriptor?.freeNodeId ?? null });
-  const dueReviewDate = (value: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: calendar.kind === "available" ? calendar.calendar.timezone : undefined }).format(new Date(value));
-  const chapterReason = (reason: NonNullable<typeof view.chapters[number]["reason"]>, premiumRequired: boolean | null) => {
-    if (reason === "no_canonical_request") return t(premiumRequired ? "No legal request covers this required Premium chapter; Premium availability is not checked here." : "No legal request covers this required chapter.");
-    if (reason === "missing_scope_cost") return t("A legal request exists, but at least one required unit has no time estimate.");
-    if (reason === "missing_review_request") return t("This due review has no matching legal review request.");
-    if (reason === "missing_review_cost") return t("The legal review request has no time estimate.");
-    return t("Future quality-repair time depends on later answers and cannot be estimated yet.");
-  };
-  const source = view.estimateSource === "authored" ? t("Authored initial estimates") : view.estimateSource === "observed" ? t("Completed session observations") : view.estimateSource === "mixed" ? t("Authored and observed estimates") : t("No verified time estimate");
-  const mainLines: string[] = [];
-  if (view.kind === "complete") {
-    mainLines.push(t("All {{count}} required chapters are complete.", { count: view.requiredChapterCount }));
-    mainLines.push(t("You can continue with optional practice."));
-  } else if (view.kind === "reviews_due") {
-    mainLines.push(t("All required chapters are complete; {{count}} scheduled reviews remain.", { count: view.dueReviewCount }));
-    if (view.knownMinMinutes !== null && view.knownTypicalMinutes !== null && view.knownMaxMinutes !== null) {
-      mainLines.push(t("Known due-review time estimate: {{min}}–{{max}} min; central estimate {{typical}} min.", { min: view.knownMinMinutes, typical: view.knownTypicalMinutes, max: view.knownMaxMinutes }));
-    } else if (view.knownMinMinutes !== null && view.knownMinMinutes > 0) {
-      mainLines.push(t("Known due-review time starts at {{min}} min; time for all scheduled reviews is not available.", { min: view.knownMinMinutes }));
-    }
-  } else if (view.kind === "unknown") {
-    mainLines.push(t("Full required workload is unavailable because the completion contract or planning policy could not be verified."));
-  } else if (view.kind === "estimated" && view.knownMaxMinutes !== null && view.knownTypicalMinutes !== null) {
-    mainLines.push(t("Full required work estimate: {{min}}–{{max}} min; central estimate {{typical}} min.", { min: view.knownMinMinutes, max: view.knownMaxMinutes, typical: view.knownTypicalMinutes }));
-  } else if (view.knownMinMinutes !== null && view.knownMinMinutes > 0) {
-    mainLines.push(t("Known work starts at {{min}} min; time for all required chapters is not available.", { min: view.knownMinMinutes }));
-  } else {
-    mainLines.push(t("Full required workload is unavailable because the completion contract or planning policy could not be verified."));
-  }
-  if (view.kind !== "complete" && view.kind !== "unknown" && view.uncertainChapterCount > 0) {
-    mainLines.push(t("{{count}} required chapters still need a complete scope or time estimate.", { count: view.uncertainChapterCount }));
-  }
-  if (view.uncostedDueReviewCount > 0) {
-    mainLines.push(t("Time for {{count}} active due reviews is unavailable; their real due dates remain in the queue.", { count: view.uncostedDueReviewCount }));
-  }
-  if (capacity.kind === "minimum_exceeds_available_time") {
-    mainLines.push(t("Known minimum work exceeds this goal’s available study time: {{min}} min required versus {{available}} min available.", { min: capacity.workMinMinutes, available: capacity.availableMinutes }));
-  } else if (capacity.kind === "unscheduled_due_reviews") {
-    mainLines.push(t("{{count}} real due reviews have no legal calendar window before the target.", { count: capacity.unscheduledReviewObligationIds.length }));
-  } else if (capacity.kind === "range_crosses_available_time") {
-    mainLines.push(t("Estimated work crosses the {{available}}-minute study budget; full fit is uncertain.", { available: capacity.availableMinutes }));
-  } else if (capacity.kind === "uncertain") {
-    mainLines.push(t("Available time is {{available}} min; full fit is uncertain because some required work or today’s capacity is unknown.", { available: capacity.availableMinutes }));
-  }
+  const date = next.localDate === null ? null : formatReviewDate(next.localDate, locale, { weekday: true, year: false });
+  const title = date === null ? t("review.next.unscheduled") : next.localTime ? t("review.next.titleAt", { date, time: next.localTime }) : t("review.next.title", { date });
+  const questions = next.kind === "diagnosis" ? t("review.next.diagnosis", { count: next.questionCount })
+    : next.kind === "review" ? t("review.next.review", { count: next.questionCount })
+      : next.kind === "continue_existing" ? t("review.next.continue", { count: next.questionCount })
+        : next.kind === "pending_topic" ? t("review.next.upTo", { count: next.questionCount })
+          : t("{{count}} question", { count: next.questionCount });
+  const detail = next.typicalMinutes === null ? questions : `${questions} · ${t("review.next.about", { value: tCommon("{{count}} min", { count: next.typicalMinutes }) })}`;
+  return (
+    <Card testID="learning-plan-review-next">
+      <View style={styles.inlineRow}>
+        <IconTile name="play" size={40} />
+        <View style={styles.inlineCopy}><Text maxFontSizeMultiplier={2} style={styles.cardTitle}>{title}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{detail}</Text></View>
+      </View>
+    </Card>
+  );
+}
 
-  return <Card testID="learning-plan-workload-summary">
-    <Text maxFontSizeMultiplier={2} style={styles.cardTitle}>{view.kind === "complete" ? t("Required learning complete") : view.kind === "reviews_due" ? t("Required chapters complete") : t("Full required workload")}</Text>
-    {mainLines.map((line, index) => <Text key={`${index}:${line}`} maxFontSizeMultiplier={2} style={styles.body}>{line}</Text>)}
-    <Pressable accessibilityLabel={tCommon(expanded ? "Hide details" : "Show details")} accessibilityRole="button" accessibilityState={{ expanded }} onPress={onToggleDetails} style={styles.workloadDetailsToggle} testID="learning-plan-workload-details-toggle">
-      <Text maxFontSizeMultiplier={2} style={styles.workloadDetailsLabel}>{tCommon(expanded ? "Hide details" : "Details")}</Text>
-      <Icon color={styles.workloadDetailsIcon.color} name={expanded ? "chevron-up" : "chevron-down"} size={18} />
-    </Pressable>
-    {expanded ? <View accessibilityLabel={tCommon("Details")} style={styles.workloadDetails} testID="learning-plan-workload-details">
-      <Text maxFontSizeMultiplier={2} style={styles.body}>{t("Required chapters complete: {{completed}} of {{required}}.", { completed: view.completedChapterCount, required: view.requiredChapterCount })}</Text>
-      {view.chapters.map((chapter) => <View key={chapter.nodeId} style={styles.workloadChapter}>
-        <Text maxFontSizeMultiplier={2} style={styles.cardTitle}>{chapter.title ?? t("Chapter name unavailable for canonical ID {{id}}.", { id: chapter.nodeId })}</Text>
-        <Text maxFontSizeMultiplier={2} style={styles.body}>{t(chapter.status === "complete" ? "Chapter complete" : chapter.status === "quality_unmet" ? "Recent chapter accuracy is below the required level" : "Required work remains in this chapter")}</Text>
-        {chapter.premiumRequired ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("This required chapter is Premium; this estimate does not verify access.")}</Text> : null}
-        {chapter.requiredResponses > 0 ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("Responses remaining: {{count}} ({{due}} eligible due reviews and {{new}} new practice responses).", { count: chapter.requiredResponses, due: chapter.dueReviewResponses, new: chapter.newResponses })}</Text> : null}
-        {chapter.minMinutes !== null && chapter.typicalMinutes !== null ? <Text maxFontSizeMultiplier={2} style={styles.body}>{chapter.maxMinutes === null
-          ? t("Chapter time estimate: at least {{min}} min; typical {{typical}} min; future work has no finite upper estimate.", { min: chapter.minMinutes, typical: chapter.typicalMinutes })
-          : t("Chapter time estimate: at least {{min}} min; typical {{typical}} min; estimate without repairs {{max}} min.", { min: chapter.minMinutes, typical: chapter.typicalMinutes, max: chapter.maxMinutes })}</Text> : null}
-        {chapter.reason ? <Text maxFontSizeMultiplier={2} style={styles.body}>{chapterReason(chapter.reason, chapter.premiumRequired)}</Text> : null}
-        {chapter.qualityRepair ? <Text maxFontSizeMultiplier={2} style={styles.body}>{chapter.qualityRepair.nextLegalBlockResponses === null || chapter.qualityRepair.minMinutes === null || chapter.qualityRepair.maxMinutes === null
-          ? t("The next legal quality-repair block has no verified time estimate.")
-          : t("Next legal quality-repair block: {{responses}} responses, estimated {{min}}–{{max}} min; future quality work has no finite bound.", { responses: chapter.qualityRepair.nextLegalBlockResponses, min: chapter.qualityRepair.minMinutes, max: chapter.qualityRepair.maxMinutes })}</Text> : null}
-      </View>)}
-      {workload.dueReviews.map((review) => <View key={review.id} style={styles.workloadChapter}>
-        <Text maxFontSizeMultiplier={2} style={styles.cardTitle}>{t("Due review")}</Text>
-        <Text maxFontSizeMultiplier={2} style={styles.body}>{t("Due {{date}}", { date: dueReviewDate(review.dueAt) })}</Text>
-        {review.minMinutes !== null && review.maxMinutes !== null ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("Review time estimate: {{min}}–{{max}} min.", { min: review.minMinutes, max: review.maxMinutes })}</Text> : <Text maxFontSizeMultiplier={2} style={styles.body}>{t("No legal review time estimate is available for this due item.")}</Text>}
-        {review.creditsTowardMinimum ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("This due review is credited once toward required work.")}</Text> : null}
-      </View>)}
-      {view.kind !== "complete" ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("Full-work estimate source: {{source}} ({{count}} observations).", { source, count: view.observationCount })}</Text> : null}
-      {view.dueReviewCount > 0 && calendar.kind === "available" ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("Calendar horizon: {{from}} through {{through}}.", { from: calendar.calendar.localToday, through: calendar.calendar.previewThrough })}</Text> : null}
-      {view.nextPractice?.kind === "estimated" ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("Next practice stage: {{responses}} responses; at least {{min}} min, typical {{typical}} min, estimate without repairs {{max}} min.", { responses: view.nextPractice.responseCount, min: view.nextPractice.minMinutes, typical: view.nextPractice.typicalMinutes, max: view.nextPractice.maxMinutes })}</Text> : null}
-      {view.nextPractice?.kind === "unavailable" ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t(view.nextPractice.reason === "no_canonical_request" ? "No legal practice request is available for the next stage." : "The next legal practice request has no verified time estimate.")}</Text> : null}
-      {capacity.kind === "range_within_available_time" ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("The estimate range fits within {{available}} available clock minutes; this does not guarantee completion.", { available: capacity.availableMinutes })}</Text> : null}
-      {capacity.kind === "range_crosses_available_time" ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("The time estimate range crosses the {{available}}-minute study budget; the result is uncertain.", { available: capacity.availableMinutes })}</Text> : null}
-      {capacity.kind === "uncertain" ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("Available time is {{available}} min, but unknown scope, quality or today’s capacity prevents a full-fit conclusion.", { available: capacity.availableMinutes })}</Text> : null}
-      {capacity.kind === "open_ended_preview" ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("This open-ended goal shows a {{available}}-minute calendar preview, not a completion deadline.", { available: capacity.availableMinutes })}</Text> : null}
-      {capacity.kind === "unavailable" ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("Full time-capacity comparison is unavailable.")}</Text> : null}
-      <Text maxFontSizeMultiplier={2} style={styles.body}>{t("Clock-time capacity is a horizon comparison; legal session availability is shown separately.")}</Text>
-    </View> : null}
-  </Card>;
+function FitConfirmation({ fit, locale, t }: Readonly<{ fit: Extract<ProposalReviewFit, { kind: "fits" }>; locale: AppLocale; t: Translate }>) {
+  const styles = useThemedStyles(createStyles);
+  return (
+    <Card testID="learning-plan-review-fits">
+      <View style={styles.inlineRow}>
+        <IconTile name="check" size={40} tone="success" />
+        <View style={styles.inlineCopy}><Text maxFontSizeMultiplier={2} style={styles.cardTitle}>{t("review.fit.fits", { date: formatReviewDate(fit.targetDate, locale, { year: false }) })}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{t("review.fit.sessions", { count: fit.sessions })}</Text></View>
+      </View>
+    </Card>
+  );
+}
+
+/** Does-not-fit warning with the repair that the footer does not offer: moving the target date (UI-06). */
+function FitWarning({ fit, locale, onChangeDate, t }: Readonly<{ fit: Extract<ProposalReviewFit, { kind: "does_not_fit" }>; locale: AppLocale; onChangeDate(): void; t: Translate }>) {
+  const styles = useThemedStyles(createStyles);
+  const date = formatReviewDate(fit.targetDate, locale, { year: false });
+  const title = fit.reason === "past_target" ? t("review.fit.pastTarget", { date }) : t("review.fit.doesNotFit", { date });
+  const detail = fit.reason === "missing_sessions" ? t("review.fit.missingSessions", { count: fit.missingSessions })
+    : fit.reason === "past_target" ? t("review.fit.pastTargetDetail")
+      : t("review.fit.notEnoughTime");
+  return (
+    <View accessibilityLiveRegion="polite" testID="learning-plan-review-does-not-fit">
+      <Card variant="warning">
+        <View style={styles.inlineRow}>
+          <IconTile name="alert-triangle" size={40} tone="warning" />
+          <View style={styles.inlineCopy}><Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.cardTitle}>{title}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{detail}</Text></View>
+        </View>
+        <Button onPress={onChangeDate} style={styles.warningAction} testID={runtimeSelectors.learningPlan.adjustGoal()} variant="secondary">{t("review.fit.changeDate")}</Button>
+      </Card>
+    </View>
+  );
 }
 
 function isProposal(state: LearningPlanProposalResult): state is Extract<LearningPlanProposalResult, { proposal: unknown }> { return "proposal" in state; }
@@ -479,18 +400,14 @@ function failureDescription(kind: Exclude<LearningPlanProposalResult["kind"], "r
 
 function PlanHeader({ subtitle, title, track, testID }: Readonly<{ subtitle?: string; title: string; track: string; testID?: string }>) {
   const styles = useThemedStyles(createStyles);
-  return <View style={styles.heading}><Text maxFontSizeMultiplier={2} style={styles.title} testID={testID}>{title}</Text>{subtitle ? <Text maxFontSizeMultiplier={2} style={styles.subtitle}>{subtitle}</Text> : null}<View style={styles.track}><View style={styles.trackAccent} /><Text maxFontSizeMultiplier={2} style={styles.trackText}>{track}</Text></View></View>;
+  return <View style={styles.heading}><Text maxFontSizeMultiplier={2} style={styles.title} testID={testID}>{title}</Text><Text maxFontSizeMultiplier={2} style={styles.trackText}>{track}</Text>{subtitle ? <Text maxFontSizeMultiplier={2} style={styles.subtitle}>{subtitle}</Text> : null}</View>;
 }
 
-function FactCard({ label, value }: Readonly<{ label: string; value: string }>) {
-  const styles = useThemedStyles(createStyles);
-  return <Card><Text maxFontSizeMultiplier={2} style={styles.factLabel}>{label}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{value}</Text></Card>;
-}
-
-function PersistedPlanView({ plan, track, t, updating, actionError, onEdit, onRetryReminders, onBack, backDestinationLabel }: Readonly<{
+function PersistedPlanView({ plan, track, t, tCommon, updating, actionError, onEdit, onRetryReminders, onBack, backDestinationLabel }: Readonly<{
   plan: LearningPlan;
   track: string;
   t: Translate;
+  tCommon: Translate;
   updating: boolean;
   actionError: ProposalActionError | null;
   onEdit(): void;
@@ -500,12 +417,12 @@ function PersistedPlanView({ plan, track, t, updating, actionError, onEdit, onRe
 }>) {
   const styles = useThemedStyles(createStyles);
   return (
-    <Screen edges={["bottom"]} footer={<View style={styles.footerActions}><Button loading={updating} onPress={onEdit} testID={runtimeSelectors.learningPlan.editSchedule()}>{t("Edit schedule")}</Button>{actionError === "accept-reminders-pending" ? <Button loading={updating} onPress={onRetryReminders} testID={runtimeSelectors.learningPlan.retryReminders()} variant="secondary">{t("Retry reminders")}</Button> : null}<Button onPress={onBack} variant="secondary">{t("Go back")}</Button></View>} footerVariant="sticky" header={<AppShellHeader backAction={{ destinationLabel: backDestinationLabel, onPress: onBack }} context={t("Learning plan")} placement="stack" />}>
+    <Screen edges={["bottom"]} footer={<View style={styles.footerActions}><Button loading={updating} onPress={onEdit} testID={runtimeSelectors.learningPlan.editSchedule()}>{t("Edit schedule")}</Button>{actionError === "accept-reminders-pending" ? <Button loading={updating} onPress={onRetryReminders} testID={runtimeSelectors.learningPlan.retryReminders()} variant="secondary">{t("Retry reminders")}</Button> : null}</View>} footerVariant="sticky" header={<AppShellHeader backAction={{ destinationLabel: backDestinationLabel, onPress: onBack }} context={t("Learning plan")} placement="stack" />}>
       <View style={styles.root} testID={runtimeSelectors.learningPlan.persisted()}>
         <PlanHeader subtitle={t("Saved learning plan")} title={t("Your learning rhythm")} track={track} />
         <Card testID={runtimeSelectors.learningPlan.state("accepted") }>
           <Text maxFontSizeMultiplier={2} style={styles.cardTitle}>{t("Weekly schedule")}</Text>
-          {plan.slots.map((slot) => <View key={slot.slotId} style={styles.slot} testID={runtimeSelectors.learningPlan.slot(slot.slotId)}><Text maxFontSizeMultiplier={2} style={styles.slotDay}>{t(DAY_KEYS[slot.day])}</Text><Text maxFontSizeMultiplier={2} style={styles.slotDetail}>{slot.localTime} · {t("{{count}} question", { count: slot.sessionLength })}</Text></View>)}
+          {plan.slots.map((slot) => <View key={slot.slotId} style={styles.slot} testID={runtimeSelectors.learningPlan.slot(slot.slotId)}><Text maxFontSizeMultiplier={2} style={styles.slotDay}>{tCommon(WEEKDAY_LABEL_KEYS[slot.day])}</Text><Text maxFontSizeMultiplier={2} style={styles.slotDetail}>{slot.localTime} · {t("{{count}} question", { count: slot.sessionLength })}</Text></View>)}
         </Card>
         {plan.schemaVersion === 2 ? <Card><Text maxFontSizeMultiplier={2} style={styles.body}>{t("Recurring practice: {{count}} questions in each scheduled session.", { count: plan.executionPolicy.practice.requestedLength })}</Text></Card> : null}
         {actionError ? <PlanActionError kind={actionError} t={t} /> : null}
@@ -533,23 +450,31 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   heading: { gap: spacing.sm },
   title: { ...typography.title, color: palette.textPrimary },
   subtitle: { ...typography.body, color: palette.textSecondary },
-  track: { alignItems: "center", backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.lg, borderWidth: 1, flexDirection: "row", gap: spacing.md, padding: spacing.lg },
-  trackAccent: { alignSelf: "stretch", backgroundColor: palette.primary, borderRadius: radius.pill, width: 3 },
-  trackText: { ...typography.bodyStrong, color: palette.textPrimary, flexShrink: 1 },
+  trackText: { ...typography.bodyStrong, color: palette.textSecondary },
   cardTitle: { ...typography.bodyStrong, color: palette.textPrimary },
   body: { ...typography.body, color: palette.textSecondary },
-  factLabel: { ...typography.small, color: palette.primary, fontWeight: "700" },
+  facts: { gap: spacing.md },
+  factRow: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.md, justifyContent: "space-between" },
+  factRowDivider: { borderBottomColor: palette.effects.divider, borderBottomWidth: StyleSheet.hairlineWidth, paddingBottom: spacing.md },
+  factLabel: { ...typography.small, color: palette.textSecondary },
+  factValueSlot: { alignItems: "flex-end", flexGrow: 1, flexShrink: 1 },
+  factValue: { ...typography.bodyStrong, color: palette.textPrimary, textAlign: "right" },
+  dayChips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs, justifyContent: "flex-end" },
+  dayChip: { backgroundColor: palette.primarySoft, borderRadius: radius.pill, minWidth: 40, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
+  dayChipLabel: { ...typography.small, color: palette.textPrimary, fontWeight: "700", textAlign: "center" },
+  inlineRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
+  inlineCopy: { flex: 1, gap: spacing.xxs },
+  warningAction: { marginTop: spacing.md },
+  headerAction: { alignItems: "center", justifyContent: "center", minHeight: 44, minWidth: 44, paddingHorizontal: spacing.xs },
+  headerActionLabel: { ...typography.bodyStrong, color: palette.primary },
+  pressed: { opacity: 0.7 },
+  disabled: { opacity: 0.5 },
   slot: { alignItems: "center", borderTopColor: palette.effects.divider, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: "row", gap: spacing.md, justifyContent: "space-between", paddingTop: spacing.md },
   slotDay: { ...typography.bodyStrong, color: palette.textPrimary, flexShrink: 1 },
   slotDetail: { ...typography.small, color: palette.textSecondary },
   footerActions: { gap: spacing.sm },
-  workloadDetailsToggle: { alignItems: "center", borderTopColor: palette.effects.divider, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: "row", justifyContent: "space-between", minHeight: 48, paddingHorizontal: spacing.xs, paddingTop: spacing.sm },
-  workloadDetailsLabel: { ...typography.bodyStrong, color: palette.textSecondary },
-  workloadDetailsIcon: { color: palette.textSecondary },
-  workloadDetails: { gap: spacing.md, paddingTop: spacing.sm },
-  workloadChapter: { borderTopColor: palette.effects.divider, borderTopWidth: StyleSheet.hairlineWidth, gap: spacing.xs, paddingTop: spacing.md },
   fixtureDiagnostics: { borderColor: palette.border, borderRadius: radius.md, borderWidth: 1, gap: spacing.xs, padding: spacing.md },
   loadingTitle: { backgroundColor: palette.progress.loadingTrack, borderRadius: radius.md, height: 34, width: "72%" },
-  loadingTrack: { backgroundColor: palette.progress.loadingTrack, borderRadius: radius.lg, height: 64, width: "100%" },
+  loadingTrack: { backgroundColor: palette.progress.loadingTrack, borderRadius: radius.md, height: 20, width: "40%" },
   loadingCard: { backgroundColor: palette.progress.loadingTrack, borderRadius: radius.lg, height: 116, width: "100%" },
 });
