@@ -13,6 +13,7 @@ import {
   ErrorState,
   Icon,
   Screen,
+  SettingsBottomSheet,
   SkeletonShape,
   useSkeletonGlassMotion,
   type IconName,
@@ -43,7 +44,7 @@ import {
   type TopicRoadmapNodeModel,
 } from "./practiceFlowModel";
 import { findMatchingPremiumSetupOffer, resolvePracticeSetupTopicChoice } from "./practiceNavigation";
-import { buildTopicRoadmapSections, prerequisiteTitles } from "./topicRoadmapLayout";
+import { buildTopicRoadmapSections, prerequisiteTitles, resolveTopicSelection } from "./topicRoadmapLayout";
 import { topicTitleForNode } from "./trackRoadmapCatalog";
 import { usePracticeReadModel } from "./usePracticeReadModel";
 
@@ -109,6 +110,7 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
   const [premiumOfferError, setPremiumOfferError] = useState<string | null>(null);
   const [premiumOfferErrorHasFreeAlternative, setPremiumOfferErrorHasFreeAlternative] = useState(false);
   const [premiumOfferBusyId, setPremiumOfferBusyId] = useState<string | null>(null);
+  const [earlierTopicNotice, setEarlierTopicNotice] = useState<Readonly<{ topicId: string; earlierTopics: readonly TopicRoadmapNodeModel[] }> | null>(null);
   const readTrackId = readState.kind === "ready" ? readState.activeTrackId : null;
 
   useEffect(() => {
@@ -179,12 +181,23 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
     : null;
 
   function selectTopic(topic: TopicRoadmapNodeModel) {
-    // "Premium" is the only lock: it leads to the paywall, never to a dependency notice (D4).
-    if (topic.status === "premium") {
+    // D4: "Premium" is the only lock and leads to the paywall; unfinished earlier
+    // blocks only recommend an order, and the learner may continue anyway.
+    const outcome = resolveTopicSelection(topics, topic.id);
+    if (outcome.kind === "paywall") {
       navigation.navigate(ROUTES.PREMIUM_PURCHASE);
       return;
     }
+    if (outcome.kind === "recommendEarlier" && topic.id !== resolvedSelectedTopicId) {
+      setEarlierTopicNotice({ topicId: outcome.topicId, earlierTopics: outcome.earlierTopics });
+      return;
+    }
     setSelectedTopicId(topic.id);
+  }
+
+  function chooseFromNotice(topicId: string) {
+    setEarlierTopicNotice(null);
+    setSelectedTopicId(topicId);
   }
 
   function continueSelection() {
@@ -316,6 +329,24 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
         ))}
       </Screen>
       <AppBottomNavigation activeId="practice" navigation={navigation} />
+      <SettingsBottomSheet
+        closeLabel={t("Close")}
+        intro={earlierTopicNotice ? t("Not finished yet: {{topics}}.", { topics: earlierTopicNotice.earlierTopics.map((item) => item.title).join(", ") }) : undefined}
+        onClose={() => setEarlierTopicNotice(null)}
+        title={t("We recommend finishing the earlier topics first")}
+        visible={earlierTopicNotice !== null}
+      >
+        {earlierTopicNotice?.earlierTopics[0] ? (
+          <View style={styles.noticeActions}>
+            <Button onPress={() => chooseFromNotice(earlierTopicNotice.earlierTopics[0]!.id)} testID="patternly:practice:topic-chooser:choose-recommended" variant="primary">
+              {t("Choose {{topic}}", { topic: earlierTopicNotice.earlierTopics[0].title })}
+            </Button>
+            <Button onPress={() => chooseFromNotice(earlierTopicNotice.topicId)} testID="patternly:practice:topic-chooser:continue-anyway" variant="secondary">
+              {t("Continue anyway")}
+            </Button>
+          </View>
+        ) : null}
+      </SettingsBottomSheet>
     </View>
   );
 }
@@ -548,6 +579,9 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     flex: 1,
     gap: spacing.xs,
     minWidth: 0,
+  },
+  noticeActions: {
+    gap: spacing.sm,
   },
   nodePrerequisites: {
     ...typography.caption,

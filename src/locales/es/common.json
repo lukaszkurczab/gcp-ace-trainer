@@ -1093,5 +1093,9 @@
   "Pattern contrasts": "Comparaciones de patrones",
   "Mixed practice": "Práctica mixta",
   "Current": "Actual",
-  "Recommended after: {{topics}}": "Recomendado después de: {{topics}}"
+  "Recommended after: {{topics}}": "Recomendado después de: {{topics}}",
+  "We recommend finishing the earlier topics first": "Te recomendamos terminar primero los temas anteriores",
+  "Not finished yet: {{topics}}.": "Aún sin terminar: {{topics}}.",
+  "Choose {{topic}}": "Elegir {{topic}}",
+  "Continue anyway": "Continuar de todos modos"
 }

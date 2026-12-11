@@ -92,3 +92,15 @@ test("dependency markers appear only for real prerequisites in the data", () => 
     assert.deepEqual(item.prerequisiteNodeIds, ALGORITHM_ROADMAP.nodes.find((node) => node.id === item.id)!.prerequisiteNodeIds, item.id);
   }
 });
+
+test("Choose topic opens the D4 notice for unfinished earlier blocks and the paywall for Premium", () => {
+  const screen = readFileSync(new URL("./TopicRoadmapScreen.tsx", import.meta.url), "utf8");
+  const selectTopic = screen.slice(screen.indexOf("function selectTopic("), screen.indexOf("function chooseFromNotice("));
+  assert.match(selectTopic, /resolveTopicSelection\(topics, topic\.id\)/u);
+  assert.match(selectTopic, /outcome\.kind === "paywall"\) \{\s*navigation\.navigate\(ROUTES\.PREMIUM_PURCHASE\);\s*return;/u);
+  assert.match(selectTopic, /outcome\.kind === "recommendEarlier"[\s\S]*?setEarlierTopicNotice\(/u);
+  assert.ok(selectTopic.indexOf("PREMIUM_PURCHASE") < selectTopic.indexOf("setEarlierTopicNotice"), "Premium is resolved before any dependency notice");
+  assert.match(screen, /title=\{t\("We recommend finishing the earlier topics first"\)\}/u);
+  assert.match(screen, /chooseFromNotice\(earlierTopicNotice\.earlierTopics\[0\]!\.id\)[\s\S]*?variant="primary"/u);
+  assert.match(screen, /chooseFromNotice\(earlierTopicNotice\.topicId\)[\s\S]*?variant="secondary"[\s\S]*?t\("Continue anyway"\)/u);
+});

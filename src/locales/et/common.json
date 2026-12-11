@@ -1093,5 +1093,9 @@
   "Pattern contrasts": "Mustrite võrdlused",
   "Mixed practice": "Segaharjutused",
   "Current": "Praegune",
-  "Recommended after: {{topics}}": "Soovitatav pärast: {{topics}}"
+  "Recommended after: {{topics}}": "Soovitatav pärast: {{topics}}",
+  "We recommend finishing the earlier topics first": "Soovitame kõigepealt lõpetada varasemad teemad",
+  "Not finished yet: {{topics}}.": "Veel lõpetamata: {{topics}}.",
+  "Choose {{topic}}": "Vali {{topic}}",
+  "Continue anyway": "Jätka siiski"
 }

@@ -1093,5 +1093,9 @@
   "Pattern contrasts": "Pattern contrasts",
   "Mixed practice": "Mixed practice",
   "Current": "Current",
-  "Recommended after: {{topics}}": "Recommended after: {{topics}}"
+  "Recommended after: {{topics}}": "Recommended after: {{topics}}",
+  "We recommend finishing the earlier topics first": "We recommend finishing the earlier topics first",
+  "Not finished yet: {{topics}}.": "Not finished yet: {{topics}}.",
+  "Choose {{topic}}": "Choose {{topic}}",
+  "Continue anyway": "Continue anyway"
 }
