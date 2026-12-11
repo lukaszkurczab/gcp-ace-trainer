@@ -35,9 +35,9 @@ test("the dialog offers a preferred Resume, a destructive End and start, and Can
   const { buttons } = captured[0]!;
   assert.equal(buttons.length, 3);
   assert.equal(buttons[0]!.isPreferred, true);
-  assert.match(buttons[0]!.text, /^Resume /);
+  assert.equal(buttons[0]!.text, "Resume session");
   assert.equal(buttons[1]!.style, "destructive");
-  assert.equal(buttons[1]!.text, "End and start Guided Practice");
+  assert.equal(buttons[1]!.text, "End and start new");
   assert.equal(buttons[2]!.style, "cancel");
   buttons[0]!.onPress!();
   buttons[1]!.onPress!();
@@ -114,8 +114,9 @@ test("W5: a paused session of another track is named by its mode and track, neve
   const shown: string[] = [];
   presentActiveSessionConflictDialog({ active: azSession(), alert: (title, message, buttons) => { shown.push(title, message, ...buttons.map((button) => button.text)); }, onEndAndStart: () => undefined, onResume: () => undefined, requestedModeTitle: sessionModeTitle(ALGORITHM_MODE_IDS.learnApproach), requestedTrackId: CODING_INTERVIEW_TRACK_ID, t });
   assert.ok(shown.every((text) => !/another learning session/.test(text)), shown.join(" | "));
-  assert.equal(shown[1], "This ends the active Focus Practice (Azure Administrator AZ-104) session. You won't be able to resume it. Your saved answers remain available.");
-  assert.equal(shown[3], "End and start Learn Approach");
+  // W11b (owner): names only in the message, short buttons.
+  assert.equal(shown[1], "Focus Practice in Azure Administrator AZ-104 is still open. Resume it, or end it and start Learn Approach. Your saved answers stay.");
+  assert.deepEqual(shown.slice(2), ["Resume session", "End and start new", "Cancel"]);
 });
 
 test("W5: End and start ends the session of another track (exact id) and then opens the requested session", async () => {
@@ -135,7 +136,7 @@ test("W5: the reverse direction (Algorithms session active, Certification start)
     t,
   });
   assert.deepEqual(calls, []);
-  assert.match(title, /^This ends the active Learn Approach \(Coding Interview\) session\./u);
+  assert.match(title, /^Learn Approach in Coding Interview is still open\. Resume it, or end it and start Focus Practice\./u);
   assert.equal(isActiveSessionConflict(azSession(), "certification-focus-practice", AZ_104), false);
 });
 
@@ -171,4 +172,10 @@ test("W5: Resume within the same track does not switch tracks", async () => {
 test("both Start session entry points (hub and setup) go through the guard", () => {
   assert.match(readFileSync(new URL("./PracticeSetupScreen.tsx", import.meta.url), "utf8"), /openPracticeSessionOrAskAboutConflict/);
   assert.match(readFileSync(new URL("./PracticeHubScreen.tsx", import.meta.url), "utf8"), /openPracticeSessionOrAskAboutConflict/);
+});
+
+test("W11b: a session of the same track is named without its track, and the buttons stay short", () => {
+  const shown: string[] = [];
+  presentActiveSessionConflictDialog({ active: session(ALGORITHM_MODE_IDS.learnApproach), alert: (title, message, buttons) => { shown.push(title, message, ...buttons.map((button) => button.text)); }, onEndAndStart: () => undefined, onResume: () => undefined, requestedModeTitle: sessionModeTitle(ALGORITHM_MODE_IDS.guidedPractice), requestedTrackId: CODING_INTERVIEW_TRACK_ID, t });
+  assert.deepEqual(shown, ["Session in progress", "Learn Approach is still open. Resume it, or end it and start Guided Practice. Your saved answers stay.", "Resume session", "End and start new", "Cancel"]);
 });

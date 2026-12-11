@@ -63,10 +63,14 @@ export function sessionModeTitle(modeId: string): string {
 /** Translated mode title; a session of another track also names that track, e.g. "Focus Practice (Azure Administrator AZ-104)". */
 export function conflictSessionLabel(session: Pick<TrainingSession, "modeId" | "trackId">, t: TFunction, requestedTrackId?: TrackId): string {
   const mode = t(sessionModeTitle(session.modeId));
-  if (requestedTrackId === undefined || session.trackId === requestedTrackId) return mode;
-  let track: string;
-  try { track = getTrackDisplay(session.trackId).shortTitle; } catch { return mode; }
-  return `${mode} (${track})`;
+  const track = conflictSessionTrack(session, requestedTrackId);
+  return track === null ? mode : `${mode} (${track})`;
+}
+
+/** Short title of the session's track when it differs from the requested one, else null. */
+function conflictSessionTrack(session: Pick<TrainingSession, "trackId">, requestedTrackId?: TrackId): string | null {
+  if (requestedTrackId === undefined || session.trackId === requestedTrackId) return null;
+  try { return getTrackDisplay(session.trackId).shortTitle; } catch { return null; }
 }
 
 type AlertButton = Readonly<{ text: string; style?: "default" | "cancel" | "destructive"; isPreferred?: boolean; onPress?: () => void }>;
@@ -86,14 +90,19 @@ export function presentActiveSessionConflictDialog(input: Readonly<{
   onEndAndStart: () => void;
 }>): void {
   const { alert, t, active, requestedModeTitle } = input;
-  const activeTitle = conflictSessionLabel(active, t, input.requestedTrackId);
+  const mode = t(sessionModeTitle(active.modeId));
+  const next = t(requestedModeTitle);
+  const track = conflictSessionTrack(active, input.requestedTrackId);
   alert(
-    // W11: the title stays generic; the session and its track are named once, in the message.
+    // W11/W11b (owner): the title stays generic and the buttons short; the session, its track and the requested
+    // mode are named once, in the message.
     t("Session in progress"),
-    t("This ends the active {{mode}} session. You won't be able to resume it. Your saved answers remain available.", { mode: activeTitle }),
+    track === null
+      ? t("{{mode}} is still open. Resume it, or end it and start {{next}}. Your saved answers stay.", { mode, next })
+      : t("{{mode}} in {{track}} is still open. Resume it, or end it and start {{next}}. Your saved answers stay.", { mode, next, track }),
     [
-      { text: t("Resume {{mode}}", { mode: activeTitle }), isPreferred: true, onPress: input.onResume },
-      { text: t("End and start {{mode}}", { mode: t(requestedModeTitle) }), style: "destructive", onPress: input.onEndAndStart },
+      { text: t("Resume session"), isPreferred: true, onPress: input.onResume },
+      { text: t("End and start new"), style: "destructive", onPress: input.onEndAndStart },
       { text: t("Cancel"), style: "cancel" },
     ],
   );
