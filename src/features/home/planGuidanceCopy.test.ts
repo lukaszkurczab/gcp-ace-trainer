@@ -75,6 +75,8 @@ test("UI-10/UI-11: one shared no-forecast rule drives Today and Progress", () =>
   const facts = [{ key: "requiredPace", label: "a", value: "x" }, { key: "target", label: "b", value: "y" }];
   assert.deepEqual(visibleGuidanceFacts({ ...noForecast, facts } as never).map((fact) => fact.key), ["target"]);
   assert.equal(visibleGuidanceFacts({ ...noForecast, state: "on_track", facts } as never).length, 2);
+  // Open-ended goal: pace and forecast all read "Flexible pace", so only the target stays.
+  assert.deepEqual(visibleGuidanceFacts({ ...noForecast, state: "open_ended", facts } as never).map((fact) => fact.key), ["target"]);
   const home = readFileSync("src/features/home/tabs/HomeTab.tsx", "utf8");
   const progress = readFileSync("src/features/home/tabs/ProgressTab.tsx", "utf8");
   assert.match(home, /from "\.\.\/planGuidanceCopy"/);

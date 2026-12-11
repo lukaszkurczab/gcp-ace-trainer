@@ -43,10 +43,15 @@ test('one number, one bar and plain answers count replace the completion-rule ja
     const t = (key, options) => rendered.i18n.t(key, { ns: 'learningPlan', ...options });
     assert.ok(rendered.text.includes(t('{{completed}} of {{required}} chapters complete', { completed: 1, required: NODES.length })), locale);
     assert.ok(rendered.text.includes(t('planOutlook.answers', { answered: 32, required: 20 * NODES.length })), locale);
-    const bars = rendered.nodes.filter((node) => node.type === 'ProgressBar');
-    assert.equal(bars.length, 1, `${locale}: one progress bar`);
+    const bars = rendered.nodes.filter((node) => node.type === 'ProgressBar' && node.props.size === 'thick');
+    assert.equal(bars.length, 1, `${locale}: one headline progress bar`);
     assert.equal(bars[0].props.progress, 32 / (20 * NODES.length));
     assert.equal(bars[0].props.tone, 'primary');
+    assert.equal(bars[0].props.trackVisible, true, `${locale}: the empty part of the headline bar is visible`);
+    // UI-11 (review 11.12): every shown chapter row has its own thin bar; Premium chapters are greyed.
+    const rowBars = rendered.nodes.filter((node) => node.type === 'ProgressBar' && node.props.size === 'thin');
+    assert.ok(rowBars.length > 0, `${locale}: chapter rows have bars`);
+    assert.ok(rowBars.every((bar) => bar.props.tone === 'primary' || bar.props.tone === 'muted'), locale);
     for (const jargon of [/qualifying/iu, /Completion rule/u, /Chapter attempts remaining/u, /Chapter progress/u, /minimum number of attempts/u]) {
       assert.doesNotMatch(rendered.text, jargon, `${locale}: ${jargon}`);
     }

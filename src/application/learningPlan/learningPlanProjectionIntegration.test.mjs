@@ -249,7 +249,7 @@ async function assertProgressCompletion(state, count) {
     // UI-11: one headline ("X of Y chapters complete"), one bar and an answers counter replace the completion-rule text.
     if (model.completion.kind !== 'unknown') assert.ok(text.startsWith(translate('{{completed}} of {{required}} chapters complete', { completed: model.completion.completedChapterCount, required: model.completion.requiredChapterCount })), text);
     assert.doesNotMatch(text, /%|Completed scope|\{\{|\}\}/);
-    assert.equal(rendered.nodes.filter(node => node.type === 'ProgressBar').length, model.completion.kind === 'unknown' ? 0 : 1);
+    assert.equal(rendered.nodes.filter(node => node.type === 'ProgressBar' && node.props.size === 'thick').length, model.completion.kind === 'unknown' ? 0 : 1);
     if (model.completion.kind === 'unknown') {
       assert.ok(text.includes(translate('The package’s full completion contract is unavailable.')));
     } else {
@@ -760,6 +760,7 @@ test('P20: completed Free chapter remains complete while every required Premium 
   const lockedRows = rows.filter(row => String(row.props.accessibilityLabel).includes(lockedCopy));
   assert.equal(lockedRows.length, rule.chapters.length > 5 ? Math.min(lockedChapterIds.length, 5) : lockedChapterIds.length);
   for (const row of lockedRows) assert.ok(subtree(row).some(node => node.type === 'Badge'), 'Locked chapter row shows the Premium badge');
+  for (const row of lockedRows) assert.ok(subtree(row).some(node => node.type === 'ProgressBar' && node.props.tone === 'muted'), 'Locked chapter row has a greyed bar');
   const block = rendered.byTestId(runtimeSelectors.progressPlan.completion('in_progress'));
   assert.ok(rendered.textOf(block).startsWith(`1 of ${rule.chapters.length} chapters complete`));
 });

@@ -15,9 +15,13 @@ export function hasNoForecast(guidance: Pick<TargetDateGuidancePresentation, "st
   return guidance.state === "unavailable";
 }
 
-/** Facts worth a row: without a forecast the pace and forecast facts only repeat "unavailable", so only the target stays. */
+/**
+ * Facts worth a row: without a forecast the pace and forecast facts only repeat "unavailable", and with an
+ * open-ended goal they only repeat "Flexible pace" (the message already says "Keep learning at your own pace."),
+ * so only the target stays.
+ */
 export function visibleGuidanceFacts(guidance: GuidanceView): TargetDateGuidancePresentation["facts"][number][] {
-  return hasNoForecast(guidance) ? guidance.facts.filter((fact) => fact.key === "target") : [...guidance.facts];
+  return hasNoForecast(guidance) || guidance.state === "open_ended" ? guidance.facts.filter((fact) => fact.key === "target") : [...guidance.facts];
 }
 
 export type HomePlanCardCopy = Readonly<{ title: string; detail: string; note: string | null }>;

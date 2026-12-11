@@ -378,7 +378,7 @@ function ProgressPlanSection({ model, onAction, onRetry }: Readonly<{
         {model.kind === "ready" && completion ? (
           <View style={styles.planCompletion} testID={runtimeSelectors.progressPlan.completion(completion.kind)}>
             <Text maxFontSizeMultiplier={2} style={styles.planCompletionValue}>{t("{{completed}} of {{required}} chapters complete", { completed: completion.completedChapterCount, required: completion.requiredChapterCount })}</Text>
-            <ProgressBar progress={answered / completion.requiredAttemptCount} tone="primary" />
+            <ProgressBar progress={answered / completion.requiredAttemptCount} size="thick" tone="primary" trackVisible />
             <Text maxFontSizeMultiplier={2} style={styles.planCompletionDetail}>{t("planOutlook.answers", { answered, required: completion.requiredAttemptCount })}</Text>
             <View style={styles.planChapterList} testID={runtimeSelectors.progressPlan.chapterList()}>
               {shownChapterRows.map((row, index) => (
@@ -397,6 +397,8 @@ function ProgressPlanSection({ model, onAction, onRetry }: Readonly<{
                         : <Text maxFontSizeMultiplier={2} style={styles.planChapterCount}>{`${row.answered}/${row.required}`}</Text>}
                     </View>
                   </View>
+                  {/* UI-11: each chapter row has its own bar; Premium chapters are greyed. */}
+                  <ProgressBar progress={row.complete ? 1 : row.required > 0 ? row.answered / row.required : 0} size="thin" tone={row.access === "locked" ? "muted" : "primary"} trackVisible />
                   {row.note ? <Text maxFontSizeMultiplier={2} style={styles.planChapterNote}>{row.note}</Text> : null}
                 </View>
               ))}
