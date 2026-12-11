@@ -873,7 +873,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   trackEvidenceTitle: { color: palette.textPrimary, fontSize: 14, fontWeight: "500", lineHeight: 18 },
   trackEvidenceDetail: { color: palette.textSecondary, fontSize: 12, lineHeight: 18 },
   // UI-19: a description, not a link: secondary text colour.
-  trendCopy: { color: palette.textSecondary, fontSize: 13, lineHeight: 18 },
+  trendCopy: { color: palette.textSecondary, fontSize: 13, lineHeight: 18, marginBottom: spacing.sm },
   linkActionLabel: { color: palette.primary },
   trendChart: { backgroundColor: palette.surface, borderRadius: 12, minHeight: 130, overflow: "hidden", paddingHorizontal: 16, paddingTop: 8 },
   trendReferenceLineTop: { borderTopColor: palette.border, borderTopWidth: StyleSheet.hairlineWidth, left: 40, position: "absolute", right: 16, top: 42 },
