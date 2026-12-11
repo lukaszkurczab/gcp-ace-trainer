@@ -17,7 +17,7 @@ import {
 } from "../../components";
 import { describeOperationalFailure } from "../../application/operationalDiagnostics";
 import { captureProfileReadFence } from "../../application/profileReadFence";
-import { learningPlanProposalCoordinator, type LearningPlanProposalResult } from "../../application/learningPlan";
+import { learningPlanEditorCoordinator, learningPlanProposalCoordinator, type LearningPlanProposalResult } from "../../application/learningPlan";
 import { loadActiveTrackId, loadGoal, loadLearningPlan, persistGoalPlanStatus } from "../../application/learningReadModels";
 import { deleteGoalOnDevice, reconcileDeviceReminder, reminderNeedsAttention } from "../../preferences";
 import { ROUTES } from "../../constants/routes";
@@ -352,6 +352,33 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
     }
   }
 
+  /** O14 W1: an accepted plan opens its own schedule editor; an out-of-date plan is reviewed again as a new proposal. */
+  async function openExistingPlan(selectedTrackId: TrackId): Promise<void> {
+    setCreatingPlan(true);
+    setSaveError(null);
+    try {
+      const result = await learningPlanEditorCoordinator.startExistingEdit(selectedTrackId);
+      if (result.kind === "ready") {
+        if (!lifetime.isCurrent()) {
+          learningPlanEditorCoordinator.discard(result.session.editorId);
+          return;
+        }
+        navigation.navigate(ROUTES.LEARNING_PLAN_EDITOR, { editorId: result.session.editorId, trackId: selectedTrackId });
+        return;
+      }
+      if (!lifetime.isCurrent()) return;
+      if (result.kind === "stale") {
+        await createAndOpenPlan(selectedTrackId);
+        return;
+      }
+      setSaveError(tLearningPlan("The saved learning plan could not be opened. Try again."));
+    } catch {
+      if (lifetime.isCurrent()) setSaveError(tLearningPlan("The saved learning plan could not be opened. Try again."));
+    } finally {
+      if (lifetime.isCurrent()) setCreatingPlan(false);
+    }
+  }
+
   async function togglePause(): Promise<void> {
     if (!goal) return;
     setSaving(true);
@@ -432,8 +459,12 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
             {tLearningPlan("Review your learning plan")}
           </Button>
         ) : (
-          // UI-16: "Create plan" is the summary's only button, so it sits in the sticky footer (D10).
-          <Button disabled={goal?.status === "paused"} loading={creatingPlan} onPress={() => { void createAndOpenPlan(track.id); }} style={styles.footerButton} testID={runtimeSelectors.learningPlan.create()}>{t("Create plan")}</Button>
+          // UI-16: the summary's only button sits in the sticky footer (D10). O14 W1: with an accepted plan it edits that plan's schedule; "Create plan" only when there is none.
+          acceptedPlan ? (
+            <Button disabled={goal?.status === "paused"} loading={creatingPlan} onPress={() => { void openExistingPlan(track.id); }} style={styles.footerButton} testID={runtimeSelectors.learningPlan.editSchedule()}>{tLearningPlan("Edit schedule")}</Button>
+          ) : (
+            <Button disabled={goal?.status === "paused"} loading={creatingPlan} onPress={() => { void createAndOpenPlan(track.id); }} style={styles.footerButton} testID={runtimeSelectors.learningPlan.create()}>{t("Create plan")}</Button>
+          )
         )}
         footerVariant="sticky"
         headerAccessory={editing ? undefined : (
