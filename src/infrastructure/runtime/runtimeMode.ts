@@ -5,12 +5,16 @@ export function parsePatternlyRuntimeMode(mode: unknown): PatternlyRuntimeMode |
   return undefined;
 }
 
-/** The runtime mode is compiled into the bundle; development never implies smoke. */
-export function readPatternlyRuntimeMode(environment: NodeJS.ProcessEnv = process.env): PatternlyRuntimeMode | undefined {
-  const mode = parsePatternlyRuntimeMode(environment.EXPO_PUBLIC_PATTERNLY_RUNTIME_MODE);
-  // Production bundles inline only direct `process.env.EXPO_PUBLIC_*` reads, so the
-  // indirect read above is empty there. Only the local perf build recovers "smoke".
-  if (mode !== undefined || environment !== process.env) return mode;
+/**
+ * The runtime mode is compiled into the bundle; development never implies smoke.
+ * Expo inlines only direct `process.env.EXPO_PUBLIC_*` member reads into release
+ * bundles, so the default path must read the variable directly. An explicit
+ * environment (scripts, tests) is read as given.
+ */
+export function readPatternlyRuntimeMode(environment?: NodeJS.ProcessEnv): PatternlyRuntimeMode | undefined {
+  if (environment !== undefined && environment !== process.env) return parsePatternlyRuntimeMode(environment.EXPO_PUBLIC_PATTERNLY_RUNTIME_MODE);
+  const mode = parsePatternlyRuntimeMode(process.env.EXPO_PUBLIC_PATTERNLY_RUNTIME_MODE);
+  if (mode !== undefined) return mode;
   return isPatternlyPerfBuild() ? "smoke" : undefined;
 }
 
