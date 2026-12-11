@@ -132,5 +132,11 @@ test("Choose topic takes Premium access from the available Premium package offer
   assert.match(screen, /const premiumOffers = listAvailablePremiumNodeOffers\(activeTrack\.id\);\s*topics = applyPremiumAccess\(topics, premiumOffers\.map\(\(offer\) => offer\.nodeId\)\);/u);
   assert.ok(screen.indexOf("applyPremiumAccess(topics") < screen.indexOf("buildTopicRoadmapSections(topics)"), "sections and selection use access-aware topics");
   assert.match(screen, /function continueSelection\(\) \{\s*if \(selectedPremiumOffer\) \{\s*void preparePremiumOffer\(selectedPremiumOffer\);/u);
-  assert.match(screen, /premium \? <Badge label=\{t\("Premium"\)\}/u);
+  assert.match(screen, /premium \? <View style=\{styles\.nodeBadge\}[^>]*><Badge label=\{t\("Premium"\)\}/u);
+});
+
+test("Premium badge in a topic row is centred vertically like the topic label", () => {
+  const source = readFileSync(new URL("./TopicRoadmapScreen.tsx", import.meta.url), "utf8");
+  assert.match(source, /<View style=\{styles\.nodeBadge\}[^>]*><Badge label=\{t\("Premium"\)\}/);
+  assert.match(source, /nodeBadge: \{\s*alignSelf: "center",/);
 });

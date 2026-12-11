@@ -416,7 +416,7 @@ function RoadmapNode({
           </Text>
         ) : null}
       </View>
-      {premium ? <Badge label={t("Premium")} tone="info" /> : (
+      {premium ? <View style={styles.nodeBadge} testID="topic-roadmap-premium-badge"><Badge label={t("Premium")} tone="info" /></View> : (
         <Text maxFontSizeMultiplier={2} style={[styles.nodeLabel, selected ? styles.nodeLabelSelected : null]}>
           {t(topic.label)}
         </Text>
@@ -560,6 +560,10 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   nodeCircleAvailable: {
     backgroundColor: palette.surface,
     borderColor: palette.primary,
+  },
+  nodeBadge: {
+    alignSelf: "center",
+    flexShrink: 0,
   },
   nodeCirclePremium: {
     backgroundColor: colorWithOpacity(palette.textPrimary, 0.04),
