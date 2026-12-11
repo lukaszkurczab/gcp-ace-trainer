@@ -1756,6 +1756,88 @@ test("bound sync keeps session, goal, and plan commits made during GET and carri
   assert.equal(planEntry?.expectedVersion, 1);
 });
 
+test("a plan applied next to a goal the server reports as a duplicate is acknowledged and the account finishes syncing", async () => {
+  // O14 Redmi (11.12.2026): a plan-only editor save landed while a goal+plan upload was in flight.
+  // The next upload re-sent the unchanged goal intent (server: duplicate) with the new plan (server: applied).
+  // Acknowledging the applied plan alone failed the goal/plan bundle check, so every retry replayed the
+  // same batch and the account stayed blocked on "Pending account changes".
+  await prepareBoundSyncedAccount();
+  const runtime = await contentPackageRuntimeOwner.resolveForDiscovery(guestTrack, getTrackRegistration(guestTrack).familyId);
+  if (!runtime.planningPolicyIdentity) throw new Error("Canonical planning policy identity is unavailable.");
+  const initialGoal = createDefaultGoal(requireGoalPolicy(guestTrack));
+  const goalSnapshot = await saveGoalSnapshot(initialGoal, null, requireGoalPolicy(initialGoal.trackId));
+  const initialPlan = createLearningPlan({
+    schemaVersion: 2,
+    minutesPerStudyDay: 25,
+    executionPolicy: { policyVersion: "patternly-learning-execution-v1", initialDiagnosis: null, practice: { modeId: "coding-interview-guided-practice", requestedLength: 10 } },
+    planningPolicyIdentity: runtime.planningPolicyIdentity,
+    planId: "plan:o14-duplicate-goal",
+    trackId: guestTrack,
+    goalRevision: goalSnapshot.revision,
+    status: "accepted",
+    timezone: "Europe/Warsaw",
+    contentVersion: runtime.track.contentVersion,
+    artifactSha256: runtime.track.artifactSha256,
+    acceptedTarget: acceptedTargetFromGoal(initialGoal),
+    createdAt: "2026-10-08T09:00:00.000Z",
+    updatedAt: "2026-10-08T09:00:00.000Z",
+    planRevision: 1,
+    commandId: "command:o14-duplicate-goal-initial",
+    slots: [{ slotId: createLearningPlanSlotId("o14-slot"), day: "mon", localTime: "18:00", sessionLength: 10 }],
+  });
+  saveLearningPlanAtomically({ policy: requireGoalPolicy(initialPlan.trackId), plan: initialPlan, expectedGoalRevision: goalSnapshot.revision, expectedPlanStorageRevision: null });
+  saveAccountSyncState({ ...await getAccountSyncState(productionLearningDataAdmissionContext), status: "offlinePending" }, productionLearningDataAdmissionContext);
+  const baseline = await buildAccountDataSnapshot(productionLearningDataAdmissionContext);
+
+  // The goal intent in the outbox was already applied by an earlier upload whose local finish was
+  // interrupted (the server knows its mutation ID); the plan intent is new. A server double with the
+  // backend's replay rule answers: plan applied, goal duplicate.
+  const prepared = await ensureAccountOutboxFromLocalDataset(productionLearningDataAdmissionContext);
+  const goalEntry = prepared.outbox.find((entry) => entry.recordType === "goal" && entry.trackId === guestTrack);
+  assert.ok(goalEntry, "the fixture must queue the goal next to its plan");
+  const recordKey = (record: { recordType: string; trackId: string; targetId: string }) => `${record.recordType}\u0000${record.trackId}\u0000${record.targetId}`;
+  const server = new Map<string, ProgressRecordDto>();
+  const seenMutationIds = new Set<string>();
+  const [earlierGoal] = makeAppliedRecords([{ mutationId: goalEntry.mutationId, kind: "node", recordType: goalEntry.recordType, trackId: goalEntry.trackId, targetId: goalEntry.recordId, expectedVersion: goalEntry.expectedVersion, fingerprint: goalEntry.fingerprint, state: goalEntry.state }]);
+  server.set(recordKey(earlierGoal!), earlierGoal!);
+  seenMutationIds.add(goalEntry.mutationId);
+  let accountRevision = 7;
+  const uploads: Array<{ applied: string[]; duplicates: string[] }> = [];
+  const client = api({
+    syncProgress: async (input) => {
+      const applied: ProgressRecordDto[] = [];
+      const duplicates: string[] = [];
+      for (const mutation of input.mutations) {
+        if (seenMutationIds.has(mutation.mutationId)) { duplicates.push(mutation.mutationId); continue; }
+        const [record] = makeAppliedRecords([mutation]);
+        seenMutationIds.add(mutation.mutationId);
+        server.set(recordKey(record!), record!);
+        applied.push(record!);
+      }
+      if (applied.length > 0) accountRevision += 1;
+      uploads.push({ applied: applied.map((record) => record.recordType), duplicates: duplicates.map((id) => input.mutations.find((mutation) => mutation.mutationId === id)!.recordType) });
+      return { accountRevision, applied, duplicates, conflicts: [] };
+    },
+    getProgress: async () => ({ accountRevision, records: remoteRecords(baseline).map((record) => server.get(recordKey(record)) ?? record) }),
+  });
+
+  const synced = await retryPendingAccountDataSync(client, accountId);
+  assert.ok(uploads.some((upload) => upload.applied.includes("learning_plan") && upload.duplicates.includes("goal")),
+    `the upload must carry an applied plan next to a duplicate goal: ${JSON.stringify(uploads)}`);
+  assert.equal(synced?.status, "synced", JSON.stringify(synced));
+  assert.equal(synced?.lastFailureCode, null);
+  const settled = await getAccountSyncState(productionLearningDataAdmissionContext);
+  assert.equal(settled.status, "synced");
+  assert.equal(settled.outbox.length, 0);
+  assert.equal(settled.pendingMutationCount, 0);
+
+  // A retry after the finish has nothing left to send.
+  const before = uploads.length;
+  await retryPendingAccountDataSync(client, accountId);
+  assert.equal(uploads.length, before);
+  assert.equal((await getAccountSyncState(productionLearningDataAdmissionContext)).status, "synced");
+});
+
 test("a stale sync GET preserves a terminal review cycle and a new repair, then retries the full snapshot without reviving history", async () => {
   await prepareBoundSyncedAccount();
   const catalog = await loadCanonicalRuntimeCatalog();

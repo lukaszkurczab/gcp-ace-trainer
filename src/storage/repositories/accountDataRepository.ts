@@ -817,7 +817,7 @@ export function recordAccountMutationAcknowledgements(input: Readonly<{
   const current = readValidatedAccountSyncState(context);
   const plan = current.syncPlan;
   if (current.accountId !== input.accountId || !plan || plan.planId !== input.planId) throw new AccountDataFailure("account_sync_state_invalid");
-  assertValidAccountDataRecords(input.acknowledgements.map((acknowledgement) => acknowledgement.record), context);
+  assertValidAcknowledgedRecords(input.acknowledgements.map((acknowledgement) => acknowledgement.record), plan, context);
   const itemsByMutationId = new Map(plan.items.map((item) => [item.mutationId, item]));
   const acknowledged = { ...current.acknowledged };
   const seen = new Set<string>();
@@ -852,6 +852,27 @@ export function recordAccountMutationAcknowledgements(input: Readonly<{
     acknowledged: Object.freeze(acknowledged),
     syncPlan: acknowledgedPlan,
   }, context);
+}
+
+/**
+ * ACK records are validated one by one. The goal/plan bundle rule needs both halves: when the
+ * server answers one half of an uploaded pair as a duplicate (an earlier upload already applied it),
+ * that half is acknowledged only after the account read confirms it, so the bundle is checked with
+ * the exact partner this sync plan uploaded. Without it a plan applied next to a duplicate goal failed
+ * every retry (O14 Redmi, 11.12.2026: account blocked on "Pending account changes").
+ */
+function assertValidAcknowledgedRecords(records: readonly AccountDataRecord[], plan: AccountSyncPlan, context: LearningDataAdmissionContext): void {
+  withValidationPass(() => {
+    if (!Array.isArray(records)) throw new AccountDataFailure("account_data_records_invalid");
+    for (const record of records) assertValidAccountDataRecordUnchecked(record, context);
+    const isGoalOrPlan = (record: Pick<AccountDataRecord, "recordType">) => record.recordType === "goal" || record.recordType === "learning_plan";
+    const keys = new Set(records.map(accountDataRecordKey));
+    const tracks = new Set(records.filter(isGoalOrPlan).map((record) => record.trackId));
+    const partners = plan.items
+      .map((item) => item.payload)
+      .filter((payload) => isGoalOrPlan(payload) && tracks.has(payload.trackId) && !keys.has(accountDataRecordKey(payload)));
+    assertGoalPlanRecordBundles([...records, ...partners], context.goalPolicyResolver);
+  });
 }
 
 export function dismissLearningPlanRecovery(accountId: string, incidentId: string, context: LearningDataAdmissionContext): AccountSyncState {
