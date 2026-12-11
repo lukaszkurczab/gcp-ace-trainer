@@ -83,8 +83,8 @@ test("a completed chapter is marked done with a full bar", () => {
 test("the summary hint counts chapters waiting on accuracy and on correct answers, and is absent otherwise", () => {
   const { t } = translators("en");
   assert.equal(chapterWaitingSummary([{ state: "building" }, { state: "complete" }], t), null);
-  assert.equal(chapterWaitingSummary([{ state: "accuracy" }, { state: "building" }], t), "1 chapter waiting on accuracy");
-  assert.equal(chapterWaitingSummary([{ state: "accuracy" }, { state: "accuracy_unmeasured" }, { state: "coverage" }], t), "2 chapters waiting on accuracy · 1 chapter waiting on correct answers");
+  assert.equal(chapterWaitingSummary([{ state: "accuracy" }, { state: "building" }], t), "1 waiting on accuracy");
+  assert.equal(chapterWaitingSummary([{ state: "accuracy" }, { state: "accuracy_unmeasured" }, { state: "coverage" }], t), "2 waiting on accuracy · 1 waiting on correct answers");
 });
 
 test("every locale has the chapter status and summary copy, with numbers filled in", () => {
