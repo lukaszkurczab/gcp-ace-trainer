@@ -229,6 +229,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
   const primaryMode = modes[0]!;
   const secondaryModes = modes.filter((mode) => mode.mode !== primaryMode.mode && mode.mode !== ALGORITHM_MODE_IDS.customPractice);
   const topicDetail = formatPracticeTopicDetail(topic.detail, t);
+  const topicTitle = formatPracticeTopicTitle(topic.title, t);
   async function openApproachChallenge() {
     if (approachAdmissionPendingRef.current) return;
     approachAdmissionPendingRef.current = true;
@@ -433,23 +434,22 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
             </View>
             <Text maxFontSizeMultiplier={2} style={styles.changeTrack}>{t("Change")}</Text>
           </Pressable>
-          <Pressable
-            accessibilityLabel={`${t("Active topic")}: ${formatPracticeTopicTitle(topic.title, t)}. ${topicDetail}. ${t("Change topic")}`}
-            accessibilityRole="button"
-            onPress={() => navigation.navigate(ROUTES.TOPIC_ROADMAP, { topicId: topic.id, trackId: activeTrack.id })}
-            style={({ pressed }) => [styles.topicContext, pressed ? styles.pressed : null]}
-          >
-            <Text maxFontSizeMultiplier={2} style={styles.topicContextLabel}>{t("Active topic")}</Text>
-            <View style={styles.topicContextRow}>
-              <Text maxFontSizeMultiplier={2} style={styles.topicContextText}>{formatPracticeTopicTitle(topic.title, t)}</Text>
-              <Text maxFontSizeMultiplier={2} style={styles.changeTopic}>{t("Change topic")}</Text>
-            </View>
-          </Pressable>
         </View>
 
         <Card variant="layered" style={styles.heroCard}>
           <View style={styles.cardRail} />
           <View style={styles.heroText}>
+            <Pressable
+              accessibilityLabel={`${t("Active topic")}: ${topicTitle}. ${topicDetail}. ${t("Change topic")}`}
+              accessibilityRole="button"
+              hitSlop={{ bottom: 8, top: 8 }}
+              onPress={() => navigation.navigate(ROUTES.TOPIC_ROADMAP, { topicId: topic.id, trackId: activeTrack.id })}
+              style={({ pressed }) => [styles.topicContext, largeText ? styles.topicContextLargeText : null, pressed ? styles.pressed : null]}
+              testID="practice-hub-topic"
+            >
+              <Text maxFontSizeMultiplier={2} numberOfLines={largeText ? undefined : 2} style={styles.topicContextText}>{topicTitle}</Text>
+              <Text maxFontSizeMultiplier={2} style={styles.changeTopic}>{t("Change topic")}</Text>
+            </Pressable>
             <View style={[styles.heroHeading, largeText ? styles.heroHeadingLargeText : null]}>
               <Text maxFontSizeMultiplier={2} style={styles.heroTitle}>
                 {t(primaryMode.title)}
@@ -771,36 +771,31 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   },
   topicContext: {
     alignItems: "flex-start",
-    gap: spacing.xxs,
+    flexDirection: "row",
+    gap: spacing.md,
+    justifyContent: "space-between",
+    marginBottom: spacing.xxs,
+    minHeight: 24,
     minWidth: 0,
     width: "100%",
   },
-  topicContextRow: {
-    alignItems: "flex-start",
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.sm,
-    minWidth: 0,
-  },
-  topicContextLabel: {
-    color: palette.primary,
-    fontSize: 13,
-    fontWeight: "700",
-    lineHeight: 18,
+  topicContextLargeText: {
+    flexDirection: "column",
+    gap: spacing.xxs,
   },
   topicContextText: {
-    color: palette.textPrimary,
+    color: palette.textSecondary,
     flexShrink: 1,
-    fontSize: 15,
+    fontSize: 13.5,
     fontWeight: "600",
-    lineHeight: 20,
+    lineHeight: 19,
   },
   changeTopic: {
     color: palette.primary,
     flexShrink: 0,
     fontSize: 13,
     fontWeight: "600",
-    lineHeight: 20,
+    lineHeight: 19,
   },
   pressed: {
     opacity: 0.78,

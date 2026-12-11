@@ -114,6 +114,8 @@
   "account_data_unavailable": "Kontoandmed pole praegu saadaval.",
   "backendUnavailable": "Teenus pole ajutiselt saadaval. Proovi mõne hetke pärast uuesti.",
   "backendUnavailableDescription": "Sinu Patternly kontoga ei õnnestunud ühendust luua. Proovi hetke pärast uuesti.",
+  "backendUnavailableTitle": "Kontoga ei saa ühendust",
+  "backendUnavailableRetry": "Proovi uuesti",
   "revokedSession": "Palun logi uuesti sisse",
   "revokedSessionDescription": "Sinu sisselogimine ei kehti enam. Jätkamiseks logi välja ja seejärel uuesti sisse.",
   "resetPassword": "Vali uus parool",
