@@ -1121,5 +1121,16 @@
   "progressEvidence.lastScoredResponses_one": "Última {{count}} respuesta puntuada",
   "progressEvidence.lastScoredResponses_few": "Últimas {{count}} respuestas puntuadas",
   "progressEvidence.lastScoredResponses_many": "Últimas {{count}} respuestas puntuadas",
-  "progressEvidence.lastScoredResponses_other": "Últimas {{count}} respuestas puntuadas"
+  "progressEvidence.lastScoredResponses_other": "Últimas {{count}} respuestas puntuadas",
+  "examIntro.questions_one": "{{count}} pregunta",
+  "examIntro.questions_few": "{{count}} preguntas",
+  "examIntro.questions_many": "{{count}} preguntas",
+  "examIntro.questions_other": "{{count}} preguntas",
+  "examIntro.minutes_one": "{{count}} minuto",
+  "examIntro.minutes_few": "{{count}} minutos",
+  "examIntro.minutes_many": "{{count}} minutos",
+  "examIntro.minutes_other": "{{count}} minutos",
+  "examIntro.clock": "El tiempo empieza a contar cuando comienzas y sigue corriendo aunque salgas de la aplicación.",
+  "examIntro.answers": "Verás las respuestas y las explicaciones al terminar.",
+  "examIntro.start": "Empezar examen"
 }

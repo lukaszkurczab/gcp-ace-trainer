@@ -23,6 +23,7 @@ import { Button, EmptyState, ErrorState, FlagToggle, Screen, SettingsDialog, Ske
 import { ROUTES } from "../../constants";
 import type { CanonicalQuestionResponse } from "../../content/canonical";
 import { ExamFormatFamiliarization } from "./ExamFormatFamiliarization";
+import { ExamIntro } from "./ExamIntro";
 import { ExamResponseControls, type ExamResponseRenderer } from "./ExamResponseControls";
 import type { RootStackParamList } from "../../navigation";
 import { useThemedStyles } from "../../preferences";
@@ -84,8 +85,9 @@ export function ExamScreen({ navigation, route }: Props) {
   const requestKey = `${route.params.trackId}:${route.params?.expectedSessionId ?? "new-exam"}`;
   const trackIdRef = useRef(route.params.trackId);
   trackIdRef.current = route.params.trackId;
-  const [formatsAcknowledgedFor, setFormatsAcknowledgedFor] = useState<string | null>(null);
-  const formatsReady = route.params.trackId !== "claude-certified-architect-professional-certification" || Boolean(route.params.expectedSessionId) || formatsAcknowledgedFor === route.params.trackId;
+  // Opening the exam must not start its clock: every new exam is confirmed first.
+  const [startConfirmedFor, setStartConfirmedFor] = useState<string | null>(null);
+  const startConfirmed = Boolean(route.params.expectedSessionId) || startConfirmedFor === route.params.trackId;
   const [readState, setReadState] = useState<ExamReadState>({ kind: "pending", requestKey });
   const [operationError, setOperationError] = useState<string | null>(null);
   const [actionPending, setActionPending] = useState(false);
@@ -140,7 +142,7 @@ export function ExamScreen({ navigation, route }: Props) {
   }
 
   useEffect(() => {
-    if (!formatsReady) return;
+    if (!startConfirmed) return;
     setReadState({ kind: "pending", requestKey });
     setOperationError(null);
     setNavigatorVisible(false);
@@ -153,7 +155,7 @@ export function ExamScreen({ navigation, route }: Props) {
       readOwner.invalidate(token);
       if (activeTokenRef.current?.generation === token.generation) activeTokenRef.current = null;
     };
-  }, [formatsReady, readOwner, requestKey, route.params?.expectedSessionId]);
+  }, [startConfirmed, readOwner, requestKey, route.params?.expectedSessionId]);
 
   useEffect(() => {
     if (readState.requestKey !== requestKey || readState.kind !== "ready") return;
@@ -413,7 +415,12 @@ export function ExamScreen({ navigation, route }: Props) {
   useLayoutEffect(() => { navigation.setOptions({ title: "", headerRight: undefined }); }, [navigation]);
   const flagAction = headerProjection ? <FlagToggle disabled={headerFlagDisabled} flagged={headerFlagged} onPress={() => void toggleFlag()} testID={runtimeSelectors.simulation.action(headerProjection.session.id, "flag")} /> : null;
 
-  if (!formatsReady) return <ExamFormatFamiliarization key={route.params.trackId} onStart={() => setFormatsAcknowledgedFor(route.params.trackId)} trackId={route.params.trackId} />;
+  if (!startConfirmed) {
+    const confirmStart = () => setStartConfirmedFor(route.params.trackId);
+    return route.params.trackId === "claude-certified-architect-professional-certification"
+      ? <ExamFormatFamiliarization key={route.params.trackId} onStart={confirmStart} trackId={route.params.trackId} />
+      : <ExamIntro key={route.params.trackId} onLeave={() => navigation.goBack()} onStart={confirmStart} trackId={route.params.trackId} />;
+  }
   if (readState.requestKey !== requestKey || readState.kind === "pending") return <ExamLoadingSkeleton />;
   if (readState.kind === "conflict") {
     return <Screen edges={["top", "bottom"]}><EmptyState fill title={t("Another session is active")} description={t("The expected Cloud exam is no longer the active session.")} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;

@@ -1121,5 +1121,16 @@
   "progressEvidence.lastScoredResponses_one": "Last {{count}} scored response",
   "progressEvidence.lastScoredResponses_few": "Last {{count}} scored responses",
   "progressEvidence.lastScoredResponses_many": "Last {{count}} scored responses",
-  "progressEvidence.lastScoredResponses_other": "Last {{count}} scored responses"
+  "progressEvidence.lastScoredResponses_other": "Last {{count}} scored responses",
+  "examIntro.questions_one": "{{count}} question",
+  "examIntro.questions_few": "{{count}} questions",
+  "examIntro.questions_many": "{{count}} questions",
+  "examIntro.questions_other": "{{count}} questions",
+  "examIntro.minutes_one": "{{count}} minute",
+  "examIntro.minutes_few": "{{count}} minutes",
+  "examIntro.minutes_many": "{{count}} minutes",
+  "examIntro.minutes_other": "{{count}} minutes",
+  "examIntro.clock": "The clock starts when you begin and keeps running if you leave the app.",
+  "examIntro.answers": "You will see answers and explanations after you finish.",
+  "examIntro.start": "Start exam"
 }

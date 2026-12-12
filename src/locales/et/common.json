@@ -1121,5 +1121,16 @@
   "progressEvidence.lastScoredResponses_one": "Viimane {{count}} hinnatud vastus",
   "progressEvidence.lastScoredResponses_few": "Viimased {{count}} hinnatud vastust",
   "progressEvidence.lastScoredResponses_many": "Viimased {{count}} hinnatud vastust",
-  "progressEvidence.lastScoredResponses_other": "Viimased {{count}} hinnatud vastust"
+  "progressEvidence.lastScoredResponses_other": "Viimased {{count}} hinnatud vastust",
+  "examIntro.questions_one": "{{count}} küsimus",
+  "examIntro.questions_few": "{{count}} küsimust",
+  "examIntro.questions_many": "{{count}} küsimust",
+  "examIntro.questions_other": "{{count}} küsimust",
+  "examIntro.minutes_one": "{{count}} minut",
+  "examIntro.minutes_few": "{{count}} minutit",
+  "examIntro.minutes_many": "{{count}} minutit",
+  "examIntro.minutes_other": "{{count}} minutit",
+  "examIntro.clock": "Kell käivitub, kui alustad, ja töötab edasi ka siis, kui rakendusest lahkud.",
+  "examIntro.answers": "Vastuseid ja selgitusi näed pärast lõpetamist.",
+  "examIntro.start": "Alusta eksamit"
 }

@@ -153,12 +153,28 @@ export async function resumeExpectedCertificationExam(trackId: TrackId, expected
 export async function startCertificationExam(trackId: TrackId, source = "practiceHub"): Promise<PreparedSession> {
   return startTrainingSession({ trackId, modeId: "certification-exam-simulation", source, request: {} });
 }
-/** Read-only rules for the optional pre-clock control familiarization. */
-export async function getCertificationExamRules(trackId: TrackId): Promise<CertificationExamRules> {
+export type CertificationExamEntry =
+  | Readonly<{ kind: "running" }>
+  | Readonly<{ kind: "new"; questionCount: number; durationMinutes: number }>;
+
+/** What opening the exam would do: continue a running one, or start a new one of this length. Starts nothing. */
+export async function getCertificationExamEntry(trackId: TrackId): Promise<CertificationExamEntry> {
+  const active = await loadActiveTrainingSession();
+  if (active?.trackId === trackId && active.modeId === "certification-exam-simulation") return Object.freeze({ kind: "running" });
+  const { familyConfig } = await requireCertificationExamProfile(trackId);
+  return Object.freeze({ kind: "new", questionCount: familyConfig.questionCount.minimum, durationMinutes: familyConfig.durationMinutes });
+}
+async function requireCertificationExamProfile(trackId: TrackId) {
   const resolved = await contentPackageRuntimeOwner.resolveForDiscovery(trackId, "certification");
   const profile = resolved.track.simulationProfiles?.find((candidate): candidate is import("../../content/canonical").CanonicalSimulationProfile => candidate.familyId === "certification" && candidate.modeId === "certification-exam-simulation");
-  const coverage = profile?.familyConfig.examCoverage;
-  if (!profile || !coverage || coverage.policy !== "patternly-ccarp-v1") throw new TrainingApplicationFailure("missing_content", "Certification Exam rules are unavailable.");
+  if (!profile) throw new TrainingApplicationFailure("missing_content", "Certification Exam rules are unavailable.");
+  return profile;
+}
+/** Read-only rules for the optional pre-clock control familiarization. */
+export async function getCertificationExamRules(trackId: TrackId): Promise<CertificationExamRules> {
+  const profile = await requireCertificationExamProfile(trackId);
+  const coverage = profile.familyConfig.examCoverage;
+  if (!coverage || coverage.policy !== "patternly-ccarp-v1") throw new TrainingApplicationFailure("missing_content", "Certification Exam rules are unavailable.");
   const scoringPolicy = profile.familyConfig.scoringPolicy;
   if (!scoringPolicy) throw new TrainingApplicationFailure("missing_content", "Certification Exam scoring rules are unavailable.");
   return Object.freeze({ questionCount: profile.familyConfig.questionCount.minimum, durationMinutes: profile.familyConfig.durationMinutes, profileId: profile.profileId, profileVersion: profile.profileVersion, source: Object.freeze({ ...profile.familyConfig.source }), trainingPolicy: Object.freeze({ id: coverage.policy, version: profile.profileVersion, formatMinimums: Object.freeze({ ...coverage.formatMinimums }), skillMinimums: Object.freeze({ ...coverage.skillMinimums }), ...("provenance" in coverage && coverage.provenance !== undefined ? { provenance: coverage.provenance } : {}) }), scoringPolicy: Object.freeze({ id: scoringPolicy.policyId, version: scoringPolicy.policyVersion, method: scoringPolicy.method }) });

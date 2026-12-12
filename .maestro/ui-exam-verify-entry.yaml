@@ -27,6 +27,12 @@ name: UI-EXAM — enter current GCP exam on an isolated local account
 - tapOn:
     id: patternly:practice:mode-card:certification-exam-simulation
 - extendedWaitUntil:
+    visible:
+      id: "exam-intro-start"
+    timeout: 30000
+- tapOn:
+    id: "exam-intro-start"
+- extendedWaitUntil:
     visible: "Question navigator, Question 1 of 50"
     timeout: 30000
 - takeScreenshot: ui-exam-ios-entry-first-standard

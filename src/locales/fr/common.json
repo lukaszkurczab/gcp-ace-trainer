@@ -1121,5 +1121,16 @@
   "progressEvidence.lastScoredResponses_one": "Dernière {{count}} réponse notée",
   "progressEvidence.lastScoredResponses_few": "{{count}} dernières réponses notées",
   "progressEvidence.lastScoredResponses_many": "{{count}} dernières réponses notées",
-  "progressEvidence.lastScoredResponses_other": "{{count}} dernières réponses notées"
+  "progressEvidence.lastScoredResponses_other": "{{count}} dernières réponses notées",
+  "examIntro.questions_one": "{{count}} question",
+  "examIntro.questions_few": "{{count}} questions",
+  "examIntro.questions_many": "{{count}} questions",
+  "examIntro.questions_other": "{{count}} questions",
+  "examIntro.minutes_one": "{{count}} minute",
+  "examIntro.minutes_few": "{{count}} minutes",
+  "examIntro.minutes_many": "{{count}} minutes",
+  "examIntro.minutes_other": "{{count}} minutes",
+  "examIntro.clock": "Le chronomètre démarre quand tu commences et continue même si tu quittes l’application.",
+  "examIntro.answers": "Tu verras les réponses et les explications à la fin.",
+  "examIntro.start": "Commencer l’examen"
 }

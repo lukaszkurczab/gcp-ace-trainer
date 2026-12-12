@@ -71,6 +71,12 @@ tags:
 - tapOn:
     id: "patternly:practice:mode-card:certification-exam-simulation"
 - extendedWaitUntil:
+    visible:
+      id: "exam-intro-start"
+    timeout: 30000
+- tapOn:
+    id: "exam-intro-start"
+- extendedWaitUntil:
     visible: "Question 1 of 50"
     timeout: 30000
 - takeScreenshot: "rc-certification-exam-question-1"
