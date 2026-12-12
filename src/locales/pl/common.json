@@ -1121,5 +1121,16 @@
   "progressEvidence.lastScoredResponses_one": "Ostatnia {{count}} oceniona odpowiedź",
   "progressEvidence.lastScoredResponses_few": "Ostatnie {{count}} ocenione odpowiedzi",
   "progressEvidence.lastScoredResponses_many": "Ostatnich {{count}} ocenionych odpowiedzi",
-  "progressEvidence.lastScoredResponses_other": "Ostatnie {{count}} ocenione odpowiedzi"
+  "progressEvidence.lastScoredResponses_other": "Ostatnie {{count}} ocenione odpowiedzi",
+  "examIntro.questions_one": "{{count}} pytanie",
+  "examIntro.questions_few": "{{count}} pytania",
+  "examIntro.questions_many": "{{count}} pytań",
+  "examIntro.questions_other": "{{count}} pytania",
+  "examIntro.minutes_one": "{{count}} minuta",
+  "examIntro.minutes_few": "{{count}} minuty",
+  "examIntro.minutes_many": "{{count}} minut",
+  "examIntro.minutes_other": "{{count}} minuty",
+  "examIntro.clock": "Zegar rusza, gdy zaczniesz, i działa dalej, nawet jeśli wyjdziesz z aplikacji.",
+  "examIntro.answers": "Odpowiedzi i wyjaśnienia zobaczysz po zakończeniu.",
+  "examIntro.start": "Rozpocznij egzamin"
 }

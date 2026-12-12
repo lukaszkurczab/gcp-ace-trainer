@@ -1121,5 +1121,16 @@
   "progressEvidence.lastScoredResponses_one": "Letzte {{count}} bewertete Antwort",
   "progressEvidence.lastScoredResponses_few": "Letzte {{count}} bewertete Antworten",
   "progressEvidence.lastScoredResponses_many": "Letzte {{count}} bewertete Antworten",
-  "progressEvidence.lastScoredResponses_other": "Letzte {{count}} bewertete Antworten"
+  "progressEvidence.lastScoredResponses_other": "Letzte {{count}} bewertete Antworten",
+  "examIntro.questions_one": "{{count}} Frage",
+  "examIntro.questions_few": "{{count}} Fragen",
+  "examIntro.questions_many": "{{count}} Fragen",
+  "examIntro.questions_other": "{{count}} Fragen",
+  "examIntro.minutes_one": "{{count}} Minute",
+  "examIntro.minutes_few": "{{count}} Minuten",
+  "examIntro.minutes_many": "{{count}} Minuten",
+  "examIntro.minutes_other": "{{count}} Minuten",
+  "examIntro.clock": "Die Zeit läuft, sobald du beginnst, und läuft weiter, auch wenn du die App verlässt.",
+  "examIntro.answers": "Antworten und Erklärungen siehst du, wenn du fertig bist.",
+  "examIntro.start": "Prüfung starten"
 }

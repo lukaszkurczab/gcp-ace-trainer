@@ -7,6 +7,7 @@ import test from "node:test";
 const srcRoot = path.resolve(__dirname, "..");
 
 const stickyFooterScreens = [
+  "features/exam/ExamIntro.tsx",
   "features/exam/ResultScreen.tsx", // O14 W7 / D10: session result actions sit in the sticky footer
   "features/home/LegalRequestsScreen.tsx",
   "features/home/PrivacyRequestsScreen.tsx",
