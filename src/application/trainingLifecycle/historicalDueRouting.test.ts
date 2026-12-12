@@ -103,6 +103,22 @@ test("current question B inherits only its due unit, while missing current mater
   }
 });
 
+test("a retired unit at the head of the due queue does not block the other due reviews", async () => {
+  const reviews = [review("retired", "question-a-1", "2026-10-09T12:00:00.000Z", "unit-missing"), review("surviving", "question-a", "2026-10-10T12:00:00.000Z")];
+  const before = structuredClone(reviews);
+  let prepared: readonly unknown[] | null = null;
+  const ports = {
+    clock: { now: () => "2026-10-13T12:00:00.000Z" }, sessionIds: { async create() { return "review-routing"; } }, tracks: { getTrackRegistration },
+    premiumSessionAdmission: { async authorize() { return "allowed" as const; } },
+    repositories: { async getActiveSession() { return null; }, async getAttempts() { return []; }, async getHistory() { return []; }, async getReviews() { return reviews; } },
+    packages: { async resolveForDiscovery() { return { track: currentCatalog(true), runtime: { familyId: "certification", async prepare(input: { reviews: readonly unknown[] }) { prepared = input.reviews; throw new Error("stop"); } } }; } },
+  } as unknown as TrainingLifecyclePorts;
+  await assert.rejects(new TrainingLifecycleUseCases(ports).startSession({ trackId, modeId: "certification-weak-area-review", request: { reviewSource: "due_queue" } }),
+    (error: unknown) => error instanceof TrainingApplicationFailure && error.code === "unknown_mode");
+  assert.deepEqual(prepared, [reviews[1]]);
+  assert.deepEqual(reviews, before);
+});
+
 test("a failed current catalog lookup refuses a fresh due review without retained-artifact fallback", async () => {
   const ports = {
     clock: { now: () => "2026-10-13T12:00:00.000Z" }, sessionIds: { async create() { return "review-routing"; } }, tracks: { getTrackRegistration },

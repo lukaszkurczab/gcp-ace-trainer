@@ -1,6 +1,6 @@
 import { projectCodingHomeRecommendation } from "../../../application/coding-interview/codingHomeRecommendation";
 import type { IconName } from "../../../components";
-import type { TrackDisplay, TrainingSession } from "../../../domain";
+import { CODING_INTERVIEW_TRACK_ID, type TrackDisplay, type TrackId, type TrainingSession } from "../../../domain";
 import type { CodingInterviewDashboard, HomeRecommendationAction as CanonicalHomeRecommendationAction } from "../../../application/coding-interview";
 import { getCertificationMode, isCertificationPracticeModeId, type CertificationPracticeModeId } from "../../../tracks/certification";
 import { isDesignInterviewModeId, type DesignInterviewModeId } from "../../../tracks/design-interview";
@@ -172,4 +172,9 @@ function titleForDesignMode(modeId: DesignInterviewModeId): string {
 export function homePlanPlacement(input: Readonly<{ hasActiveSession: boolean; hasPracticeRecommendation: boolean; planKind: "ready" | "unavailable" | "none" | undefined; planNeedsReview?: boolean }>): "primary" | "secondary" | "hidden" {
   if (input.hasActiveSession || !input.planKind || (input.planKind === "none" && input.planNeedsReview !== true)) return "hidden";
   return input.hasPracticeRecommendation ? "secondary" : "primary";
+}
+
+/** A Coding Interview session always names a roadmap topic; a review recommendation spans topics and carries none. */
+export function recommendationTopicId(action: Readonly<{ trackId: TrackId; nodeId?: string }>): string {
+  return action.nodeId ?? (action.trackId === CODING_INTERVIEW_TRACK_ID ? "complexity_and_constraints" : "");
 }

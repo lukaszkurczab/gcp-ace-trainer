@@ -77,7 +77,7 @@ import {
 import { resolveCertificationExamAccess } from "../practice/certificationExamAccess";
 import { HomeLoadingSkeleton, HomeTab } from "./tabs/HomeTab";
 import { ShellTabErrorBoundary } from "./ShellTabErrorBoundary";
-import type { HomeRecommendationAction } from "./tabs/homeTabModel";
+import { recommendationTopicId, type HomeRecommendationAction } from "./tabs/homeTabModel";
 import { dueReviewModeId } from "./tabs/todayNextSteps";
 import { projectHomeHistorySummary, type HomeHistorySummary } from "./tabs/homeHistorySummary";
 import { ProgressLoadingSkeleton, ProgressTab } from "./tabs/ProgressTab";
@@ -651,7 +651,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           mode: action.modeId,
           reviewSource: action.kind === "start_supported_mode" ? action.reviewSource ?? (action.evidenceSources?.includes("due_queue") ? "due_queue" : undefined) : undefined,
           source: "home",
-          topicId: action.kind === "start_supported_mode" ? action.nodeId ?? "" : "",
+          topicId: recommendationTopicId(action),
           trackId: action.trackId,
         }),
       );

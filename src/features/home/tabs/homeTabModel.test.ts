@@ -4,7 +4,8 @@ import test, { before } from "node:test";
 
 import { getTrackDisplay } from "../../../domain";
 import { contentPackageRuntimeOwner } from "../../../application/contentPackageRuntimeOwner";
-import { homePlanPlacement, buildHomeTabModel, type HomeRecommendationModel } from "./homeTabModel";
+import { buildPracticeSessionConfig } from "../../practice/sessionConfig";
+import { homePlanPlacement, buildHomeTabModel, recommendationTopicId, type HomeRecommendationModel } from "./homeTabModel";
 
 const trackId = "coding-interview-dsa-problem-solving" as const;
 const base = {
@@ -27,6 +28,15 @@ test("Coding Interview Home recommends due review from canonical counts", () => 
   const model = buildHomeTabModel({ ...base, algorithmsDashboard: { trackId, attemptCount: 2, dueReviewCount: 1, manualReviewCount: 0 } });
   assert.deepEqual(model.recommendations[0]?.action, { kind: "start_supported_mode", trackId, modeId: "coding-interview-weak-area-review", evidenceSources: ["due_queue"] });
   assert.equal(model.recommendations[0]?.enabled, true);
+});
+
+test("the due review recommended without a plan opens a valid Coding Interview session", () => {
+  const model = buildHomeTabModel({ ...base, algorithmsDashboard: { trackId, attemptCount: 2, dueReviewCount: 1, manualReviewCount: 0 } });
+  const action = model.recommendations[0]!.action;
+  if (action.kind !== "start_supported_mode") throw new Error("fixture requires a review recommendation");
+  const config = buildPracticeSessionConfig({ mode: action.modeId, reviewSource: "due_queue", source: "home", topicId: recommendationTopicId(action), trackId: action.trackId });
+  assert.equal(config.mode, "coding-interview-weak-area-review");
+  assert.equal(config.reviewSource, "due_queue");
 });
 
 test("Coding Interview Home routes an immediate manual request only when automatic work is not due", () => {
