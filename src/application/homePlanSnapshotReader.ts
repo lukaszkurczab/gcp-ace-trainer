@@ -87,6 +87,8 @@ export type HomePlanReady = Readonly<{
   planSnapshot: LearningPlanSnapshot;
   today: string;
   day: HomePlanDay;
+  /** Dates (plan timezone) of the last seven days with a finished session of this track, in or outside the plan. */
+  practicedDates: readonly string[];
   activeSession: TrainingSession | null;
   dueReviewCount: number;
   dueReviewIds: readonly string[];
@@ -439,6 +441,7 @@ export class HomePlanSnapshotReader {
       planSnapshot,
       today,
       day,
+      practicedDates: recentPracticeDates(sessions, trackId, plan.timezone, today),
       activeSession: activeSession ?? null,
       dueReviewCount: dueReviews.length,
       dueReviewIds: Object.freeze(dueReviews.map((entry) => entry.id)),
@@ -613,6 +616,24 @@ export function buildHomeDay(plan: LearningPlan, today: string, sessions: readon
   const slotTimePassed = status === "scheduled" && slot !== null && localDateForInstant(instant, plan.timezone) === today && localTimeForInstant(instant, plan.timezone) >= slot.localTime;
   const endedEarly = status === "skipped" && terminal.some((session) => session.status === "abandoned" && attempts.some((attempt) => attempt.sessionId === session.id));
   return Object.freeze({ date: today, day, status, ...(endedEarly ? { endedEarly: true } : {}), slot, slotTimePassed, terminalSessionId: completed?.id ?? skipped?.id ?? null });
+}
+
+const RECENT_PRACTICE_DAYS = 7;
+
+/** Independent of the plan revision: editing the plan mid-week must not erase the days already practised. */
+export function recentPracticeDates(sessions: readonly TrainingSession[], trackId: string, timezone: string, today: string): readonly string[] {
+  const first = new Date(`${today}T00:00:00.000Z`);
+  first.setUTCDate(first.getUTCDate() - (RECENT_PRACTICE_DAYS - 1));
+  const firstDate = first.toISOString().slice(0, 10);
+  // One day of slack covers every timezone offset and skips the calendar conversion for the long history.
+  const earliestMs = first.getTime() - 86_400_000;
+  const dates = new Set<string>();
+  for (const session of sessions) {
+    if (session.trackId !== trackId || session.status !== "completed" || session.completedAt === undefined || !(Date.parse(session.completedAt) >= earliestMs)) continue;
+    const date = localDateForInstant(session.completedAt, timezone);
+    if (date >= firstDate && date <= today) dates.add(date);
+  }
+  return Object.freeze([...dates].sort());
 }
 
 function deduplicateById<T extends { id: string }>(values: readonly T[], source: string): readonly T[] | null {

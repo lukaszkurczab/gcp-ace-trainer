@@ -78,6 +78,7 @@ import { resolveCertificationExamAccess } from "../practice/certificationExamAcc
 import { HomeLoadingSkeleton, HomeTab } from "./tabs/HomeTab";
 import { ShellTabErrorBoundary } from "./ShellTabErrorBoundary";
 import type { HomeRecommendationAction } from "./tabs/homeTabModel";
+import { dueReviewModeId } from "./tabs/todayNextSteps";
 import { projectHomeHistorySummary, type HomeHistorySummary } from "./tabs/homeHistorySummary";
 import { ProgressLoadingSkeleton, ProgressTab } from "./tabs/ProgressTab";
 import type { ProgressAction } from "./tabs/progressTabModel";
@@ -593,6 +594,10 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         navigation.navigate(ROUTES.PRACTICE_SESSION, buildCertificationPracticeResumeRoute(session));
         return;
       }
+      if (action.kind === "resume_certification_exam") {
+        navigation.navigate(ROUTES.EXAM, { trackId: action.trackId, expectedSessionId: action.sessionId });
+        return;
+      }
       if (action.kind === "resume_design_interview") {
         if (action.modeId === "design-interview-simulation") {
           if (homeResumeContext?.unavailable?.sessionId === action.sessionId) {
@@ -775,6 +780,10 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const plannedActiveSession = data.homePlan?.kind === "ready" ? data.homePlan.activeSession : data.homePlan?.kind === "unavailable" ? null : data.activeSession;
   const unavailableResumeSession = homeResumeContext?.unavailable?.sessionId === data.activeSession?.id ? data.activeSession : null;
   const homeActiveSession = unavailableResumeSession ?? plannedActiveSession;
+  // A session the plan does not schedule stays open next to the plan card (12.12.2026: Today offered no way back to it).
+  const pausedSession = homeActiveSession === null && data.homePlan?.kind === "ready" && data.activeSession?.status === "active" && data.activeSession.trackId === activeTrackId
+    ? data.activeSession
+    : null;
   const storedResumeUnavailableReason = homeResumeContext?.unavailable && homeResumeContext.unavailable.sessionId === homeActiveSession?.id
     ? homeResumeContext.unavailable.reason
     : undefined;
@@ -818,6 +827,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             <ShellTabErrorBoundary tab="home" resetKey={data} onRetry={() => setShellReload((reload) => reload + 1)}>
             <HomeTab
               activeSession={homeActiveSession}
+              pausedSession={pausedSession}
               resumeUnavailableReason={resumeUnavailableReason}
               activeTrack={activeTrack}
               homePractice={data.homePractice}
@@ -838,6 +848,10 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               onRecommendationAction={(action) => { void handleRecommendationAction(action); }}
               onHomePlanAction={(action) => { void handleHomePlanAction(action, data.homePlan!, "home"); }}
               onRetryHomePlan={() => setShellReload((reload) => reload + 1)}
+              onReviewDue={() => navigation.navigate(ROUTES.PRACTICE_SETUP, {
+                mode: dueReviewModeId(activeTrack), source: "home", trackId: activeTrack.id,
+                ...(activeTrack.familyId === "design_interview" ? {} : { reviewSource: "due_queue" as const }),
+              })}
               onStartLearning={(topicId) => navigation.navigate(ROUTES.PRACTICE_HUB, { topicId, trackId: activeTrack.id })}
               homePlan={data.homePlan}
               goalInvitationAudience={account.state.kind === "authenticated" ? "account" : "guest"}

@@ -303,5 +303,13 @@
   "review.fit.acceleratedOverBudget": "Etwa {{minutes}} pro Tag, mehr als die eingestellten {{budget}}.",
   "review.fit.pastTargetDetail": "Wähle ein neues Zieldatum, um neu zu planen.",
   "review.action.adjustSchedule": "Zeitplan anpassen",
-  "review.action.acceptAnyway": "Trotzdem annehmen"
+  "review.action.acceptAnyway": "Trotzdem annehmen",
+  "todayNext.paused.question": "Pausiert bei Frage {{current}} von {{total}}",
+  "todayNext.paused.problem": "Pausiert bei Aufgabe {{current}} von {{total}}",
+  "todayNext.reviewsDetail": "Fragen, die jetzt zur Wiederholung anstehen",
+  "todayNext.next": "Nächste: {{when}}",
+  "todayNext.currentChapter": "Aktuelles Kapitel",
+  "todayNext.day.practiced": "geübt",
+  "todayNext.day.planned": "Sitzung geplant",
+  "todayNext.day.none": "nichts geplant"
 }

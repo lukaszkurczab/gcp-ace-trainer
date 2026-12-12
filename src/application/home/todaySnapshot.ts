@@ -19,7 +19,7 @@
  *
  * Stored format (stable input for T2.5, which reads it natively): one JSON
  * value under `TODAY_SNAPSHOT_KEY`:
- *   { schema: 3, revision: "<token from TODAY_REVISION_KEY>", owner: { profileKey, trackId },
+ *   { schema: 4, revision: "<token from TODAY_REVISION_KEY>", owner: { profileKey, trackId },
  *     capturedAt: ISO-8601, data: TodayProjectionData }
  * `profileKey` = "<actor>|<profile kind>:<profile id>:<account id>|premium:<access>|content:<lock sha>:<ledger sha>|app:<app build>".
  * The app build part keeps a projection written by an older app build from
@@ -51,7 +51,8 @@ type KeyValueStorage = TodaySnapshotStorage;
 export const TODAY_SNAPSHOT_KEY = TODAY_SNAPSHOT_STORE_KEY;
 // T27 (2): data carries the active session and the Home history summary.
 // 3: the "due" Home practice carries its due-review count.
-const SNAPSHOT_SCHEMA = 3;
+// 4: the ready plan carries the practised dates of the last seven days.
+const SNAPSHOT_SCHEMA = 4;
 /** A reused projection older than this is recomputed in the background. */
 export const TODAY_SNAPSHOT_FRESH_MS = 60_000;
 /*

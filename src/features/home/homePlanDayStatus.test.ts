@@ -20,7 +20,7 @@ test("reader derives slotTimePassed from the plan timezone and consumers use the
   assert.match(reader, /status === "scheduled" && slot !== null && localDateForInstant\(instant, plan\.timezone\) === today && localTimeForInstant\(instant, plan\.timezone\) >= slot\.localTime/);
   // UI-10: Today's plan card copy (primary and secondary card) goes through one helper; Progress no longer repeats the day (D3).
   assert.match(readFileSync("src/features/home/planGuidanceCopy.ts", "utf8"), /homePlanDayStatusCopy\(plan\.day, t\)/);
-  assert.match(readFileSync("src/features/home/tabs/HomeTab.tsx", "utf8"), /homePlanCardCopy\(\{ plan: readyHomePlan, guidance: homePlanPresentation, t: tPlan, tCommon: t \}\)/);
+  assert.match(readFileSync("src/features/home/tabs/HomeTab.tsx", "utf8"), /homePlanCardCopy\(\{ plan: readyHomePlan, guidance: homePlanPresentation, reviewsShownSeparately: separateReviewCount > 0, t: tPlan, tCommon: t \}\)/);
 });
 
 test("scheduledPassed copy exists in all seven locales with the {{time}} placeholder", () => {

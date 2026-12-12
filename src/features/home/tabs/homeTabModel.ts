@@ -20,13 +20,19 @@ export type CertificationPracticeResumeAction = Readonly<{
   trackId?: TrackDisplay["id"];
 }>;
 
+export type CertificationExamResumeAction = Readonly<{
+  kind: "resume_certification_exam";
+  sessionId: string;
+  trackId: TrackDisplay["id"];
+}>;
+
 export type DesignInterviewPracticeResumeAction = Readonly<{
   kind: "resume_design_interview";
   modeId: DesignInterviewModeId;
   sessionId: string;
 }>;
 
-export type HomeRecommendationAction = Readonly<{ kind: "start_certification_due_review"; trackId: TrackDisplay["id"] }> | Readonly<{ kind: "start_single_case"; caseId: string; nodeId: string; decisionCount: number }> | CanonicalHomeRecommendationAction | CertificationPracticeResumeAction | DesignInterviewPracticeResumeAction;
+export type HomeRecommendationAction = Readonly<{ kind: "start_certification_due_review"; trackId: TrackDisplay["id"] }> | Readonly<{ kind: "start_single_case"; caseId: string; nodeId: string; decisionCount: number }> | CanonicalHomeRecommendationAction | CertificationPracticeResumeAction | CertificationExamResumeAction | DesignInterviewPracticeResumeAction;
 
 export type HomeRecommendationModel = {
   detail: string;
@@ -102,6 +108,19 @@ function buildCertificationResumeRecommendation(input: BuildHomeTabModelInput): 
       label: "Continue",
       primaryLabel: "Continue session",
       title: `Continue ${modeTitle}`,
+      tone: "primary",
+    };
+  }
+  // An exam simulation resumes on the exam route; without this Today offered to start something else instead.
+  if (input.activeTrack.familyId === "certification" && session.modeId === "certification-exam-simulation") {
+    return {
+      action: { kind: "resume_certification_exam", sessionId: session.id, trackId: input.activeTrack.id },
+      detail: "Resume session",
+      enabled: true,
+      icon: "practice",
+      label: "Continue",
+      primaryLabel: "Resume session",
+      title: "Session in progress",
       tone: "primary",
     };
   }

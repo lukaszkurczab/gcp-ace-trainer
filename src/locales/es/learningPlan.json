@@ -303,5 +303,13 @@
   "review.fit.acceleratedOverBudget": "Unos {{minutes}} al día, más que los {{budget}} que elegiste.",
   "review.fit.pastTargetDetail": "Elige una nueva fecha objetivo para volver a planificar.",
   "review.action.adjustSchedule": "Ajustar horario",
-  "review.action.acceptAnyway": "Aceptar de todos modos"
+  "review.action.acceptAnyway": "Aceptar de todos modos",
+  "todayNext.paused.question": "En pausa en la pregunta {{current}} de {{total}}",
+  "todayNext.paused.problem": "En pausa en el problema {{current}} de {{total}}",
+  "todayNext.reviewsDetail": "Preguntas que toca volver a ver",
+  "todayNext.next": "Próxima: {{when}}",
+  "todayNext.currentChapter": "Capítulo actual",
+  "todayNext.day.practiced": "practicado",
+  "todayNext.day.planned": "sesión planificada",
+  "todayNext.day.none": "nada planificado"
 }

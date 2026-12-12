@@ -1,4 +1,6 @@
 import { HomeDecisionCard, createHomeDecisionStyles } from "./HomeDecisionCard";
+import { HomeNextSteps } from "./HomeNextSteps";
+import { separateDueReviewCount } from "./todayNextSteps";
 import { homePlanCardCopy } from "../planGuidanceCopy";
 import type { HomePracticeProjection } from "../../../application/homePracticeProjection";
 import { markStartup } from "../../../infrastructure/diagnostics/startupTrace";
@@ -33,6 +35,8 @@ type HomeTabProps = {
   homePractice: HomePracticeProjection | null;
   currentNodeId?: string;
   activeSession: TrainingSession | null;
+  /** An open session the plan does not schedule (for example a paused Approach Challenge); the plan card stays first. */
+  pausedSession: TrainingSession | null;
   resumeUnavailableReason?: "premium_entitlement_denied" | "premium_entitlement_unavailable";
   algorithmsDashboard: CodingInterviewDashboard | null;
   dashboardError: string | null;
@@ -44,6 +48,8 @@ type HomeTabProps = {
   onRecommendationAction: (action: HomeRecommendationAction) => void;
   onHomePlanAction: (action: GuidanceAction) => void;
   onRetryHomePlan: () => void;
+  /** Opens the setup of this track's due review. */
+  onReviewDue: () => void;
   onStartLearning: (topicId: string) => void;
   homePlan: HomePlanSnapshot | null;
   goalInvitationAudience: "guest" | "account";
@@ -102,6 +108,7 @@ export function HomeTab({
   homePractice,
   currentNodeId,
   activeSession,
+  pausedSession,
   resumeUnavailableReason,
   algorithmsDashboard,
   dashboardError,
@@ -113,6 +120,7 @@ export function HomeTab({
   onRecommendationAction,
   onHomePlanAction,
   onRetryHomePlan,
+  onReviewDue,
   onStartLearning,
   homePlan,
   goalInvitationAudience,
@@ -160,7 +168,11 @@ export function HomeTab({
       ? presentTargetDateGuidance({ guidance: reviewHomePlan.guidance, locale, timezone: "UTC" })
       : null;
   // UI-10: the plan card says what to do today in a title, one detail line and an optional note.
-  const homePlanCopy = homePlanPresentation && readyHomePlan ? homePlanCardCopy({ plan: readyHomePlan, guidance: homePlanPresentation, t: tPlan, tCommon: t }) : null;
+  const separateReviewCount = separateDueReviewCount(homePlan, homePlanReady);
+  const homePlanCopy = homePlanPresentation && readyHomePlan ? homePlanCardCopy({ plan: readyHomePlan, guidance: homePlanPresentation, reviewsShownSeparately: separateReviewCount > 0, t: tPlan, tCommon: t }) : null;
+  const pausedResume = pausedSession && !hasActiveSession
+    ? buildHomeTabModel({ activeSession: pausedSession, activeTrack, currentNodeId, algorithmsDashboard, dashboardError, hasTrackAttempts: history.hasTrackAttempts }).recommendations[0]
+    : undefined;
   const isReviewRecommendation = recommendation?.action.kind === "start_supported_mode" &&
     recommendation.action.evidenceSources !== undefined;
   const isRecommendationSettingsAction = !hasActiveSession && !homePlanReady && !homePlanUnavailable && reviewHomePlan === null && recommendation !== undefined;
@@ -413,6 +425,15 @@ export function HomeTab({
         <Text maxFontSizeMultiplier={2} style={styles.decisionDetail}>{secondaryPlanCopy.detail}</Text>
         <Button variant="secondary" onPress={() => onHomePlanAction(secondaryPlan.guidance.home.primary)}>{secondaryPlanPresentation.primaryLabel}</Button>
       </Card> : null}
+      <HomeNextSteps
+        homePlan={homePlan?.kind === "ready" ? homePlan : null}
+        largeText={largeText}
+        onOpenProgress={() => onHomePlanAction({ kind: "view_progress", destination: "Progress" })}
+        onResumePaused={pausedResume?.enabled ? () => onRecommendationAction(pausedResume.action) : null}
+        onReviewDue={onReviewDue}
+        pausedSession={pausedSession}
+        separateReviewCount={separateReviewCount}
+      />
       {planPlacement === "secondary" && homePlan?.kind === "unavailable" ? <Card><Text style={styles.decisionTitle}>{tPlan("Home plan unavailable")}</Text><Text style={styles.decisionDetail}>{tPlan(`homePlan.unavailable.${homePlan.reason}`)}</Text><Button variant="secondary" onPress={onRetryHomePlan}>{tPlan("Try again")}</Button></Card> : null}
       {showGoalInvitation ? (
         <Card style={styles.goalOnboardingCard} testID={runtimeSelectors.goalOnboarding.root()}>

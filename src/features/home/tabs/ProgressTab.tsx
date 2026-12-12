@@ -9,7 +9,8 @@ import type { ActivitySessionRecord } from "../../../application/activityReadMod
 import type { GuidanceAction } from "../../../application/learningPlan";
 import type { HomePlanSnapshot } from "../../../application/homePlanSnapshotReader";
 import { completionCopy } from "../homePlanUiContract";
-import { chapterWaitingSummary, collapsedChapterRows, planChapterRows, visibleGuidanceFacts, type PlanChapterRow } from "../planGuidanceCopy";
+import { chapterWaitingSummary, collapsedChapterRows, visibleGuidanceFacts, type PlanChapterRow } from "../planGuidanceCopy";
+import { trackChapterRows } from "./todayNextSteps";
 import { currentFocusEvidenceCopy, effectivenessTrendCopy, trackNodeEvidenceCopy } from "./progressEvidenceCopy";
 import type { GoalRecord, TrackDisplay } from "../../../domain";
 import { useAppPreferences, useThemedStyles, type AppLocale } from "../../../preferences";
@@ -24,7 +25,6 @@ import {
 import { formatActivityDateLabel } from "./activityPresentation";
 import type { ActivityItem } from "./activityModel";
 import { buildProgressPlanPresentationModel, type ProgressPlanPresentationModel, type ProgressPlanReadyPresentation } from "../progressPlanPresentationModel";
-import { getTrackRoadmapCatalog } from "../../practice/trackRoadmapCatalog";
 import { ReadinessChecklistSection } from "./ReadinessChecklistSection";
 
 type ProgressTabProps = {
@@ -354,17 +354,7 @@ function ProgressPlanSection({ model, onAction, onRetry }: Readonly<{
   const railColor = planToneColor(model.guidance.tone, palette);
   // UI-11: one number and a bar for the completion rule, then the chapters as rows.
   const completion = model.kind === "ready" && model.completion.kind !== "unknown" ? model.completion : null;
-  const chapterRows = completion && model.kind === "ready" ? planChapterRows({
-    chapters: completion.chapters,
-    chapterAccess: model.chapterAccess,
-    pathOrder: getTrackRoadmapCatalog(model.trackId).map((node) => node.id),
-    titleOf: (nodeId) => {
-      const title = getTrackRoadmapCatalog(model.trackId).find((node) => node.id === nodeId)?.title;
-      return title === undefined ? undefined : tCommon(title);
-    },
-    t,
-    tCommon,
-  }) : [];
+  const chapterRows = completion && model.kind === "ready" ? trackChapterRows({ trackId: model.trackId, completion, chapterAccess: model.chapterAccess, t, tCommon }) : [];
   const shownChapterRows = showAllChapters ? chapterRows : collapsedChapterRows(chapterRows);
   const answered = completion ? Math.min(completion.qualifyingAttemptCount, completion.requiredAttemptCount) : 0;
   const waitingSummary = chapterWaitingSummary(chapterRows, t);

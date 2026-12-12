@@ -303,5 +303,13 @@
   "review.fit.acceleratedOverBudget": "Około {{minutes}} dziennie, więcej niż ustawione {{budget}}.",
   "review.fit.pastTargetDetail": "Wybierz nowy termin, aby ułożyć plan od nowa.",
   "review.action.adjustSchedule": "Dopasuj harmonogram",
-  "review.action.acceptAnyway": "Zaakceptuj mimo to"
+  "review.action.acceptAnyway": "Zaakceptuj mimo to",
+  "todayNext.paused.question": "Wstrzymano na pytaniu {{current}} z {{total}}",
+  "todayNext.paused.problem": "Wstrzymano na zadaniu {{current}} z {{total}}",
+  "todayNext.reviewsDetail": "Pytania, do których warto teraz wrócić",
+  "todayNext.next": "Następna: {{when}}",
+  "todayNext.currentChapter": "Bieżący rozdział",
+  "todayNext.day.practiced": "przećwiczone",
+  "todayNext.day.planned": "zaplanowana sesja",
+  "todayNext.day.none": "nic w planie"
 }
