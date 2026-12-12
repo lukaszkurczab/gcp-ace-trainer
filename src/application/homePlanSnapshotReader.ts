@@ -299,10 +299,17 @@ export class HomePlanSnapshotReader {
     if (sessions === null || attempts === null || reviews === null) return unavailable(trackId, "corrupt_record");
 
     const matchingSessions = sessions.filter((session) => matchesSessionIdentity(session, identity));
-    const activeSession = selectActiveSession(generation.activeSession, identity, matchingSessions);
-    if (activeSession === "corrupt") return unavailable(trackId, "corrupt_record");
-    if (activeSession === "other_track") return unavailable(trackId, "active_session_conflict");
-    if (activeSession === "identity_mismatch") return unavailable(trackId, "active_session_unavailable");
+    const selectedActive = selectActiveSession(generation.activeSession, identity, matchingSessions);
+    if (selectedActive === "corrupt") return unavailable(trackId, "corrupt_record");
+    if (selectedActive === "other_track") return unavailable(trackId, "active_session_conflict");
+    // 12.12.2026: a session the plan does not schedule (another content package, or a mode outside the plan's
+    // planning binding, e.g. a paused Approach Challenge) is foreign to the plan. The plan is projected without
+    // it, and Today keeps offering to resume it, instead of the whole plan becoming unavailable.
+    const foreignActiveId = selectedActive === "identity_mismatch" ? generation.activeSession?.id ?? null
+      : selectedActive !== null && plan.schemaVersion === 2 && !isPlanSchedulableSession(selectedActive, resolved.track.modes) ? selectedActive.id
+        : null;
+    const activeSession: TrainingSession | null = selectedActive === "identity_mismatch" || foreignActiveId !== null ? null : selectedActive;
+    const planningSessions = foreignActiveId === null ? sessions : sessions.filter((session) => session.id !== foreignActiveId);
 
     let today: string;
     try {
@@ -339,7 +346,7 @@ export class HomePlanSnapshotReader {
           binding: resolved.runtime.getPlanningModeBinding(),
           trackId,
           modes: resolved.track.modes,
-          sessions,
+          sessions: planningSessions,
           activeSession,
           dueReviewCount: dueReviews.length,
         });
@@ -547,6 +554,12 @@ function isSupportedHomeAction(action: TargetDateGuidance["home"]["primary"]): b
     action.destination === "Progress" ||
     action.destination === "Practice" ||
     action.destination === "PremiumPurchase";
+}
+
+/** The plan schedules only immediate or evidence-conditioned modes with a foreground elapsed timer (see recommendLearningPlanMode). */
+export function isPlanSchedulableSession(session: TrainingSession, modes: readonly Readonly<{ modeId: string; availability: string; timer: Readonly<{ kind: string }> }>[]): boolean {
+  const mode = modes.find((candidate) => candidate.modeId === session.modeId);
+  return mode !== undefined && (mode.availability === "immediate" || mode.availability === "evidence_conditioned") && mode.timer.kind === "elapsed_foreground";
 }
 
 function selectActiveSession(
