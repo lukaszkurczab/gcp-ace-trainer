@@ -21,7 +21,7 @@ test("fixture readers are optional screen seams and production readers remain th
   assert.match(reviewScreenSource, /if \(readReview\) return readReview\(capturedRequestKey\)/);
   assert.match(reviewScreenSource, /getCertificationExamReviewProjection\(capturedRequestKey\)/);
   assert.match(reviewScreenSource, /openSource=\{sourceOpener\}/);
-  assert.match(reviewScreenSource, /<SessionShell[\s\S]*?headerAction=\{headerAction\}[\s\S]*?>\s*\{fixtureNotice\}\s*<PracticeQuestionCard/);
+  assert.match(reviewScreenSource, /<SessionShell[\s\S]*?headerAction=\{headerAction\}[\s\S]*?>\s*\{fixtureNotice\}[\s\S]*?<PracticeQuestionCard/);
   assert.match(reviewScreenSource, /const headerAction = <BackLink destinationLabel=\{t\("Result"\)\} onPress=\{backToResult\} testID=\{runtimeSelectors\.practiceReview\.result\(\)\} \/>/);
   assert.match(navigatorSource, /const openSource = useCallback\(async \(url: string\) => \{[\s\S]*?runtime\.openSource\(url\)[\s\S]*?finally \{ setSourceTrace\(runtime\.getSourceTrace\(\)\); \}/);
   assert.match(navigatorSource, /patternly:ui12:source-count:/);

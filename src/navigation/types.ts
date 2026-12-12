@@ -46,7 +46,7 @@ export type RootStackParamList = {
   [ROUTES.ALGORITHMS_SCOPE_SELECTION]: { modeId: AlgorithmsDeclaredScopeMode; source: "home"; targetMentalUnitId?: string };
   [ROUTES.TOPIC_ROADMAP]: { topicId?: string; trackId?: TrackId; returnToSetup?: boolean; setupDraft?: PracticeSetupRouteDraft } | undefined;
   [ROUTES.EXAM]: { trackId: TrackId; expectedSessionId?: string };
-  [ROUTES.EXAM_REVIEW]: { sessionId: string };
+  [ROUTES.EXAM_REVIEW]: { sessionId: string; filter?: AnswerReviewFilter };
   [ROUTES.RESULT]: { sessionId: string };
   [ROUTES.PRACTICE_SETUP]: PracticeSetupRouteDraft | undefined;
   [ROUTES.PRACTICE_SESSION]: PracticeSessionRouteParams;
