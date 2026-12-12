@@ -32,6 +32,7 @@ import { PracticeQuestionCard } from "../practice/PracticeQuestionCard";
 import { SessionShell } from "../coding-interview/session/SessionShell";
 import { SimulationQuestionNavigator } from "../simulation/navigator/SimulationQuestionNavigator";
 import type { SimulationNavigatorSelectionResult } from "../simulation/simulationProjection";
+import { resolveExamQueuedStep, type ExamQueuedStep } from "./examQueuedStep";
 import { createExamActionLane, type ExamActionLane } from "./examActionLane";
 import { settleCommittedExamNavigation } from "./examNavigationRefresh";
 import { createExamReadOwner, type ExamReadOwner, type ExamReadOwnerOutcome, type ExamReadOwnerToken } from "./examReadOwner";
@@ -91,6 +92,8 @@ export function ExamScreen({ navigation, route }: Props) {
   const [navigatorVisible, setNavigatorVisible] = useState(false);
   const [finishVisible, setFinishVisible] = useState(false);
   const [pendingExamWrite, setPendingExamWrite] = useState<PendingExamWrite | null>(null);
+  const [writeInFlight, setWriteInFlight] = useState(false);
+  const [queuedStep, setQueuedStep] = useState<ExamQueuedStep | null>(null);
   const readOwnerRef = useRef<ExamReadOwner<CertificationExamProjection> | null>(null);
   const actionLaneRef = useRef<ExamActionLane | null>(null);
   const activeTokenRef = useRef<ExamReadOwnerToken | null>(null);
@@ -142,6 +145,7 @@ export function ExamScreen({ navigation, route }: Props) {
     setOperationError(null);
     setNavigatorVisible(false);
     setFinishVisible(false);
+    setQueuedStep(null);
     const token = readOwner.begin(requestKey);
     activeTokenRef.current = token;
     void readOwner.load(token, route.params?.expectedSessionId).then((outcome) => publishReadOutcome(token, outcome));
@@ -183,6 +187,16 @@ export function ExamScreen({ navigation, route }: Props) {
     }
   }
 
+  /** Saving an answer or a flag: Previous and Next stay available and wait for this save. */
+  async function performWrite(action: () => Promise<void>): Promise<void> {
+    setWriteInFlight(true);
+    try {
+      await performAction(action);
+    } finally {
+      setWriteInFlight(false);
+    }
+  }
+
   function currentToken(): ExamReadOwnerToken | null {
     const token = activeTokenRef.current;
     return token && isCurrent(token) ? token : null;
@@ -201,7 +215,7 @@ export function ExamScreen({ navigation, route }: Props) {
     const projection = readState.projection;
     const attempted: PendingExamWrite = { kind: "response", occurrenceId: projection.occurrenceId, response };
     setPendingExamWrite(attempted);
-    await performAction(async () => {
+    await performWrite(async () => {
       setOperationError(null);
       try {
         await saveCertificationExamResponse({ occurrenceId: projection.occurrenceId, response });
@@ -252,6 +266,24 @@ export function ExamScreen({ navigation, route }: Props) {
     return result ?? "save_failed";
   }
 
+  function stepTo(index: number) {
+    if (!actionPending) { void goToIndex(index); return; }
+    if (writeInFlight && readState.kind === "ready") setQueuedStep({ fromOccurrenceId: readState.projection.occurrenceId, index });
+  }
+
+  useEffect(() => {
+    if (!queuedStep) return;
+    const decision = resolveExamQueuedStep({
+      actionPending,
+      currentOccurrenceId: readState.kind === "ready" ? readState.projection.occurrenceId : null,
+      queued: queuedStep,
+      saveUnconfirmed: pendingExamWrite !== null || operationError !== null,
+    });
+    if (decision.kind === "wait") return;
+    setQueuedStep(null);
+    if (decision.kind === "go") void goToIndex(decision.index);
+  }, [actionPending, operationError, pendingExamWrite, queuedStep, readState]);
+
   async function retryExamRefresh() {
     const token = currentToken();
     if (!token || readState.kind !== "refresh_error") return;
@@ -279,7 +311,7 @@ export function ExamScreen({ navigation, route }: Props) {
     const occurrenceId = readState.projection.occurrenceId;
     const attempted: PendingExamWrite = { kind: "flag", occurrenceId, flagged: !readState.projection.flaggedOccurrenceIds.includes(occurrenceId) };
     setPendingExamWrite(attempted);
-    await performAction(async () => {
+    await performWrite(async () => {
       setOperationError(null);
       try {
         await toggleCertificationExamFlag(occurrenceId);
@@ -422,16 +454,17 @@ export function ExamScreen({ navigation, route }: Props) {
     return <Screen edges={["top", "bottom"]}><ErrorState title={t("Exam unavailable")} description={t("This exam question type is unavailable.")} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
   }
 
+  const stepDisabled = (actionPending && !writeInFlight) || resolutionRequired;
   return (
     <>
       <SessionShell
         actionBar={(
           <View style={styles.navigationActions}>
-            <Button disabled={actionPending || resolutionRequired || projection.ordinal === 1} onPress={() => void goToIndex(projection.ordinal - 2)} style={styles.navigationButton} testID={runtimeSelectors.simulation.action(projection.session.id, "previous")} variant="secondary">{t("Previous")}</Button>
+            <Button disabled={stepDisabled || projection.ordinal === 1} onPress={() => stepTo(projection.ordinal - 2)} style={styles.navigationButton} testID={runtimeSelectors.simulation.action(projection.session.id, "previous")} variant="secondary">{t("Previous")}</Button>
             {projection.ordinal === projection.total ? (
               <Button disabled={actionPending || resolutionRequired} onPress={() => setFinishVisible(true)} style={styles.navigationButton} testID={runtimeSelectors.simulation.action(projection.session.id, "finish")}>{t("Finish exam")}</Button>
             ) : (
-              <Button disabled={actionPending || resolutionRequired} onPress={() => void goToIndex(projection.ordinal)} style={styles.navigationButton} testID={runtimeSelectors.simulation.action(projection.session.id, "next")}>{t("Next")}</Button>
+              <Button disabled={stepDisabled} onPress={() => stepTo(projection.ordinal)} style={styles.navigationButton} testID={runtimeSelectors.simulation.action(projection.session.id, "next")}>{t("Next")}</Button>
             )}
           </View>
         )}
