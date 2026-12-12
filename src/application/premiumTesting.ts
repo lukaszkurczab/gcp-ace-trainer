@@ -1,4 +1,5 @@
 import { isPatternlyPremiumTestingRuntime } from "../infrastructure/runtime/runtimeMode";
+import { notifyPremiumAccessChanged } from "./premiumAccessRevision";
 import { readPremiumTestingAccess, writePremiumTestingAccess } from "../storage/repositories/premiumTestingRepository";
 
 /** Application alone decides whether the device-local test override can be used. */
@@ -15,4 +16,5 @@ export function readPremiumTestingDecision(): "allowed" | "unavailable" | null {
 export function setPremiumTestingAccess(enabled: boolean): void {
   if (!isPatternlyPremiumTestingRuntime()) throw new Error("Premium testing access is unavailable in this runtime.");
   writePremiumTestingAccess(enabled);
+  notifyPremiumAccessChanged();
 }

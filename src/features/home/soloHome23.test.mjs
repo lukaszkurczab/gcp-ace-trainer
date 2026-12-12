@@ -10,6 +10,7 @@ const { getSettingsAccountPresentation } = require('./tabs/settingsAccountPresen
 const { isHomeSnapshotOwnerCurrent } = require('./homeSnapshotOwner.ts');
 const { LearningProjectionUnavailableError, isLocalLearningProjectionFailure, requireHomePlanReadIntegrity } = require("../../application/learningProjectionFailure.ts");
 const { runtimeSelectors } = require('../../testing/runtimeSelectors.ts');
+const { isPremiumAccessOutdated } = require('../../application/premiumAccessRevision.ts');
 
 function shell(overrides = {}) {
   const hooks = controlledHooks();
@@ -21,7 +22,9 @@ function shell(overrides = {}) {
     useRouteLifetime: () => hooks.bindings.useMemo(() => createRouteLifetime(), []),
     ...hooks.bindings, useRef: current => hooks.bindings.useMemo(() => ({ current }), []),
     useFocusEffect: callback => hooks.bindings.useEffect(() => focused ? callback() : undefined, [callback, focused]),
-    usePatternlyAccount: () => ({ state: { kind: 'guest' }, readCurrentPremiumAccess: () => ({ kind: 'free' }) }),
+    usePatternlyAccount: () => ({ state: { kind: 'guest' }, readCurrentPremiumAccess: () => 'denied' }),
+    // Premium access changes outside React; tests drive the revision themselves.
+    isPremiumAccessOutdated, readPremiumAccessRevision: () => 0, usePremiumAccessRevision: () => 0,
     useHomeResumeUnavailable: () => null, useThemedStyles: () => ({}), createStyles: () => ({}),
     useTranslation: () => ({ t: key => key }), markStartup: () => {},
     // T0.2 SLA markers: off outside the perf trace, as in production.
@@ -474,4 +477,60 @@ test('T27: a reused snapshot commits Home without reading attempts, reviews or t
   assert.equal(home.props.activeSession, active, 'the active session comes from the snapshot');
   assert.equal(home.props.history.now, '2026-10-15T09:00:00Z');
   assert.equal(historyReads, 0);
+});
+
+function premiumShell(initial) {
+  const premium = { access: initial, revision: 0 }, planReads = [], keys = [];
+  const account = { state: { kind: 'guest' }, readCurrentPremiumAccess: () => premium.access };
+  const ui = shell({
+    usePatternlyAccount: () => account,
+    readPremiumAccessRevision: () => premium.revision, usePremiumAccessRevision: () => premium.revision,
+    readTodaySnapshotKey: (_trackId, access) => { keys.push(access); return null; },
+    homePlanSnapshotReader: { read: async input => { planReads.push(input.premiumAccess); return null; } },
+  });
+  const refresh = async tab => { ui.render(tab); await settle(); ui.render(tab); await settle(); return nodes(ui.render(tab)); };
+  return { premium, planReads, keys, account, ui, refresh };
+}
+
+test('Premium turned on in Settings reaches Progress without a new focus, and off again', async () => {
+  const f = premiumShell('unavailable');
+  await f.refresh('settings');
+  assert.deepEqual(f.planReads, ['unavailable']);
+  f.premium.access = 'allowed'; f.premium.revision++;
+  const tree = await f.refresh('progress');
+  assert.ok(tree.some(node => node.type === 'ProgressTab'));
+  assert.deepEqual(f.planReads, ['unavailable', 'allowed']);
+  f.premium.access = 'unavailable'; f.premium.revision++;
+  await f.refresh('progress');
+  assert.deepEqual(f.planReads, ['unavailable', 'allowed', 'unavailable']);
+  await f.refresh('progress');
+  assert.equal(f.planReads.length, 3, 'a settled access is not read again');
+  f.ui.unmount();
+});
+
+test('an identity proof in flight neither hides known Premium access nor sticks once it ends', async () => {
+  const known = premiumShell('allowed');
+  await known.refresh('progress');
+  known.premium.access = 'unavailable'; known.account.state = { kind: 'guest' };
+  await known.refresh('progress');
+  assert.deepEqual(known.planReads, ['allowed']);
+  known.ui.unmount();
+
+  const proving = premiumShell('unavailable');
+  await proving.refresh('progress');
+  proving.premium.access = 'allowed'; proving.premium.revision++;
+  await proving.refresh('progress');
+  assert.deepEqual(proving.planReads, ['unavailable', 'allowed']);
+  proving.ui.unmount();
+});
+
+test('the Today snapshot key and the plan use one Premium access read', async () => {
+  const f = premiumShell('unavailable');
+  let reads = 0;
+  f.account.readCurrentPremiumAccess = () => (++reads === 1 ? 'unavailable' : 'allowed');
+  await f.refresh('progress');
+  await f.refresh('progress');
+  assert.deepEqual(f.keys, f.planReads, 'a projection is never stored under another access');
+  assert.equal(f.planReads.at(-1), 'allowed');
+  f.ui.unmount();
 });
