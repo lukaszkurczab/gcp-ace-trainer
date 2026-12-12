@@ -319,7 +319,9 @@ export class TrainingLifecycleUseCases {
       return sameCurrentReviewUnit(entry, evidence, current.track);
     })) : reviews;
     const oldestDue = dueReview ? reviews.filter(entry => entry.trackId === input.trackId && entry.sourceItem.trackId === input.trackId && isActiveReviewQueueEntry(entry) && entry.dueAt && Number.isFinite(Date.parse(entry.dueAt)) && Date.parse(entry.dueAt) <= Date.parse(now)).sort((left, right) => Date.parse(left.dueAt!) - Date.parse(right.dueAt!) || left.id.localeCompare(right.id))[0] : undefined;
-    if (current && oldestDue && !eligibleReviews.some(entry => entry.id === oldestDue.id)) {
+    // Only a queue with nothing to review stops the start: one unit retired from the bank must not block the other due
+    // reviews. Its own entry stays saved.
+    if (current && oldestDue && !eligibleReviews.some(entry => entry.dueAt !== undefined && Date.parse(entry.dueAt) <= Date.parse(now))) {
       const unavailable = learningUnitIdentity(oldestDue);
       throw new TrainingApplicationFailure("missing_content", unavailable
         ? "The oldest due learning unit has no current question. Its review remains saved and unavailable."

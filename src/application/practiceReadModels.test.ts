@@ -7,6 +7,15 @@ import { loadPracticeReadData, type PracticeReadPorts } from "./practiceReadMode
 
 const TRACK_ID = "coding-interview-dsa-problem-solving" as const;
 
+/** Attribution saved with an answer to a question that is in the current bank. */
+function currentUnitRefs() {
+  const question = contentPackageRuntimeOwner.getPreparedDiscovery(TRACK_ID).track.questions[0]!;
+  return [
+    { axisId: "node", nodeId: question.nodeId, role: "primary" as const },
+    { axisId: "mental_unit", nodeId: question.mentalUnitId, role: "primary" as const },
+  ];
+}
+
 before(async () => {
   await contentPackageRuntimeOwner.verifyBundledPackages();
 });
@@ -40,7 +49,7 @@ test("explicit practice routes skip the stored-track read and do not load review
   assert.equal(reviewReads, 0);
 });
 
-test("Hub review evidence is limited to due entries for the active track and exact artifact", async () => {
+test("Hub review evidence is limited to due entries of the active track whose unit is still in the bank", async () => {
   const resolution = contentPackageRuntimeOwner.getPreparedDiscovery(TRACK_ID);
   const item = {
     contentVersion: resolution.track.contentVersion,
@@ -58,14 +67,16 @@ test("Hub review evidence is limited to due entries for the active track and exa
     sourceAttemptId: "attempt-1",
     sourceItem: item,
     sourceSessionId: "session-1",
-    taxonomyOrSkillRefs: [],
+    taxonomyOrSkillRefs: currentUnitRefs(),
     trackId: TRACK_ID,
   };
   const futureReview: ReviewQueueEntry = { ...dueReview, dueAt: "2099-01-01T00:00:00.000Z", id: "review-future" };
+  const previousBank = { ...item, contentVersion: "previous-bank", artifactSha256: "e".repeat(64) };
   const staleReview: ReviewQueueEntry = {
     ...dueReview,
     id: "review-stale",
-    sourceItem: { ...item, artifactSha256: "e".repeat(64) },
+    sourceItem: previousBank,
+    taxonomyOrSkillRefs: [{ axisId: "node", nodeId: "retired", role: "primary" }, { axisId: "mental_unit", nodeId: "retired-unit", role: "primary" }],
   };
   const wrongTrackReview: ReviewQueueEntry = {
     ...dueReview,
@@ -88,6 +99,13 @@ test("Hub review evidence is limited to due entries for the active track and exa
 
   assert.equal(data.hasReviewEvidence, true);
   assert.equal(data.reviewSource, "due_queue");
+
+  // UI-56: after a bank update the saved review still belongs to a unit of the new bank.
+  const afterBankUpdate = await loadPracticeReadData({ includeReviews: true, now: Date.parse("2026-01-02T00:00:00.000Z") }, {
+    ...ports,
+    getReviewQueueItems: async () => ({ ok: true, value: [staleReview, { ...dueReview, sourceItem: previousBank }] }),
+  });
+  assert.equal(afterBankUpdate.reviewSource, "due_queue");
 });
 
 test("Hub exposes a future manual request immediately and prefers due_queue when both exist", async () => {
@@ -95,7 +113,7 @@ test("Hub exposes a future manual request immediately and prefers due_queue when
   const sourceItem = { trackId: TRACK_ID, questionId: "manual-question", contentVersion: resolution.track.contentVersion, artifactSha256: resolution.track.artifactSha256 };
   const manual: ReviewQueueEntry = {
     id: "review:manual", trackId: TRACK_ID, sourceAttemptId: "attempt:manual", sourceSessionId: "session:manual", sourceItem,
-    taxonomyOrSkillRefs: [], reasons: ["scheduled_retrieval", "manual_mark"], manualRequestId: `manual:${"f".repeat(64)}`,
+    taxonomyOrSkillRefs: currentUnitRefs(), reasons: ["scheduled_retrieval", "manual_mark"], manualRequestId: `manual:${"f".repeat(64)}`,
     dueAt: "2099-01-01T00:00:00.000Z", createdAt: "2026-01-01T00:00:00.000Z", consecutiveAfterDueSuccesses: 0,
     persistent: false, policyVersion: "bizq04-v1", stage: "retention7", status: "active",
   };

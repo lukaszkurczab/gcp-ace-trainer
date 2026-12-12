@@ -4,7 +4,8 @@ import {
   loadTrainingAttempts,
 } from "./learningReadModels";
 import { contentPackageRuntimeOwner } from "./contentPackageRuntimeOwner";
-import { isActiveReviewQueueEntry, manualRequestIdForEntry, type TrackId, type TrainingAttempt } from "../domain";
+import { learningUnitInCurrentCatalog } from "../domain/learning/mentalUnitEvidence";
+import { isActiveReviewQueueEntry, manualRequestIdForEntry, type ReviewQueueEntry, type TrackId, type TrainingAttempt } from "../domain";
 
 import { StorageReadError } from "../storage/errors";
 import { withLocalLearningWriteOperation } from "./learningMutations/localLearningWriteOperation";
@@ -73,9 +74,15 @@ async function readPracticeData(
   const track = activeTrackId && includeReviews ? contentPackageRuntimeOwner.getPreparedDiscovery(activeTrackId).track : null;
   const now = input.now ?? Date.now();
 
+  // UI-56: a review belongs to its learning unit, not to the bank version it was created in. The session start, Today and
+  // Progress already follow that rule; matching the exact artifact here hid every due review after a bank update.
+  const currentUnits = track === null ? null : new Set(track.questions.map((question) => unitKey(question.nodeId, question.mentalUnitId)));
+  const isCurrentUnit = (entry: ReviewQueueEntry): boolean => {
+    const unit = track === null ? undefined : learningUnitInCurrentCatalog(entry, track);
+    return unit !== undefined && currentUnits!.has(unitKey(unit.nodeId, unit.mentalUnitId));
+  };
   const trackReviews = activeTrackId !== null && track !== null && reviewResult !== undefined
-    ? reviewResult.value.filter((entry) => entry.trackId === activeTrackId && entry.sourceItem.trackId === activeTrackId &&
-      entry.sourceItem.contentVersion === track.contentVersion && entry.sourceItem.artifactSha256 === track.artifactSha256 && isActiveReviewQueueEntry(entry) && entry.dueAt !== undefined)
+    ? reviewResult.value.filter((entry) => entry.trackId === activeTrackId && entry.sourceItem.trackId === activeTrackId && isActiveReviewQueueEntry(entry) && entry.dueAt !== undefined && isCurrentUnit(entry))
     : [];
   const dueReview = trackReviews.some((entry) => Date.parse(entry.dueAt!) <= now);
   const manualRequest = !dueReview && trackReviews.some((entry) => Date.parse(entry.dueAt!) > now && entry.reasons.includes("manual_mark") && manualRequestIdForEntry(entry) !== undefined);
@@ -86,6 +93,10 @@ async function readPracticeData(
     ...(reviewSource ? { reviewSource } : {}),
     trainingAttempts: trainingAttemptsResult.value,
   };
+}
+
+function unitKey(nodeId: string, mentalUnitId: string): string {
+  return JSON.stringify([nodeId, mentalUnitId]);
 }
 
 function assertReadable<T>(result: { issues?: readonly { message: string }[]; value: T }, source: string): asserts result is { value: T } {
