@@ -10,7 +10,7 @@ class MemoryKeyValueStorage {
   remove(key: string): void { this.values.delete(key); }
 }
 import { STORAGE_KEYS } from "../../storage/keys";
-import { TODAY_REVISION_KEY, TODAY_SNAPSHOT_FRESH_MS, TODAY_SNAPSHOT_KEY, clearTodaySnapshotMemory, invalidateTodaySnapshot, isTodayInputKey, readTodaySnapshot, readTodayStoreRevision, resetTodayRevisionForTests, writeTodaySnapshot } from "./todaySnapshot";
+import { TODAY_REVISION_KEY, TODAY_SNAPSHOT_FRESH_MS, TODAY_SNAPSHOT_KEY, clearTodaySnapshotMemory, invalidateTodaySnapshot, isTodayInputKey, readTodaySnapshot, readTodayStoreRevision, resetTodayRevisionForTests, todaySnapshotAppBuildKey, writeTodaySnapshot } from "./todaySnapshot";
 import { createProfileScopedStorage } from "../../infrastructure/storage/profileStorageRouter";
 import { notifyActorBoundary } from "../bootstrap/parallelBoot";
 
@@ -157,4 +157,21 @@ test("sign-out, deletion or actor change drops both layers (account provider bou
   writeTodaySnapshot({ revision, owner, capturedAt: "2026-11-13T10:00:00.000Z", data: { v: 1 }, storage });
   invalidateTodaySnapshot(null);
   assert.equal(readTodaySnapshot({ revision, owner, nowMs: Date.parse("2026-11-13T10:00:01.000Z"), storage: null }), null, "memory dropped too");
+});
+
+test("a snapshot written by another app build is dropped on the next cold start", () => {
+  const storage = seeded();
+  const revision = revisionOf(storage);
+  const now = Date.parse("2026-11-13T10:00:00.000Z");
+  const ownerFor = (build: string) => ({ profileKey: `account:p1:acc-1|premium:allowed|content:x|app:${build}`, trackId: "track-a" });
+  const oldBuild = todaySnapshotAppBuildKey({ version: "0.1.1", android: { versionCode: 9 }, ios: { buildNumber: "1" } });
+  const newBuild = todaySnapshotAppBuildKey({ version: "0.1.1", android: { versionCode: 10 }, ios: { buildNumber: "1" } });
+  assert.notEqual(oldBuild, newBuild);
+  assert.notEqual(todaySnapshotAppBuildKey({ version: "0.1.1", ios: { buildNumber: "1" } }), todaySnapshotAppBuildKey({ version: "0.1.1", ios: { buildNumber: "2" } }));
+  assert.equal(todaySnapshotAppBuildKey(null), todaySnapshotAppBuildKey(undefined));
+
+  writeTodaySnapshot({ revision, owner: ownerFor(oldBuild), capturedAt: "2026-11-13T10:00:00.000Z", data: { value: 1 }, storage });
+  clearTodaySnapshotMemory(); // the app is updated and started again
+  assert.equal(readTodaySnapshot({ revision, owner: ownerFor(newBuild), nowMs: now, storage }), null, "an older build's projection is never shown");
+  assert.equal(storage.getString(TODAY_SNAPSHOT_KEY), undefined, "and it is removed");
 });
