@@ -144,6 +144,7 @@ function ChoiceOption({ editable, index, itemId, onPress, option, role }: Readon
     disabled={!editable}
     letter={String.fromCharCode(65 + index)} marker={role === "checkbox" ? "checkbox" : "letter"}
     onPress={onPress}
+    reserveResultSpace
     state={option.state === "neutral" ? "default" : option.state as AnswerOptionState}
     testID={itemId ? runtimeSelectors.session.option(itemId, option.id) : undefined}
     text={option.text}

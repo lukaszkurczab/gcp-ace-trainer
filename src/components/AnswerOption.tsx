@@ -21,6 +21,8 @@ type AnswerOptionProps = Readonly<{
   marker?: "letter" | "checkbox";
   onPress: () => void;
   resultLabel?: string;
+  /** Keeps room for the result icon from the start, so checking an answer does not re-wrap its text. */
+  reserveResultSpace?: boolean;
   state: AnswerOptionState;
   testID?: string;
   text: string;
@@ -37,6 +39,7 @@ export function AnswerOption({
   marker = "letter",
   onPress,
   resultLabel,
+  reserveResultSpace = false,
   state,
   testID,
   text,
@@ -79,7 +82,7 @@ export function AnswerOption({
       </View> : optionText}
       {resultIcon && marker === "letter" ? <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.resultIcon}>
         <Icon color={resultIcon.color(styles)} name={resultIcon.name} size={20} />
-      </View> : null}
+      </View> : reserveResultSpace && marker === "letter" ? <View style={styles.resultIcon} /> : null}
     </Pressable>
   );
 }
@@ -107,17 +110,20 @@ function stateStyle(state: AnswerOptionState, styles: ReturnType<typeof createSt
   return styles.default;
 }
 
+/** The thicker result border takes its width from the padding, so the text keeps its place. */
+const resultPadding = spacing.lg - 0.5;
+
 const createStyles = (palette: AppColors) => StyleSheet.create({
-  correct: { backgroundColor: palette.successSoft, borderColor: palette.success, borderWidth: 2 },
+  correct: { backgroundColor: palette.successSoft, borderColor: palette.success, borderWidth: 2, padding: resultPadding },
   default: { backgroundColor: palette.elevatedSurface, borderColor: palette.border },
-  incorrect: { backgroundColor: palette.dangerSoft, borderColor: palette.danger, borderWidth: 2 },
-  partial: { backgroundColor: palette.warningSoft, borderColor: palette.warning, borderWidth: 2 },
+  incorrect: { backgroundColor: palette.dangerSoft, borderColor: palette.danger, borderWidth: 2, padding: resultPadding },
+  partial: { backgroundColor: palette.warningSoft, borderColor: palette.warning, borderWidth: 2, padding: resultPadding },
   labeledText: { flex: 1, gap: spacing.xs },
   labeledOptionText: { flex: 0 },
   checkBox: { alignItems: "center", borderColor: palette.borderStrong, borderRadius: radius.sm, borderWidth: 1.5, height: 24, justifyContent: "center", width: 24 },
   checkBoxOmitted: { borderColor: palette.success, borderStyle: "dashed" },
   omittedMark: { color: palette.success },
-  resultIcon: { alignItems: "center", justifyContent: "center" },
+  resultIcon: { alignItems: "center", justifyContent: "center", width: 20 },
   checkMark: { color: palette.onPrimary },
   fillCorrect: { backgroundColor: palette.success, borderColor: palette.success },
   fillIncorrect: { backgroundColor: palette.danger, borderColor: palette.danger },
@@ -135,7 +141,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   letterText: { color: palette.textMuted, fontSize: 12, fontWeight: "600", letterSpacing: 0.5, lineHeight: 16 },
   locked: { opacity: 0.9 },
   notSelected: { backgroundColor: palette.elevatedSurface, borderColor: palette.borderStrong },
-  omittedCorrect: { backgroundColor: palette.successSoft, borderColor: palette.success, borderStyle: "solid", borderWidth: 2 },
+  omittedCorrect: { backgroundColor: palette.successSoft, borderColor: palette.success, borderStyle: "solid", borderWidth: 2, padding: resultPadding },
   option: { alignItems: "center", borderRadius: radius.lg, borderWidth: 1.5, flexDirection: "row", gap: 14, minHeight: 54, padding: spacing.lg },
   pressed: { opacity: 0.82 },
   resultLabel: { ...typography.caption, fontWeight: "600" },

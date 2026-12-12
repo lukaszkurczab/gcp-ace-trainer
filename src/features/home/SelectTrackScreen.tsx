@@ -18,7 +18,7 @@ import type { RootStackParamList } from "../../navigation/types";
 import { loadLocalActiveTrackId as getActiveTrackId, readActiveTrackId, selectActiveTrack as saveActiveTrackId } from "../../application/learningReadModels";
 import { captureProfileReadFence } from "../../application/profileReadFence";
 import { usePatternlyAccount } from "../../application/account/AccountSessionProvider";
-import { colorWithOpacity, spacing, typography } from "../../theme";
+import { spacing, typography } from "../../theme";
 import type { AppColors } from "../../theme";
 import { reconcileDeviceReminder, reminderNeedsAttention, useAppPreferences, useThemedStyles } from "../../preferences";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
@@ -167,7 +167,7 @@ export function SelectTrackScreen({ navigation, onboarding = false, onTrackSelec
               <Text maxFontSizeMultiplier={2} style={styles.subtitle}>{t(onboarding ? "Start with one track. You can switch whenever your goal changes." : "Choose the track you want to practice now.")}</Text>
               {!onboarding ? (
                 <View style={styles.safetyBadge}>
-                  <Icon color={colorWithOpacity(palette.textMuted, 0.5)} name="shield-alert" size={14} />
+                  <Icon color={palette.textMuted} name="shield-alert" size={14} />
                   <Text maxFontSizeMultiplier={2} style={styles.safetyText}>{t("Changing the current track does not remove existing progress.")}</Text>
                 </View>
               ) : null}
@@ -242,7 +242,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   unavailableDescription: { color: palette.textSecondary, fontSize: 14, lineHeight: 20, textAlign: "center" },
   retryButton: { alignSelf: "stretch" },
   safetyBadge: { alignItems: "center", flexDirection: "row", gap: 6, paddingVertical: spacing.xs },
-  safetyText: { color: colorWithOpacity(palette.textMuted, 0.5), fontSize: 12, lineHeight: 15.4 },
+  safetyText: { color: palette.textMuted, flexShrink: 1, fontSize: 12, lineHeight: 15.4 },
   trackList: { gap: spacing.sm },
   trackCard: {
     backgroundColor: palette.surface,
