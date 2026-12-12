@@ -21,7 +21,10 @@
  * value under `TODAY_SNAPSHOT_KEY`:
  *   { schema: 3, revision: "<token from TODAY_REVISION_KEY>", owner: { profileKey, trackId },
  *     capturedAt: ISO-8601, data: TodayProjectionData }
- * `profileKey` = "<actor>|<profile kind>:<profile id>:<account id>|premium:<access>|content:<lock sha>:<ledger sha>".
+ * `profileKey` = "<actor>|<profile kind>:<profile id>:<account id>|premium:<access>|content:<lock sha>:<ledger sha>|app:<app build>".
+ * The app build part keeps a projection written by an older app build from
+ * reaching newer code whose projection shape or rules changed (12.12.2026: an
+ * updated APK crashed Today on a snapshot with a retired action destination).
  * Any change to this shape or to `data` bumps `schema` (and the key's v1).
  * A missing, corrupt, foreign or outdated entry is ignored, removed and
  * recomputed; it never blocks the start.
@@ -29,6 +32,11 @@
 import { STORAGE_NAMESPACE } from "../../storage/keys";
 import { TODAY_SNAPSHOT_STORE_KEY } from "../bootstrap/parallelBoot";
 import { setFirstScreenInputKeyFilter, setTodayInputWriteListener } from "../bootstrap/firstScreenRecord";
+
+/** The app build a snapshot belongs to: version plus the native build number of each platform. */
+export function todaySnapshotAppBuildKey(config: Readonly<{ version?: string | null; android?: Readonly<{ versionCode?: number | null }> | null; ios?: Readonly<{ buildNumber?: string | null }> | null }> | null | undefined): string {
+  return `${config?.version ?? ""}:a${config?.android?.versionCode ?? ""}:i${config?.ios?.buildNumber ?? ""}`;
+}
 
 /** The slice of the active profile store this module uses. */
 export type TodaySnapshotStorage = Readonly<{

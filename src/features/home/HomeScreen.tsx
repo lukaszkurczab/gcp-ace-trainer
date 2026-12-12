@@ -3,6 +3,7 @@ import { isEpochFromThisLaunch, markFirstUsableFrame, markStartup, markVisible, 
 // SLA markers (Plan §1 S1a/S1b/S4) are recorded only where the startup trace is on.
 const SLA_TRACE = startupTraceEnabled();
 let homeFreshCommitMarked = false;
+import Constants from "expo-constants";
 import { useFocusEffect } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -13,7 +14,7 @@ import { createCooperativeSlice } from "../../infrastructure/scheduling/cooperat
 import { hasStartupFirstUsableFrame, notifyStartupFirstUsableFrame, onActorBoundary, whenStartupBackgroundWorkAllowed } from "../../application/bootstrap/parallelBoot";
 import { captureFirstScreenInputEpoch, writeFirstScreenToday, type FirstScreenTodayView } from "../../application/bootstrap/firstScreenRecord";
 import { handOverFirstScreenToToday, type FirstScreenTodayAction } from "../../application/bootstrap/firstScreenHandover";
-import { invalidateTodaySnapshot, readTodayStoreRevision, readTodaySnapshot, writeTodaySnapshot, type TodaySnapshotOwner, type TodaySnapshotStorage } from "../../application/home/todaySnapshot";
+import { invalidateTodaySnapshot, readTodayStoreRevision, readTodaySnapshot, todaySnapshotAppBuildKey, writeTodaySnapshot, type TodaySnapshotOwner, type TodaySnapshotStorage } from "../../application/home/todaySnapshot";
 import contentTrustManifest from "../../content/generated/content-trust-manifest.json";
 
 import {
@@ -125,6 +126,7 @@ type TodayProjectionData = Pick<ShellData, "activityRecords" | "activeSession" |
 // Sign-out, deletion or actor change drops the Today snapshot from the still-open profile store.
 onActorBoundary((store) => invalidateTodaySnapshot(store));
 
+const APP_BUILD_KEY = todaySnapshotAppBuildKey(Constants.expoConfig);
 const CONTENT_BUILD_KEY = `${(contentTrustManifest as { lockSha?: unknown }).lockSha ?? ""}:${(contentTrustManifest as { ledgerSha?: unknown }).ledgerSha ?? ""}`;
 
 /**
@@ -143,7 +145,7 @@ function readTodaySnapshotKey(trackId: string | null, premiumAccess: string, act
       firstScreenEpoch,
       profileId: profile.id,
       revision: readTodayStoreRevision(profile.id, storage),
-      owner: { profileKey: `${actor}|${profile.kind}:${profile.id}:${profile.accountId ?? ""}|premium:${premiumAccess}|content:${CONTENT_BUILD_KEY}`, trackId },
+      owner: { profileKey: `${actor}|${profile.kind}:${profile.id}:${profile.accountId ?? ""}|premium:${premiumAccess}|content:${CONTENT_BUILD_KEY}|app:${APP_BUILD_KEY}`, trackId },
       storage,
     };
   } catch {
