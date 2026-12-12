@@ -266,8 +266,9 @@ test("compact certification exam keeps flag, navigator and guarded footer action
   assert.match(shell, /positionDisabled=\{actionPending \|\| resolutionRequired\}/);
   assert.match(shell, /positionAccessibilityLabel=\{`\$\{t\("Question navigator"\)\}/);
   const footer = shell.slice(shell.indexOf("actionBar="), shell.indexOf('layout="exam"'));
-  assert.match(footer, /disabled=\{actionPending \|\| resolutionRequired \|\| projection\.ordinal === 1\}[\s\S]*?goToIndex\(projection\.ordinal - 2\)[\s\S]*?t\("Previous"\)/);
-  assert.match(footer, /projection\.ordinal === projection\.total \? \([\s\S]*?disabled=\{actionPending \|\| resolutionRequired\}[\s\S]*?setFinishVisible\(true\)[\s\S]*?t\("Finish exam"\)[\s\S]*?\) : \([\s\S]*?disabled=\{actionPending \|\| resolutionRequired\}[\s\S]*?goToIndex\(projection\.ordinal\)[\s\S]*?t\("Next"\)/);
+  assert.match(exam, /const stepDisabled = \(actionPending && !writeInFlight\) \|\| resolutionRequired;/);
+  assert.match(footer, /disabled=\{stepDisabled \|\| projection\.ordinal === 1\}[\s\S]*?stepTo\(projection\.ordinal - 2\)[\s\S]*?t\("Previous"\)/);
+  assert.match(footer, /projection\.ordinal === projection\.total \? \([\s\S]*?disabled=\{actionPending \|\| resolutionRequired\}[\s\S]*?setFinishVisible\(true\)[\s\S]*?t\("Finish exam"\)[\s\S]*?\) : \([\s\S]*?disabled=\{stepDisabled\}[\s\S]*?stepTo\(projection\.ordinal\)[\s\S]*?t\("Next"\)/);
   assert.match(exam, /navigationActions:\s*\{\s*flexDirection:\s*"row"/);
   assert.match(exam, /visible=\{navigatorVisible && !resolutionRequired\}/);
   assert.match(exam, /visible=\{finishVisible && !resolutionRequired\}/);
