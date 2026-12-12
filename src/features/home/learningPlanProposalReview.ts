@@ -92,15 +92,16 @@ function fitOf(proposal: ReviewInput, targetDate: string | null): ProposalReview
     const neededSessions = target.actualLength > 0 ? Math.ceil(target.remainingAttempts / target.actualLength) : target.occurrences + 1;
     return { kind: "does_not_fit", reason: "missing_sessions", targetDate, missingSessions: Math.max(1, neededSessions - target.occurrences) };
   }
+  // The faster pace replaces the minutes-a-day budget checks (the next-session calendar and the full-goal time):
+  // its estimate already fits the pace time cap (2x the set minutes, at most 120), and its own time is shown instead.
+  const pace = acceleratedPace(proposal);
+  if (pace !== null && target.kind === "minimum_volume_fits") {
+    return { kind: "accelerated", targetDate, sessions: target.occurrences, questionsPerStudyDay: pace.length, baseQuestions: target.baseLength, typicalMinutes: pace.typicalMinutes, minutesPerStudyDay: proposal.outcome.minutesPerStudyDay };
+  }
   if (calendar?.kind === "shortfall") {
     return calendar.unscheduledSessionCount > 0
       ? { kind: "does_not_fit", reason: "missing_sessions", targetDate, missingSessions: calendar.unscheduledSessionCount }
       : { kind: "does_not_fit", reason: "not_enough_time", targetDate };
-  }
-  // The faster pace replaces the minutes-a-day budget check: its own time is shown instead (it may exceed the budget).
-  const pace = acceleratedPace(proposal);
-  if (pace !== null && target.kind === "minimum_volume_fits") {
-    return { kind: "accelerated", targetDate, sessions: target.occurrences, questionsPerStudyDay: pace.length, baseQuestions: target.baseLength, typicalMinutes: pace.typicalMinutes, minutesPerStudyDay: proposal.outcome.minutesPerStudyDay };
   }
   const capacity = proposal.fullGoalTimeCapacity.kind;
   if (capacity === "minimum_exceeds_available_time" || capacity === "unscheduled_due_reviews") return { kind: "does_not_fit", reason: "not_enough_time", targetDate };

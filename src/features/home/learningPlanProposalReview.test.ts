@@ -70,6 +70,19 @@ test("tight target: a plan that fits only at a faster pace says the questions pe
   assert.deepEqual(review.next, { localDate: "2026-12-12", localTime: "09:30", kind: "practice", questionCount: 20, typicalMinutes: 40 });
 });
 
+test("tight target: a session longer than the set minutes does not turn an accelerated plan into a calendar shortfall", () => {
+  const options = [{ sessionLength: 20, minMinutes: 100, typicalMinutes: 118, maxMinutes: 140 }];
+  const target = { kind: "minimum_volume_fits" as const, occurrences: 6, actualLength: 20, remainingAttempts: 110, baseLength: 10 };
+  // 60 min a day allows 120: the 118-minute session cannot fit the plain 60-minute day, which the calendar reports.
+  const review = buildProposalReview(proposal({ target, calendarKind: "shortfall", unscheduledSessionCount: 1, practiceSessionOptions: options }));
+  assert.equal(review.fit.kind, "accelerated");
+  // Without acceleration the same calendar shortfall still does not fit.
+  const plain = buildProposalReview(proposal({ calendarKind: "shortfall", unscheduledSessionCount: 1 }));
+  assert.deepEqual(plain.fit, { kind: "does_not_fit", reason: "missing_sessions", targetDate: "2026-12-24", missingSessions: 1 });
+  // A target already in the past still wins over the faster pace.
+  assert.equal(buildProposalReview(proposal({ target, calendarKind: "past_target", practiceSessionOptions: options })).fit.kind, "does_not_fit");
+});
+
 test("tight target: the pace time is scaled from the closest estimate, and unknown without one", () => {
   const accelerated = { kind: "minimum_volume_fits" as const, occurrences: 6, actualLength: 40, remainingAttempts: 200, baseLength: 10 };
   const scaled = buildProposalReview(proposal({ target: accelerated, practiceSessionOptions: [{ sessionLength: 10, minMinutes: 15, typicalMinutes: 20, maxMinutes: 30 }] }));
