@@ -83,7 +83,7 @@ test("exam actions describe navigation and finish confirmation, including unansw
 
 test("exam keeps finish reachable through the navigator and the final-question action", () => {
   const actions = screen.slice(screen.indexOf("actionBar={("), screen.indexOf('layout="exam"'));
-  assert.match(actions, /projection\.ordinal === projection\.total \? \([\s\S]*setFinishVisible\(true\)[\s\S]*"Finish exam"[\s\S]*\) : \([\s\S]*goToIndex\(projection\.ordinal\)[\s\S]*"Next"/);
+  assert.match(actions, /projection\.ordinal === projection\.total \? \([\s\S]*setFinishVisible\(true\)[\s\S]*"Finish exam"[\s\S]*\) : \([\s\S]*stepTo\(projection\.ordinal\)[\s\S]*"Next"/);
   assert.doesNotMatch(actions, /"Question navigator"|"Flag question"|leadingIcon/);
   assert.match(screen, /onPositionPress=\{\(\) => setNavigatorVisible\(true\)\}/);
   assert.match(screen, /positionAccessibilityLabel=\{`\$\{t\("Question navigator"\)\}, \$\{t\("Question"\)\} \$\{projection\.ordinal\} \$\{t\("of"\)\} \$\{projection\.total\}`\}/);
