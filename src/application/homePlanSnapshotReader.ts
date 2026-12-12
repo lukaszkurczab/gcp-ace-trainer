@@ -57,7 +57,7 @@ export type HomePlanDay = Readonly<{
   date: string;
   day: GoalDay;
   status: HomePlanDayStatus;
-  /** True for a "skipped" day on which the learner answered at least one question before the session ended early; label only, the schedule is unchanged. */
+  /** Set on every "skipped" day: a session ended early after at least one answer. Sessions ended without answers leave the day as planned. */
   endedEarly?: boolean;
   slot: LearningPlan["slots"][number] | null;
   /** True when today is scheduled, the slot start time has passed in the plan timezone and nothing was finished yet; the session stays possible until midnight. */
@@ -611,11 +611,11 @@ export function buildHomeDay(plan: LearningPlan, today: string, sessions: readon
     .filter((session) => session.status !== "active" && session.completedAt !== undefined && localDateForInstant(session.completedAt, plan.timezone) === today)
     .sort((left, right) => (right.completedAt ?? "").localeCompare(left.completedAt ?? ""));
   const completed = terminal.find((session) => session.status === "completed");
-  const skipped = terminal.find((session) => session.status === "abandoned");
-  const status: HomePlanDayStatus = completed ? "completed" : skipped ? "skipped" : slot ? "scheduled" : "rest";
+  // Opening a session and leaving without an answer is not a learning decision: the day keeps its plan.
+  const endedWithAnswers = terminal.find((session) => session.status === "abandoned" && attempts.some((attempt) => attempt.sessionId === session.id));
+  const status: HomePlanDayStatus = completed ? "completed" : endedWithAnswers ? "skipped" : slot ? "scheduled" : "rest";
   const slotTimePassed = status === "scheduled" && slot !== null && localDateForInstant(instant, plan.timezone) === today && localTimeForInstant(instant, plan.timezone) >= slot.localTime;
-  const endedEarly = status === "skipped" && terminal.some((session) => session.status === "abandoned" && attempts.some((attempt) => attempt.sessionId === session.id));
-  return Object.freeze({ date: today, day, status, ...(endedEarly ? { endedEarly: true } : {}), slot, slotTimePassed, terminalSessionId: completed?.id ?? skipped?.id ?? null });
+  return Object.freeze({ date: today, day, status, ...(status === "skipped" ? { endedEarly: true } : {}), slot, slotTimePassed, terminalSessionId: completed?.id ?? endedWithAnswers?.id ?? null });
 }
 
 const RECENT_PRACTICE_DAYS = 7;
