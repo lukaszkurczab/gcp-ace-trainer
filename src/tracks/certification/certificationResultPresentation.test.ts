@@ -19,7 +19,7 @@ test("Certification result keeps truthful session metrics and routes Focus domai
   assert.match(source, /session\.actualLength/);
   assert.match(source, /answeredCount/);
   assert.match(source, /result\.unansweredOccurrenceIds\.length/);
-  assert.match(source, /formatElapsed\(session\.activeForegroundMs\)/);
+  assert.match(source, /formatElapsed\(sessionTimeUsedMs\(session\)\)/);
   assert.match(source, /formatMode\(session\.modeId\)/);
   assert.match(source, /formatSessionTopic\(session\.trackId, summary\.certificationTopicId, t\)/);
   assert.match(source, /formatDomains\(session\.configurationSnapshot\.sectionPresentation\)/);

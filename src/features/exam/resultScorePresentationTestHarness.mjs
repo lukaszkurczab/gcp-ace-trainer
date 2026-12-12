@@ -217,6 +217,7 @@ export async function runActualResultScreen({ firstSession = false, splitTopics 
     projectSessionWeakTopics: sessionWeakTopicsModule.projectSessionWeakTopics,
     useAppPreferences: () => ({ locale: "en-GB" }),
     getTrackDisplay: () => ({ title: "Cloud certification" }),
+    sessionTimeUsedMs: (value) => value.activeForegroundMs,
     runtimeSelectors: { summary: { backToPractice: () => "back", configuration: () => "configuration", diagnosticReport: () => "diagnostic-report", reviewSchedule: () => "review-schedule", weakTopics: () => "weak-topics", weakTopicPractice: (nodeId) => `weak-topic-practice:${nodeId}`, diagnosticRecommendation: () => "diagnostic-recommendation", reviewAnswers: () => "review", root: () => "result" } },
     formatSessionTopic: (_trackId, value) => value === "organization_projects_policies_services_quotas_and_assets" ? "Organization, projects, policies, services, quotas and assets" : "Unavailable",
     formatElapsed: () => "00:30",

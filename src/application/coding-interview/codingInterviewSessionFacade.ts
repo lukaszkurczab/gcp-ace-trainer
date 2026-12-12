@@ -15,7 +15,7 @@ import {
   type SimulationCommandAuthorization,
 } from "../trainingLifecycle";
 import { contentPackageRuntimeOwner, type ContentPackageRuntimeOwner } from "../contentPackageRuntimeOwner";
-import { resolvedContentRefsEqual, type ResolvedContentRef, type TrainingAttempt, type TrainingSession, type TrainingSessionResult } from "../../domain";
+import { resolvedContentRefsEqual, sessionTimeUsedMs, type ResolvedContentRef, type TrainingAttempt, type TrainingSession, type TrainingSessionResult } from "../../domain";
 import type { TrainingQuestionSummary } from "../trainingLifecycle/contracts";
 import { ALGORITHM_MODE_IDS, type AlgorithmModeId, type AlgorithmResponse } from "../../tracks/coding-interview/domain";
 import type { AlgorithmsLifecyclePreparationRequest } from "./codingInterviewContracts";
@@ -890,7 +890,7 @@ export async function getAlgorithmsPracticeResultProjection(sessionId: string): 
     answeredOccurrenceIds: Object.freeze([...result.answeredOccurrenceIds]),
     unansweredOccurrenceIds: Object.freeze([...result.unansweredOccurrenceIds]),
     completedAt: result.completedAt,
-    elapsedForegroundMs: session.activeForegroundMs,
+    elapsedForegroundMs: sessionTimeUsedMs(session),
     configuration: Object.freeze({
       actualLength: session.actualLength,
       feedbackTiming,
@@ -948,7 +948,7 @@ export async function getAlgorithmsPracticeSummaryProjection(sessionId: string):
     answeredOccurrenceIds: Object.freeze(answeredOccurrenceIds),
     unansweredOccurrenceIds: Object.freeze(session.itemOrder.filter((occurrence) => !answered.has(occurrence.occurrenceId)).map((occurrence) => occurrence.occurrenceId)),
     completedAt: session.completedAt,
-    elapsedForegroundMs: session.activeForegroundMs,
+    elapsedForegroundMs: sessionTimeUsedMs(session),
     configuration: Object.freeze({
       actualLength: session.actualLength,
       feedbackTiming: feedbackTimingFromSession(session),

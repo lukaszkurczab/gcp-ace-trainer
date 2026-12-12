@@ -19,6 +19,7 @@ export * from "./reviewMutation";
 export * from "./sessionResult";
 export * from "./trackIdentity";
 export * from "./trainingAttempt";
+export * from "./sessionTimeUsed";
 export * from "./trainingSession";
 export * from "./trainingSessionDraft";
 export * from "./foregroundTimerState";

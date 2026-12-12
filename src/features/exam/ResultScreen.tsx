@@ -10,7 +10,7 @@ import { getTrainingLifecycleUseCases, simulationHasReviewConflict } from "../..
 import { describeOperationalFailure } from "../../application/operationalDiagnostics";
 import { Button, Card, ErrorState, Screen, SessionResultActions, SessionResultOverview, type SessionResultOverviewProps, SkeletonShape, useSkeletonGlassMotion } from "../../components";
 import { ROUTES } from "../../constants";
-import { getTrackDisplay } from "../../domain";
+import { getTrackDisplay, sessionTimeUsedMs } from "../../domain";
 import type { RootStackParamList } from "../../navigation";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 import { useAppPreferences, useThemedStyles } from "../../preferences";
@@ -130,7 +130,10 @@ export function ResultScreen({ navigation, route, readSummary, fixtureNotice, on
     : certificationPractice && summary.certificationPracticeOverallPoints !== null && summary.certificationPracticeOverallPoints !== undefined && summary.certificationMaxPoints !== null
       ? { earned: summary.certificationPracticeOverallPoints, max: summary.certificationMaxPoints }
       : undefined;
-  const domainPresentation = design
+  // An exam covers every topic, so it has no single one to name.
+  const domainPresentation = certificationExam
+    ? undefined
+    : design
     ? formatSessionTopic(session.trackId, summary.designTopicId, t)
     : session.modeId === "certification-diagnostic-baseline"
     ? formatSessionTopic(session.trackId, summary.certificationTopicId, t)
@@ -145,7 +148,7 @@ export function ResultScreen({ navigation, route, readSummary, fixtureNotice, on
   const resultProps: SessionResultOverviewProps = {
     completionTitle: session.caseState ? "Case complete" : undefined,
     backLabel: session.caseState ? "Done for today" : undefined,
-    activeTime: formatElapsed(session.activeForegroundMs),
+    activeTime: formatElapsed(sessionTimeUsedMs(session)),
     answeredCount: answeredCount,
     backTestID: runtimeSelectors.summary.backToPractice(route.params.sessionId),
     completion: "completed",

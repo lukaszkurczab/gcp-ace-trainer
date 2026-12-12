@@ -1,5 +1,5 @@
 import type { IconName } from "../../../components";
-import { getTrackDisplay, type TrackId } from "../../../domain";
+import { getTrackDisplay, sessionTimeUsedMs, type TrackId } from "../../../domain";
 import type { ActivityRecord, ActivitySessionRecord, ActivityUnavailableSessionRecord } from "../../../application/activityReadModels";
 import { activityTimestamp } from "../../../application/activityReadModels";
 import { calendarDayDifference, isSameCalendarWeek, modeLabel, type ActivityDateLabel } from "./activityPresentation";
@@ -68,7 +68,7 @@ function toActivityItem(record: ActivityRecord, now: Date): ActivityItem {
   return {
     answerCount,
     dateLabel: activityDateLabel(timestamp, group),
-    duration: formatElapsed(session.activeForegroundMs),
+    duration: formatElapsed(sessionTimeUsedMs(session)),
     group,
     icon: activityIcon(session.modeId),
     id: session.id,
