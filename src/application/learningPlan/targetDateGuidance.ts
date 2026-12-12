@@ -85,7 +85,8 @@ export type GuidanceAction =
   | Readonly<{ kind: "create_plan"; destination: "LearningPlanProposal" }>
   | Readonly<{ kind: "review_updated_plan"; destination: "LearningPlanProposal" }>
   | Readonly<{ kind: "resume_plan"; destination: "LearningPlanEditor" }>
-  | Readonly<{ kind: "adjust_schedule"; destination: "LearningPlanEditor" }>
+  /** Opens the goal form (study days, minutes a day and target date): the one place a pace problem is fixed. */
+  | Readonly<{ kind: "adjust_schedule"; destination: "GoalCadence" }>
   | Readonly<{ kind: "view_progress"; destination: "Progress" }>
   | Readonly<{ kind: "start_next_session"; destination: "Practice" }>
   | Readonly<{ kind: "continue_plan"; destination: "Practice" }>
@@ -280,20 +281,22 @@ function buildCompleted(target: AcceptedTargetSnapshot): TargetDateGuidance {
   return buildGuidance("completed", "completed", "positive", "targetDateGuidance.completed", action("view_progress", "Progress"), null, Object.freeze({ requiredPace: unavailableFact("completed"), actualPace: unavailableFact("completed"), forecast: textFact("completed"), target: target.targetDate === null ? textFact("goal_complete") : dateFact(target.targetDate) }));
 }
 
+// Owner, 11.12.2026: a missed, tight or unreachable target never blocks practice. Every dated warning state
+// leads with the next session; the repair (goal or schedule) is the secondary action next to the warning.
 function buildOverdue(forecast: ValidatedForecast, targetDate: string): TargetDateGuidance {
-  return buildGuidance("overdue", "overdue", "danger", "targetDateGuidance.overdue", action("adjust_goal", "GoalCadence"), null, Object.freeze({ ...forecastFacts(forecast), target: dateFact(targetDate) }));
+  return buildGuidance("overdue", "overdue", "danger", "targetDateGuidance.overdue", action("start_next_session", "Practice"), action("adjust_goal", "GoalCadence"), Object.freeze({ ...forecastFacts(forecast), target: dateFact(targetDate) }));
 }
 
 function buildInsufficientSessions(forecast: Extract<PaceForecast, { kind: "available" }>): TargetDateGuidance {
-  return buildGuidance("unreachable", "insufficient_sessions", "danger", "targetDateGuidance.unreachable.insufficientSessions", action("adjust_schedule", "LearningPlanEditor"), action("adjust_goal", "GoalCadence"), Object.freeze({ ...forecastFacts({ kind: "available", value: forecast }), target: dateFact(forecast.targetDate) }));
+  return buildGuidance("unreachable", "insufficient_sessions", "danger", "targetDateGuidance.unreachable.insufficientSessions", action("start_next_session", "Practice"), action("adjust_schedule", "GoalCadence"), Object.freeze({ ...forecastFacts({ kind: "available", value: forecast }), target: dateFact(forecast.targetDate) }));
 }
 
 function buildNoFutureSlots(targetDate: string): TargetDateGuidance {
-  return buildGuidance("unreachable", "no_future_slots", "danger", "targetDateGuidance.unreachable.noFutureSlots", action("adjust_schedule", "LearningPlanEditor"), action("adjust_goal", "GoalCadence"), Object.freeze({ requiredPace: unavailableFact("no_future_slots"), actualPace: unavailableFact("no_future_slots"), forecast: unavailableFact("no_future_slots"), target: dateFact(targetDate) }));
+  return buildGuidance("unreachable", "no_future_slots", "danger", "targetDateGuidance.unreachable.noFutureSlots", action("start_next_session", "Practice"), action("adjust_schedule", "GoalCadence"), Object.freeze({ requiredPace: unavailableFact("no_future_slots"), actualPace: unavailableFact("no_future_slots"), forecast: unavailableFact("no_future_slots"), target: dateFact(targetDate) }));
 }
 
 function buildAtRisk(forecast: Extract<PaceForecast, { kind: "available" }>): TargetDateGuidance {
-  return buildGuidance("at_risk", "at_risk", "warning", "targetDateGuidance.atRisk", action("start_next_session", "Practice"), action("adjust_schedule", "LearningPlanEditor"), Object.freeze({ ...forecastFacts({ kind: "available", value: forecast }), target: dateFact(forecast.targetDate) }));
+  return buildGuidance("at_risk", "at_risk", "warning", "targetDateGuidance.atRisk", action("start_next_session", "Practice"), action("adjust_schedule", "GoalCadence"), Object.freeze({ ...forecastFacts({ kind: "available", value: forecast }), target: dateFact(forecast.targetDate) }));
 }
 
 function buildOnTrack(forecast: Extract<PaceForecast, { kind: "available" }>): TargetDateGuidance {

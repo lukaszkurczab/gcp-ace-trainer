@@ -82,11 +82,20 @@ test("ready and shortened proposals use the review title, Edit in the header and
   assert.match(screen, /state\.kind === "shortened"[\s\S]*?A shorter path is available/);
 });
 
-test("a plan that does not fit leads with Adjust schedule, keeps Accept anyway (D1) and offers a date repair (UI-06)", () => {
+test("a plan that does not fit leads with Adjust schedule, keeps Accept anyway (D1); its one repair opens the goal form with the target date (UI-06, 11.12.2026)", () => {
   assert.match(screen, /const doesNotFit = review\.fit\.kind === "does_not_fit"/);
-  assert.match(screen, /doesNotFit\s*\? <View style=\{styles\.footerActions\}><Button loading=\{updating\} onPress=\{\(\) => \{ void editProposal\(\); \}\} testID=\{runtimeSelectors\.learningPlan\.editSchedule\(\)\}>\{t\("review\.action\.adjustSchedule"\)\}<\/Button><Button loading=\{updating\} onPress=\{\(\) => \{ void acceptProposal\(\); \}\} testID=\{runtimeSelectors\.learningPlan\.accept\(\)\} variant="ghost">\{t\("review\.action\.acceptAnyway"\)\}/);
-  assert.match(screen, /function FitWarning\([\s\S]*?<Card variant="warning">[\s\S]*?name="alert-triangle"[\s\S]*?onPress=\{onChangeDate\}[\s\S]*?review\.fit\.changeDate/);
-  assert.match(screen, /<FitWarning fit=\{review\.fit\} locale=\{locale\} onChangeDate=\{openGoal\}/);
+  assert.match(screen, /doesNotFit\s*\? <View style=\{styles\.footerActions\}><Button disabled=\{updating\} onPress=\{openGoal\} testID=\{runtimeSelectors\.learningPlan\.adjustGoal\(\)\}>\{t\("review\.action\.adjustSchedule"\)\}<\/Button><Button loading=\{updating\} onPress=\{\(\) => \{ void acceptProposal\(\); \}\} testID=\{runtimeSelectors\.learningPlan\.accept\(\)\} variant="ghost">\{t\("review\.action\.acceptAnyway"\)\}/);
+  assert.match(screen, /navigation\.navigate\(ROUTES\.GOAL_CADENCE, \{ trackId, returnTo: "progress", edit: true \}\)/);
+  // One path: the warning card itself has no second repair button.
+  assert.match(screen, /function FitWarning\([\s\S]*?<Card variant="warning">[\s\S]*?name="alert-triangle"/);
+  assert.doesNotMatch(screen, /onChangeDate|review\.fit\.changeDate/);
+  assert.match(screen, /<FitWarning fit=\{review\.fit\} locale=\{locale\} t=\{t\} \/>/);
+});
+
+test("tight target: a plan that fits at a faster pace names the questions per study day and its time (11.12.2026)", () => {
+  assert.match(screen, /review\.fit\.kind === "accelerated" \? <FitAccelerated fit=\{review\.fit\}/);
+  assert.match(screen, /function FitAccelerated\([\s\S]*?review\.fit\.accelerated[\s\S]*?review\.fit\.acceleratedPace", \{ count: fit\.questionsPerStudyDay, base: fit\.baseQuestions, date \}/);
+  assert.match(screen, /fit\.typicalMinutes > fit\.minutesPerStudyDay\s*\? t\("review\.fit\.acceleratedOverBudget"/);
 });
 
 test("one facts card with local dates and day chips, one next-session line; no estimate ranges or internal jargon (UI-06)", () => {
@@ -104,15 +113,15 @@ test("one facts card with local dates and day chips, one next-session line; no e
 
 test("review copy is complete in all seven locales and the removed proposal copy is dead (UI-06)", () => {
   const forms = ["one", "few", "many", "other"];
-  const singular = ["review.fact.timePerDay", "review.next.title", "review.next.titleAt", "review.next.unscheduled", "review.next.about", "review.fit.fits", "review.fit.doesNotFit", "review.fit.pastTarget", "review.fit.notEnoughTime", "review.fit.pastTargetDetail", "review.fit.changeDate", "review.action.adjustSchedule", "review.action.acceptAnyway", "Review your learning plan", "Accept plan", "Edit schedule"];
-  const plurals = ["review.fact.targetDaysLeft", "review.next.diagnosis", "review.next.review", "review.next.continue", "review.next.upTo", "review.fit.sessions", "review.fit.missingSessions"];
+  const singular = ["review.fact.timePerDay", "review.next.title", "review.next.titleAt", "review.next.unscheduled", "review.next.about", "review.fit.fits", "review.fit.doesNotFit", "review.fit.pastTarget", "review.fit.notEnoughTime", "review.fit.pastTargetDetail", "review.fit.accelerated", "review.fit.acceleratedTime", "review.fit.acceleratedOverBudget", "review.action.adjustSchedule", "review.action.acceptAnyway", "Review your learning plan", "Accept plan", "Edit schedule"];
+  const plurals = ["review.fact.targetDaysLeft", "review.next.diagnosis", "review.next.review", "review.next.continue", "review.next.upTo", "review.fit.sessions", "review.fit.missingSessions", "review.fit.acceleratedPace"];
   for (const { locale, copy } of learningPlanLocales) {
     for (const key of singular) assert.ok(typeof copy[key] === "string" && copy[key]!.length > 0, `${locale}: ${key}`);
     for (const key of plurals) for (const form of forms) assert.match(copy[`${key}_${form}`] ?? "", /\{\{count\}\}/, `${locale}: ${key}_${form}`);
     for (const key of Object.keys(copy)) {
       assert.doesNotMatch(key, /\blegal\b|session\(s\)|review\(s\)|Estimated time: \{\{min\}\}/, `${locale}: removed jargon key ${key}`);
     }
-    for (const key of ["Goal context", "Your proposed rhythm", "Target: {{target}}", "Days: {{days}}", "Material priority", "Full required workload", "Go back"]) {
+    for (const key of ["review.fit.changeDate", "Goal context", "Your proposed rhythm", "Target: {{target}}", "Days: {{days}}", "Material priority", "Full required workload", "Go back"]) {
       assert.equal(Object.hasOwn(copy, key), false, `${locale}: dead key ${key}`);
     }
   }

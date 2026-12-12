@@ -294,8 +294,14 @@
   "review.fit.missingSessions_many": "Vajad {{count}} sessiooni rohkem, kui su ajakava lubab.",
   "review.fit.missingSessions_other": "Vajad {{count}} sessiooni rohkem, kui su ajakava lubab.",
   "review.fit.notEnoughTime": "Sinu õppepäevad ei jäta enne seda kuupäeva piisavalt aega.",
+  "review.fit.accelerated": "Mahub enne {{date}} kiirema tempoga",
+  "review.fit.acceleratedPace_one": "Et {{date}} lõpetada, vastad igal õppepäeval umbes {{count}} küsimusele {{base}} asemel.",
+  "review.fit.acceleratedPace_few": "Et {{date}} lõpetada, vastad igal õppepäeval umbes {{count}} küsimusele {{base}} asemel.",
+  "review.fit.acceleratedPace_many": "Et {{date}} lõpetada, vastad igal õppepäeval umbes {{count}} küsimusele {{base}} asemel.",
+  "review.fit.acceleratedPace_other": "Et {{date}} lõpetada, vastad igal õppepäeval umbes {{count}} küsimusele {{base}} asemel.",
+  "review.fit.acceleratedTime": "Umbes {{minutes}} päevas.",
+  "review.fit.acceleratedOverBudget": "Umbes {{minutes}} päevas, rohkem kui sinu valitud {{budget}}.",
   "review.fit.pastTargetDetail": "Vali uus sihtkuupäev, et uuesti planeerida.",
-  "review.fit.changeDate": "Muuda sihtkuupäeva",
   "review.action.adjustSchedule": "Kohanda ajakava",
   "review.action.acceptAnyway": "Nõustu ikkagi"
 }

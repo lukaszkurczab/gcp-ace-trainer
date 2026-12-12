@@ -11,9 +11,10 @@ test("passive runtime selectors are attached to visible content rather than cont
 
   assert.match(decision, /<Card variant="layered" style=\{styles\.decisionCard\}>/);
   assert.match(home, /<Text maxFontSizeMultiplier=\{2\} style=\{styles\.focusTitle\} testID=\{runtimeSelectors\.home\.trackCard\(activeTrack\.id\)\}>/);
-  assert.match(home, /onPress: isRecommendationSettingsAction \? onOpenSettings : onChooseTopic/);
+  assert.match(home, /const runSecondary = planRepairAction \? \(\) => onHomePlanAction\(planRepairAction\) : isRecommendationSettingsAction \? onOpenSettings : onChooseTopic;/);
   assert.match(home, /t\(isRecommendationSettingsAction \? "Manage settings" : "Choose another topic"\)/);
-  assert.match(home, /hasActiveSession \|\| isFirstUse \? undefined/);
+  assert.match(home, /: hasActiveSession \|\| isFirstUse \? null : \{ label: t\(isRecommendationSettingsAction/);
+  assert.match(home, /const planRepairAction = !hasActiveSession && readyHomePlan/);
   assert.doesNotMatch(home, /<Card[^>]*testID=\{runtimeSelectors\.home\.trackCard/);
   assert.match(feedback, /<View style=\{styles\.reasonPanel\} testID=\{runtimeSelectors\.session\.result\(itemId, feedback\.result\)\}>/);
   assert.doesNotMatch(feedback, /styles\.result\b|formatFeedbackResult/);

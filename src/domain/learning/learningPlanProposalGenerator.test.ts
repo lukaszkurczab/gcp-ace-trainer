@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  capPaceLengths,
+  estimatedSessionMinutes,
   generateLearningPlanProposal,
+  MAX_PACE_MINUTES_PER_STUDY_DAY,
+  PACE_TIME_MULTIPLIER,
+  paceLengthsWithinTime,
+  paceMinutesCeiling,
   InvalidLearningPlanProposalInputError,
   type GeneratorInput,
   type PackageCompletionState,
@@ -103,13 +109,70 @@ test("event boundaries are strict-before while deadline and checkpoint are inclu
   for (const goalType of ["prepare_for_an_interview", "prepare_for_a_certification"] as const) {
     const result = generateLearningPlanProposal(input({ goalRecord: snapshot(goalType, ["mon", "wed"], eventDate, goalType === "prepare_for_a_certification" ? CERTIFICATION_TRACK_ID : TRACK_ID), completionState: chapterCompletion(0) }));
     assert.equal(result.targetAssessment.kind, "minimum_volume_exceeds_capacity");
-    if (result.targetAssessment.kind === "minimum_volume_exceeds_capacity") assert.deepEqual(result.targetAssessment, { kind: "minimum_volume_exceeds_capacity", occurrences: 1, actualLength: 10, remainingAttempts: 20 });
+    if (result.targetAssessment.kind === "minimum_volume_exceeds_capacity") assert.deepEqual(result.targetAssessment, { kind: "minimum_volume_exceeds_capacity", occurrences: 1, actualLength: 10, remainingAttempts: 20, baseLength: 10 });
   }
   for (const goalType of ["build_foundations", "refresh_and_maintain_skills"] as const) {
     const result = generateLearningPlanProposal(input({ goalRecord: snapshot(goalType, ["mon", "wed"], eventDate), completionState: chapterCompletion(0) }));
     assert.equal(result.targetAssessment.kind, "minimum_volume_fits");
     if (result.targetAssessment.kind === "minimum_volume_fits") assert.equal(result.targetAssessment.occurrences, 2);
   }
+});
+
+test("tight target: the plan takes the shortest legal faster pace that fits and stamps it on every slot", () => {
+  // Monday today, Wednesday event: one session left for 20 remaining attempts at a 10-question recurring length.
+  const tight = generateLearningPlanProposal(input({ goalRecord: snapshot("prepare_for_an_interview", ["mon", "wed"], "2026-02-25"), completionState: chapterCompletion(0), paceLengths: [10, 20, 40] }));
+  assert.deepEqual(tight.targetAssessment, { kind: "minimum_volume_fits", occurrences: 1, actualLength: 20, remainingAttempts: 20, baseLength: 10 });
+  assert.deepEqual(tight.paceLengths, [10, 20, 40]);
+  assert.deepEqual(tight.slots.map((slot) => slot.sessionLength), [20, 20]);
+
+  // A target that already fits keeps the recurring length, whatever faster paces exist.
+  const relaxed = generateLearningPlanProposal(input({ goalRecord: snapshot("build_foundations", ["mon", "wed"], "2026-03-20"), completionState: chapterCompletion(0), paceLengths: [20, 40] }));
+  assert.equal(relaxed.targetAssessment.kind === "minimum_volume_fits" ? relaxed.targetAssessment.actualLength : null, 10);
+  assert.deepEqual(relaxed.slots.map((slot) => slot.sessionLength), [10, 10]);
+
+  // Even the fastest allowed pace short of the target stays "exceeds", at that fastest pace (closest to the date).
+  const short = generateLearningPlanProposal(input({ goalRecord: snapshot("prepare_for_an_interview", ["mon", "wed"], "2026-02-25"), completionState: chapterCompletion(0), paceLengths: [15] }));
+  assert.deepEqual(short.targetAssessment, { kind: "minimum_volume_exceeds_capacity", occurrences: 1, actualLength: 15, remainingAttempts: 20, baseLength: 10 });
+  assert.deepEqual(short.slots.map((slot) => slot.sessionLength), [15, 15]);
+
+  // Without pace lengths there is no acceleration (the pre-11.12 behaviour).
+  const none = generateLearningPlanProposal(input({ goalRecord: snapshot("prepare_for_an_interview", ["mon", "wed"], "2026-02-25"), completionState: chapterCompletion(0) }));
+  assert.deepEqual(none.paceLengths, [10]);
+  assert.equal(none.targetAssessment.kind, "minimum_volume_exceeds_capacity");
+  assertInvalid(input({ paceLengths: [0] }), "invalid_requested_length");
+});
+
+test("tight target: pace lengths are deduplicated, ascending and start with the recurring length", () => {
+  assert.deepEqual(capPaceLengths(10, [40, 20, 10, 5, 20]), [10, 20, 40]);
+  assert.deepEqual(capPaceLengths(10, []), [10]);
+});
+
+test("tight target: an accelerated day may take at most twice the set minutes and never more than 120 minutes", () => {
+  assert.equal(PACE_TIME_MULTIPLIER, 2);
+  assert.equal(MAX_PACE_MINUTES_PER_STUDY_DAY, 120);
+  assert.equal(paceMinutesCeiling(30), 60);
+  assert.equal(paceMinutesCeiling(45), 90);
+  assert.equal(paceMinutesCeiling(60), 120);
+  assert.equal(paceMinutesCeiling(90), 120);
+});
+
+test("tight target: session minutes come from the exact estimate, else scale from the closest one", () => {
+  const options = [{ sessionLength: 10, typicalMinutes: 15 }, { sessionLength: 20, typicalMinutes: 30 }];
+  assert.equal(estimatedSessionMinutes(options, 20), 30);
+  assert.equal(estimatedSessionMinutes(options, 40), 60);
+  assert.equal(estimatedSessionMinutes([], 40), null);
+});
+
+test("tight target: only lengths whose estimated time fits the ceiling may accelerate the plan", () => {
+  const quick = [{ sessionLength: 10, typicalMinutes: 15 }, { sessionLength: 20, typicalMinutes: 30 }, { sessionLength: 40, typicalMinutes: 60 }];
+  assert.deepEqual(paceLengthsWithinTime({ candidates: [10, 20, 40], minutesPerStudyDay: 30, sessionOptions: quick }), [10, 20, 40]);
+  assert.deepEqual(paceLengthsWithinTime({ candidates: [10, 20, 40], minutesPerStudyDay: 20, sessionOptions: quick }), [10, 20]);
+  assert.deepEqual(paceLengthsWithinTime({ candidates: [40, 80, 100], minutesPerStudyDay: 90, sessionOptions: quick }), [40, 80]);
+  // Coding problems take about 6 min each: 30 min a day allows 10 (59 min), never 20 (118 min) or 40.
+  const coding = [{ sessionLength: 10, typicalMinutes: 59 }];
+  assert.deepEqual(paceLengthsWithinTime({ candidates: [10, 20, 40], minutesPerStudyDay: 30, sessionOptions: coding }), [10]);
+  assert.deepEqual(paceLengthsWithinTime({ candidates: [10, 20, 40], minutesPerStudyDay: 60, sessionOptions: coding }), [10, 20]);
+  assert.deepEqual(paceLengthsWithinTime({ candidates: [10, 20], minutesPerStudyDay: 30, sessionOptions: [] }), []);
 });
 
 test("missing target date is open-ended before an unknown completion rule", () => {
@@ -125,13 +188,13 @@ test("C3 unknown is explicit with a target; in-progress uses remaining attempts 
   const inProgress = generateLearningPlanProposal(input({ goalRecord: snapshot("build_foundations", ["mon"], "2026-03-01"), completionState: chapterCompletion(20, 0.75) }));
   assert.deepEqual(inProgress.targetAssessment, { kind: "quality_requirement_unmet" });
   const completed = generateLearningPlanProposal(input({ goalRecord: snapshot("build_foundations", ["mon"], "2026-03-01"), completionState: chapterCompletion(20, 1) }));
-  assert.deepEqual(completed.targetAssessment, { kind: "minimum_volume_fits", occurrences: 1, actualLength: 10, remainingAttempts: 0 });
+  assert.deepEqual(completed.targetAssessment, { kind: "minimum_volume_fits", occurrences: 1, actualLength: 10, remainingAttempts: 0, baseLength: 10 });
 });
 
 test("S12 is the only capacity source and shortfall preserves all counts without slots or attainability", () => {
   const shortened = generateLearningPlanProposal(input({ goalRecord: snapshot("build_foundations", ["mon"], "2026-03-01"), requestedLength: 10, sessionCapacity: { kind: "shortened", actualLength: 4, requestedLength: 10 } }));
   assert.equal(shortened.slots[0]?.sessionLength, 4);
-  assert.deepEqual(shortened.targetAssessment, { kind: "minimum_volume_exceeds_capacity", occurrences: 1, actualLength: 4, remainingAttempts: 18 });
+  assert.deepEqual(shortened.targetAssessment, { kind: "minimum_volume_exceeds_capacity", occurrences: 1, actualLength: 4, remainingAttempts: 18, baseLength: 4 });
 
   const shortfall = generateLearningPlanProposal(input({ sessionCapacity: { kind: "shortfall", requestedLength: 10, eligibleItemCount: 2, missingItemCount: 8 }, completionState: { kind: "unknown" } }));
   assert.deepEqual(shortfall.sessionCapacity, { kind: "shortfall", requestedLength: 10, eligibleItemCount: 2, missingItemCount: 8 });

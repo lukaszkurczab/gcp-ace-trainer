@@ -294,8 +294,14 @@
   "review.fit.missingSessions_many": "Ti servono {{count}} sessioni in più di quante ne consenta il tuo programma.",
   "review.fit.missingSessions_other": "Ti servono {{count}} sessioni in più di quante ne consenta il tuo programma.",
   "review.fit.notEnoughTime": "I tuoi giorni di studio non lasciano abbastanza tempo prima di questa data.",
+  "review.fit.accelerated": "Ci sta prima del {{date}} con un ritmo più veloce",
+  "review.fit.acceleratedPace_one": "Per finire entro il {{date}}, risponderai a circa {{count}} domanda ogni giorno di studio invece di {{base}}.",
+  "review.fit.acceleratedPace_few": "Per finire entro il {{date}}, risponderai a circa {{count}} domande ogni giorno di studio invece di {{base}}.",
+  "review.fit.acceleratedPace_many": "Per finire entro il {{date}}, risponderai a circa {{count}} domande ogni giorno di studio invece di {{base}}.",
+  "review.fit.acceleratedPace_other": "Per finire entro il {{date}}, risponderai a circa {{count}} domande ogni giorno di studio invece di {{base}}.",
+  "review.fit.acceleratedTime": "Circa {{minutes}} al giorno.",
+  "review.fit.acceleratedOverBudget": "Circa {{minutes}} al giorno, più dei {{budget}} che hai scelto.",
   "review.fit.pastTargetDetail": "Scegli una nuova data obiettivo per ripianificare.",
-  "review.fit.changeDate": "Cambia data obiettivo",
   "review.action.adjustSchedule": "Modifica programma",
   "review.action.acceptAnyway": "Accetta comunque"
 }

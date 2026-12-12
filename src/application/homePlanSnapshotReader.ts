@@ -415,6 +415,11 @@ export class HomePlanSnapshotReader {
     try { day = buildHomeDay(plan, today, matchingSessions, instant, attempts); }
     catch { return unavailable(trackId, "calculation_error"); }
     if (plan.schemaVersion === 1 && day.slot && nextMode.requestedLengths.includes(day.slot.sessionLength)) nextSessionLength = day.slot.sessionLength;
+    // Tight target (11.12.2026): an accelerated plan asks for more questions per study day than the recurring
+    // length; a fresh practice session takes that pace so Today keeps the plan reachable.
+    const paceLength = plan.schemaVersion === 2 ? acceleratedPaceLength(plan) : null;
+    if (paceLength !== null && activeSession === null && recommendationPhase === "practice" && nextMode.requestedLengths.includes(paceLength)) nextSessionLength = paceLength;
+    const focusLength = focusMode === null ? null : paceLength !== null && activeSession === null && focusMode.requestedLengths.includes(paceLength) ? paceLength : focusMode.defaultRequestedLength;
     try {
       if (!learningInputsEqual(generation, this.dependencies.readInputs(trackId, requireGoalPolicy(trackId)))) return unavailable(trackId, "concurrent_change");
     } catch { return unavailable(trackId, "storage_error"); }
@@ -446,7 +451,7 @@ export class HomePlanSnapshotReader {
       }) : Object.freeze({
         modeId: focusMode?.modeId ?? nextMode.modeId,
         ...(focusMode && nextCoverageTarget ? { topicId: nextCoverageTarget.nodeId, mentalUnitId: nextCoverageTarget.mentalUnitId } : nextMode.selection.kind === "node" ? { topicId: nextMode.selection.nodeId } : {}),
-        sessionLength: focusMode?.defaultRequestedLength ?? nextSessionLength,
+        sessionLength: focusLength ?? nextSessionLength,
         areaLabel: humanizeScope(focusMode && nextCoverageTarget ? nextCoverageTarget.nodeId : nextMode.selection.kind === "node" ? nextMode.selection.nodeId : "track"),
         ...(nextMode.selection.kind === "evidence_conditioned" && nextMode.selection.evidenceSources.includes("due_queue") ? { reviewSource: "due_queue" as const } : {}),
       }),
@@ -457,6 +462,12 @@ export class HomePlanSnapshotReader {
 }
 
 export const homePlanSnapshotReader = new HomePlanSnapshotReader();
+
+/** The study-day pace of an accelerated plan (longer than its recurring practice length), else null. */
+export function acceleratedPaceLength(plan: Extract<LearningPlan, { schemaVersion: 2 }>): number | null {
+  const pace = Math.max(...plan.slots.map((slot) => slot.sessionLength));
+  return pace > plan.executionPolicy.practice.requestedLength ? pace : null;
+}
 
 /** Practiced units in the Mixed Practice pool (Free node scope, as the session runtime uses by default). */
 function countMixedPracticeUnits(track: ResolvedPackageRuntime["track"], attempts: readonly TrainingAttempt<unknown>[], trackId: string): number {

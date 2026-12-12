@@ -344,6 +344,16 @@ test("O14 W1: a staged schedule becomes the proposed goal's days and re-counts t
   if (after.kind !== "minimum_volume_fits" && after.kind !== "minimum_volume_exceeds_capacity") return;
   assert.ok(after.occurrences > before.occurrences, `seven days count more sessions (${before.occurrences} -> ${after.occurrences})`);
   assert.equal(after.remainingAttempts, before.remainingAttempts);
+  // Tight target (12.12.2026, time cap): a longer length may accelerate the plan only with a practice estimate that
+  // fits min(2x the set minutes, 120). This goal's next session is the diagnosis, so there is no practice estimate:
+  // the plan keeps the recurring length, and the staged days re-stamp every slot with the re-assessed pace.
+  assert.equal(created.proposal.outcome.nextSession.kind, "diagnosis");
+  assert.deepEqual([...created.proposal.practiceSessionOptions], []);
+  assert.deepEqual([...created.proposal.outcome.paceLengths], [10]);
+  assert.equal(before.baseLength, 10);
+  assert.equal(before.actualLength, 10, "no estimate within the time cap, so no faster pace");
+  assert.ok(created.proposal.outcome.slots.every((slot) => slot.sessionLength === 10));
+  assert.ok(outcome.slots.every((slot) => slot.sessionLength === after.actualLength), "every staged slot takes the re-assessed pace");
 
   const editor = createEditorForRouteFixture(f);
   const accepted = await editor.coordinator.acceptProposal(created.proposal.proposalId, TRACK);

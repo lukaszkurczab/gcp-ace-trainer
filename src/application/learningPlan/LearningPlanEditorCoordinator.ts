@@ -713,9 +713,10 @@ function isEditableProposal(result: LearningPlanProposalResult): result is Extra
   return (result.kind === "ready" || result.kind === "shortened") && "proposal" in result;
 }
 
+/** The recurring length plus the (possibly accelerated) pace the proposal's slots already use for a tight target. */
 function proposalLengthOptions(outcome: ProposalOutcome): number[] {
   if (outcome.sessionCapacity.kind === "shortfall") return [];
-  return [outcome.sessionCapacity.actualLength];
+  return uniqueLengths([...outcome.slots.map((slot) => slot.sessionLength), outcome.sessionCapacity.actualLength]);
 }
 
 function cloneSlots(slots: readonly PlanSlot[]): PlanSlot[] {

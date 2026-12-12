@@ -26,6 +26,7 @@ test("named proposal fixture cases produce domain-generated screen states with t
         occurrences: scenario === "ready1-target" ? 4 : 31,
         actualLength: 10,
         remainingAttempts: 20,
+        baseLength: 10,
       });
     }
     if (scenario === "shortened") assert.deepEqual(result.proposal.outcome.sessionCapacity, { kind: "shortened", actualLength: 4, requestedLength: 10 });

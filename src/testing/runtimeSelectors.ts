@@ -212,7 +212,8 @@ export const runtimeSelectors = Object.freeze({
     reason: (surface: TargetDateGuidanceSurface, reason: TargetDateGuidanceReason) => selector("target-date-guidance", "reason", guidanceSurfaceSegment(surface), guidanceReasonSegment(reason)),
     fact: (kind: TargetDateGuidanceFactKind) => selector("target-date-guidance", "fact", guidanceFactSegment(kind)),
     primary: (surface: TargetDateGuidanceSurface) => selector("target-date-guidance", "primary", guidanceSurfaceSegment(surface)),
-    secondary: () => selector("target-date-guidance", "secondary"),
+    /** Progress keeps the bare selector; Today's repair action (pace warnings, 11.12.2026) names its surface. */
+    secondary: (surface?: TargetDateGuidanceSurface) => surface === undefined ? selector("target-date-guidance", "secondary") : selector("target-date-guidance", "secondary", guidanceSurfaceSegment(surface)),
   }),
   goal: Object.freeze({
     root: () => selector("goal", "root"),

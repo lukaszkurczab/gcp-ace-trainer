@@ -662,6 +662,11 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       navigation.navigate(ROUTES.GOAL_CADENCE, { returnTo, trackId: selectedTrackId });
       return;
     }
+    // A pace warning opens the goal form itself: study days, minutes a day and the target date in one place (11.12.2026).
+    if (action.kind === "adjust_schedule") {
+      navigation.navigate(ROUTES.GOAL_CADENCE, { returnTo, trackId: selectedTrackId, edit: true });
+      return;
+    }
     if (action.kind === "view_progress") {
       if (returnTo === "progress") return;
       handleHomeTabChange("progress");
@@ -702,7 +707,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         return;
       }
     }
-    if (action.kind === "resume_plan" || action.kind === "adjust_schedule") {
+    if (action.kind === "resume_plan") {
       try {
         const result = await learningPlanEditorCoordinator.startExistingEdit(selectedTrackId);
         if (result.kind === "ready") {

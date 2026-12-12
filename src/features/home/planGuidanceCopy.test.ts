@@ -61,6 +61,15 @@ test("UI-10: due reviews and a passed slot time are mentioned only when they exi
   assert.equal(done.detail, "10 questions · Arrays and strings");
 });
 
+test("tight target (11.12.2026): an unreachable or overdue target never blocks Today; today's session leads and the warning is its note", () => {
+  const { t, tCommon } = translators("en");
+  for (const [state, message] of [["unreachable", "The current schedule cannot reach this target."], ["overdue", "This target date has passed. Adjust your goal if needed."]] as const) {
+    const copy = homePlanCardCopy({ plan: plan({ session: { areaLabel: "Arrays and strings", sessionLength: 40 } }, "start_next_session"), guidance: { state, tone: "danger", stateLabel: "Target unreachable", message, facts: [] } as never, t, tCommon });
+    assert.equal(copy.title, "40 questions today", state);
+    assert.equal(copy.note, message, state);
+  }
+});
+
 test("UI-10: a plan that needs another action keeps the state label and its single message", () => {
   const { t, tCommon } = translators("en");
   const overdue = homePlanCardCopy({ plan: plan({}, "adjust_goal"), guidance: { state: "overdue", tone: "danger", stateLabel: "Overdue", message: "The target date has passed.", facts: [] } as never, t, tCommon });

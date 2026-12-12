@@ -110,8 +110,12 @@ test("maps plan paused, completed, overdue boundaries and open-ended targets", (
   const eventGoal = goal({ goalType: "prepare_for_an_interview", targetDate: "2026-02-01" });
   const overdueEvent = projectTargetDateGuidance(input({ acceptedPlan: eventPlan, currentGoal: eventGoal, today: "2026-02-01", paceForecast: { kind: "unavailable", reason: "no_future_slots" } }));
   assert.equal(overdueEvent.state, "overdue");
+  // A passed target never blocks practice: the next session leads, the goal repair is secondary.
+  assert.deepEqual(overdueEvent.home.primary, { kind: "start_next_session", destination: "Practice" });
+  assert.deepEqual(overdueEvent.progress.secondary, { kind: "adjust_goal", destination: "GoalCadence" });
   const deadlineEqual = projectTargetDateGuidance(input({ today: "2026-02-20", paceForecast: { kind: "unavailable", reason: "no_future_slots" } }));
   assert.equal(deadlineEqual.state, "unreachable");
+  assert.deepEqual(deadlineEqual.home.primary, { kind: "start_next_session", destination: "Practice" });
 
   const openPlan = plan({ acceptedTarget: { meaning: "none", targetDate: null } });
   const openGoal = goal({ goalType: "learn_at_own_pace", targetDate: undefined });
@@ -125,14 +129,16 @@ test("maps capacity, typed forecast status and all unavailable reasons without r
   const shortfall = projectTargetDateGuidance(input({ paceForecast: availableForecast(plan(), { remainingPlannedCapacity: 3, remainingRequiredAttempts: 4 }) }));
   assert.equal(shortfall.state, "unreachable");
   assert.equal(shortfall.reason, "insufficient_sessions");
-  assert.equal(shortfall.progress.secondary?.kind, "adjust_goal");
+  // Owner, 11.12.2026: an unreachable target never blocks Today; the repair opens the goal form with its target date.
+  assert.deepEqual(shortfall.home.primary, { kind: "start_next_session", destination: "Practice" });
+  assert.deepEqual(shortfall.progress.secondary, { kind: "adjust_schedule", destination: "GoalCadence" });
 
   const exactCapacity = projectTargetDateGuidance(input({ paceForecast: availableForecast(plan(), { remainingPlannedCapacity: 4, remainingRequiredAttempts: 4 }) }));
   assert.equal(exactCapacity.state, "on_track");
 
   const risk = projectTargetDateGuidance(input({ paceForecast: availableForecast(plan(), { status: "at_risk", projectedCompletionDate: "2026-02-21" }) }));
   assert.equal(risk.state, "at_risk");
-  assert.equal(risk.progress.secondary?.kind, "adjust_schedule");
+  assert.deepEqual(risk.progress.secondary, { kind: "adjust_schedule", destination: "GoalCadence" });
 
   const onTrack = projectTargetDateGuidance(input({ paceForecast: availableForecast() }));
   assert.equal(onTrack.state, "on_track");

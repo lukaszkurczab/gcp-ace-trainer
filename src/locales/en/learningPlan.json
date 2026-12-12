@@ -294,8 +294,14 @@
   "review.fit.missingSessions_many": "You need {{count}} more sessions than your schedule allows.",
   "review.fit.missingSessions_other": "You need {{count}} more sessions than your schedule allows.",
   "review.fit.notEnoughTime": "Your study days don’t leave enough time before this date.",
+  "review.fit.accelerated": "Fits before {{date}} at a faster pace",
+  "review.fit.acceleratedPace_one": "To finish by {{date}}, you’ll answer about {{count}} question each study day instead of {{base}}.",
+  "review.fit.acceleratedPace_few": "To finish by {{date}}, you’ll answer about {{count}} questions each study day instead of {{base}}.",
+  "review.fit.acceleratedPace_many": "To finish by {{date}}, you’ll answer about {{count}} questions each study day instead of {{base}}.",
+  "review.fit.acceleratedPace_other": "To finish by {{date}}, you’ll answer about {{count}} questions each study day instead of {{base}}.",
+  "review.fit.acceleratedTime": "About {{minutes}} a day.",
+  "review.fit.acceleratedOverBudget": "About {{minutes}} a day, more than the {{budget}} you set.",
   "review.fit.pastTargetDetail": "Choose a new target date to plan again.",
-  "review.fit.changeDate": "Change target date",
   "review.action.adjustSchedule": "Adjust schedule",
   "review.action.acceptAnyway": "Accept anyway"
 }

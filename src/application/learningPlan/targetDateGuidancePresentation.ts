@@ -219,7 +219,7 @@ const ACTION_DESTINATIONS: Record<GuidanceAction["kind"], GuidanceAction["destin
   create_plan: "LearningPlanProposal",
   review_updated_plan: "LearningPlanProposal",
   resume_plan: "LearningPlanEditor",
-  adjust_schedule: "LearningPlanEditor",
+  adjust_schedule: "GoalCadence",
   view_progress: "Progress",
   start_next_session: "Practice",
   continue_plan: "Practice",
@@ -282,8 +282,9 @@ const EXPECTED_PRIMARY: Record<TargetDateGuidanceState, GuidanceAction["kind"]> 
   update_required: "review_updated_plan",
   plan_paused: "resume_plan",
   completed: "view_progress",
-  overdue: "adjust_goal",
-  unreachable: "adjust_schedule",
+  // Owner, 11.12.2026: dated warning states never block practice; the repair is the secondary action.
+  overdue: "start_next_session",
+  unreachable: "start_next_session",
   at_risk: "start_next_session",
   on_track: "start_next_session",
   open_ended: "continue_plan",
@@ -437,8 +438,8 @@ function expectedPrimaryKind(guidance: TargetDateGuidance): GuidanceAction["kind
 }
 
 function expectedSecondaryKind(state: TargetDateGuidanceState): GuidanceAction["kind"] | null {
-  if (state === "at_risk") return "adjust_schedule";
-  if (state === "unreachable") return "adjust_goal";
+  if (state === "at_risk" || state === "unreachable") return "adjust_schedule";
+  if (state === "overdue") return "adjust_goal";
   return null;
 }
 
