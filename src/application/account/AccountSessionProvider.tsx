@@ -12,6 +12,7 @@ import { prepareRevenueCatAccountDeletion } from "../../infrastructure/purchases
 import { createPremiumRefreshQueue } from "./premiumRefreshQueue";
 import { resolvePremiumSessionAdmission } from "./premiumSessionAdmission";
 import { readAccountPremiumTestingAccess, readGuestPremiumTestingAccess } from "./premiumTestingAccess";
+import { notifyPremiumAccessChanged } from "../premiumAccessRevision";
 import { markStartup, markStartupAt, startupTraceNow } from "../../infrastructure/diagnostics/startupTrace";
 import { getKeyValueStorage } from "../../infrastructure/storage/mmkvClient";
 import { createStartupRevalidation, notifyActorBoundary, readStartupRevalidationPending, settleStartupRevalidation, whenStartupFirstUsableFrame } from "../bootstrap/parallelBoot";
@@ -1696,6 +1697,7 @@ export function PatternlyAccountProvider({ children }: Readonly<{ children: Reac
         const identity = premiumIdentityForAccount(accountId);
         if (!identity) return "pending" as const;
         if (!replacePremiumCacheFromFreshResponse(response, identity, Date.now())) { markStartup("premium:response_rejected"); return "pending" as const; }
+        notifyPremiumAccessChanged();
         return isPremiumAccessConfirmedOnline({ ...response.entitlements[0], serverObservedAt: response.serverObservedAt }) ? "verified" as const : "denied" as const;
       } catch { if (stillCurrent()) markStartup("premium:refresh_failed"); return "pending" as const; }
     });
@@ -2522,6 +2524,7 @@ export function PatternlyAccountProvider({ children }: Readonly<{ children: Reac
           isCurrent: Boolean(latestAuth && canContinue(latestAuth, latestUser)),
         })) {
           accountIdentityProofInFlightRef.current = null;
+          notifyPremiumAccessChanged();
         }
       });
     },

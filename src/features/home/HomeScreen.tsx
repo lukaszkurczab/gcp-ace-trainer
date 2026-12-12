@@ -26,6 +26,7 @@ import {
 } from "../../components";
 import { usePatternlyAccount } from "../../application/account/AccountSessionProvider";
 import { useAccountSyncActivity } from "../../application/account/accountSyncSchedule";
+import { isPremiumAccessOutdated, readPremiumAccessRevision, usePremiumAccessRevision, type PremiumAccessRead } from "../../application/premiumAccessRevision";
 import { ROUTES } from "../../constants/routes";
 import {
   CODING_INTERVIEW_TRACK_ID,
@@ -196,6 +197,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const shellReadReady = useRef(false);
   // T2.3: the next shell read recomputes projections instead of reusing a snapshot.
   const forceShellComputeRef = useRef(false);
+  // The Premium access the committed `data` was projected with.
+  const shownPremiumAccessRef = useRef<PremiumAccessRead | null>(null);
+  const premiumAccessRevision = usePremiumAccessRevision();
   // SLA trace only: Today must be marked visible after this focus's own shell read.
   const slaTodayPending = useRef(false);
   // SLA trace only: this focus's shell read started after a backend sync of this launch.
@@ -264,7 +268,10 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           const readNow = getApplicationCurrentTime();
           // T2.3: projections are reused for an unchanged learning store (same
           // revision, profile, track, premium access and content build).
-          const snapshotKey = readTodaySnapshotKey(savedTrackId ?? null, accountRef.current.readCurrentPremiumAccess(), todaySnapshotActor(accountRef.current.state));
+          // One read for the snapshot key and the plan: a change in between must not store a
+          // projection under the wrong access.
+          const premiumRead: PremiumAccessRead = { revision: readPremiumAccessRevision(), access: accountRef.current.readCurrentPremiumAccess() };
+          const snapshotKey = readTodaySnapshotKey(savedTrackId ?? null, premiumRead.access, todaySnapshotActor(accountRef.current.state));
           if (SLA_TRACE) markStartup("home_shell:revision");
           const forceCompute = forceShellComputeRef.current;
           forceShellComputeRef.current = false;
@@ -298,7 +305,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             if (SLA_TRACE) markStartup("home_shell:reads");
             const [activityRecords, homePlan] = await Promise.all([
               loadActivitySessionRecords({ getAttempts: () => trainingAttemptsRead }),
-              savedTrackId ? homePlanSnapshotReader.read({ trackId: savedTrackId, now: readNow, premiumAccess: accountRef.current.readCurrentPremiumAccess() }) : Promise.resolve(null),
+              savedTrackId ? homePlanSnapshotReader.read({ trackId: savedTrackId, now: readNow, premiumAccess: premiumRead.access }) : Promise.resolve(null),
             ]);
             requireHomePlanReadIntegrity(homePlan);
             // T2.0: projections over a large history are split by event-loop
@@ -355,6 +362,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             assertCurrentSources();
             setActiveTrackId(savedTrackId ?? null);
             setLoadedOwner({ scope: ownerScope, trackId: savedTrackId ?? null });
+            shownPremiumAccessRef.current = premiumRead;
             setData({
               activityRecords,
               algorithmsDashboard,
@@ -426,6 +434,16 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       };
     }, [shellReload]),
   );
+
+  // Settings and Progress are tabs of this one screen, so a Premium change made here (or settled
+  // in the background) brings no new focus: compare the shown access and read again when it is outdated.
+  useEffect(() => {
+    const shown = shownPremiumAccessRef.current;
+    if (!shown || !isPremiumAccessOutdated(shown, { revision: premiumAccessRevision, access: accountRef.current.readCurrentPremiumAccess() })) return undefined;
+    const backgroundWork = whenStartupBackgroundWorkAllowed();
+    void backgroundWork.promise.then(() => setShellReload((reload) => reload + 1));
+    return () => backgroundWork.cancel();
+  }, [data, premiumAccessRevision, account.state]);
 
   useFocusEffect(
     useCallback(() => {

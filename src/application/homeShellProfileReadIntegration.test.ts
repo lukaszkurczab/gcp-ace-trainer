@@ -69,6 +69,7 @@ async function runHome(
     // which is the source-fence path this test covers. Snapshot reuse has its own tests.
     SLA_TRACE: false, markStartup: () => {}, slaTodayPending: { current: false }, slaShellReadFresh: { current: false },
     readTodaySnapshotKey: () => null, todaySnapshotActor: () => "guest", readTodaySnapshot: () => null, writeTodaySnapshot: () => {},
+    readPremiumAccessRevision: () => 0, shownPremiumAccessRef: { current: null },
     forceShellComputeRef: { current: false }, firstScreenSourceRef: { current: null }, setShellReload: () => {},
     // T27: the reused-snapshot fence and the deferred recompute (not reached without a snapshot key).
     captureHomeShellEpochFence, HomeShellSourcesChangedError, whenStartupBackgroundWorkAllowed: () => ({ promise: Promise.resolve(), cancel() {} }),
