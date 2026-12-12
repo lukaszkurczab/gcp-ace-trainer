@@ -30,7 +30,7 @@ test("scheduledPassed copy exists in all seven locales with the {{time}} placeho
   }
 });
 
-test("an abandoned session with answers labels the day as ended early; without answers it stays skipped", () => {
+test("an abandoned session with answers labels the day as ended early; without answers the day keeps its plan", () => {
   const plan = { timezone: "UTC", slots: [{ slotId: "s1", day: "wed", localTime: "18:00", sessionLength: 10 }] } as never;
   const today = "2026-12-09"; // Wednesday
   const abandoned = [{ id: "a1", status: "abandoned", completedAt: "2026-12-09T10:00:00.000Z" }] as never;
@@ -39,9 +39,12 @@ test("an abandoned session with answers labels the day as ended early; without a
   assert.equal(withAnswers.endedEarly, true);
   assert.equal(homePlanDayStatusCopy(withAnswers, t), "homePlan.day.endedEarly");
   const withoutAnswers = buildHomeDay(plan, today, abandoned, "2026-12-09T12:00:00.000Z", [{ sessionId: "other" }]);
-  assert.equal(withoutAnswers.status, "skipped");
+  assert.equal(withoutAnswers.status, "scheduled");
   assert.equal(withoutAnswers.endedEarly, undefined);
-  assert.equal(homePlanDayStatusCopy(withoutAnswers, t), "homePlan.day.skipped");
+  assert.equal(withoutAnswers.terminalSessionId, null);
+  assert.equal(homePlanDayStatusCopy(withoutAnswers, t), "homePlan.day.scheduled");
+  const restDay = buildHomeDay({ timezone: "UTC", slots: [] } as never, today, abandoned, "2026-12-09T12:00:00.000Z", []);
+  assert.equal(restDay.status, "rest");
 });
 
 test("endedEarly copy exists in all seven locales", () => {
