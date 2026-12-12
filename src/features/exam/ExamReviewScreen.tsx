@@ -16,14 +16,17 @@ import { BackLink, Button, ErrorState, ReviewLoadingSkeleton, Screen } from "../
 import { ROUTES } from "../../constants";
 import { isActiveReviewQueueEntry, resolvedContentRefsEqual, type ReviewQueueEntry } from "../../domain";
 import type { RootStackParamList } from "../../navigation";
+import type { AnswerReviewFilter } from "../../navigation/types";
 import { useThemedStyles } from "../../preferences";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 import { getCertificationMode, isCertificationPracticeModeId } from "../../tracks/certification";
 import { spacing, typography, type AppColors } from "../../theme";
 import { SessionShell } from "../coding-interview/session/SessionShell";
+import { isToRevisitOutcome, normalizeAnswerReviewFilter, reviewNavigationSequence } from "../practice/answerReviewModel";
 import { PracticeFeedbackBlock } from "../practice/PracticeFeedbackBlock";
 import { PracticeQuestionCard } from "../practice/PracticeQuestionCard";
 import { PracticeResponseControls } from "../practice/PracticeResponseControls";
+import { PracticeSetupSegment, PracticeSetupSegmentGroup } from "../practice/PracticeSetupControls";
 import { ExamStatementReview } from "./ExamStatementReview";
 import { buildCertificationReviewControl, commitManualReviewAndReadback } from "./certificationPracticeReviewPresentation";
 
@@ -47,6 +50,8 @@ export function ExamReviewScreen({ navigation, route, readReview, openSource, fi
   const { t } = useTranslation("common");
   const styles = useThemedStyles(createStyles);
   const requestKey = route.params.sessionId;
+  const routeFilter = normalizeAnswerReviewFilter(route.params.filter);
+  const [filter, setFilter] = useState<AnswerReviewFilter>(routeFilter);
   const [readState, setReadState] = useState<ExamReviewReadState>({ kind: "pending", requestKey });
   const [reviewMarkState, setReviewMarkState] = useState<ReviewMarkReadState>({ kind: "pending", requestKey });
   const [pendingMarkOccurrenceId, setPendingMarkOccurrenceId] = useState<string | null>(null);
@@ -80,6 +85,7 @@ export function ExamReviewScreen({ navigation, route, readReview, openSource, fi
     setPendingMarkOccurrenceId(null);
     setReviewMarkError(null);
     setCurrentOccurrenceId(null);
+    setFilter(routeFilter);
     void Promise.resolve().then(async (): Promise<CertificationPracticeReviewProjection | CertificationExamReviewProjection> => {
       if (readReview) return readReview(capturedRequestKey);
       const session = await getTrainingLifecycleUseCases().loadSessionRecord(capturedRequestKey);
@@ -90,8 +96,9 @@ export function ExamReviewScreen({ navigation, route, readReview, openSource, fi
       .then((rows) => {
         if (!live) return;
         setReadState({ kind: "ready", requestKey: capturedRequestKey, rows });
-        currentOccurrence.current = rows.items[0]?.occurrenceId ?? null;
-        setCurrentOccurrenceId(rows.items[0]?.occurrenceId ?? null);
+        const first = (routeFilter === "toRevisit" ? rows.items.find((entry) => isToRevisitOutcome(entry.result)) : undefined) ?? rows.items[0];
+        currentOccurrence.current = first?.occurrenceId ?? null;
+        setCurrentOccurrenceId(first?.occurrenceId ?? null);
       })
       .catch((cause) => {
         if (live) setReadState({ kind: "unavailable", requestKey: capturedRequestKey, reason: describeOperationalFailure(cause, t("We couldn’t load the session result.")) });
@@ -112,17 +119,27 @@ export function ExamReviewScreen({ navigation, route, readReview, openSource, fi
       live = false;
       manualReviewOperation.current += 1;
     };
-  }, [readReview, requestKey, t]);
+  }, [readReview, requestKey, routeFilter, t]);
 
   if (readState.requestKey !== requestKey || readState.kind === "pending") return <ExamReviewLoadingSkeleton onBack={backToResult} />;
   if (readState.kind === "unavailable") return <Screen edges={["top", "bottom"]}>{fixtureNotice}<ErrorState title={t("Session result unavailable")} description={readState.reason} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
 
   const projection = readState.rows;
-  const index = Math.max(0, projection.items.findIndex((item) => item.occurrenceId === currentOccurrenceId));
-  const item = projection.items[index];
+  const toRevisit = projection.items.filter((entry) => isToRevisitOutcome(entry.result));
+  const sequence = reviewNavigationSequence<(typeof projection.items)[number]>(projection.items, filter, currentOccurrenceId ?? "", (entry) => entry.occurrenceId, (entry) => isToRevisitOutcome(entry.result));
+  const index = Math.max(0, sequence.findIndex((entry) => entry.occurrenceId === currentOccurrenceId));
+  const item = sequence[index];
   if (!item) return <Screen edges={["top", "bottom"]}>{fixtureNotice}<ErrorState title={t("Session result unavailable")} description={t("We couldn’t load the session result.")} actionLabel={t("Back to results")} onActionPress={backToResult} /></Screen>;
-  const previous = projection.items[index - 1];
-  const next = projection.items[index + 1];
+  const previous = sequence[index - 1];
+  const next = sequence[index + 1];
+  const position = index + 1;
+  // Both choices have to lead somewhere different; an all-correct or all-incorrect session needs no filter.
+  const showFilter = toRevisit.length > 0 && toRevisit.length < projection.items.length;
+  const changeFilter = (nextFilter: AnswerReviewFilter) => {
+    if (nextFilter === filter) return;
+    setFilter(nextFilter);
+    if (nextFilter === "toRevisit" && !isToRevisitOutcome(item.result)) selectOccurrence(toRevisit[0]!.occurrenceId);
+  };
   const isExam = projection.modeId === "certification-exam-simulation";
   const isUnanswered = item.result === "unanswered";
   const resultTone = item.result === "unanswered" ? "unanswered" : item.result;
@@ -179,11 +196,17 @@ export function ExamReviewScreen({ navigation, route, readReview, openSource, fi
       actionBar={<View style={styles.actions}><Button disabled={!previous} onPress={() => previous && selectOccurrence(previous.occurrenceId)} style={styles.action} testID={runtimeSelectors.practiceReview.previous()} variant="secondary">{t("Previous")}</Button><Button disabled={!next} onPress={() => next && selectOccurrence(next.occurrenceId)} style={styles.action} testID={runtimeSelectors.practiceReview.next()}>{t("Next")}</Button></View>}
       headerAction={headerAction}
       modeLabel={t(isExam ? "Certification Exam Simulation" : getCertificationMode(projection.modeId).title)}
-      position={{ label: `${item.ordinal} / ${projection.total}`, accessibilityLabel: `${t("Question")} ${item.ordinal} / ${projection.total}` }}
-      progress={item.ordinal / projection.total}
+      position={{ label: `${position} / ${sequence.length}`, accessibilityLabel: `${t("Question")} ${position} / ${sequence.length}` }}
+      progress={position / sequence.length}
       rootTestID={runtimeSelectors.practiceReview.root(projection.sessionId, item.occurrenceId)}
     >
       {fixtureNotice}
+      {showFilter ? (
+        <PracticeSetupSegmentGroup accessibilityLabel={t("answerReview.filterLabel")} accessibilityRole="radiogroup">
+          <PracticeSetupSegment label={t("answerReview.filter.all")} meta={String(projection.items.length)} onPress={() => changeFilter("all")} selected={filter === "all"} testID={runtimeSelectors.answerReview.filter("all")} />
+          <PracticeSetupSegment label={t("answerReview.filter.toRevisit")} meta={String(toRevisit.length)} onPress={() => changeFilter("toRevisit")} selected={filter === "toRevisit"} testID={runtimeSelectors.answerReview.filter("toRevisit")} />
+        </PracticeSetupSegmentGroup>
+      ) : null}
       <PracticeQuestionCard question={{ itemId: item.questionId, prompt: item.prompt, glossary: buildReviewGlossaryInput({ trackId: item.item.trackId, termIds: item.glossaryTermIds }) }} />
       <Text maxFontSizeMultiplier={2} style={[styles.result, styles[resultTone]]}>{t("answerState" in item && item.answerState === "incomplete" ? "Incomplete" : isUnanswered ? "Unanswered" : item.result === "correct" ? "Correct" : item.result === "partial" ? "Partial" : "Incorrect")}</Text>
       {"statementRows" in item && item.statementRows ? <ExamStatementReview rows={item.statementRows} /> : <PracticeResponseControls control={buildCertificationReviewControl(item)} editable={false} interactionResponse={undefined} itemId={item.questionId} onChoicePress={noop} onComplexityValuePress={noop} onOrderingMove={noop} />}

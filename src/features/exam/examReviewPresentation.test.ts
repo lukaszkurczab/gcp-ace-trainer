@@ -22,6 +22,14 @@ test("Previous and Next preserve their question navigation and boundary disablin
   assert.doesNotMatch(review, /t\("Back"\)/);
 });
 
+test("Review mistakes opens the answers to revisit and keeps every answer one tap away", () => {
+  assert.match(review, /normalizeAnswerReviewFilter\(route\.params\.filter\)/);
+  assert.match(review, /routeFilter === "toRevisit" \? rows\.items\.find\(\(entry\) => isToRevisitOutcome\(entry\.result\)\)/);
+  assert.match(review, /reviewNavigationSequence<[^\n]+?>\(projection\.items, filter,/);
+  assert.match(review, /changeFilter\("all"\)/);
+  assert.match(review, /position \/ sequence\.length/);
+});
+
 test("Unanswered uses shared feedback with complete details expanded and reporting unchanged", () => {
   assert.match(review, /<PracticeFeedbackBlock feedback=\{\{ details: item\.details, messages: item\.messages, reason: item\.reason, result: item\.result, sources: item\.sources \}\}/);
   assert.match(review, /initiallyExpanded=\{isUnanswered\} showReport=\{!isUnanswered\}/);
@@ -46,7 +54,7 @@ test("manual review marking uses verified result identity and cannot turn an una
   assert.match(review, /captureProfileReadFence\(\)/);
   assert.match(review, /disabled=\{pendingMarkOccurrenceId !== null\}/);
   assert.doesNotMatch(review, /questionSnapshot|sourceAttemptId: item\.occurrenceId/);
-  assert.match(resultScreenSource, /navigation\.navigate\(ROUTES\.EXAM_REVIEW, \{ sessionId: route\.params\.sessionId \}\)/);
+  assert.match(resultScreenSource, /onPress: \(filter\) => navigation\.navigate\(ROUTES\.EXAM_REVIEW, \{ sessionId: route\.params\.sessionId, filter \}\)/);
 });
 
 test("related practice limitations appear only on completed certification results", () => {

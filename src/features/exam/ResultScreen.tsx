@@ -155,7 +155,7 @@ export function ResultScreen({ navigation, route, readSummary, fixtureNotice, on
     points: displayedPoints,
     requestedCount: session.requestedLength,
     configurationTestID: certificationPractice ? runtimeSelectors.summary.configuration(route.params.sessionId, session.actualLength, session.configurationSnapshot.feedbackMode === "atSessionEnd" ? "atSessionEnd" : "afterEachAnswer") : undefined,
-    review: certificationPractice || certificationExam ? { onPress: () => navigation.navigate(ROUTES.EXAM_REVIEW, { sessionId: route.params.sessionId }), testID: runtimeSelectors.summary.reviewAnswers(route.params.sessionId) } : undefined,
+    review: certificationPractice || certificationExam ? { onPress: (filter) => navigation.navigate(ROUTES.EXAM_REVIEW, { sessionId: route.params.sessionId, filter }), testID: runtimeSelectors.summary.reviewAnswers(route.params.sessionId) } : undefined,
     rootTestID: runtimeSelectors.summary.root(route.params.sessionId),
     score: normalizedDetails.score,
     secondaryNote: certificationExam && summary.certificationExam
