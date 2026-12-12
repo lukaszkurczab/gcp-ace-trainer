@@ -303,5 +303,13 @@
   "review.fit.acceleratedOverBudget": "Umbes {{minutes}} päevas, rohkem kui sinu valitud {{budget}}.",
   "review.fit.pastTargetDetail": "Vali uus sihtkuupäev, et uuesti planeerida.",
   "review.action.adjustSchedule": "Kohanda ajakava",
-  "review.action.acceptAnyway": "Nõustu ikkagi"
+  "review.action.acceptAnyway": "Nõustu ikkagi",
+  "todayNext.paused.question": "Peatatud küsimusel {{current}}/{{total}}",
+  "todayNext.paused.problem": "Peatatud ülesandel {{current}}/{{total}}",
+  "todayNext.reviewsDetail": "Küsimused, mida on aeg korrata",
+  "todayNext.next": "Järgmine: {{when}}",
+  "todayNext.currentChapter": "Praegune peatükk",
+  "todayNext.day.practiced": "harjutatud",
+  "todayNext.day.planned": "seanss planeeritud",
+  "todayNext.day.none": "midagi pole plaanis"
 }

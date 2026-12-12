@@ -28,7 +28,10 @@ test("the collapsed view starts at the chapter in progress and continues along t
   assert.deepEqual(collapsedChapterRows(fresh).map((row) => row.nodeId), ["a", "b", "c", "d", "e"]);
 });
 
-test("Progress takes the path order from the same roadmap catalogue as Choose topic", () => {
-  assert.match(readFileSync("src/features/home/tabs/ProgressTab.tsx", "utf8"), /pathOrder: getTrackRoadmapCatalog\(model\.trackId\)\.map\(\(node\) => node\.id\),/u);
+test("Progress and Today take the path order from the same roadmap catalogue as Choose topic", () => {
+  const shared = readFileSync("src/features/home/tabs/todayNextSteps.ts", "utf8");
+  assert.match(shared, /const roadmap = getTrackRoadmapCatalog\(input\.trackId\);/u);
+  assert.match(shared, /pathOrder: roadmap\.map\(\(node\) => node\.id\),/u);
+  for (const screen of ["ProgressTab", "HomeNextSteps"]) assert.match(readFileSync(`src/features/home/tabs/${screen}.tsx`, "utf8"), /trackChapterRows\(\{/u);
   assert.doesNotMatch(readFileSync("src/features/home/planGuidanceCopy.ts", "utf8"), /localeCompare/u);
 });

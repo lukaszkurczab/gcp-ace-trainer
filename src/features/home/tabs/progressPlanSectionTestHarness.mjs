@@ -10,8 +10,8 @@ import i18next from 'i18next';
 const require = createRequire(import.meta.url);
 const { runtimeSelectors } = require('../../../testing/runtimeSelectors.ts');
 const { completionCopy } = require('../homePlanUiContract.ts');
-const { chapterWaitingSummary, collapsedChapterRows, planChapterRows, visibleGuidanceFacts } = require('../planGuidanceCopy.ts');
-const { getTrackRoadmapCatalog } = require('../../practice/trackRoadmapCatalog.ts');
+const { chapterWaitingSummary, collapsedChapterRows, visibleGuidanceFacts } = require('../planGuidanceCopy.ts');
+const { trackChapterRows } = require('./todayNextSteps.ts');
 const source = readFileSync(new URL('./ProgressTab.tsx', import.meta.url), 'utf8');
 const ast = ts.createSourceFile('ProgressTab.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 const subjects = ast.statements.filter(node => ts.isFunctionDeclaration(node) && ['ProgressPlanSection', 'planToneColor', 'chapterStatusLabel', 'chapterBarTone'].includes(node.name?.text));
@@ -29,8 +29,8 @@ export function renderProgressPlanSection(model, { locale = 'en', fontScale = 1,
   }
   void i18n.init({ initAsync: false, lng: locale, fallbackLng: 'en', keySeparator: false, resources, interpolation: { escapeValue: false } });
   const context = {
-    module: { exports: {} }, exports: {}, require, runtimeSelectors, completionCopy, getTrackRoadmapCatalog,
-    chapterWaitingSummary, collapsedChapterRows, planChapterRows, visibleGuidanceFacts, useState: () => [showAllChapters, () => {}],
+    module: { exports: {} }, exports: {}, require, runtimeSelectors, completionCopy, trackChapterRows,
+    chapterWaitingSummary, collapsedChapterRows, visibleGuidanceFacts, useState: () => [showAllChapters, () => {}],
     useThemedStyles: () => ({}), createStyles: () => ({}),
     useTranslation: namespace => ({ t: i18n.getFixedT(locale, namespace) }),
     useAppPreferences: () => ({ colors: {} }), useWindowDimensions: () => ({ fontScale }),

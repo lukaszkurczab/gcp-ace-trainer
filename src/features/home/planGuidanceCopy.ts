@@ -35,6 +35,8 @@ const PRACTICE_ACTIONS = new Set(["start_next_session", "continue_plan"]);
 export function homePlanCardCopy(input: Readonly<{
   plan: HomePlanReady;
   guidance: GuidanceView & Pick<TargetDateGuidancePresentation, "stateLabel">;
+  /** Today shows the due reviews in their own row, so the detail line does not repeat them. */
+  reviewsShownSeparately?: boolean;
   t: Translate;
   tCommon: Translate;
 }>): HomePlanCardCopy {
@@ -56,7 +58,7 @@ export function homePlanCardCopy(input: Readonly<{
   const detailParts = [
     scheduledToday ? null : t("{{count}} question", { count }),
     area,
-    plan.dueReviewCount > 0 ? t("homePlan.reviewsDue", { count: plan.dueReviewCount }) : null,
+    plan.dueReviewCount > 0 && input.reviewsShownSeparately !== true ? t("homePlan.reviewsDue", { count: plan.dueReviewCount }) : null,
   ].filter((part): part is string => part !== null);
   // A pace warning (at risk, unreachable, overdue) stays a note under today's session, never a blocking card.
   const note = (guidance.tone === "warning" || guidance.tone === "danger") && !hasNoForecast(guidance)

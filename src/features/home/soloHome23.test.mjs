@@ -534,3 +534,22 @@ test('the Today snapshot key and the plan use one Premium access read', async ()
   assert.equal(f.planReads.at(-1), 'allowed');
   f.ui.unmount();
 });
+
+test('Today offers the way back to an open session the plan does not schedule, and to the due reviews', async () => {
+  const trackId = 'coding-interview-dsa-problem-solving';
+  const paused = { id: 'acm', status: 'active', trackId, modeId: 'coding-interview-approach-challenge' };
+  const readyPlan = activeSession => ({ kind: 'ready', activeSession, dueReviewCount: 58, session: {} });
+  const home = async (homePlan, activeSession = paused) => {
+    const ui = shell({
+      shellTrackId: trackId, loadCodingInterviewDashboard: async () => null,
+      loadActiveTrainingSession: async () => activeSession, homePlanSnapshotReader: { read: async () => homePlan },
+    });
+    ui.render('home'); await settle();
+    return { props: nodes(ui.render('home')).find(node => node.type === 'HomeTab').props };
+  };
+  const foreign = await home(readyPlan(null));
+  assert.equal(foreign.props.activeSession, null, 'the plan card stays first');
+  assert.equal(foreign.props.pausedSession?.id, 'acm');
+  assert.equal((await home(readyPlan(paused))).props.pausedSession, null, "the plan's own session is the decision card");
+  assert.equal((await home(readyPlan(null), { ...paused, trackId: 'another-track' })).props.pausedSession, null);
+});
