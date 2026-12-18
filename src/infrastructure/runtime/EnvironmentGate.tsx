@@ -73,7 +73,7 @@ export default function EnvironmentGate({ loadApplication }: Readonly<{ loadAppl
                 : "The local environment could not be verified. Retry after resolving the configuration or storage problem. Your data remains closed."}
           </Text>
           {state.identity && <Text selectable style={{ color: "#FFFFFF", fontSize: 16 }}>{`${state.identity.mode}\n${state.identity.apiOrigin}\nFirebase: ${state.identity.firebaseProjectId}\n${state.identity.fingerprint}`}</Text>}
-          {state.code && <Text selectable style={{ color: "#FFFFFF", fontSize: 16 }}>{state.code}</Text>}
+          {__DEV__ && state.code && <Text selectable style={{ color: "#FFFFFF", fontSize: 16 }}>{state.code}</Text>}
           <Pressable accessibilityRole="button" onPress={state.kind === "unassigned" ? assign : () => setRevision((value) => value + 1)} style={{ paddingVertical: 16 }}>
             <Text style={{ color: "#7DD3FC", fontSize: 17 }}>{state.kind === "unassigned" ? "Assign existing data…" : "Retry"}</Text>
           </Pressable>

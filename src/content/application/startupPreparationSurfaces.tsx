@@ -20,10 +20,10 @@ export function StartupLoadingSurface({ testID, contentSkeleton = false, center 
 }
 export function StartupUnavailableSurface({ title, description, reassurance, diagnosticCode, onRetry, testID }: Readonly<{ title: string; description: string; reassurance?: string; diagnosticCode?: string | null; onRetry: () => void; testID?: string }>) {
   const { t } = useTranslation("common");
-  // The cause code is diagnostic only (no record data); it stays visible in
-  // small print so a timeout and a storage failure are distinguishable in reports.
-  const footnote = diagnosticCode ? `${t("Diagnostic code")}: ${diagnosticCode}` : undefined;
-  return <View style={{ flex: 1 }} testID={testID} accessibilityHint={diagnosticCode ?? undefined}><Screen><ErrorState actionLabel={t("Try again")} description={description} footnote={footnote} onActionPress={onRetry} reassurance={reassurance} title={title} /></Screen></View>;
+  // The cause code is diagnostic only (no record data); only development builds show it.
+  const details = typeof __DEV__ !== "undefined" && __DEV__ ? diagnosticCode ?? undefined : undefined;
+  const footnote = details ? `${t("Diagnostic code")}: ${details}` : undefined;
+  return <View style={{ flex: 1 }} testID={testID} accessibilityHint={details}><Screen><ErrorState actionLabel={t("Try again")} description={description} footnote={footnote} onActionPress={onRetry} reassurance={reassurance} title={title} /></Screen></View>;
 }
 export function ProfileTransitionSurface({ onRetry }: Readonly<{ onRetry?: () => void }>) {
   const { t } = useTranslation("account");

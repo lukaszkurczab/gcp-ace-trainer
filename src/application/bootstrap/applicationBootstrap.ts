@@ -256,7 +256,7 @@ async function bootstrapApplicationCore(
       ? { kind: "blocking", reason: error.code }
       : {
       kind: "blocking",
-      reason: describeOperationalFailure(error, "Application bootstrap failed."),
+      reason: describeOperationalFailure(error, "Application bootstrap failed.", { includeDiagnosticCode: true }),
       ...(storageFailureCode ? { storageFailureCode } : {}),
     };
     observeBootstrapFailure(

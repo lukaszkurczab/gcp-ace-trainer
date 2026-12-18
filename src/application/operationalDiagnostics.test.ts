@@ -44,7 +44,8 @@ function withDevelopmentSmokeRuntime<T>(run: () => T): T {
 test("operational diagnostics classify failures without exposing raw details", () => {
   const error = new StorageReadError("secret-key", "raw=session-123");
   assert.equal(operationalDiagnosticCode(error), "STORAGE_READ_FAILED");
-  assert.equal(describeOperationalFailure(error, "Bootstrap failed."), "Bootstrap failed. [STORAGE_READ_FAILED]");
+  assert.equal(describeOperationalFailure(error, "Bootstrap failed."), "Bootstrap failed.");
+  assert.equal(describeOperationalFailure(error, "Bootstrap failed.", { includeDiagnosticCode: true }), "Bootstrap failed. [STORAGE_READ_FAILED]");
 });
 
 test("Premium storage diagnostics distinguish integrity from uncertain writes without leaking details", () => {

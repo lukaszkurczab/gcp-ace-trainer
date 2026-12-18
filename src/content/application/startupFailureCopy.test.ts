@@ -10,8 +10,8 @@ test("F01 rejects raw and technical reasons but preserves meaningful known Premi
   for (const value of ["secret-user-payload", "storage_metadata_invalid", "Application bootstrap failed. [STORAGE_READ_FAILED]", undefined]) assert.equal(startupFailureCopy(value), fallback);
   const known = "Patternly couldn't read saved Premium content. Try again later.";
   assert.equal(startupFailureCopy(known), known);
-  assert.equal(describeOperationalFailure(new Error("secret"), fallback), fallback + " [LOCAL_OPERATION_FAILED]");
-  assert.equal(describeOperationalFailure(new Error("secret"), fallback, { includeDiagnosticCode: false }), fallback);
+  assert.equal(describeOperationalFailure(new Error("secret"), fallback), fallback);
+  assert.equal(describeOperationalFailure(new Error("secret"), fallback, { includeDiagnosticCode: true }), fallback + " [LOCAL_OPERATION_FAILED]");
   assert.doesNotMatch(readFileSync("src/content/application/EncryptedStorageRecoverySurface.tsx", "utf8"), /error\?: string|styles\.error|failed && error/);
 });
 test("all seven locales have distinct meaningful F01 fallbacks", () => {

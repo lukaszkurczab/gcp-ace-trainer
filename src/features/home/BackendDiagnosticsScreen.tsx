@@ -134,7 +134,7 @@ export function BackendDiagnosticsScreen() {
         <View style={styles.results}>
           {runState.results.map((result) => (
             <Text key={result.id} maxFontSizeMultiplier={2} style={result.status === "passed" ? styles.passed : styles.failed} testID={`backend-e2e-check-${result.id}`}>
-              {result.status === "passed" ? "✓" : "!"} {result.label}{result.code ? ` [${result.code}]` : ""}
+              {result.status === "passed" ? "✓" : "!"} {result.label}{__DEV__ && result.code ? ` (${result.code})` : ""}
             </Text>
           ))}
         </View>

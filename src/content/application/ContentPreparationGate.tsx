@@ -312,7 +312,7 @@ export function ContentPreparationGate({ children, completeAccountPreparation, h
       complete({ kind: "blocking", phase: currentPhase, reason: result.reason });
     }).catch((error) => {
       bootstrapProgress.dispose();
-      complete({ kind: "blocking", phase: currentPhase, reason: describeOperationalFailure(error, "Application bootstrap failed.") });
+      complete({ kind: "blocking", phase: currentPhase, reason: describeOperationalFailure(error, "Application bootstrap failed.", { includeDiagnosticCode: true }) });
     });
     return () => {
       attempt.cancel();
@@ -350,7 +350,7 @@ export function ContentPreparationGate({ children, completeAccountPreparation, h
         setState({ kind: "loading", phase: "opening-storage" });
         setBootstrapRevision((revision) => revision + 1);
       } catch (error) {
-        if (live) setState({ kind: "blocking", phase: "opening-storage", reason: describeOperationalFailure(error, "Development reset failed.") });
+        if (live) setState({ kind: "blocking", phase: "opening-storage", reason: describeOperationalFailure(error, "Development reset failed.", { includeDiagnosticCode: true }) });
       } finally {
         resetInFlight.current = false;
       }

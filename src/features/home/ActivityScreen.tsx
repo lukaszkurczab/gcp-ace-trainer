@@ -2,7 +2,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { createActivityReadOwner, loadActivityRecords, type ActivityReadToken, type ActivityRecord } from "../../application/activityReadModels";
-import { operationalDiagnosticCode, type OperationalDiagnosticCode } from "../../application/operationalDiagnostics";
+import { operationalDiagnosticCode, recordDevelopmentOperationalFailure, type OperationalDiagnosticCode } from "../../application/operationalDiagnostics";
 import { ROUTES } from "../../constants";
 import type { RootStackParamList } from "../../navigation";
 import { ActivityView } from "./ActivityView";
@@ -17,7 +17,11 @@ type ViewState =
   | Readonly<{ kind: "ready"; records: readonly ActivityRecord[] }>
   | Readonly<{ diagnosticCode: OperationalDiagnosticCode; kind: "unavailable" }>;
 
-const classifyActivityReadError = (error: unknown): OperationalDiagnosticCode => operationalDiagnosticCode(error);
+const classifyActivityReadError = (error: unknown): OperationalDiagnosticCode => {
+  const code = operationalDiagnosticCode(error);
+  recordDevelopmentOperationalFailure(code);
+  return code;
+};
 
 export function ActivityScreen({ navigation }: Props) {
   let scope: object | null;
