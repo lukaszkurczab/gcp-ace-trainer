@@ -257,9 +257,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           const ownerScope = readLearningPlanStorageScope();
           const accountState = accountRef.current.state;
           const shouldRetryAccountSync = accountState.kind === "authenticated" && accountState.accountData.status === "resumeRequired";
-          // UI-69: a Today already on screen keeps its last projection while this read runs, so
-          // waiting for the network here would keep an ended session visible. It reads and
-          // publishes local state first and recovers afterwards.
+          // A visible Today shows stale data until this read ends, so sync recovery must not block it.
           const recoverAfterPublish = shouldRetryAccountSync && shownPremiumAccessRef.current !== null;
           if (shouldRetryAccountSync && !recoverAfterPublish) {
             const activeSessionForSync = await loadActiveTrainingSession();
@@ -676,7 +674,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         );
         return;
       }
-      // UI-69: the card outlived its session. Read Today again instead of reporting a failure.
+      // The card can outlive its session: refresh instead of showing an error.
       if (isResumeAction && error instanceof TrainingApplicationFailure && error.code === "no_active_session") {
         setShellReload((reload) => reload + 1);
         return;
