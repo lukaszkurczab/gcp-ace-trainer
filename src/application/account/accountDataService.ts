@@ -76,6 +76,7 @@ import {
 } from "../../storage/repositories/accountLifecycleRepository";
 import { bindGuestInstallationToAccount, clearGuestAccountBinding, getGuestInstallation, markGuestInstallationAdoptionPending } from "../../storage/repositories/guestInstallationRepository";
 import { hasPendingMutationJournal } from "../../storage/repositories/mutationJournalRepository";
+import { clearGuestAdoptionSource, readGuestAdoptionSource, saveGuestAdoptionSource, type GuestAdoptionSource } from "../../storage/repositories/guestAdoptionSourceRepository";
 import { AccountDataFailure } from "../../storage/errors";
 import { sha256Utf8 } from "../../infrastructure/identity/sha256";
 import { canonicalSerialize } from "../../domain/identity/canonicalSerialization";
@@ -88,7 +89,7 @@ import { readLearningPlanStorageScope } from "../../storage/repositories/learnin
 import { commitLearningStateReset, preflightLearningStateReset, LearningStateResetPreflightError } from "../learningMutations";
 import type { TrackId } from "../../domain";
 import { getActiveTrackId, saveActiveTrackId } from "../../storage/repositories/activeTrackRepository";
-import { activatePreparedProfile, captureActiveProfileStorageLease, capturePreparedProfileStorageLease, closeActiveProfileStorage, getActiveStorageProfileOrNull, invalidateActiveAccountIdentityBinding, isActiveProfileStorageLeaseCurrent, isPreparedProfileStorageLeaseCurrent, readActiveAccountIdentityBinding, readPreparedAccountIdentityBinding, type ActiveProfileStorageLease } from "../../storage/repositories/profileStorageRepository";
+import { activatePreparedProfile, captureActiveProfileStorageLease, capturePreparedProfileStorageLease, closeActiveProfileStorage, getActiveRegistryProfiles, getActiveStorageProfileOrNull, invalidateActiveAccountIdentityBinding, retireAdoptedGuestProfile, isActiveProfileStorageLeaseCurrent, isPreparedProfileStorageLeaseCurrent, readActiveAccountIdentityBinding, readPreparedAccountIdentityBinding, type ActiveProfileStorageLease } from "../../storage/repositories/profileStorageRepository";
 import { getGoalSnapshot } from "../../storage/repositories/goalRepository";
 import { getLearningPlanSnapshot } from "../../storage/repositories/learningPlanRepository";
 import { commitMutationAfterPreflight } from "../learningMutations/commitMutation";
@@ -149,6 +150,45 @@ function transportGuestMergeSnapshot(snapshot: AccountDataSnapshot): GuestMergeS
     activeSession: snapshot.activeSession,
     pendingJournal: snapshot.pendingJournal,
   };
+}
+
+export async function readGuestMergeSnapshot(): Promise<GuestMergeSnapshotRequestDto> {
+  return transportGuestMergeSnapshot(await buildAccountDataSnapshot());
+}
+
+function resolveGuestAdoptionSource(source: GuestAdoptionSource): void {
+  saveGuestAdoptionSource({ ...source, phase: "resolved" });
+}
+
+async function retireResolvedGuest(): Promise<void> {
+  const source = readGuestAdoptionSource();
+  if (source?.phase !== "resolved") return;
+  // The choice is already committed, so a failed cleanup is retried on the next load.
+  try {
+    await retireAdoptedGuestProfile(source.guestProfileId);
+    clearGuestAdoptionSource();
+  } catch { /* The record stays. */ }
+}
+
+/** A guest waiting for this account is offered only over a cleanly synced account copy. */
+async function offerStagedGuestAdoption(api: PatternlyApiClient, session: AccountDataSession): Promise<AccountDataSession> {
+  const source = readGuestAdoptionSource();
+  if (source?.phase !== "pending" || session.status !== "synced") return session;
+  // The guest may have been adopted by another account since.
+  if (!getActiveRegistryProfiles().some((profile) => profile.id === source.guestProfileId && profile.kind === "guest")) {
+    clearGuestAdoptionSource();
+    return session;
+  }
+  try {
+    const preview = await api.previewAccountAdoption(source.snapshot);
+    return previewSession(preview, await getAccountSyncState());
+  } catch (error) {
+    return failureSession(await recordFailure(await getAccountSyncState(), classifyDataFailure(error)), false);
+  }
+}
+
+function previewSession(preview: AdoptionPreviewResponseDto, state: AccountSyncState): AccountDataSession {
+  return Object.freeze({ status: "previewReady", preview, lastSuccessfulSyncAt: state.lastSuccessfulSyncAt, pendingMutationCount: state.pendingMutationCount, blockingConflictCode: preview.plan.conflictRecordIds.length > 0 || preview.preview.goalPlanConflictGroups.length > 0 ? "adoption_conflict" : null, lastFailureCode: null, activeSessionBlocked: false, guestAdoptionChoice: state.guestAdoptionChoice });
 }
 
 export type AccountDataSession = Readonly<{
@@ -404,6 +444,7 @@ async function loadAccountDataSessionUnlocked(
     if (state.accountId === accountId && state.syncConflict) return failureSession(state, false);
     if (isPersistedIdentityDenial(state.lastFailureCode)) return failureSession(state, false);
     if (state.resetGuard) return await resumeAccountLocalHistoryReset(api, accountId, state);
+    if (!state.materialization && state.pendingConfirmation === null) await retireResolvedGuest();
     if (state.materialization) {
       const targetAccountId = materializationTargetAccountId(state);
       if (targetAccountId !== accountId) throw new AccountDataFailure("account_binding_mismatch");
@@ -413,7 +454,9 @@ async function loadAccountDataSessionUnlocked(
         if (discardGuest && "kind" in state.materialization! && state.materialization.guestBackup) await restoreGuestOwnedLocalDataBackup(state.materialization.guestBackup);
         try {
           const remote = await api.getProgress();
-          return await materializeRemoteAccountDataUnlocked(accountId, remote.records, remote.accountRevision, discardGuest, remote.generation ?? 0);
+          const materialized = await materializeRemoteAccountDataUnlocked(accountId, remote.records, remote.accountRevision, discardGuest, remote.generation ?? 0);
+          await retireResolvedGuest();
+          return materialized;
         } catch (error) {
           if (discardGuest && "kind" in state.materialization! && state.materialization.guestBackup) await restoreGuestOwnedLocalDataBackup(state.materialization.guestBackup);
           throw error;
@@ -422,24 +465,28 @@ async function loadAccountDataSessionUnlocked(
     }
     const installation = initialInstallation;
     const pendingConfirmation = await getAccountSyncState();
-    if (pendingConfirmation.pendingConfirmation && installation.accountId === null) {
+    const source = readGuestAdoptionSource();
+    if (pendingConfirmation.pendingConfirmation && (installation.accountId === null || source)) {
       const snapshot = await buildAccountDataSnapshot();
-      const transportSnapshot = transportGuestMergeSnapshot(snapshot);
+      const transportSnapshot = source?.snapshot ?? transportGuestMergeSnapshot(snapshot);
       const blocked = learningSyncGuardSession(pendingConfirmation, snapshot, false);
       if (blocked) return blocked;
       const saved = pendingConfirmation.pendingConfirmation;
       const confirmation: AdoptionConfirmationDto = { operationId: saved.operationId, previewFingerprint: saved.previewFingerprint, resolutions: saved.resolutions, groupChoices: saved.groupChoices };
       try {
-        const executed = await api.confirmAccountAdoption({ deviceId: installation.installationId, snapshot: transportSnapshot, confirmation });
+        const executed = await api.confirmAccountAdoption({ deviceId: source?.snapshot.guestUserId ?? installation.installationId, snapshot: transportSnapshot, confirmation });
+        if (source) resolveGuestAdoptionSource(source);
         await markAccountMaterializationPending(executed.operationId, confirmation.previewFingerprint, accountId);
-        return await materializeGuestMergeResult(accountId, executed.records, executed.accountRevision);
+        const materialized = await materializeGuestMergeResult(accountId, executed.records, executed.accountRevision);
+        await retireResolvedGuest();
+        return materialized;
       } catch (error) {
         const currentState = await getAccountSyncState();
         assertAccountDataLoadCanContinue(options);
         if (!isAccountDataLoadOwnerCurrent(owner)) return explicitFailureSession(null, "account_binding_mismatch", false);
         assertAccountDataLoadOwner(currentState, accountId);
         if (isStaleAdoptionPreview(error)) {
-          const reset = saveAccountSyncState({ ...currentState, accountId: null, status: "initialSyncRequired", blockingConflictCode: null, lastFailureCode: "adoption_conflict", pendingConfirmation: null });
+          const reset = saveAccountSyncState({ ...currentState, accountId: source ? accountId : null, status: "initialSyncRequired", blockingConflictCode: null, lastFailureCode: "adoption_conflict", pendingConfirmation: null });
           return failureSession(reset, false);
         }
         assertAccountDataLoadCanContinue(options);
@@ -465,14 +512,17 @@ async function loadAccountDataSessionUnlocked(
         const preview = await api.previewAccountAdoption(transportSnapshot);
         assertAccountDataLoadCanContinue(options);
         if (!isAccountDataLoadOwnerCurrent(owner)) return explicitFailureSession(null, "account_binding_mismatch", false);
-        return Object.freeze({ status: "previewReady", preview, lastSuccessfulSyncAt: state.lastSuccessfulSyncAt, pendingMutationCount: state.pendingMutationCount, blockingConflictCode: preview.plan.conflictRecordIds.length > 0 || preview.preview.goalPlanConflictGroups.length > 0 ? "adoption_conflict" : null, lastFailureCode: null, activeSessionBlocked: false, guestAdoptionChoice: state.guestAdoptionChoice });
+        return previewSession(preview, state);
       } catch (error) {
         assertAccountDataLoadCanContinue(options);
         if (!isAccountDataLoadOwnerCurrent(owner)) return explicitFailureSession(null, "account_binding_mismatch", false);
         return failureSession(await recordFailure(state, classifyDataFailure(error)), false);
       }
     }
-    return await synchronizeBoundAccount(api, accountId);
+    const synced = await synchronizeBoundAccount(api, accountId);
+    assertAccountDataLoadCanContinue(options);
+    if (!isAccountDataLoadOwnerCurrent(owner)) return explicitFailureSession(null, "account_binding_mismatch", false);
+    return await offerStagedGuestAdoption(api, synced);
   } catch (error) {
     assertAccountDataLoadCanContinue(options);
     if (!isAccountDataLoadOwnerCurrent(owner)) return explicitFailureSession(null, "account_binding_mismatch", false);
@@ -582,20 +632,24 @@ export function confirmAccountDataAdoption(api: PatternlyApiClient, accountId: s
 
 async function confirmAccountDataAdoptionUnlocked(api: PatternlyApiClient, accountId: string, preview: AdoptionPreviewResponseDto, resolutions: readonly Readonly<{ conflictId: string; resolution: "keep_guest" | "keep_account" }>[], groupChoices: readonly Readonly<{ groupId: string; resolution: "keep_guest" | "keep_account" }>[]): Promise<AccountDataSession> {
   const current = await getAccountSyncState();
-  await readDiscardGuards(accountId);
-  const snapshot = await buildAccountDataSnapshot();
-  const transportSnapshot = transportGuestMergeSnapshot(snapshot);
+  const source = readGuestAdoptionSource();
+  if (source) await readStagedAdoptionGuards(accountId);
+  else await readDiscardGuards(accountId);
+  const transportSnapshot = source?.snapshot ?? transportGuestMergeSnapshot(await buildAccountDataSnapshot());
   const pendingConfirmation = { operationId: preview.preview.operationId, previewFingerprint: preview.preview.fingerprint, resolutions, groupChoices } as const;
   await saveAccountSyncState({ ...current, accountId, pendingConfirmation, status: "syncing", lastFailureCode: null });
   const confirmation: AdoptionConfirmationDto = { operationId: pendingConfirmation.operationId, previewFingerprint: pendingConfirmation.previewFingerprint, resolutions, groupChoices };
   try {
-    const executed = await api.confirmAccountAdoption({ deviceId: snapshot.guestUserId, snapshot: transportSnapshot, confirmation });
+    const executed = await api.confirmAccountAdoption({ deviceId: transportSnapshot.guestUserId, snapshot: transportSnapshot, confirmation });
+    if (source) resolveGuestAdoptionSource(source);
     await markAccountMaterializationPending(executed.operationId, confirmation.previewFingerprint, accountId);
-    return await materializeGuestMergeResultUnlocked(accountId, executed.records, executed.accountRevision);
+    const materialized = await materializeGuestMergeResultUnlocked(accountId, executed.records, executed.accountRevision);
+    await retireResolvedGuest();
+    return materialized;
   } catch (error) {
     const state = await getAccountSyncState();
     if (isStaleAdoptionPreview(error)) {
-      const reset = saveAccountSyncState({ ...state, accountId: null, status: "initialSyncRequired", blockingConflictCode: null, lastFailureCode: "adoption_conflict", pendingConfirmation: null });
+      const reset = saveAccountSyncState({ ...state, accountId: source ? accountId : null, status: "initialSyncRequired", blockingConflictCode: null, lastFailureCode: "adoption_conflict", pendingConfirmation: null });
       return failureSession(reset, false);
     }
     return failureSession(await recordFailure(state, classifyDataFailure(error)), false);
@@ -603,7 +657,17 @@ async function confirmAccountDataAdoptionUnlocked(api: PatternlyApiClient, accou
 }
 
 export function discardGuestDataAndLoadAccount(api: PatternlyApiClient, accountId: string): Promise<AccountDataSession> {
-  return withAccountDataOperation(() => withLocalLearningWriteOperation(() => discardGuestDataAndLoadAccountUnlocked(api, accountId)));
+  return withAccountDataOperation(async () => {
+    const source = readGuestAdoptionSource();
+    if (source?.phase !== "pending") return withLocalLearningWriteOperation(() => discardGuestDataAndLoadAccountUnlocked(api, accountId));
+    // Starting fresh only drops the staged guest; the account copy in this profile is left as it is.
+    const installation = await getGuestInstallation();
+    const state = await getAccountSyncState();
+    if (installation?.accountId !== accountId || state.accountId !== accountId) return explicitFailureSession(state, "account_binding_mismatch", false);
+    if (state.pendingConfirmation !== null) return explicitFailureSession(state, "account_adoption_pending", false);
+    resolveGuestAdoptionSource(source);
+    return loadAccountDataSessionUnlocked(api, accountId);
+  });
 }
 
 async function discardGuestDataAndLoadAccountUnlocked(api: PatternlyApiClient, accountId: string): Promise<AccountDataSession> {
@@ -731,7 +795,7 @@ export function retryLearningPlanRecovery(api: PatternlyApiClient, accountId: st
 
 async function retryPendingAccountDataSyncUnlocked(api: PatternlyApiClient, accountId: string): Promise<AccountDataSession | null> {
   const ready = await quizSegment("sync_precheck", () => retryPendingAccountDataSyncPrecheck(accountId));
-  return ready === true ? synchronizeBoundAccount(api, accountId) : ready;
+  return ready === true ? offerStagedGuestAdoption(api, await synchronizeBoundAccount(api, accountId)) : ready;
 }
 
 async function retryPendingAccountDataSyncPrecheck(accountId: string): Promise<AccountDataSession | null | true> {
@@ -807,6 +871,19 @@ async function readDiscardGuards(accountId: string): Promise<void> {
   if (!latestInstallation || latestInstallation.accountId !== null || latestState.accountId !== null || latestState.materialization !== null || latestState.pendingConfirmation !== null || latestState.outbox.length > 0) {
     throw new AccountDataFailure("account_binding_mismatch");
   }
+}
+
+/** The target is this account's own profile, so it must be bound to it and hold nothing unsent. */
+async function readStagedAdoptionGuards(accountId: string): Promise<void> {
+  const installation = await getGuestInstallation();
+  const state = await getAccountSyncState();
+  if (installation?.accountId !== accountId || state.accountId !== accountId) throw new AccountDataFailure("account_binding_mismatch");
+  if (state.materialization !== null) throw new AccountDataFailure("account_materialization_in_progress");
+  if (state.pendingConfirmation !== null) throw new AccountDataFailure("account_adoption_pending");
+  if (state.outbox.length > 0) throw new AccountDataFailure("account_outbox_pending");
+  const snapshot = await buildAccountDataSnapshot();
+  if (snapshot.activeSession) throw new AccountDataFailure("active_session_adoption_blocked");
+  if (snapshot.pendingJournal) throw new AccountDataFailure("journal_recovery_required");
 }
 
 async function materializeGuestMergeResult(accountId: string, records: readonly GuestMergeRecordDto[], remoteAccountRevision: number): Promise<AccountDataSession> {

@@ -6,13 +6,14 @@ import type { StorageProfile } from "../../infrastructure/storage/profileStorage
 import type { PatternlyRuntimeMode } from "../../infrastructure/runtime/runtimeMode";
 import { recordAccountStartupFailure, type AccountStartupDiagnosticWriter } from "../operationalDiagnostics";
 import { createProfilePreparationHandoffOwner, type ProfilePreparationHandoffToken } from "../account/profilePreparationHandoff";
-import { activatePreparedProfile, captureActiveProfileStorageLease, closeActiveProfileStorage, getActiveStorageProfileOrNull, inspectPreparedProfileState, isActiveProfileStorageLeaseCurrent, notifyProfileStorageReady, prepareProfileStorage, readActiveAccountIdentityBinding, readPreparedAccountIdentityBinding, selectPreparedAccountProfile, type ActiveProfileStorageLease, type AccountIdentityBinding } from "../../storage/repositories/profileStorageRepository";
+import { activatePreparedProfile, captureActiveProfileStorageLease, closeActiveProfileStorage, getActiveRegistryProfiles,getActiveStorageProfileOrNull, inspectPreparedProfileState, isActiveProfileStorageLeaseCurrent, notifyProfileStorageReady, prepareProfileStorage, readActiveAccountIdentityBinding, readPreparedAccountIdentityBinding, selectPreparedAccountProfile, type ActiveProfileStorageLease, type AccountIdentityBinding } from "../../storage/repositories/profileStorageRepository";
 import { AccountSessionGenerationStaleError, findMatchingLocalLogoutBlock, findPendingSessionRevocation, guardAuthenticatedScopeAgainstIncompleteSignOut, prepareAuthenticatedProfileScope } from "../account/profileStartupCoordination";
 import { clearAccountSignOutState, getAccountDeletionState, getAccountSignOutState } from "../../storage/repositories/accountLifecycleRepository";
-import { getGuestInstallation, hasUnboundGuestInstallation } from "../../storage/repositories/guestInstallationRepository";
+import { getGuestInstallation, hasUnboundGuestInstallation, markGuestInstallationAdoptionPending } from "../../storage/repositories/guestInstallationRepository";
+import { clearGuestAdoptionSource, readGuestAdoptionSource, saveGuestAdoptionSource } from "../../storage/repositories/guestAdoptionSourceRepository";
 import { hasGuestAccess, revokeGuestAccess } from "../../storage/repositories/guestAccessRepository";
 import { clearPremiumCache } from "../../storage/repositories/premiumEntitlementCacheRepository";
-import { retryPendingAccountDeletion, readLocalAccountDataSession } from "../account/accountDataService";
+import { retryPendingAccountDeletion, readGuestMergeSnapshot, readLocalAccountDataSession } from "../account/accountDataService";
 import { createPendingSessionRevocationDrain, drainPendingSessionRevocations } from "../account/pendingSessionRevocation";
 import { getMeWithExchangedSession } from "../account/accountSessionExchange";
 import { accountFinalizationPolicies, type AccountFinalizationOptions } from "../account/accountFinalization";
@@ -288,16 +289,25 @@ export async function prepareAuthenticatedAccountBootstrap(
       ? await getGuestInstallation()
       : null;
     if (!canContinue()) throw new AccountSessionGenerationStaleError();
-    if (activeProfile && guestInstallation?.bindingState === "adoption_pending") {
-      attempt.profile = activeProfile;
+    const guestProfile = guestInstallation?.accountId === null ? activeProfile : null;
+    const guestSnapshot = guestProfile ? await readGuestMergeSnapshot() : null;
+    if (!canContinue()) throw new AccountSessionGenerationStaleError();
+    const guestHasData = guestSnapshot !== null && (guestSnapshot.records.length > 0 || guestSnapshot.activeSession || guestSnapshot.pendingJournal);
+    const guestNeedsAdoption = guestHasData || guestInstallation?.bindingState === "adoption_pending";
+    const offerGuestAdoption = (profile: StorageProfile): ProfilePreparationAttempt => {
+      attempt.profile = profile;
       attempt.guestAdoption = true;
       notifyProfileStorageReady();
       attempt.handoffReady = true;
-      setState({ kind: "profilePreparing", profile: activeProfile });
+      setState({ kind: "profilePreparing", profile });
       startupDiagnostic?.pending("profile_preparing", "profilePreparing");
       return attempt;
-    }
+    };
+    // Without any local account profile the account is only known to need this guest: no /me is required first.
+    if (activeProfile && guestInstallation?.bindingState === "adoption_pending"
+      && !getActiveRegistryProfiles().some((profile) => profile.kind === "account")) return offerGuestAdoption(activeProfile);
     if (activeProfile) closeActiveProfileStorage();
+    let keptGuest = false;
     diagnosticStage = "account_profile_prepare";
     startupDiagnostic?.pending("account_profile_prepare", stateRef.current.kind);
     const selectedProfile = await prepareAuthenticatedProfileScope({
@@ -338,9 +348,28 @@ export async function prepareAuthenticatedAccountBootstrap(
         if (identityProof.kind === "failed") throw identityProof.cause ?? new Error(identityProof.failure);
         return identityProof.value;
       },
-      selectAccount: (accountId, guard) => selectPreparedAccountProfile(accountId, guard, { recoverBoundGuest: true }),
+      selectAccount: async (accountId, guard) => {
+        if (guestProfile && guestNeedsAdoption) {
+          const hasAccountProfile = (await inspectPreparedProfileState()).profiles.some((profile) => profile.kind === "account" && profile.accountId === accountId);
+          // A blocking guest session is resolved on the guest before its data moves to the account profile.
+          if (!hasAccountProfile || guestSnapshot?.activeSession || guestSnapshot?.pendingJournal) {
+            keptGuest = true;
+            return { profile: guestProfile };
+          }
+        }
+        return selectPreparedAccountProfile(accountId, guard, { recoverBoundGuest: true });
+      },
       activate: (profile) => { activatePreparedProfile(profile.id, profile.kind, { deferReadyNotification: true }); },
     });
+    if (keptGuest) {
+      await markGuestInstallationAdoptionPending();
+      if (!canContinue()) throw new AccountSessionGenerationStaleError();
+      return offerGuestAdoption(selectedProfile);
+    }
+    if (guestProfile && guestSnapshot) {
+      if (guestHasData) saveGuestAdoptionSource({ guestProfileId: guestProfile.id, snapshot: guestSnapshot, phase: "pending" });
+      else if (readGuestAdoptionSource()?.phase === "pending") clearGuestAdoptionSource();
+    }
     attempt.profile = selectedProfile;
     const logoutGuard = await guardAuthenticatedScopeAgainstIncompleteSignOut({
       accountId: selectedProfile.accountId ?? "",
@@ -428,7 +457,8 @@ export async function isLocalFirstAccountStartEligible(accountId: string): Promi
     return state.accountId === accountId
       && (state.status === "synced" || state.status === "offlinePending")
       && !state.syncConflict && state.blockingConflictCode === null
-      && state.materialization === null && state.pendingConfirmation === null && state.resetGuard === null;
+      && state.materialization === null && state.pendingConfirmation === null && state.resetGuard === null
+      && readGuestAdoptionSource() === null;
   } catch {
     return false;
   }

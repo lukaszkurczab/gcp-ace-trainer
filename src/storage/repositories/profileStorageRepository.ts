@@ -8,6 +8,8 @@ export {
   captureActiveProfileStorageLease,
   capturePreparedProfileStorageLease,
   closeActiveProfileStorage,
+  getActiveRegistryProfiles,
+  retireAdoptedGuestProfile,
   getActiveStorageProfile,
   getActiveStorageProfileOrNull,
   invalidateActiveAccountIdentityBinding,

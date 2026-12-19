@@ -325,7 +325,7 @@ function canonicalQ13Category(key: string): Exclude<Q13ProfileCategory, "package
   if (settings.includes(key)) return "settings";
   const profileLifecycle: readonly string[] = [
     STORAGE_KEYS.METADATA, STORAGE_KEYS.GUEST_INSTALLATION, STORAGE_KEYS.GUEST_ACCESS, STORAGE_KEYS.ACTIVE_JOURNAL,
-    STORAGE_KEYS.ACCOUNT_SYNC, STORAGE_KEYS.ACCOUNT_SIGN_OUT, STORAGE_KEYS.ACCOUNT_DELETION, STORAGE_KEYS.CONTENT_REPORT_OUTBOX, STORAGE_KEYS.PREMIUM_PURCHASE_ATTEMPT,
+    STORAGE_KEYS.ACCOUNT_SYNC, STORAGE_KEYS.GUEST_ADOPTION_SOURCE, STORAGE_KEYS.ACCOUNT_SIGN_OUT, STORAGE_KEYS.ACCOUNT_DELETION, STORAGE_KEYS.CONTENT_REPORT_OUTBOX, STORAGE_KEYS.PREMIUM_PURCHASE_ATTEMPT,
   ];
   if (profileLifecycle.includes(key)) return "profileLifecycle";
   const cacheCategory = globalQ13Category(key);
@@ -687,6 +687,16 @@ export async function selectPreparedAccountProfile(
   if (!canContinue() && !changed) throw new Error("profile_transition_cancelled");
   if (changed) await refreshPreparedAfterSelection(prepared, canContinue);
   return Object.freeze({ profile, changed });
+}
+
+/** Registry of the published storage; empty while storage is closed. */
+export function getActiveRegistryProfiles(): readonly StorageProfile[] {
+  return profileRouter?.registry.profiles ?? [];
+}
+
+export async function retireAdoptedGuestProfile(guestProfileId: string): Promise<void> {
+  if (!client || !profileRouter) throw new Error("encrypted_storage_not_initialized");
+  await profileRouter.retireAdoptedGuest(guestProfileId);
 }
 
 /**

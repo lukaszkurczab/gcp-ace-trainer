@@ -555,7 +555,10 @@ test("an active guest profile takes precedence over a stale prepared account sna
   await markGuestInstallationAdoptionPending();
 
   const { ports, auth, state, generation } = createPreparationPorts({ selectedProfile: fixture.selected, user });
-  const attempt = await prepareAuthenticatedAccountBootstrap(ports, auth as never, {} as PatternlyApiClient, user, generation);
+  // A device with account profiles needs the account id to pick the adoption target; this account has none.
+  const attempt = await prepareAuthenticatedAccountBootstrap(ports, auth as never, {
+    getMe: async () => ({ user: { id: "new-account", email: user.email, emailVerified: true, providers: ["password"], identity: { subject: user.uid } } }),
+  } as unknown as PatternlyApiClient, user, generation);
 
   assert.ok(attempt);
   assert.equal(attempt.guestAdoption, true);

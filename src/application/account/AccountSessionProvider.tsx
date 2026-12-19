@@ -26,7 +26,7 @@ import { createFirebaseAuthClient, firebaseAuthErrorCode, prewarmFirebaseAuth, F
 import { readDevelopmentFirebaseAuthEmulatorOrigin, readFirebaseClientConfiguration, readPublicEnvironmentFromRuntime } from "../../infrastructure/firebase/publicConfig";
 import { clearAccountIdentityDenialAfterProof, confirmAccountDataAdoption, deleteBoundAccount, dismissAccountLearningPlanRecovery, discardGuestDataAndLoadAccount, inspectAccountSyncConflict, loadAccountDataSession, resetAccountLocalLearningHistory, resolveAccountSyncConflict, resumeSelectedAccountDeletionWithoutAuth, retryAccountDataSync, retryLearningPlanRecovery, retryPendingAccountDataSync, retryPendingAccountDeletion, saveGuestAdoptionChoice, type AccountDataSession, type AccountSyncConflictPreview } from "./accountDataService";
 import { commitLearningStateReset } from "../learningMutations";
-import { activatePreparedProfile, beginAccountIdentityProofBarrier, captureActiveProfileStorageLease, capturePreparedProfileStorageLease, closeActiveProfileStorage, getActiveStorageProfile, getActiveStorageProfileOrNull, inspectPreparedProfileState, invalidateActiveAccountIdentityBinding, invalidatePreparedAccountIdentityBinding, isActiveProfileStorageLeaseCurrent, isPreparedProfileStorageLeaseCurrent, prepareProfileStorage, readActiveAccountIdentityBinding, readPreparedAccountIdentityBinding, resolveAccountIdentityProofBarrier, selectAccountProfileAndRestart, selectPreparedGuestProfile, validatePreparedGuestAccess, writeActiveAccountIdentityBinding, type AccountIdentityBinding, type AccountIdentityBindingRead, type AccountIdentityProofBarrier, type ActiveProfileStorageLease, type PreparedProfileStorageLease } from "../../storage/repositories/profileStorageRepository";
+import { activatePreparedProfile, beginAccountIdentityProofBarrier, captureActiveProfileStorageLease, capturePreparedProfileStorageLease, closeActiveProfileStorage, getActiveRegistryProfiles, getActiveStorageProfile, getActiveStorageProfileOrNull, inspectPreparedProfileState, invalidateActiveAccountIdentityBinding, invalidatePreparedAccountIdentityBinding, isActiveProfileStorageLeaseCurrent, isPreparedProfileStorageLeaseCurrent, prepareProfileStorage, readActiveAccountIdentityBinding, readPreparedAccountIdentityBinding, resolveAccountIdentityProofBarrier, selectAccountProfileAndRestart, selectPreparedGuestProfile, validatePreparedGuestAccess, writeActiveAccountIdentityBinding, type AccountIdentityBinding, type AccountIdentityBindingRead, type AccountIdentityProofBarrier, type ActiveProfileStorageLease, type PreparedProfileStorageLease } from "../../storage/repositories/profileStorageRepository";
 import type { StorageProfile } from "../../infrastructure/storage/profileStorageRouter";
 import { useProfileStoragePreparation } from "./profileStoragePreparationContext";
 import { AccountSessionGenerationStaleError, findMatchingLocalLogoutBlock, findPendingSessionRevocation, finishLocalSignOutSetupFailure, hasVerifiedLocalLogoutReceipt, isPreparedGuestChoiceRequired, lockAndCloseProfileAfterAuthLoss, performLocalAccountSignOut, prepareGuestProfileScope, providerCancellationAuthObserverDecision, recoverAfterGuestPreparationFailure, shouldRejectPersistedAuthRestore, shouldShowGuestSelectionLoading } from "./profileStartupCoordination";
@@ -2617,6 +2617,7 @@ export function PatternlyAccountProvider({ children }: Readonly<{ children: Reac
       const current = auth.getSnapshot();
       if (!current || state.kind !== "authenticated" || !state.accountData.preview) return { kind: "failure", failure: "conflict" };
       const generation = sessionCoordinator.restart(current.uid);
+      if (guestAwaitsLocalAccountProfile(state.backendUser.id)) return completeMaterializedAccountProfile(auth, api, current, generation);
       const next = await confirmAccountDataAdoption(api, state.backendUser.id, state.accountData.preview, resolutions, groupChoices);
       if (!sessionCoordinator.isCurrent(generation) || auth.getSnapshot()?.uid !== current.uid) return { kind: "failure", failure: "revokedSession" };
       const activeProfile = getActiveStorageProfileOrNull();
@@ -2640,6 +2641,8 @@ export function PatternlyAccountProvider({ children }: Readonly<{ children: Reac
       const current = auth.getSnapshot();
       if (!current || state.kind !== "authenticated") return { kind: "failure", failure: "providerUnavailable" };
       const generation = sessionCoordinator.restart(current.uid);
+      // A guest kept for a blocking session moves to the account profile before any adoption step.
+      if (guestAwaitsLocalAccountProfile(state.backendUser.id)) return completeMaterializedAccountProfile(auth, api, current, generation);
       const syncStartedAt = startupTraceNow();
       const next = await retryAccountDataSync(api, state.backendUser.id);
       markAccountSync(syncStartedAt, next);
@@ -3236,6 +3239,12 @@ export function planPasswordVerificationCommand(command: PasswordVerificationCom
   if (command === "register" || command === "resend") return { kind: "verificationPending", action: "resend" };
   if (command === "signIn") return { kind: "verificationPending", action: "signOut" };
   return { kind: "verificationPending", action: "none" };
+}
+
+/** An unbound guest is active although this account already has its own profile on the device. */
+function guestAwaitsLocalAccountProfile(accountId: string): boolean {
+  return getActiveStorageProfileOrNull()?.kind === "guest" && hasUnboundGuestInstallation()
+    && getActiveRegistryProfiles().some((profile) => profile.kind === "account" && profile.accountId === accountId);
 }
 
 export function accountSessionFailureState(

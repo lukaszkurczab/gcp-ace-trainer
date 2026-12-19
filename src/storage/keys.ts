@@ -24,6 +24,7 @@ export const STORAGE_KEYS = {
   ACTIVE_JOURNAL: `${PREFIX}journal:active`,
   PREMIUM_PURCHASE_ATTEMPT: `${PREFIX}premium-purchase-attempt`,
   ACCOUNT_SYNC: `${PREFIX}account-sync`,
+  GUEST_ADOPTION_SOURCE: `${PREFIX}guest-adoption-source`,
   ACCOUNT_SIGN_OUT: `${PREFIX}account-sign-out`,
   ACCOUNT_DELETION: `${PREFIX}account-deletion`,
   CONTENT_REPORT_OUTBOX: `${PREFIX}content-report-outbox`,

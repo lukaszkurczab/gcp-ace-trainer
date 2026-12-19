@@ -832,6 +832,8 @@ export type ProfileStorageRouter = Readonly<{
   selectGuest(canContinue?: () => boolean): Promise<StorageProfile>;
   selectExistingGuest(profileId: string, canContinue?: () => boolean): Promise<StorageProfile>;
   promoteSelectedBoundGuest(accountId: string, canContinue?: () => boolean): Promise<StorageProfile | null>;
+  /** Removes a guest whose adoption choice is committed; only while an account is selected. Repeatable. */
+  retireAdoptedGuest(guestProfileId: string): Promise<void>;
   selectAccount(accountId: string, canContinue?: () => boolean): Promise<StorageProfile>;
   hasValidGuestAccess(profileId: string): boolean;
   hasExactUnboundModernGuest(profileId: string, installationIdSha256: string, datasetIdSha256: string): boolean;
@@ -916,7 +918,7 @@ export async function openProfileStorageRouter(
     return guest;
   };
   const router: ProfileStorageRouter = {
-    registry,
+    get registry() { return registry; },
     profile,
     isFreshInstallation,
     storage: createProfileScopedStorage(base, profile, dependencies.isTransitionActive),
@@ -1181,6 +1183,19 @@ export async function openProfileStorageRouter(
       const next = withChecksum({ ...registryBody(registry, registry.generation + 1), profiles });
       await commitRegistry(control, registry, next);
       return promoted;
+    },
+    async retireAdoptedGuest(guestProfileId: string) {
+      if (profile.kind !== "account" || !uuid(guestProfileId)) throw new ProfileStorageError("profile_scope_unavailable");
+      const target = registry.profiles.find((candidate) => candidate.id === guestProfileId);
+      if (target) {
+        if (target.kind !== "guest") throw new ProfileStorageError("profile_scope_unavailable");
+        const profiles = registry.profiles.filter((candidate) => candidate.id !== guestProfileId);
+        const next = withChecksum({ ...registryBody(registry, registry.generation + 1), profiles });
+        await commitRegistry(control, registry, next);
+        registry = next;
+      }
+      const prefix = `${PROFILE_PREFIX}${guestProfileId}:`;
+      for (const key of base.getAllKeys()) if (key.startsWith(prefix)) base.remove(key);
     },
     async selectAccount(accountId: string, canContinue: () => boolean = () => true) {
       if (transitionClaimed || dependencies.isTransitionActive?.()) throw new ProfileStorageError("profile_transition_cancelled");
