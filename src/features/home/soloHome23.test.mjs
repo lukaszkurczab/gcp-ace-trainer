@@ -274,6 +274,32 @@ test('resume-required recovery still finishes before reading and publishing Home
 });
 
 
+// UI-69: the account waits for recovery because a session was active when it last synced. After that
+// session ends, a slow recovery must not keep it on the Today that is already on screen.
+test('a mounted Home drops an ended session before a slow resume-required recovery', async () => {
+  const recovery = deferred();
+  let session = { id: 'session-1', status: 'active', trackId: 'aws-certified-solutions-architect-associate', modeId: 'certification-focus-practice' };
+  let recoveries = 0;
+  const account = { state: authenticated('synced'), readCurrentPremiumAccess: () => 'allowed',
+    retryAccountSync: () => { recoveries++; return recovery.promise; },
+    retryPendingAccountSync: async () => {},
+  };
+  const ui = shell({ ...idleScheduler().bindings, usePatternlyAccount: () => account, loadActiveTrainingSession: async () => session });
+  const home = () => nodes(ui.render('home')).find(node => node.type === 'HomeTab');
+  ui.render('home'); await settle();
+  assert.equal(home().props.activeSession.id, 'session-1');
+
+  ui.setFocused(false); ui.render('home');
+  session = null;
+  account.state = authenticated('resumeRequired');
+  ui.setFocused(true); ui.render('home'); await settle();
+
+  assert.equal(home().props.activeSession, null);
+  assert.equal(recoveries, 1, 'recovery still runs, after the local read');
+  recovery.resolve(); await settle();
+  ui.unmount();
+});
+
 test('refocusing Home does not start sync from its previous committed projection', async () => {
   const idle = idleScheduler(), nextTrack = deferred();
   let reads = 0, syncCalls = 0;

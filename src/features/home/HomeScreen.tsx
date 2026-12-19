@@ -257,7 +257,11 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           const ownerScope = readLearningPlanStorageScope();
           const accountState = accountRef.current.state;
           const shouldRetryAccountSync = accountState.kind === "authenticated" && accountState.accountData.status === "resumeRequired";
-          if (shouldRetryAccountSync) {
+          // UI-69: a Today already on screen keeps its last projection while this read runs, so
+          // waiting for the network here would keep an ended session visible. It reads and
+          // publishes local state first and recovers afterwards.
+          const recoverAfterPublish = shouldRetryAccountSync && shownPremiumAccessRef.current !== null;
+          if (shouldRetryAccountSync && !recoverAfterPublish) {
             const activeSessionForSync = await loadActiveTrainingSession();
             if (!activeSessionForSync) {
               await accountRef.current.retryAccountSync();
@@ -383,6 +387,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               ? { epoch: snapshotKey.firstScreenEpoch, profileId: snapshotKey.profileId, actor: todaySnapshotActor(accountRef.current.state), revision: snapshotKey.revision, capturedAt: projected.capturedAt ?? readNow }
               : null;
             shellReadReady.current = true;
+            // A successful recovery moves lastSuccessfulSyncAt, which reads Today again.
+            if (recoverAfterPublish && !activeSession) void accountRef.current.retryAccountSync().catch(() => undefined);
             if (snapshotKey && !reused) {
               const computed = projected;
               setTimeout(() => {
@@ -668,6 +674,11 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             ? "Your session and saved answers are preserved. Premium access is required to resume."
             : "Your session and saved answers are preserved. Premium access could not be verified. Try again."),
         );
+        return;
+      }
+      // UI-69: the card outlived its session. Read Today again instead of reporting a failure.
+      if (isResumeAction && error instanceof TrainingApplicationFailure && error.code === "no_active_session") {
+        setShellReload((reload) => reload + 1);
         return;
       }
       showSheetDialog(tLearningPlan("Recommendation unavailable"), describeOperationalFailure(error, "The recommended session could not be opened."));
