@@ -185,13 +185,24 @@ test("Scoped local response preserves all authored control types for the same ed
   }
 });
 
-test("dimension checkboxes toggle independently and keep empty selection incomplete", () => {
-  const initial = Object.freeze({ time: Object.freeze(["O(1)"]), space: Object.freeze(["O(n)"]) });
-  const added = toggleDimensionSelection(initial, "time", "O(log n)");
-  assert.deepEqual(added, { time: ["O(1)", "O(log n)"], space: ["O(n)"] });
-  assert.deepEqual(toggleDimensionSelection(added, "time", "O(1)"), { time: ["O(log n)"], space: ["O(n)"] });
-  assert.deepEqual(toggleDimensionSelection(added, "time", "O(log n)"), { time: ["O(1)"], space: ["O(n)"] });
-  assert.deepEqual(toggleDimensionSelection({ time: ["O(1)"] }, "time", "O(1)"), { time: [] });
+test("UI-64: each dimension holds one value and choosing another leaves the other dimensions alone", () => {
+  const initial = Object.freeze({ time: Object.freeze(["O(1)"]), space: Object.freeze(["O(n)"]), updates: Object.freeze(["O(n)"]) });
+  const replaced = toggleDimensionSelection(initial, "time", "O(log n)");
+  assert.deepEqual(replaced, { time: ["O(log n)"], space: ["O(n)"], updates: ["O(n)"] });
+  assert.deepEqual(toggleDimensionSelection(replaced, "time", "O(n)").time, ["O(n)"]);
+  assert.deepEqual(toggleDimensionSelection(replaced, "time", "O(log n)"), { time: [], space: ["O(n)"], updates: ["O(n)"] });
+  const savedWithSeveral = { time: ["O(1)", "O(log n)"] };
+  assert.deepEqual(toggleDimensionSelection(savedWithSeveral, "time", "O(1)"), { time: ["O(1)"] });
+});
+
+test("UI-64: the answer can be checked only once every dimension has its value", () => {
+  const values = [{ id: "a", text: "A" }, { id: "b", text: "B" }, { id: "c", text: "C" }, { id: "d", text: "D" }];
+  const control = { interactionType: "complexity" as const, model: { kind: "complexity" as const, dimensions: ["time", "space", "updates"].map((id) => ({ id, values })) } };
+  let selected = toggleDimensionSelection(toggleDimensionSelection({}, "time", "a"), "time", "b");
+  selected = toggleDimensionSelection(selected, "space", "c");
+  assert.equal(resolvePracticeLocalResponse({ kind: "complexity", selectedValuesByDimension: selected }, control), null);
+  selected = toggleDimensionSelection(selected, "updates", "d");
+  assert.deepEqual(resolvePracticeLocalResponse({ kind: "complexity", selectedValuesByDimension: selected }, control), { kind: "complexity", selectedValuesByDimension: { time: ["b"], space: ["c"], updates: ["d"] } });
 });
 
 test("Scoped local response resets when the session or occurrence identity changes", () => {

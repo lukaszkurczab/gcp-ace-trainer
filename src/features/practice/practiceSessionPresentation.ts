@@ -111,9 +111,13 @@ export type PracticeLocalResponseState = Readonly<{
   sessionId: string;
 }>;
 
+/**
+ * UI-64: a dimension takes one value. Another value replaces it, the selected one clears it.
+ * A response saved earlier with several values collapses to the tapped one.
+ */
 export function toggleDimensionSelection(current: Readonly<Record<string, readonly string[]>>, dimensionId: string, valueId: string): Readonly<Record<string, readonly string[]>> {
   const selected = current[dimensionId] ?? [];
-  const next = selected.includes(valueId) ? selected.filter((candidate) => candidate !== valueId) : [...selected, valueId];
+  const next = selected.length === 1 && selected[0] === valueId ? [] : [valueId];
   return Object.freeze({ ...current, [dimensionId]: Object.freeze(next) });
 }
 

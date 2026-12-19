@@ -8,7 +8,7 @@ import { CODING_INTERVIEW_TRACK_ID } from "../../domain/tracks/trackRegistry";
 import { PracticeDimensionValueButton } from "./PracticeDimensionValueButton";
 import { toggleDimensionSelection } from "./practiceSessionPresentation";
 
-test("the production dimension checkbox callback retains every selected ID through canonical scoring", async () => {
+test("UI-64: the production dimension callback keeps one value per dimension through canonical scoring", async () => {
   const OptionHost = (props: Record<string, unknown>) => createElement("answer-option", props);
   const catalog = await loadCanonicalRuntimeCatalog();
   const track = catalog.getTrack(CODING_INTERVIEW_TRACK_ID);
@@ -39,13 +39,8 @@ test("the production dimension checkbox callback retains every selected ID throu
 
   pressValue("auxiliary_space", "O(1)");
   pressValue("auxiliary_space", "O(n)");
-  assert.deepEqual(selected.auxiliary_space, ["O(1)", "O(n)"]);
-  const overselectedResponse = { type: "complexity" as const, selectedValueIdsByDimension: { ...selected, time: expectedValueIds.time } };
-  const partial = track.interactions.evaluate(question, overselectedResponse);
-  assert.equal(partial.complete, true);
-  assert.equal(partial.result?.kind, "partial", "the selected IDs survive the checkbox callback and canonical scoring recognizes the extra dimension value");
-
-  pressValue("auxiliary_space", "O(n)");
+  assert.deepEqual(selected.auxiliary_space, ["O(n)"]);
+  pressValue("auxiliary_space", "O(1)");
   pressValue("time", "O(n)");
   assert.deepEqual(selected, expectedValueIds);
   const evaluation = track.interactions.evaluate(question, { type: "complexity", selectedValueIdsByDimension: selected });
@@ -58,7 +53,7 @@ test("the production dimension checkbox callback retains every selected ID throu
     checked: false,
     editable: false,
     index: 0,
-    onPress: () => assert.fail("A locked checkbox must not emit a response event"),
+    onPress: () => assert.fail("A locked value must not emit a response event"),
     text: "O(26)",
   });
   assert.equal((disabledElement.props as { disabled: boolean }).disabled, true);
@@ -78,7 +73,7 @@ test("UI-22: a dimension value is the same A–D answer-option card and announce
   }).props as Readonly<Record<string, unknown>>;
 
   const selected = card(true, true, 2);
-  assert.equal(selected.accessibilityRole, "checkbox");
+  assert.equal(selected.accessibilityRole, "radio");
   assert.deepEqual(selected.accessibilityState, { checked: true, disabled: false, selected: true });
   assert.equal(selected.state, "selected");
   assert.equal(selected.marker, "letter", "values carry the same letter badge as A–D options");

@@ -3,7 +3,7 @@ import { createElement, type ComponentType } from "react";
 /** Props the dimension value card passes; a strict subset of AnswerOption's props, so AnswerOption is accepted directly. */
 export type PracticeDimensionValueCardProps = Readonly<{
   accessibilityLabel: string;
-  accessibilityRole: "checkbox";
+  accessibilityRole: "radio";
   accessibilityState: Readonly<{ checked: boolean; disabled: boolean; selected: boolean }>;
   disabled: boolean;
   letter: string;
@@ -26,7 +26,7 @@ export function practiceDimensionValueState(checked: boolean, editable: boolean)
  * Small production leaf for one value of a dimension (complexity / decision matrix).
  * UI-22: it renders the same full-width answer-option card as the A–D options
  * (OptionComponent is `AnswerOption` in production), with a letter badge per value,
- * and forwards accessible toggle semantics (checkbox + checked).
+ * and forwards accessible single-choice semantics (radio + checked, UI-64).
  */
 export function PracticeDimensionValueButton(props: Readonly<{
   OptionComponent: ComponentType<PracticeDimensionValueCardProps>;
@@ -40,7 +40,7 @@ export function PracticeDimensionValueButton(props: Readonly<{
 }>) {
   const cardProps: PracticeDimensionValueCardProps = {
     accessibilityLabel: props.accessibilityLabel,
-    accessibilityRole: "checkbox",
+    accessibilityRole: "radio",
     accessibilityState: { checked: props.checked, disabled: !props.editable, selected: props.checked },
     disabled: !props.editable,
     letter: String.fromCharCode(65 + props.index),

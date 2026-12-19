@@ -25,22 +25,22 @@ const question = {
   feedback: { type: "complexity", reason: "Reason", details: "Details" },
 } as unknown as Question;
 
-test("dimension checkbox selections keep stable IDs, round-trip, and preserve legal partial scoring", () => {
+test("dimension selections keep stable IDs, round-trip, and preserve legal partial scoring", () => {
   const renderer = toCanonicalQuestionViewModel(question).interaction;
   assert.equal(renderer.interactionType, "complexity");
   const rendererModel = (renderer.model as { renderer: { kind: string; dimensions: readonly { id: string; values: readonly { id: string; text: string }[] }[] } }).renderer;
   assert.deepEqual(rendererModel.dimensions[0]?.values, [{ id: "linear", text: "O(n)" }, { id: "quadratic", text: "O(n²)" }]);
 
   let selected = toggleDimensionSelection({}, "time", "linear");
-  selected = toggleDimensionSelection(selected, "time", "quadratic");
   selected = toggleDimensionSelection(selected, "space", "constant");
+  selected = { ...selected, time: ["linear", "quadratic"] };
   const canonical = { type: "complexity" as const, selectedValueIdsByDimension: selected };
   assert.deepEqual(canonical, { type: "complexity", selectedValueIdsByDimension: { time: ["linear", "quadratic"], space: ["constant"] } });
   assert.equal(isCanonicalResponseComplete(question, canonical), true);
   assert.equal(scoreCanonicalQuestion(question, canonical).kind, "correct");
   assert.deepEqual(canonicalResponseToPracticeLocalResponse(canonical), { kind: "complexity", selectedValuesByDimension: selected });
 
-  const partialSelection = toggleDimensionSelection(selected, "time", "quadratic");
+  const partialSelection = toggleDimensionSelection(selected, "time", "linear");
   const partialCanonical = { type: "complexity" as const, selectedValueIdsByDimension: partialSelection };
   assert.equal(isCanonicalResponseComplete(question, partialCanonical), true);
   assert.equal(scoreCanonicalQuestion(question, partialCanonical).kind, "partial");
