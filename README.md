@@ -1,0 +1,1 @@
+Run the tests of this project with the Node.js version listed in `.nvmrc`. First run `nvm use` in the repository root so that the shell switches to that version. Then run `npm run test` from the same folder. The script executes the `*.test.ts` and `*.test.mjs` files under `src/` and `scripts/`.
