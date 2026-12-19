@@ -128,8 +128,8 @@ function makeWorkingTreeFixture(name, sourceRoot, revision = null) {
         closeSync(patchFd);
       }
       if (statSync(patchPath).size > 0) {
-        execFileSync("git", ["apply", "--binary", patchPath], { cwd: repositoryRoot });
-        execFileSync("git", ["add", "-u"], { cwd: repositoryRoot });
+        // --index also stages files the patch adds; `add -u` left them untracked and the commit empty.
+        execFileSync("git", ["apply", "--index", "--binary", patchPath], { cwd: repositoryRoot });
         execFileSync("git", ["-c", "user.name=release-manifest-test", "-c", "user.email=release-manifest-test@example.com", "commit", "-qm", "working tree fixture"], { cwd: repositoryRoot });
       }
     } finally {
