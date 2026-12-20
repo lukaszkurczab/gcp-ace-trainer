@@ -207,7 +207,7 @@ export function RootNavigator() {
 
   if (state.kind === "loading" || state.kind === "profilePreparing") {
     return (
-      <StartupLoadingSurface center testID="account-session-restore-loading" />
+      <StartupLoadingSurface testID="account-session-restore-loading" />
     );
   }
 

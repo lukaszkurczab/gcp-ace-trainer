@@ -10,7 +10,10 @@ test("bootstrap owns one branded phase-aware loading surface with no synthetic c
 
   const presentation = source("src/content/application/startupPreparationSurfaces.tsx");
   assert.match(presentation, /export function ContentBootstrapLoadingSkeleton\(\)/);
-  assert.match(gate, /state\.kind === "loading"[\s\S]*?<StartupLoadingSurface testID=\{runtimeSelectors\.content\.preparing\(state\.phase\)\} contentSkeleton=\{!account\.isMaterializedAccountTransition\}/);
+  assert.match(gate, /state\.kind === "loading"[\s\S]*?<StartupLoadingSurface testID=\{runtimeSelectors\.content\.preparing\(state\.phase\)\} transition=\{account\.isMaterializedAccountTransition\}/);
+  // One shared surface for every startup wait: no per-stage variant props.
+  assert.doesNotMatch(presentation, /contentSkeleton|center\?:/);
+  assert.match(presentation, /export function StartupLoadingSurface\([\s\S]*?<ContentBootstrapLoadingSkeleton \/>/);
   assert.match(presentation, /testID="content-bootstrap-loading-skeleton"><AccountProfileTransitionLoadingState/);
   assert.match(gate, /runtimeSelectors\.content\.preparing\(state\.phase\)/);
   assert.match(source("src/application/account/AccountProfileTransitionLoadingState.tsx"), /testID="account-profile-transition-loading"/);

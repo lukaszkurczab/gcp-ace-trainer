@@ -90,7 +90,7 @@ test("generic pending and profile-transition surfaces use their owned LoadingSta
   // D-T3 (variant B): the post-sign-in profile transition has no logo; application start keeps it.
   assert.match(source("src/application/account/AccountProfileTransitionLoadingState.tsx"), /showLogo = false/);
   const surfaces = source("src/content/application/startupPreparationSurfaces.tsx");
-  assert.match(surfaces, /<AccountProfileTransitionLoadingState showLogo=\{!transition\} \/>/);
+  assert.match(surfaces, /\{transition \? <AccountProfileTransitionLoadingState \/> : <ContentBootstrapLoadingSkeleton \/>\}/);
   assert.match(surfaces, /<ContentBootstrapLoadingSkeleton \/>/);
   assert.match(surfaces, /ContentBootstrapLoadingSkeleton\(\)[\s\S]*?<AccountProfileTransitionLoadingState showLogo \/>/);
   assert.doesNotMatch(surfaces.slice(surfaces.indexOf("export function ProfileTransitionSurface")), /showLogo/);
@@ -98,7 +98,7 @@ test("generic pending and profile-transition surfaces use their owned LoadingSta
   const shared = source("src/content/application/startupPreparationSurfaces.tsx");
   assert.match(shared, /<AccountProfileTransitionLoadingState\s*\/>/);
   for (const path of genericPendingPaths) assert.match(source(path), /startupPreparationSurfaces/, path);
-  assert.match(source("src/navigation/RootNavigator.tsx"), /state\.kind === "loading"[\s\S]*?<StartupLoadingSurface center/);
+  assert.match(source("src/navigation/RootNavigator.tsx"), /state\.kind === "loading"[\s\S]*?<StartupLoadingSurface testID/);
   assert.match(source("src/RegularApplicationRoot.tsx"), /profileTransition[\s\S]*?<ProfileTransitionSurface/);
   assert.match(source("src/features/practice/PracticeSessionSurface.tsx"), /<LoadingState description=\{t\("Preparing your summary\."\)\}/);
 });
