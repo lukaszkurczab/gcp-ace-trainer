@@ -11,6 +11,7 @@ export const GOAL_FORM_FIELD_MESSAGES: Readonly<Record<GoalFormField, string>> =
   days: "Choose at least one practice day.",
 });
 
+export const MINUTE_PRESETS: readonly number[] = [15, 30, 45, 60, 90];
 export const MIN_MINUTES_PER_STUDY_DAY = 1;
 export const MAX_MINUTES_PER_STUDY_DAY = 1440;
 

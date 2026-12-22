@@ -12,9 +12,11 @@ appId: com.lkurczab.patternly
 - runFlow: settle.yaml
 - tapOn:
     id: "patternly:goal:type:prepare_for_an_interview"
-- scroll
-- scroll
-- tapOn: "30 min"
+- scrollUntilVisible:
+    element:
+      id: "goal-target-date-open"
+    direction: DOWN
+    centerElement: true
 - tapOn:
     id: "goal-target-date-open"
 - runFlow: settle.yaml
@@ -29,6 +31,11 @@ appId: com.lkurczab.patternly
 - tapOn:
     id: "goal-target-date-set"
 - runFlow: settle.yaml
+- scrollUntilVisible:
+    element: "30 min"
+    direction: DOWN
+    centerElement: true
+- tapOn: "30 min"
 - scrollUntilVisible:
     element:
       id: "patternly:goal:save"

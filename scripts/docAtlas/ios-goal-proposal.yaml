@@ -24,6 +24,11 @@ appId: com.lkurczab.patternly
     timeout: 15000
 - tapOn:
     id: "patternly:goal:type:learn_at_own_pace"
+# The edit form shows the minutes above the goal type, a new goal below it (UI-75).
+- swipe:
+    direction: DOWN
+- swipe:
+    direction: DOWN
 - scrollUntilVisible:
     element: "30 min"
     direction: DOWN

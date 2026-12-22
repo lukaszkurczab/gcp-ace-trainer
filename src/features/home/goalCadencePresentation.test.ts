@@ -61,7 +61,7 @@ test("Progress owns the goal entry point for the active track", () => {
 });
 
 test("Settings opens the shared goal screen with its return context", () => {
-  assert.match(navigationTypes, /GOAL_CADENCE\]: \{ trackId\?: TrackId; returnTo\?: GoalCadenceReturnTo; edit\?: boolean \}/);
+  assert.match(navigationTypes, /GOAL_CADENCE\]: \{ trackId\?: TrackId; returnTo\?: GoalCadenceReturnTo; edit\?: boolean; field\?: "date" \| "minutes" \| "days" \}/);
   assert.match(settings, /onOpenGoal: \(\) => void/);
   assert.match(settings, /onPress=\{onOpenGoal\}/);
   assert.match(settings, /testID="settings-goal"/);

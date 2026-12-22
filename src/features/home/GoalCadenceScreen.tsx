@@ -49,6 +49,7 @@ import {
   clearGoalFormFieldError,
   firstInvalidGoalFormField,
   GOAL_FORM_FIELD_MESSAGES,
+  MINUTE_PRESETS,
   parseCustomMinutes,
   validateGoalForm,
   type GoalFormField,
@@ -64,7 +65,6 @@ const GOAL_COPY: Readonly<Record<GoalTemplateId, Readonly<{ detail: string; titl
   learn_at_own_pace: { detail: "Flexible schedule with no target date", title: "Self-paced" },
 };
 
-const MINUTE_PRESETS: readonly number[] = [15, 30, 45, 60, 90];
 
 export function GoalLoadingSkeleton({ destinationLabel, onBack }: Readonly<{ destinationLabel?: string; onBack: () => void }>) {
   const styles = useThemedStyles(createStyles);
@@ -136,6 +136,7 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
   const [savedMinutesPerStudyDay, setSavedMinutesPerStudyDay] = useState<number | null>(null);
   const [planSlots, setPlanSlots] = useState<LearningPlan["slots"]>([]);
   const [openDatePickerOnEdit, setOpenDatePickerOnEdit] = useState(false);
+  const [formRevision, setFormRevision] = useState(0);
   const [dateInput, setDateInput] = useState("");
   const [loadError, setLoadError] = useState<string | null>(null);
   const [readFailed, setReadFailed] = useState(false);
@@ -311,6 +312,23 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
     setSaveError(null);
     setFieldErrors({});
   }
+
+  // UI-76: a suggestion on the plan review leads to its field: the open date sheet, or the minutes or days in view.
+  const requestedField = route.params?.field;
+  useEffect(() => {
+    if (requestedField === undefined || loading) return;
+    navigation.setParams({ field: undefined });
+    if (draft === null) {
+      if (goal?.status !== "active") return;
+      startEdit(requestedField === "date");
+    } else if (requestedField === "date") {
+      setOpenDatePickerOnEdit(true);
+      setFormRevision((revision) => revision + 1);
+    }
+    if (requestedField === "date") return;
+    errorAttempt.current += 1;
+    setErrorFocus({ field: requestedField, key: `${errorAttempt.current}:${requestedField}` });
+  }, [loading, requestedField]);
 
   async function toggleReminders(next: boolean): Promise<void> {
     setSaveError(null);
@@ -561,6 +579,7 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
 
         {editing ? (
           <CreateGoalForm
+            key={formRevision}
             daysFieldRef={daysFieldRef}
             dateInput={dateInput}
             fieldErrors={fieldErrors}

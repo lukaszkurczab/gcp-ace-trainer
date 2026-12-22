@@ -86,10 +86,10 @@ test("a plan that does not fit leads with Adjust schedule, keeps Accept anyway (
   assert.match(screen, /const doesNotFit = review\.fit\.kind === "does_not_fit"/);
   assert.match(screen, /doesNotFit\s*\? <View style=\{styles\.footerActions\}><Button disabled=\{updating\} onPress=\{openGoal\} testID=\{runtimeSelectors\.learningPlan\.adjustGoal\(\)\}>\{t\("review\.action\.adjustSchedule"\)\}<\/Button><Button loading=\{updating\} onPress=\{\(\) => \{ void acceptProposal\(\); \}\} testID=\{runtimeSelectors\.learningPlan\.accept\(\)\} variant="ghost">\{t\("review\.action\.acceptAnyway"\)\}/);
   assert.match(screen, /navigation\.navigate\(ROUTES\.GOAL_CADENCE, \{ trackId, returnTo: "progress", edit: true \}\)/);
-  // One path: the warning card itself has no second repair button.
+  // The warning card repeats no general repair; its suggestions lead to single fields of the same form (UI-76).
   assert.match(screen, /function FitWarning\([\s\S]*?<Card variant="warning">[\s\S]*?name="alert-triangle"/);
   assert.doesNotMatch(screen, /onChangeDate|review\.fit\.changeDate/);
-  assert.match(screen, /<FitWarning fit=\{review\.fit\} locale=\{locale\} t=\{t\} \/>/);
+  assert.match(screen, /<FitWarning advice=\{buildFitAdvice\(state\.proposal\)\} disabled=\{updating\} fit=\{review\.fit\} locale=\{locale\} onOpenField=\{openGoalField\} /);
 });
 
 test("tight target: a plan that fits at a faster pace names the questions per study day and its time (11.12.2026)", () => {
