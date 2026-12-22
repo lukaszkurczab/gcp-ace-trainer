@@ -120,7 +120,15 @@ export const complexityHandler: InteractionHandler<ComplexityQuestion> = Object.
     const reviewResponse = response ?? Object.freeze({ type: "complexity" as const, selectedValueIdsByDimension: question.answer.selectedValueIdsByDimension });
     const diagnostics = complexityDiagnostics(question, reviewResponse);
     const { messages: _messages, ...unansweredFeedback } = question.feedback;
-    return Object.freeze({ interactionType: "complexity", model: complexityHandler.present(question, reviewResponse, displayOrder), diagnostics,
+    const selected = response !== null && isComplexityResponseComplete(question, response) ? response.selectedValueIdsByDimension : {};
+    const statementRows = Object.freeze(question.interaction.dimensions.map((dimension) => Object.freeze({
+      dimensionId: dimension.dimensionId,
+      label: dimension.label,
+      selectedValueIds: Object.freeze((selected[dimension.dimensionId] ?? []).map((value) => dimension.aliases?.[value] ?? value)),
+      correctValueIds: Object.freeze([...dimension.acceptedValueIds]),
+      values: Object.freeze(dimension.values.map((value) => Object.freeze({ valueId: value.valueId, text: value.text }))),
+    })));
+    return Object.freeze({ interactionType: "complexity", model: complexityHandler.present(question, reviewResponse, displayOrder), diagnostics, statementRows,
       feedback: response === null ? Object.freeze(unansweredFeedback) : complexityHandler.projectFeedback(question, reviewResponse) });
   },
   projectDiagnostics: complexityDiagnostics,

@@ -19,6 +19,7 @@ import { DESIGN_INTERVIEW_MODE_IDS, type DesignInterviewModeId } from "../../tra
 import type { JsonValue } from "../../content/canonical";
 import type { CanonicalChoiceFeedbackState } from "../canonical/canonicalInteractionPresentation";
 import { projectCanonicalSourceEvidence, type CanonicalSourceLink } from "../canonical/canonicalSourceLinks";
+import { projectDimensionReviewControls } from "../canonical/dimensionReviewControls";
 import type { TrainingQuestionSummary } from "../trainingLifecycle/contracts";
 
 type DesignOpenInput = Readonly<{ modeId: DesignInterviewModeId; requestedLength?: number; source?: string; expectedSessionId?: string; trackId: TrackId }>;
@@ -86,7 +87,7 @@ export async function getDesignInterviewPracticeProjection(): Promise<DesignInte
     if (!projected) throw new TrainingApplicationFailure("verification_failure", "The exact Design interaction feedback is unavailable.");
     const controls = question.interactionType === "choice_single" || question.interactionType === "choice_multiple"
       ? projectInteractionControls(exact.interactions.projectDiagnostics(question.questionId, materializedAttempt.response))
-      : Object.freeze([]);
+      : projectDimensionReviewControls(exact.interactions.presentReview(question.questionId, materializedAttempt.response).statementRows ?? []);
     feedback = Object.freeze({ controls, result: materializedAttempt.result.kind, reason: projected.reason, details: projected.details, sources: projectCanonicalSourceEvidence({ sourceRefs: question.sourceRefs, feedback: projected }), ...(projected.messages === undefined ? {} : { messages: projected.messages }) });
   }
   const [operation, time] = await Promise.all([lifecycle.getPracticeOperationState(session, Boolean(materializedAttempt)), getForegroundSessionTimerFacade().projection(session)]);

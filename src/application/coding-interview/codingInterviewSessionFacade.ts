@@ -27,6 +27,8 @@ import { createContentSessionPlanFingerprint } from "../../content/application/c
 import { isCanonicalOptionOrder } from "../canonical/canonicalOptionOrder";
 import { getProductSimulationModeConfig, ProductModeUnavailableError } from "../../content/canonical/productModeConfig";
 import { projectCanonicalSourceEvidence, type CanonicalSourceLink } from "../canonical/canonicalSourceLinks";
+import { projectDimensionReviewControls } from "../canonical/dimensionReviewControls";
+import type { ReviewInteractionPresentation } from "../../content/canonical/interactions/shared";
 import { overallScoreCredit } from "../canonical/overallScoreCredit";
 import { isApproachChallengeTrainingAttempt } from "../../tracks/coding-interview/domain/algorithmModes";
 import { canonicalSerialize } from "../../domain/identity/canonicalSerialization";
@@ -316,7 +318,7 @@ function projectPracticeFeedback(exactItem: ResolvedInteractionItem, correctness
   const question = exactItem.question;
   const feedbackProjection = exactItem.interactions.projectFeedback(question.questionId, response);
   if (!feedbackProjection) return null;
-  return { correctness, reason: feedbackProjection.reason, details: feedbackProjection.details, ...(feedbackProjection.messages === undefined ? {} : { messages: feedbackProjection.messages }), sources: projectCanonicalSourceEvidence({ sourceRefs: question.sourceRefs, feedback: feedbackProjection }), controls: projectInteractionControls(exactItem.interactions.projectDiagnostics(question.questionId, response)) };
+  return { correctness, reason: feedbackProjection.reason, details: feedbackProjection.details, ...(feedbackProjection.messages === undefined ? {} : { messages: feedbackProjection.messages }), sources: projectCanonicalSourceEvidence({ sourceRefs: question.sourceRefs, feedback: feedbackProjection }), controls: projectReviewControls(exactItem.interactions.presentReview(question.questionId, response)) };
 }
 
 /**
@@ -1185,7 +1187,8 @@ function completedFeedbackItems(
       prompt: question.prompt,
       ...(question.glossaryTermIds ? { glossaryTermIds: question.glossaryTermIds } : {}),
       reason: feedback.reason,
-      controls: projectInteractionControls(review.diagnostics),
+      // An unanswered question is reviewed against the accepted answer, which the user never selected.
+      controls: attempt ? projectReviewControls(review) : Object.freeze(projectReviewControls(review).map((control) => control.state === "correct" ? Object.freeze({ ...control, state: "omitted_correct" as const }) : control)),
     });
   }));
 }
@@ -1208,6 +1211,10 @@ async function validateCodingSimulationResult(session: TrainingSession, result: 
     details.profileId !== profile.profileId || details.profileVersion !== profile.profileVersion) {
     throw new TrainingApplicationFailure("summary_unavailable", "Coding Mock result does not match its completed session and exact 40-question profile.");
   }
+}
+
+function projectReviewControls(review: ReviewInteractionPresentation) {
+  return review.statementRows ? projectDimensionReviewControls(review.statementRows) : projectInteractionControls(review.diagnostics);
 }
 
 function projectInteractionControls(value: unknown): readonly Readonly<{ id: string; state: "selected" | "correct" | "incorrect" | "omitted_correct" | "neutral" }>[] {
