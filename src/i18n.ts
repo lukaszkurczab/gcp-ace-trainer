@@ -1,5 +1,6 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import { installPluralRulesFallback } from "./i18nPluralRules";
 
 import enAccount from "./locales/en/account.json";
 import enAppearance from "./locales/en/appearance.json";
@@ -84,6 +85,8 @@ export function normalizeNamespace(namespace: Readonly<Record<string, unknown>>)
   if (collisions.size > 0) throw new Error(`Translation namespace key collision: ${[...collisions].sort().join(", ")}`);
   return Object.fromEntries([...values.entries()].sort(([left], [right]) => left.localeCompare(right)));
 }
+
+installPluralRulesFallback();
 
 void i18n.use(initReactI18next).init({
   fallbackLng: false,
