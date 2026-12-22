@@ -225,7 +225,7 @@ test("incorrect or partial due answers at every retention stage restart the same
   for (const stage of ["retention7", "retention14", "retention28"] as const) {
     for (const outcomeKind of ["incorrect", "partial"] as const) {
       installMemoryStorage();
-      const runtime = createCanonicalTrainingFamilyRuntime({ ...track, getPool: modeId => modeId === mode.modeId ? [partialQuestion] : track.getPool(modeId) });
+      const runtime = createCanonicalTrainingFamilyRuntime({ ...track, questions: [partialQuestion, ...track.questions.filter(question => question.questionId !== partialQuestion.questionId)], getPool: modeId => modeId === mode.modeId ? [partialQuestion] : track.getPool(modeId) });
       const sourceItem = createResolvedContentRef({ trackId: track.trackId, questionId: sourceQuestion.questionId, contentVersion: track.contentVersion, artifactSha256: track.artifactSha256 });
       const prior: ReviewQueueEntry = {
         id: `cycle:${stage}:${outcomeKind}`, trackId: track.trackId, sourceAttemptId: `source:${stage}:${outcomeKind}`, sourceSessionId: "source-session",

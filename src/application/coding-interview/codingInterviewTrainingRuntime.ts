@@ -338,7 +338,8 @@ export class CodingInterviewTrainingRuntime implements TrainingFamilyRuntime {
   private eligibleEvidence(mode: ProductModeConfig, reviews: readonly ReviewQueueEntry[], now: string, source: "due_queue" | "manual_request" | "session_misses" | undefined): readonly TrainingQuestionSummary[] {
     if (mode.selection.kind !== "evidence_conditioned") return this.catalog.getPool(mode.modeId);
     const selected = reviews.filter((entry) => source === "due_queue" ? this.isSelectedReviewEntry(entry, source, now) : source === "manual_request" ? this.isSelectedReviewEntry(entry, source, now) : false);
-    return limitQuestionsToReviewNeeds(this.catalog.getPool(mode.modeId).filter((question) => selected.some((entry) => sameCurrentReviewUnit(entry, canonicalQuestionReviewEvidence(this.catalog, question), this.catalog))), selected, this.catalog);
+    // A due review can belong to any node; the mode pool only names the Free node, and the lifecycle checks Premium per actual node.
+    return limitQuestionsToReviewNeeds(this.catalog.questions.filter((question) => selected.some((entry) => sameCurrentReviewUnit(entry, canonicalQuestionReviewEvidence(this.catalog, question), this.catalog))), selected, this.catalog);
   }
   private reviewForQuestion(question: TrainingQuestionSummary, candidates: readonly TrainingQuestionSummary[], reviews: readonly ReviewQueueEntry[], source: "due_queue" | "manual_request", now: string): ReviewQueueEntry | undefined {
     const selected = reviews.filter((entry) => this.isSelectedReviewEntry(entry, source, now) && sameCurrentReviewUnit(entry, canonicalQuestionReviewEvidence(this.catalog, question), this.catalog));

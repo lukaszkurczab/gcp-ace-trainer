@@ -1139,6 +1139,22 @@ test("all canonical families journal a legacy A need through B in the same unit,
   }
 });
 
+test("coding weak area review opens for a due review from a unit outside the Free-node pool", async () => {
+  const track = (await catalogPromise).getTrack("coding-interview-dsa-problem-solving");
+  const mode = track.getMode("coding-interview-weak-area-review");
+  const poolIds = new Set(track.getPool(mode.modeId).map(q => q.questionId));
+  const outside = track.questions.find(q => !poolIds.has(q.questionId))!;
+  assert.ok(outside);
+  const runtime = createCanonicalTrainingFamilyRuntime(track);
+  const due = reviewFor(itemRef(track, outside.questionId), NOW);
+  const prepared = await runtime.prepare({ trackId: track.trackId, modeId: mode.modeId, request: { sessionId: "outside-pool", requestedLength: mode.requestedLengths[0]!, reviewSource: "due_queue" }, attempts: [], reviews: [due], now: NOW });
+  assert.equal(prepared.session.actualLength, 1);
+  const chosen = track.questions.find(q => q.questionId === prepared.session.itemOrder[0]!.item.questionId)!;
+  assert.equal(chosen.nodeId, outside.nodeId);
+  assert.equal(chosen.mentalUnitId, outside.mentalUnitId);
+  assert.equal(prepared.session.itemOrder[0]!.reviewSourceSnapshot?.reviewEntryId, due.id);
+});
+
 test("legacy due proof refuses tampering, missing proof and stale snapshots; a whole-track baseline preserves the graded attempt", async () => {
   const track = (await catalogPromise).getTrack("coding-interview-dsa-problem-solving");
   const mode = track.getMode("coding-interview-weak-area-review");
