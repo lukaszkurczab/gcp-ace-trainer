@@ -36,7 +36,6 @@ test("release-native configuration excludes canonical learning storage from back
   ]) {
     assert.match(plugin, new RegExp(`"${permission}"`));
   }
-  assert.match(plugin, /manifest\.queries = \[\{ \$: \{ "tools:node": "remove" \} \}\]/);
   assert.match(plugin, /"root", "file", "database", "sharedpref", "external"/);
   assert.match(plugin, /<cloud-backup>/);
   assert.match(plugin, /<device-transfer>/);
@@ -64,7 +63,14 @@ test("Android privacy transforms are reproducible without generated native proje
   const permissions = manifest["uses-permission"];
 
   assert.equal(manifest.$["xmlns:tools"], "http://schemas.android.com/tools");
-  assert.deepEqual(manifest.queries, [{ $: { "tools:node": "remove" } }]);
+  // Library <queries> are replaced by exactly two service lookups: Custom Tabs (Google sign-in) and Play Billing.
+  assert.deepEqual(manifest.queries, [{
+    $: { "tools:node": "replace" },
+    intent: [
+      { action: [{ $: { "android:name": "android.support.customtabs.action.CustomTabsService" } }] },
+      { action: [{ $: { "android:name": "com.android.vending.billing.InAppBillingService.BIND" } }] },
+    ],
+  }]);
   assert.equal(manifest.application[0].$["android:allowBackup"], "false");
   assert.equal(manifest.application[0].$["android:fullBackupContent"], "@xml/backup_rules");
   assert.equal(manifest.application[0].$["android:dataExtractionRules"], "@xml/data_extraction_rules");
