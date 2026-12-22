@@ -54,12 +54,6 @@ export function BottomTabBar<TId extends string>({
             ]}
             testID={`${testID ?? "bottom-tab-bar"}-${item.id}`}
           >
-            <View
-              style={[
-                styles.activeIndicator,
-                isActive ? styles.activeIndicatorVisible : null,
-              ]}
-            />
             <Icon
               color={isActive ? palette.navigation.active : palette.navigation.textMuted}
               name={item.icon}
@@ -113,20 +107,11 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     backgroundColor: palette.navigation.pressedSurface,
     borderRadius: radius.lg,
   },
-  activeIndicator: {
-    backgroundColor: "transparent",
-    borderRadius: 1,
-    height: 2,
-    width: 20,
-  },
-  activeIndicatorVisible: {
-    backgroundColor: palette.navigation.active,
-  },
   tabLabel: {
     ...typography.navigationLabel,
     color: palette.navigation.textMuted,
   },
   tabLabelActive: {
-    color: palette.navigation.textPrimary,
+    color: palette.navigation.active,
   },
 });

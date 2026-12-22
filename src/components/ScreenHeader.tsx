@@ -13,6 +13,16 @@ type ScreenHeaderProps = Readonly<{
   title: string;
 }>;
 
+/** Names a main tab for screen readers; the tab bar already names it on screen (UI-61). */
+export function TabScreenName({ title }: Readonly<{ title: string }>) {
+  return <View accessibilityLabel={title} accessibilityRole="header" accessible pointerEvents="none" style={tabScreenNameStyles.name} />;
+}
+
+const tabScreenNameStyles = StyleSheet.create({
+  // Screen readers skip zero-size views; out of flow, so it adds no gap at the top.
+  name: { height: 1, left: 0, position: "absolute", top: 0, width: 1 },
+});
+
 /** Scrollable screen title and optional context or description. */
 export function ScreenHeader({ context, contextTone = "muted", description, title, titleTestID, variant = "default" }: ScreenHeaderProps) {
   const styles = useThemedStyles(createStyles);

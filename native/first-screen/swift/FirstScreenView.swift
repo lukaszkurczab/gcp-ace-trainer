@@ -272,7 +272,6 @@ private struct FirstScreenTodayScreen: View {
 
   private var intro: some View {
     VStack(alignment: .leading, spacing: 18) {
-      Text(view.title).fsText(FirstScreenTokens.Typography.title, theme.palette.textPrimary, theme).accessibilityAddTraits(.isHeader)
       ActionButton(action: view.track.change.action, strings: strings, state: state) { opening in
         AdaptiveRow(large: theme.largeText, spacing: FirstScreenTokens.Spacing.sm) {
           HStack(spacing: FirstScreenTokens.Spacing.sm) {
@@ -289,6 +288,10 @@ private struct FirstScreenTodayScreen: View {
       }
       .accessibilityElement(children: .combine)
       .accessibilityLabel("\(view.track.label), \(view.track.change.label)")
+    }
+    // RN `TabScreenName`: the tab bar names the screen; only VoiceOver gets the title.
+    .background(alignment: .topLeading) {
+      Color.clear.frame(width: 1, height: 1).accessibilityElement().accessibilityLabel(view.title).accessibilityAddTraits(.isHeader)
     }
   }
 
@@ -431,10 +434,9 @@ private struct FirstScreenTabBar: View {
       ForEach(tabs, id: \.id) { tab in
         let active = tab.id == "home"
         let item = VStack(spacing: FirstScreenTokens.Spacing.xxs) {
-          RoundedRectangle(cornerRadius: 1).fill(active ? p.navigationActive.color : .clear).frame(width: 20, height: 2)
           FirstScreenIcon(name: tab.icon, size: 24, color: active ? p.navigationActive : p.navigationTextMuted)
           Text(tab.label)
-            .fsText(FirstScreenTokens.Typography.navigationLabel, active ? p.navigationTextPrimary : p.navigationTextMuted, theme)
+            .fsText(FirstScreenTokens.Typography.navigationLabel, active ? p.navigationActive : p.navigationTextMuted, theme)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
         }

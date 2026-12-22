@@ -1,6 +1,6 @@
 import { HomeDecisionCard, createHomeDecisionStyles } from "./HomeDecisionCard";
 import { HomeNextSteps } from "./HomeNextSteps";
-import { separateDueReviewCount } from "./todayNextSteps";
+import { pausedSessionPosition, separateDueReviewCount } from "./todayNextSteps";
 import { homePlanCardCopy } from "../planGuidanceCopy";
 import type { HomePracticeProjection } from "../../../application/homePracticeProjection";
 import { markStartup } from "../../../infrastructure/diagnostics/startupTrace";
@@ -9,14 +9,13 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-na
 import { useTranslation } from "react-i18next";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 
-import { Button, Card, Icon, SkeletonShape, useSkeletonGlassMotion } from "../../../components";
+import { Button, Card, Icon, SkeletonShape, TabScreenName, useSkeletonGlassMotion } from "../../../components";
 import type { TrackDisplay, TrainingSession } from "../../../domain";
 import type { CodingInterviewDashboard } from "../../../application/coding-interview";
 import type { GuidanceAction } from "../../../application/learningPlan";
 import { presentTargetDateGuidance } from "../../../application/learningPlan";
 import type { HomePlanSnapshot } from "../../../application/homePlanSnapshotReader";
 import { colorWithOpacity, radius, spacing, typography } from "../../../theme";
-import { modeLabel } from "./activityPresentation";
 import { homePlanPlacement, buildHomeTabModel, type HomeRecommendationAction } from "./homeTabModel";
 import type { HomeHistorySummary } from "./homeHistorySummary";
 import { useAppPreferences, useThemedStyles } from "../../../preferences";
@@ -82,7 +81,6 @@ export function HomeLoadingSkeleton() {
       style={styles.homeLoading}
       testID="home-loading-skeleton"
     >
-      <Text accessible={false} maxFontSizeMultiplier={2} style={styles.pageTitle}>{t("Today")}</Text>
       <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={styles.homeLoadingShapes}>
         <View style={styles.homeLoadingTrackContext}>
           <SkeletonShape motion={motion} style={[styles.homeLoadingLine, styles.homeLoadingTrackLabel, { height: 15 * textScale }]} />
@@ -190,8 +188,9 @@ export function HomeTab({
     : isReviewRecommendation
       ? "Review weak areas"
       : recommendation?.title ?? formatPracticeTopicTitle(model.heroTitle, t);
-  const decisionDetail = hasActiveSession
-    ? t(modeLabel(activeSession.modeId))
+  const pausedPosition = activeSession ? pausedSessionPosition(activeSession) : null;
+  const decisionDetail = hasActiveSession && pausedPosition
+    ? tPlan(`todayNext.paused.${pausedPosition.unit}`, { current: pausedPosition.current, total: pausedPosition.total })
     : homePlanCopy
       ? homePlanCopy.detail
       : homePlanPresentation && reviewHomePlan
@@ -348,7 +347,7 @@ export function HomeTab({
     <Fragment key={fontScale}>
       {/* `home-overview` stays the Today anchor of the QA navigation flows. */}
       <View style={styles.pageIntro} testID="home-overview">
-        <Text maxFontSizeMultiplier={2} style={styles.pageTitle}>{t("Today")}</Text>
+        <TabScreenName title={t("Today")} />
         <Pressable
           accessibilityRole="button"
           onLayout={() => {
@@ -548,10 +547,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   },
   pageIntro: {
     gap: 18,
-  },
-  pageTitle: {
-    ...typography.title,
-    color: palette.textPrimary,
   },
   trackContext: {
     alignItems: "center",

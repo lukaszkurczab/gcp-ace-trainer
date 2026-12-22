@@ -39,7 +39,7 @@ def expected_texts(scene, locale, root):
         keys=['We can’t open this session','The unavailable session could not be abandoned.' if scene=='active-error' else 'Some questions in your unfinished session are no longer available. Try again, or abandon it to start a new session.','Try again','Abandon session']
     elif scene.startswith('ready-resume-'):
         denied=scene=='ready-resume-denied'
-        return [common['Session in progress'],common['Practice'],plan['Premium access required'] if denied else common['Reconnect to verify Premium access, then try again.'],common['Review Premium access' if denied else 'Try again']]
+        return [common['Session in progress'],plan['todayNext.paused.question'].replace('{{current}}','6').replace('{{total}}','10'),plan['Premium access required'] if denied else common['Reconnect to verify Premium access, then try again.'],common['Review Premium access' if denied else 'Try again']]
     elif scene=='recovery-success': keys=['Unavailable data removed','The local data that couldn’t be opened has been removed. Account data saved in the cloud was not changed.','Continue']
     elif scene=='recovery-removing': keys=['Removing unavailable data','Unsent sessions and guest progress are being removed. Account data saved in the cloud will remain.','Keep Patternly open while this finishes.']
     elif scene=='recovery-error': keys=['We couldn’t remove the data','Some local data may already have been removed. You can retry removal or return to the recovery options.','Hold to retry removal','Return']

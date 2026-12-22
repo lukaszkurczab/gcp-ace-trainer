@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Polyline } from "react-native-svg";
 
-import { Badge, Button, Card, ErrorState, Icon, IconTile, InfoBlock, ProgressBar, SectionLabel, SkeletonShape, useSkeletonGlassMotion } from "../../../components";
+import { Badge, Button, Card, ErrorState, Icon, IconTile, InfoBlock, ProgressBar, SectionLabel, SkeletonShape, TabScreenName, useSkeletonGlassMotion } from "../../../components";
 import type { ProgressEvidenceModel } from "../../../application/learningPlan/progressReadProjection";
 import type { ActivitySessionRecord } from "../../../application/activityReadModels";
 import type { GuidanceAction } from "../../../application/learningPlan";
@@ -62,7 +62,6 @@ export function ProgressLoadingSkeleton() {
       style={styles.progressLoading}
       testID="progress-loading-skeleton"
     >
-      <Text accessible={false} maxFontSizeMultiplier={2} style={styles.screenTitle}>{t("Progress")}</Text>
       <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={styles.progressLoadingShapes}>
         <View style={styles.progressLoadingTrackSelector}>
           <SkeletonShape motion={motion} style={[styles.progressLoadingLine, styles.progressLoadingTrackLabel, { height: 14 * textScale }]} />
@@ -157,7 +156,7 @@ export function ProgressTab({
   return (
     <View style={styles.root} testID={runtimeSelectors.progress.root()}>
       <View style={styles.header}>
-        <Text maxFontSizeMultiplier={2} style={styles.screenTitle}>{t("Progress")}</Text>
+        <TabScreenName title={t("Progress")} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${t("Change track")}: ${t(activeTrack.shortTitle)}`}
@@ -796,7 +795,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   },
   root: { gap: 28 },
   header: { gap: 28 },
-  screenTitle: { ...typography.title, color: palette.textPrimary },
   trackSelector: { alignItems: "center", backgroundColor: palette.surfaceInput, borderColor: palette.border, borderRadius: 12, borderWidth: 1, flexDirection: "row", justifyContent: "space-between", minHeight: 44, paddingHorizontal: 14 },
   trackSelectorText: { ...typography.bodyStrong, color: palette.textSecondary },
   pressed: { opacity: 0.78 },

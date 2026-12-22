@@ -60,7 +60,6 @@ test("progress, simulation, and simulation summary selectors use canonical ident
   assert.match(simulation, /runtimeSelectors\.simulation\.action\(sessionId, action\.id\)/);
   assert.match(summary, /runtimeSelectors\.summary\.root\(result\.sessionId\)/);
   assert.match(review, /runtimeSelectors\.practiceReview\.root\(result\.sessionId, item\.occurrenceId\)/);
-  assert.match(progress, /screenTitle:\s*\{[\s\S]*\.\.\.typography\.title/);
   assert.match(progress, /root:\s*\{\s*gap:\s*28\s*\}/);
   assert.match(progress, /<View style=\{\[styles\.weekSection,[\s\S]*?<SectionLabel title=\{t\("This week"\)\} \/>/);
   assert.match(progress, /weekSection:\s*\{\s*gap:\s*10\s*\}/);
