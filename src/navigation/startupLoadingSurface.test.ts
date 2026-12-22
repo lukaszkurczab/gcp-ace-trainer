@@ -48,8 +48,21 @@ test("no startup gate draws its own full screen while loading; each passes a sta
   assert.match(environment, /<LoadingState description=\{copy\["Checking app data…"\]\} showLogo title=\{copy\["Preparing Patternly"\]\} \/>/);
   // It runs before the environment fence: nothing that could open stored data.
   for (const [, specifier] of environment.matchAll(/from "([^"]+)";/g)) {
-    assert.match(specifier!, /^(react-native|react-native-safe-area-context|\.\.\/\.\.\/(components\/(AmbientBackdrop|LoadingState)|locales\/\w+\/common\.json|preferences\/appPreferencesContext|theme\/tokens))$/);
+    assert.match(specifier!, /^(react-native|react-native-safe-area-context|\.\.\/\.\.\/(components\/(StartupFrame|LoadingState)|locales\/\w+\/common\.json|preferences\/appPreferencesContext))$/);
   }
+});
+
+test("UI-58: every startup stage shares one frame whose insets are known on its first frame", () => {
+  const frame = source("src/components/StartupFrame.tsx");
+  assert.match(frame, /useSafeAreaInsets\(\)/);
+  // AmbientBackdrop draws random lines on every mount, so they jumped too. The native SafeAreaView has no insets on its first frame after mounting: the logo jumped 14 pt at each new stage.
+  assert.doesNotMatch(frame, /<SafeAreaView|<ScrollView|<AmbientBackdrop/);
+  for (const [, specifier] of frame.matchAll(/from "([^"]+)";/g)) {
+    assert.match(specifier!, /^(react|react-native|react-native-safe-area-context|\.\.\/preferences\/appPreferencesContext|\.\.\/theme\/tokens)$/);
+  }
+  assert.match(source("src/infrastructure/runtime/EnvironmentLoadingSurface.tsx"), /<StartupFrame testID="environment-loading">/);
+  assert.match(source("src/content/application/startupPreparationSurfaces.tsx"), /export function StartupLoadingSurface\([^\n]*\n  return <StartupFrame testID=\{testID\}>/);
+  assert.match(source("src/RegularApplicationRoot.tsx"), /<SafeAreaProvider initialMetrics=\{initialWindowMetrics\}>/);
 });
 
 test("startup wires the real owner and monotonic watchdog with conditional lease and timer epochs", () => {

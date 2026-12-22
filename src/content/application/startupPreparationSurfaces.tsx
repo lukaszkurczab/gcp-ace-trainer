@@ -7,6 +7,7 @@ import type { AppColors } from "../../theme";
 import { Button } from "../../components/Button";
 import { ErrorState } from "../../components/ErrorState";
 import { Screen } from "../../components/Screen";
+import { StartupFrame } from "../../components/StartupFrame";
 import { SettingsBottomSheet } from "../../components/SettingsBottomSheet";
 import { AccountProfileTransitionLoadingState } from "../../application/account/AccountProfileTransitionLoadingState";
 import { abandonUnavailableSessionCopy } from "./abandonUnavailableSessionDialog";
@@ -17,7 +18,7 @@ export function ContentBootstrapLoadingSkeleton({ status }: Readonly<{ status?: 
 }
 // Every startup wait (storage, saved sign-in, content) renders this one surface; stages change only the status line.
 export function StartupLoadingSurface({ testID, status, transition = false }: Readonly<{ testID?: string; status?: string; transition?: boolean }>) {
-  return <Screen edges={["top", "bottom"]}><View style={{ flex: 1 }} testID={testID}>{transition ? <AccountProfileTransitionLoadingState /> : <ContentBootstrapLoadingSkeleton status={status} />}</View></Screen>;
+  return <StartupFrame testID={testID}>{transition ? <AccountProfileTransitionLoadingState /> : <ContentBootstrapLoadingSkeleton status={status} />}</StartupFrame>;
 }
 export function StartupUnavailableSurface({ title, description, reassurance, diagnosticCode, onRetry, testID }: Readonly<{ title: string; description: string; reassurance?: string; diagnosticCode?: string | null; onRetry: () => void; testID?: string }>) {
   const { t } = useTranslation("common");
