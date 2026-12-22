@@ -827,11 +827,26 @@ export async function abandonAlgorithmsSession(): Promise<TrainingSession> {
 }
 
 export async function enterAlgorithmsSimulationForeground(): Promise<ForegroundTimeProjection> {
-  return getForegroundSessionTimerFacade().enterForeground(await requireAlgorithmsSession());
+  return getForegroundSessionTimerFacade().enterForeground(await requireAlgorithmsSimulationSession());
 }
 
 export async function leaveAlgorithmsSimulationForeground(reason: ForegroundTimerLeaveReason = "session_exit"): Promise<ForegroundTimeProjection> {
-  return getForegroundSessionTimerFacade().leaveForeground(await requireAlgorithmsSession(), reason);
+  return getForegroundSessionTimerFacade().leaveForeground(await requireAlgorithmsSimulationSession(), reason);
+}
+
+/**
+ * Opens the Coding Mock route: a new simulation, or the one already open. The countdown starts on both paths
+ * and never for another open session; that one is reported so the screen can say what to do.
+ */
+export async function openAlgorithmsSimulation(profileId: string): Promise<Readonly<{ screen: AlgorithmsSimulationScreenProjection; otherSessionOpen: boolean; startError: unknown }>> {
+  let startError: unknown = null;
+  try {
+    await startAlgorithmsSession({ modeId: ALGORITHM_MODE_IDS.interviewSimulation, requestedLength: 40, scope: { simulationProfileId: profileId }, source: "algorithmsInterviewSimulation" });
+  } catch (error) { startError = error; } // An open simulation is refused the same way; it resumes below.
+  const active = await loadActiveTrainingSession().catch(() => null);
+  const otherSessionOpen = active !== null && active.modeId !== ALGORITHM_MODE_IDS.interviewSimulation;
+  if (!otherSessionOpen) await enterAlgorithmsSimulationForeground().catch(() => undefined); // The projection says why.
+  return Object.freeze({ screen: await getAlgorithmsSimulationScreenProjection(), otherSessionOpen, startError });
 }
 
 /** Presentation receives application-owned projection refreshes; it never runs a countdown. */
