@@ -53,8 +53,10 @@ const exitService = {
   pauseApproachChallengeSession: async (_id: string, _action?: string, _assertCurrent?: () => void): Promise<any> => { throw Error("unexpected_pause"); },
 };
 let removalGuard: { enabled: boolean; callback: (event: any) => void };
+const appStateListeners = new Set<(state: string) => void>();
 const native = {
   ActivityIndicator: "ActivityIndicator",
+  AppState: { addEventListener: (_event: string, listener: (state: string) => void) => { appStateListeners.add(listener); return { remove: () => appStateListeners.delete(listener) }; } },
   Modal: "Modal",
   ScrollView: "ScrollView",
   Platform: { OS: "ios" },
@@ -471,6 +473,44 @@ test("production Approach Challenge screen withholds option keys until save and 
     screenFacade.submitApproachChallengeStage = original.submit;
     screenFacade.advanceApproachChallengeStage = original.advance;
     screenFacade.completeApproachChallengeSession = original.complete;
+    storage.closeActiveProfileStorage();
+  }
+});
+
+test("the Approach Challenge runner drives the foreground clock while it is open", async () => {
+  storage.installKeyValueStorageForTests(new storage.MemoryKeyValueStorage());
+  const problem = codingArtifact.approachChallengeProblems[0];
+  const { canonicalInteractionRegistry: registry } = require("../../content/canonical/interactions/registry.ts");
+  const stage = { kind: "ready", sessionId: "clock-session", occurrenceId: "approach-occurrence", problemId: problem.problemId,
+    problemIndex: 1, problemCount: 1, stage: "approach", questionId: problem.approachQuestion.questionId, prompt: problem.approachQuestion.prompt,
+    constraints: [], interaction: { interactionType: problem.approachQuestion.interaction.type, model: registry.present(problem.approachQuestion, null) },
+    accepted: false, result: null, feedback: null, analyzedApproachId: null, methodReveal: null };
+  const calls: string[] = [];
+  const original = { stage: screenFacade.getApproachChallengeStageProjection, enter: screenFacade.enterApproachChallengeForeground, leave: screenFacade.leaveApproachChallengeForeground };
+  screenFacade.getApproachChallengeStageProjection = async () => stage;
+  screenFacade.enterApproachChallengeForeground = async () => { calls.push("enter"); };
+  screenFacade.leaveApproachChallengeForeground = async (reason?: string) => { calls.push(reason ?? "session_exit"); };
+  activeSessionReads.value = { trackId: codingArtifact.trackId, modeId: "coding-interview-approach-challenge", status: "active" };
+  let tree: ReturnType<typeof create> | undefined;
+  try {
+    await act(async () => {
+      tree = create(React.createElement(preferencesProvider.AppPreferencesProvider, null,
+        React.createElement(approachChallengeScreen.ApproachChallengeScreen, { navigation: { navigate() {} }, route: { key: "clock", name: "ApproachChallenge", params: {} } })));
+      for (let index = 0; index < 8; index += 1) await Promise.resolve();
+    });
+    assert.deepEqual(calls, ["enter"]);
+    await act(async () => { for (const emit of appStateListeners) emit("background"); });
+    await act(async () => { for (const emit of appStateListeners) emit("active"); });
+    await act(async () => { tree!.unmount(); });
+    tree = undefined;
+    assert.deepEqual(calls, ["enter", "app_background", "enter", "session_exit"]);
+    assert.equal(appStateListeners.size, 0);
+  } finally {
+    if (tree) await act(async () => tree!.unmount());
+    activeSessionReads.value = null;
+    screenFacade.getApproachChallengeStageProjection = original.stage;
+    screenFacade.enterApproachChallengeForeground = original.enter;
+    screenFacade.leaveApproachChallengeForeground = original.leave;
     storage.closeActiveProfileStorage();
   }
 });

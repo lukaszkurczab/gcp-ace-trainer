@@ -22,7 +22,7 @@ import { composeTrainingLifecycleUseCases } from "../bootstrap/trainingLifecycle
 import { loadActivitySessionRecords } from "../activityReadModels";
 import { APPROACH_CHALLENGE_MODE_ID } from "../../tracks/coding-interview/domain/algorithmModes";
 import { ALGORITHM_MODE_IDS, classifyTrainingAttemptMode, type AlgorithmModeId } from "../../tracks/coding-interview/domain/algorithmModes";
-import { advanceApproachChallengeStage, completeApproachChallengeSession, getApproachChallengeDetailedHistory, getApproachChallengeStageProjection, recoverApproachChallengeOperation, retryApproachChallengeStageSubmission, startApproachChallengeSession, submitApproachChallengeStage } from "./approachChallengeSessionFacade";
+import { advanceApproachChallengeStage, completeApproachChallengeSession, enterApproachChallengeForeground, leaveApproachChallengeForeground, getApproachChallengeDetailedHistory, getApproachChallengeStageProjection, recoverApproachChallengeOperation, retryApproachChallengeStageSubmission, startApproachChallengeSession, submitApproachChallengeStage } from "./approachChallengeSessionFacade";
 import { confirmApproachChallengeShortening, selectApproachChallengeProblems } from "./approachChallengeSelection";
 import { APPROACH_CHALLENGE_MANIFEST_KEY, decodeApproachChallengeManifest, validateApproachChallengeManifest, isApproachChallengeStageOperationResolved, projectApproachChallengeMethodReveal } from "./approachChallengeSession";
 import * as LegacyAlgorithms from "./codingInterviewSessionFacade";
@@ -170,6 +170,23 @@ test("pause retains the exact active ACM session and its durable answer for ordi
     assert.equal(resumed.sessionId, prepared.session.id);
     assert.equal(resumed.accepted, false);
   }
+});
+
+test("Approach Challenge counts only foreground time, also after the session is paused and resumed", async (t) => {
+  let clock = 1_000;
+  t.mock.method(globalThis.performance, "now", () => clock);
+  const { lifecycle, problem, prepared } = await startActualProductionBankSession("acm-active-time", { realTimer: true });
+  await enterApproachChallengeForeground();
+  clock += 3_000;
+  await submitApproachChallengeStage({ type: "approach_choice", optionId: problem.approachQuestion.interaction.options[0]!.optionId });
+  assert.equal((await pauseApproachChallengeSession(prepared.session.id)).kind, "paused");
+  clock += 60_000;
+  assert.equal((await getApproachChallengeStageProjection()).kind, "ready");
+  await lifecycle.advancePracticeSession();
+  await enterApproachChallengeForeground();
+  clock += 2_000;
+  await leaveApproachChallengeForeground("app_background");
+  assert.equal((await getActiveTrainingSession(productionTrackAdmissionContext))?.activeForegroundMs, 5_000);
 });
 
 test("a lost actual abandonment journal readback recovers without issuing another abandon command", async () => {
@@ -878,7 +895,7 @@ function correctLegacyResponse(item: ResolvedInteractionItem): AlgorithmResponse
   throw new Error(`Legacy positive control does not support renderer ${model.renderer.kind}.`);
 }
 
-async function startActualProductionBankSession(sessionId: string) {
+async function startActualProductionBankSession(sessionId: string, options: { realTimer?: boolean } = {}) {
   const storage = installMemoryStorage();
   await provisionGuestInstallation({ async create() { return { installationId: "77777777-7777-4777-8777-777777777777", localDatasetId: "88888888-8888-4888-8888-888888888888" }; } });
   const resolved = await contentPackageRuntimeOwner.resolveForPreparation({ trackId: "coding-interview-dsa-problem-solving", familyId: "coding_interview", modeId: APPROACH_CHALLENGE_MODE_ID });
@@ -890,7 +907,7 @@ async function startActualProductionBankSession(sessionId: string) {
     packages: { async resolveForPreparation() { return resolved; }, async resolveForDiscovery() { return resolved; }, async resolveExactArtifact() { return resolved; } },
   });
   installTrainingLifecycleUseCases(lifecycle);
-  installForegroundSessionTimerFacade({ subscribe() { return () => {}; }, async initialize() {}, async checkpointForResponseSave() {}, async completePracticeAfterCheckpoint(_session: unknown, complete: () => Promise<void>) { await complete(); } } as unknown as ForegroundSessionTimerFacade);
+  if (!options.realTimer) installForegroundSessionTimerFacade({ subscribe() { return () => {}; }, async initialize() {}, async checkpointForResponseSave() {}, async completePracticeAfterCheckpoint(_session: unknown, complete: () => Promise<void>) { await complete(); } } as unknown as ForegroundSessionTimerFacade);
   const selection = selectApproachChallengeProblems({ sources: [{ problem }], contentVersion: resolved.track.contentVersion, artifactSha256: resolved.track.artifactSha256,
     completion: { kind: "in_progress", chapters: [] } as unknown as PackageCompletionState, access: "premium",
     settings: { mode: "manual", requestedProblemCount: 5, difficulties: ["easy", "medium", "hard"], selectedFamilyIds: [...problem.requiredFamilyIds] } });

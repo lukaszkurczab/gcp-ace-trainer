@@ -9,6 +9,7 @@ import type { TrainingAttempt, TrainingSession } from "../../domain";
 import { contentPackageRuntimeOwner } from "../contentPackageRuntimeOwner";
 import { loadActiveTrainingSession, loadTrainingAttempts, loadTrainingSession, loadTrainingSessionResult } from "../learningReadModels";
 import { getForegroundSessionTimerFacade } from "../trainingLifecycle";
+import type { ForegroundTimerLeaveReason } from "../runtime/ForegroundSessionTimer";
 import { TrainingApplicationFailure, type PreparedSession } from "../trainingLifecycle";
 import { startTrainingSession, getTrainingLifecycleUseCases } from "../trainingLifecycle/applicationLifecycle";
 import {
@@ -172,6 +173,15 @@ function requirePinnedOptionOrder(session: TrainingSession, occurrenceId: string
   const order = session.optionOrderByOccurrence[occurrenceId];
   if (!order) throw new Error("The pinned option order for this occurrence is missing.");
   return order;
+}
+
+/** Active time counts only between these two, as on every other session screen. */
+export async function enterApproachChallengeForeground(): Promise<void> {
+  await getForegroundSessionTimerFacade().enterForeground(requireActiveApproachChallenge(await loadActiveTrainingSession()));
+}
+
+export async function leaveApproachChallengeForeground(reason: ForegroundTimerLeaveReason = "session_exit"): Promise<void> {
+  await getForegroundSessionTimerFacade().leaveForeground(requireActiveApproachChallenge(await loadActiveTrainingSession()), reason);
 }
 
 export async function submitApproachChallengeStage(response: unknown): Promise<void> {
