@@ -4,13 +4,14 @@ import { useTranslation } from "react-i18next";
 import { useThemedStyles } from "../../preferences";
 import { spacing, type AppColors } from "../../theme";
 import { approachPromptConstraints, approachPromptParagraphs, formatApproachExample, parseApproachChallengePrompt } from "./approachChallengePrompt";
+import { QuestionBlock } from "./QuestionBlock";
 
 export const ApproachChallengeQuestion = memo(function ApproachChallengeQuestion({ prompt, constraints }: Readonly<{ prompt: string; constraints: readonly string[] }>) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation("common");
   const document = useMemo(() => parseApproachChallengePrompt(prompt), [prompt]);
   const uniqueConstraints = useMemo(() => approachPromptConstraints(document, constraints), [document, constraints]);
-  return <View style={styles.document}>
+  return <QuestionBlock><View style={styles.document}>
     {document.title ? <Text selectable accessibilityRole="header" style={styles.title}>{document.title}</Text> : null}
     {document.parts.filter(part => part.kind !== "constraints").map((part, index) => {
       if (part.kind === "paragraph") return <View key={index} style={styles.paragraphs}>{approachPromptParagraphs(part.text).map((text, paragraph) => <Text key={paragraph} selectable style={styles.body}>{text}</Text>)}</View>;
@@ -30,7 +31,7 @@ export const ApproachChallengeQuestion = memo(function ApproachChallengeQuestion
       <Text accessibilityRole="header" style={styles.label}>{t("Constraints")}</Text>
       {uniqueConstraints.map((constraint, index) => <Text key={index} selectable style={styles.body}>• {constraint}</Text>)}
     </View> : null}
-  </View>;
+  </View></QuestionBlock>;
 });
 
 const createStyles = (colors: AppColors) => StyleSheet.create({

@@ -548,7 +548,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   loadingQuestion: { backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.lg, borderWidth: 1, gap: spacing.md, padding: spacing.lg },
   loadingQuestionLine: { width: "92%" },
   loadingQuestionLineShort: { width: "66%" },
-  loadingQuestionTitle: { width: "34%" },
+  loadingQuestionTitle: { width: "88%" },
   loadingResponse: { gap: spacing.sm },
   loadingResponseRow: { backgroundColor: palette.surfaceInput, borderColor: palette.border, borderRadius: radius.md, borderWidth: 1, width: "100%" },
   loadingRoot: { gap: spacing.xl },

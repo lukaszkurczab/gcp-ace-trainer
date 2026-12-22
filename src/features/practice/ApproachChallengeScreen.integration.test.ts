@@ -112,6 +112,7 @@ const questionContent = loadComponent("./ApproachChallengeQuestion.tsx", {
   react: React, "react-native": native, "react-i18next": { useTranslation: () => ({ t: interpolation }) },
   "../../preferences": preferencesProvider, "../../theme": require("../../theme/tokens.ts"),
   "./approachChallengePrompt": require("./approachChallengePrompt.ts"),
+  "./QuestionBlock": { QuestionBlock: ({ children }: any) => React.createElement("QuestionBlock", null, children) },
 });
 const sharedDetailsDisclosure = loadComponent("../../components/DetailsDisclosure.tsx", {
   react: React, "react-native": native, "react-i18next": { useTranslation: () => ({ t: interpolation }) },
@@ -925,7 +926,7 @@ test("history shares actual quiz Details for all outcomes and withholds unanswer
           assert.equal(rendered.props.resultLabel, "Correct answer");
           const actualControl = rendered.findByType("Pressable");
           const border = Object.assign({}, ...actualControl.props.style({ pressed: false }).filter(Boolean));
-          assert.equal(border.borderWidth, 2, "actual correct AnswerOption retains the strong green outline");
+          assert.equal(border.borderWidth, 3, "actual correct AnswerOption retains the strong green outline");
           if (rendered.props.state === "omitted_correct") assert.equal(border.borderStyle, "solid", "unselected correct answers use the actual solid outline");
           assert.equal(actualControl.props.accessibilityState.checked, rendered.props.accessibilityState.checked);
         }

@@ -10,6 +10,7 @@ import { complexityValueAccessibilityLabel, orderingMoveAccessibilityLabel } fro
 import { SessionShell } from "../coding-interview/session/SessionShell";
 import { dimensionTitle } from "../practice/dimensionTitle";
 import { PracticeDimensionValueButton } from "../practice/PracticeDimensionValueButton";
+import { QuestionBlock } from "../practice/QuestionBlock";
 import type { SimulationAction, SimulationResponseChange, SimulationResponseControl, SimulationSurfaceProjection } from "./simulationProjection";
 import { mayRenderSimulationCompletion } from "./simulationViewModel";
 import { useAppPreferences, useThemedStyles } from "../../preferences";
@@ -94,7 +95,6 @@ export function SimulationLoadingSkeleton() {
     >
       <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={styles.simulationLoadingShapes}>
         <View style={styles.simulationLoadingQuestion} testID="simulation-loading-question">
-          <SkeletonShape motion={motion} style={[styles.simulationLoadingLine, styles.simulationLoadingQuestionLabel, { height: 13 * textScale }]} />
           <SkeletonShape motion={motion} style={[styles.simulationLoadingLine, styles.simulationLoadingQuestionLine, { height: 22 * textScale }]} />
           <SkeletonShape motion={motion} style={[styles.simulationLoadingLine, styles.simulationLoadingQuestionLineShort, { height: 16 * textScale }]} />
         </View>
@@ -149,7 +149,7 @@ function Notice({ notice }: Readonly<{ notice: NonNullable<SimulationSurfaceProj
 function SavedQuestionContext({ onNavigator }: Readonly<{ onNavigator: () => void }>) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation("common");
-  return <View style={styles.savedQuestionContext}><Text maxFontSizeMultiplier={2} style={styles.savedQuestionContextLabel}>{t("Question")}</Text><View style={styles.savedQuestionContextSpacer} /><Pressable accessibilityLabel={t("Open question navigator")} accessibilityRole="button" onPress={onNavigator} style={styles.savedNavigator}><Icon color={styles.savedNavigatorLabel.color} name="grid" size={14} /><Text maxFontSizeMultiplier={2} style={styles.savedNavigatorLabel}>{t("Navigator")}</Text></Pressable></View>;
+  return <View style={styles.savedQuestionContext}><View style={styles.savedQuestionContextSpacer} /><Pressable accessibilityLabel={t("Open question navigator")} accessibilityRole="button" onPress={onNavigator} style={styles.savedNavigator}><Icon color={styles.savedNavigatorLabel.color} name="grid" size={14} /><Text maxFontSizeMultiplier={2} style={styles.savedNavigatorLabel}>{t("Navigator")}</Text></Pressable></View>;
 }
 
 function SavedStatus() {
@@ -163,12 +163,13 @@ function Question({ flagAction, itemId, locked, onChange, question, sessionId, v
   const { t } = useTranslation("common");
   const { fontScale } = useWindowDimensions();
   return (
-    <Card style={styles.questionCard} key={`simulation-question:${fontScale}`} testID={itemId ? runtimeSelectors.simulation.question(itemId) : undefined}>
-      {variant ? <View style={styles.labelRow}><Text maxFontSizeMultiplier={2} style={[styles.questionLabel, variant === "simulationSaved" ? styles.savedQuestionLabel : null]}>{t("QUESTION")}</Text>{flagAction}</View> : null}
-      <Text maxFontSizeMultiplier={2} style={[styles.prompt, variant === "simulation" ? styles.simulationPrompt : null, variant === "simulationSaved" ? styles.savedPrompt : null]}>{question.prompt}</Text>
-      {question.code ? <Text maxFontSizeMultiplier={2} accessibilityLabel={t("Code sample")} style={styles.code}>{question.code}</Text> : null}
+    <View key={`simulation-question:${fontScale}`} style={styles.questionAndResponse}>
+      <QuestionBlock action={flagAction} testID={itemId ? runtimeSelectors.simulation.question(itemId) : undefined}>
+        <Text maxFontSizeMultiplier={2} style={[styles.prompt, variant === "simulation" ? styles.simulationPrompt : null, variant === "simulationSaved" ? styles.savedPrompt : null]}>{question.prompt}</Text>
+        {question.code ? <Text maxFontSizeMultiplier={2} accessibilityLabel={t("Code sample")} style={styles.code}>{question.code}</Text> : null}
+      </QuestionBlock>
       <ResponseControl control={question.control} disabled={locked || !onChange} itemId={itemId} onChange={onChange} sessionId={sessionId} variant={variant} />
-    </Card>
+    </View>
   );
 }
 
@@ -297,11 +298,9 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   orderLabel: { ...typography.small, color: palette.textPrimary, flex: 1 },
   orderRow: { alignItems: "flex-start", flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   prompt: { ...typography.body, color: palette.textPrimary },
-  questionCard: { backgroundColor: "transparent", borderWidth: 0, padding: 0 },
+  questionAndResponse: { gap: spacing.md },
   recoveryActions: { gap: spacing.md, width: "100%" },
   recoveryRegion: { gap: spacing.lg, paddingBottom: spacing.lg, paddingHorizontal: spacing.xl, paddingTop: spacing.xl },
-  labelRow: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
-  questionLabel: { color: palette.primary, fontSize: 12, fontWeight: "600", letterSpacing: 0.5, lineHeight: 16 },
   root: { flex: 1 },
   simulationLoading: { gap: spacing.lg, width: "100%" },
   simulationLoadingShapes: { gap: spacing.lg, width: "100%" },
@@ -309,7 +308,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   simulationLoadingResponse: { backgroundColor: palette.surfaceInput, borderColor: palette.border, borderRadius: radius.xl, borderWidth: 1, gap: spacing.md, minHeight: 160, padding: spacing.xl },
   simulationLoadingResponseLarge: { minHeight: 220 },
   simulationLoadingLine: { backgroundColor: palette.progress.loadingTrack, borderColor: palette.border, borderRadius: radius.pill, borderWidth: 1 },
-  simulationLoadingQuestionLabel: { width: "24%" },
   simulationLoadingQuestionLine: { width: "92%" },
   simulationLoadingQuestionLineShort: { width: "64%" },
   simulationLoadingResponseTitle: { width: "48%" },
@@ -323,9 +321,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   savedNavigatorLabel: { color: palette.textSecondary, fontSize: 11, fontWeight: "500", lineHeight: 15 },
   savedPrompt: { fontSize: 16, fontWeight: "500", lineHeight: 22 },
   savedQuestionContext: { alignItems: "center", flexDirection: "row", gap: spacing.sm, minHeight: 21, width: "100%" },
-  savedQuestionContextLabel: { color: palette.textPrimary, fontSize: 13, fontWeight: "600", lineHeight: 17 },
   savedQuestionContextSpacer: { flex: 1, minHeight: 20 },
-  savedQuestionLabel: { color: palette.primary, fontSize: 10, fontWeight: "700", lineHeight: 12, opacity: 0.5 },
   savedStatus: { alignItems: "center", flexDirection: "row", gap: 6, minHeight: 17 },
   savedStatusDot: { backgroundColor: palette.primary, borderRadius: radius.pill, height: 6, width: 6 },
   savedStatusLabel: { color: palette.primary, fontSize: 12, fontWeight: "500", lineHeight: 17 },

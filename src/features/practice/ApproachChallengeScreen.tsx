@@ -392,8 +392,8 @@ export function ApproachChallengeScreen({ navigation, route }: Props) {
       <Text maxFontSizeMultiplier={2} style={styles.sessionContext}>{t("Problem {{current}} of {{total}} · Step {{step}}/2", { current: stage.problemIndex, total: stage.problemCount, step: stage.stage === "approach" ? 1 : 2 })}</Text>
       {preferencesWarning}
       {stage.stage === "complexity" && stage.methodReveal ? <Card><Text style={styles.label}>{t(stage.methodReveal.title)}</Text><Text style={styles.copy}>{t(stage.methodReveal.description)}</Text></Card> : null}
-      <Text accessibilityRole="header" style={styles.label}>{t(stage.stage === "approach" ? "Choose an approach" : "Analyze the complexity")}</Text>
       <ApproachChallengeQuestion prompt={stage.prompt} constraints={stage.stage === "approach" ? NO_ADDITIONAL_CONSTRAINTS : stage.constraints} />
+      <Text accessibilityRole="header" style={styles.label}>{t(stage.stage === "approach" ? "Choose an approach" : "Analyze the complexity")}</Text>
       {options.map((option, index) => {
         const selected = selectedOption === option.id;
         const correct = option.reviewState === "correct" || option.reviewState === "omitted_correct";
