@@ -14,14 +14,15 @@ test("content reports are reachable from canonical practice details", () => {
   assert.match(examReview, /reportSurface=\{\{ modeRoute: "answer_review", trackNode: null \}\}/);
 });
 
-test("report affordance uses the canonical bounded button without changing its open-only action", () => {
+test("UI-63: report affordance is a small text action without the exam flag and only opens the sheet", () => {
   const reportSheet = source("src/features/reports/ContentReportSheet.tsx");
   const button = source("src/components/Button.tsx");
 
-  assert.match(reportSheet, /<Button leadingIcon="flag" onPress=\{open\}[\s\S]*?variant="secondary">\{t\("Report an issue"\)\}<\/Button>/);
+  assert.match(reportSheet, /<Pressable accessibilityLabel=\{t\("Report an issue with this question"\)\} accessibilityRole="button" onPress=\{open\}[\s\S]*?\{t\("Report an issue"\)\}<\/Text>/);
+  assert.doesNotMatch(reportSheet, /"flag"/);
+  assert.match(reportSheet, /trigger: \{[^}]*minHeight: 48/);
   assert.match(reportSheet, /function open\(\) \{[\s\S]*?setError\(null\);[\s\S]*?setDetailsVisible\(false\);[\s\S]*?setVisible\(true\);[\s\S]*?\}/);
   assert.doesNotMatch(reportSheet.match(/function open\(\)[\s\S]*?\n  \}/)?.[0] ?? "", /submit|transport|buildInput/);
-  assert.doesNotMatch(reportSheet, /trigger: \{[^}]*paddingHorizontal:\s*0/);
 
   assert.match(button, /leadingIcon\?: IconName/);
   assert.match(button, /leadingIcon && !loading \? <Icon color=\{getContentColor\(variant, palette, isDisabled\)\}/);
