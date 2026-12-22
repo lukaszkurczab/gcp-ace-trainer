@@ -15,6 +15,7 @@ vm.runInNewContext(code, { module, exports: module.exports, require: name => {
   if (name.endsWith('/components')) return { AnswerOption: 'AnswerOption', Button: 'Button', Icon: 'Icon' };
   if (name.endsWith('/preferences')) return { useThemedStyles: () => new Proxy({}, { get: () => ({}) }) };
   if (name.endsWith('/theme')) return {};
+  if (name.endsWith('/inlineCode')) return { withInlineCode: text => text };
   if (name.endsWith('/runtimeSelectors')) return { runtimeSelectors: { simulation: { option: (item, option) => `${item}:${option}` } } };
   if (name === './examResponseSelection') return { toggleExamOption: (selected, id, count) => selected.includes(id) ? selected.filter(value => value !== id) : selected.length >= count ? selected : [...selected, id] };
   return require(name);
@@ -73,6 +74,7 @@ test('completed review shows every row explanation, including correct rows, besi
     if (name === 'react-i18next') return { useTranslation: () => ({ t: key => key }) };
     if (name.endsWith('/preferences')) return { useThemedStyles: () => new Proxy({}, { get: () => ({}) }) };
     if (name.endsWith('/theme')) return {};
+    if (name.endsWith('/inlineCode')) return { withInlineCode: text => text };
     return require(name);
   } });
   let tree;
