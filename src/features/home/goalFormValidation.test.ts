@@ -67,7 +67,7 @@ test("UI-07: the goal form shows field errors under their fields and keeps the b
   const form = screen.slice(screen.indexOf("function CreateGoalForm"), screen.indexOf("function ActiveGoalSummary"));
   assert.match(form, /<FieldError[^>]*message=\{fieldErrors\.minutes \? t\(fieldErrors\.minutes\) : undefined\}[^>]*testID=\{runtimeSelectors\.goal\.fieldError\("minutes"\)\}/);
   assert.match(form, /<FieldError[^>]*message=\{fieldErrors\.days \? t\(fieldErrors\.days\) : undefined\}[^>]*testID=\{runtimeSelectors\.goal\.fieldError\("days"\)\}/);
-  assert.ok(form.indexOf('fieldError("minutes")') < form.indexOf("Target date"), "minutes error sits under the minutes field");
+  assert.ok(form.indexOf('fieldError("minutes")') < form.indexOf('t("Preferred days")'), "minutes error sits under the minutes field");
   assert.ok(form.indexOf('fieldError("days")') > form.indexOf("Preferred days"), "days error sits under the day picker");
   assert.match(form, /accessibilityHint=\{fieldErrors\.minutes\}/);
   assert.match(form, /fieldErrors\.minutes \? styles\.fieldInvalid : null/);
@@ -75,9 +75,4 @@ test("UI-07: the goal form shows field errors under their fields and keeps the b
   assert.match(screen, /function FieldError\([\s\S]*?accessibilityLabel=\{`\$\{label\}\. \$\{message\}`\}[\s\S]*?accessibilityLiveRegion="polite"[\s\S]*?accessibilityRole="alert"/);
   assert.match(screen, /scrollFocus=\{errorFocus \?/);
   assert.match(screen, /\{saveError \? <Text accessibilityRole="alert"/, "operation failures keep the bottom message");
-});
-
-test("UI-07: Clear date lines up with the target date button", () => {
-  assert.match(screen, /testID="goal-target-date-clear" variant="ghost"[^>]*style=\{styles\.clearDateButton\}|style=\{styles\.clearDateButton\}[^>]*testID="goal-target-date-clear"/);
-  assert.match(screen, /clearDateButton: \{[^}]*paddingHorizontal: 0/);
 });

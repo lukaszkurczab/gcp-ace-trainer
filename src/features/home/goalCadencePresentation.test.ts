@@ -23,12 +23,12 @@ test("goal cadence is a reachable root route backed by the canonical repository"
   assert.match(screen, /loadGoal\(savedTrackId\)/);
   assert.match(screen, /persistGoalPlanStatus\(goal\.trackId\)/);
   assert.doesNotMatch(screen, /persistGoal\(nextGoal\)/);
-  assert.match(screen, /style=\{styles\.title\}[^>]*>\{t\("Set learning rhythm for this track"\)\}/);
+  assert.match(screen, /style=\{styles\.title\}[^>]*>\{t\(editingSavedGoal \? "Edit goal" : "Learning rhythm"\)\}/);
   assert.match(navigator, /title: t\("Goal"\)/);
   assert.doesNotMatch(screen + navigator, /Goal & cadence|Goal and cadence/);
   assert.match(screen, /normalizeGoalRecord\(normalizeGoalForExplicitSave\(\{/);
   assert.match(screen, /selectedGoalType === "learn_at_own_pace"/);
-  assert.match(screen, /Self-paced has no target date\. Choose another goal above to set one\./);
+  assert.match(screen, /Self-paced has no target date\. Choose another goal to set one\./);
   assert.match(screen, /projectGoalTargetDate\(goal\)/);
   assert.match(screen, /ignored_legacy/);
   assert.match(screen, /<ChoiceRow|accessibilityRole="radio"/);
@@ -43,12 +43,9 @@ test("goal cadence is a reachable root route backed by the canonical repository"
   assert.doesNotMatch(screen, /Managed in notification settings|Notification settings/);
   assert.match(screen, /status === "paused"/);
   assert.match(screen, /header: \{ gap: spacing\.sm \}/);
-  assert.match(screen, /trackContext[\s\S]*?trackAccent[\s\S]*?trackLabel/);
   assert.match(screen, /title: \{[^}]*fontSize: 28[^}]*fontWeight: "600"[^}]*lineHeight: 34/);
-  assert.match(screen, /trackContext: \{[^}]*backgroundColor: palette\.surface[^}]*borderRadius: radius\.lg[^}]*padding: spacing\.lg/);
-  assert.match(screen, /trackAccent: \{[^}]*backgroundColor: palette\.primary[^}]*width: 3/);
-  assert.match(screen, /trackLabel: \{[^}]*flexShrink: 1[^}]*fontSize: 20[^}]*lineHeight: 28/);
   assert.doesNotMatch(screen, /statusRow|statusBadge|pausedBadge/);
+  assert.doesNotMatch(screen, /trackContext|trackAccent|trackLabel/i, "UI-75: the track is a subtitle, not a box that looks like a field");
   assert.doesNotMatch(screen, /styles\.trackDot|styles\.description/);
   assert.match(screen, /summaryCard:[\s\S]*?gap: 14[\s\S]*?padding: spacing\.lg/);
   assert.match(screen, /summaryDivider:[\s\S]*?height: StyleSheet\.hairlineWidth/);
@@ -80,7 +77,7 @@ test("Settings opens the shared goal screen with its return context", () => {
   assert.match(screen, /navigation\.navigate\(ROUTES\.LEARNING_PLAN_PROPOSAL, \{ proposalId: result\.proposal\.proposalId, trackId: selectedTrackId \}\)/);
 });
 
-test("UI-16 the goal summary has one edit action, Edit in the header, and pause as a switch", () => {
+test("UI-16/UI-73 the goal summary has one edit action, a button under the summary, and pause as a switch", () => {
   const summary = screen.slice(screen.indexOf("function ActiveGoalSummary"), screen.indexOf("function GoalOptionsSheet"));
   // Goal edit path (11.12.2026): with an accepted plan the footer has no second "Edit schedule"; "Create plan" only without one.
   assert.match(screen, /footer=\{editing \? \([\s\S]*?tLearningPlan\("Review your learning plan"\)[\s\S]*?\) : \([\s\S]*?acceptedPlan \? undefined : \([\s\S]*?testID=\{runtimeSelectors\.learningPlan\.create\(\)\}>\{t\("Create plan"\)\}<\/Button>\s*\)\s*\)\}/);
@@ -94,11 +91,14 @@ test("UI-16 the goal summary has one edit action, Edit in the header, and pause 
   assert.match(summary, /label=\{t\("Practice time"\)\}[\s\S]*?testID=\{runtimeSelectors\.goalSummary\.practiceTime\(\)\}/);
   const startEdit = screen.slice(screen.indexOf("function startEdit"), screen.indexOf("async function toggleReminders"));
   assert.match(startEdit, /setDraft\(\{ \.\.\.current, preferredDays: \[\.\.\.current\.preferredDays\] \}\);/);
-  assert.match(screen, /onPress=\{\(\) => startEdit\(\)\}[\s\S]*?testID=\{runtimeSelectors\.goalSummary\.edit\(\)\}[\s\S]*?\{t\("Edit"\)\}/);
+  assert.match(screen, /onEdit=\{\(\) => startEdit\(\)\}/);
+  assert.match(summary, /<Button [^>]*onPress=\{onEdit\} testID=\{runtimeSelectors\.goalSummary\.edit\(\)\} variant="secondary">\{t\("Edit"\)\}<\/Button>/);
+  assert.equal(screen.match(/t\("Edit"\)/g)?.length, 1, "one Edit on the screen");
+  assert.match(screen, /headerAccessory=\{editing \? undefined : \(\s*<IconButton/, "the header keeps only the goal options");
   assert.match(screen, /onTogglePause=\{\(\) => \{ void togglePause\(\); \}\}/);
   assert.match(screen, /canPause=\{acceptedPlan \|\| current\.status === "paused"\}/);
   assert.match(summary, /<Switch[\s\S]*?onValueChange=\{onTogglePause\}[\s\S]*?trackColor=\{\{ false: palette\.border, true: palette\.primary \}\}[\s\S]*?value=\{goal\.status === "active"\}/);
-  assert.doesNotMatch(summary, /<Button|centerAction|Edit goal|Pause goal|Resume goal/);
+  assert.doesNotMatch(summary, /centerAction|Pause goal|Resume goal/);
   assert.doesNotMatch(screen, /centerAction/);
 });
 
@@ -125,7 +125,8 @@ test("goal edit path: the target date row opens the form with the date sheet, an
 
 test("UI-15 the goal summary shows the track once, no Active badge and one Reminders switch", () => {
   const summary = screen.slice(screen.indexOf("function ActiveGoalSummary"), screen.indexOf("function GoalOptionsSheet"));
-  assert.match(screen, /\) : \(\s*\/\/ UI-15[^\n]*\n\s*<View style=\{styles\.header\}>\s*<Text accessibilityRole="header" maxFontSizeMultiplier=\{2\} style=\{styles\.title\}>\{t\("Learning rhythm"\)\}<\/Text>\s*<Text maxFontSizeMultiplier=\{2\} style=\{styles\.summaryTrack\}>\{t\(track\.shortTitle\)\}<\/Text>/);
+  assert.match(screen, /<View style=\{styles\.header\}>\s*<Text accessibilityRole="header"[^\n]*<\/Text>\s*<Text maxFontSizeMultiplier=\{2\} style=\{styles\.summaryTrack\}>\{t\(track\.shortTitle\)\}<\/Text>/);
+  assert.equal(screen.match(/t\(track\.shortTitle\)/g)?.length, 1);
   assert.doesNotMatch(summary, /ReminderDraft|Reminder draft|trackContext/);
   // Goal edit path (11.12.2026): reminders are switched in place with the Settings → Reminders operations.
   assert.match(summary, /reminderRow\.visible \?/);
@@ -244,7 +245,9 @@ test("target dates use the shared localized calendar with cancellable drafts and
   const saveEnd = screen.indexOf("async function createAndOpenPlan", saveStart);
   const save = screen.slice(saveStart, saveEnd);
   const form = screen.slice(screen.indexOf("function CreateGoalForm"), screen.indexOf("function ActiveGoalSummary"));
-  assert.match(form, /t\(dateInput \? "Change target date" : "Add target date"\)/);
+  assert.match(form, /\{dateInput \? formatGoalDate\(dateInput, locale\) : t\("Add target date"\)\}/);
+  assert.equal(form.match(/testID="goal-target-date-open"/g)?.length, 1, "UI-75: the date is one row");
+  assert.ok(form.indexOf("<SettingsBottomSheet") < form.indexOf("goal-target-date-clear"), "UI-75: the date is cleared in its sheet");
   assert.match(form, /testID="goal-target-date-open"/);
   assert.match(form, /formatGoalDate\(dateInput, locale\)/);
   assert.match(form, /onPress=\{clearTargetDate\} testID="goal-target-date-clear"[\s\S]*?t\("Clear date"\)/);
@@ -261,14 +264,14 @@ test("target dates use the shared localized calendar with cancellable drafts and
   assert.doesNotMatch(screen + calendar, /DateTimePicker|@expo\/ui|timeZoneName/);
   assert.match(form, /function applyTargetDate\(\): void \{\s*onChangeDate\(targetDateToLocalIso\(pendingDate\)\);\s*setDatePickerVisible\(false\);/);
   assert.match(form, /testID="goal-target-date-set"\s*>\{t\("Set date"\)\}/);
-  assert.match(form, /function clearTargetDate\(\): void \{\s*onChangeDate\(""\);/);
+  assert.match(form, /function clearTargetDate\(\): void \{\s*onChangeDate\(""\);\s*setDatePickerVisible\(false\);/);
   assert.doesNotMatch(form, /Keyboard\.dismiss|isIsoDate|dateError|YYYY-MM-DD \(optional\)|Use a valid date in YYYY-MM-DD format\./);
   assert.match(screen, /onChangeDate=\{setDateInput\}/);
   assert.match(save, /targetDate: dateInput\.length > 0 \? dateInput : undefined/);
   assert.match(save, /await createAndOpenPlan\(track\.id, nextGoal, minutesPerStudyDay\)/);
   assert.doesNotMatch(save, /persistGoal|reconcileDeviceReminder/);
-  assert.match(screen, /selectedGoalType === "learn_at_own_pace"[\s\S]*?Self-paced has no target date\. Choose another goal above to set one\./);
-  for (const key of ["Add target date", "Change target date", "Clear date", "Previous month", "Next month", "Set date"]) {
+  assert.match(screen, /selectedGoalType === "learn_at_own_pace"[\s\S]*?Self-paced has no target date\. Choose another goal to set one\./);
+  for (const key of ["Add target date", "Clear date", "Previous month", "Next month", "Set date"]) {
     const translations = targetDateLocaleCopy.map((copy) => copy[key]);
     assert.ok(translations.every((value) => value?.trim()), `${key} must be translated in all locales`);
     assert.equal(new Set(translations).size, targetDateLocaleCopy.length, `${key} must be translated, not copied from EN`);
@@ -277,6 +280,14 @@ test("target dates use the shared localized calendar with cancellable drafts and
     assert.equal("YYYY-MM-DD (optional)" in copy, false);
     assert.equal("Use a valid date in YYYY-MM-DD format." in copy, false);
   }
+});
+
+test("UI-75: editing a saved goal starts with date, minutes and days; the goal type comes last", () => {
+  const form = screen.slice(screen.indexOf("function CreateGoalForm"), screen.indexOf("function ActiveGoalSummary"));
+  assert.match(screen, /goalTypeLast=\{editingSavedGoal\}/);
+  const order = ["{goalTypeLast ? null : goalTypeSection}", "goal-target-date-open", "ref={minutesFieldRef}", "ref={daysFieldRef}", "{goalTypeLast ? goalTypeSection : null}"].map((part) => form.indexOf(part));
+  assert.ok(order.every((index) => index > 0));
+  assert.deepEqual(order, [...order].sort((left, right) => left - right));
 });
 
 test("goal editing uses local keyboard avoidance while preserving the shared sticky footer", () => {
@@ -294,7 +305,6 @@ test("goal loading uses the shared named return action outside the busy content 
   assert.match(screen, /onPress: onBack/);
   assert.match(screen, /accessibilityRole="progressbar"[\s\S]*?accessibilityState=\{\{ busy: true \}\}/);
   assert.match(screen, /<View accessible=\{false\} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style=\{styles\.loadingShapes\}>/);
-  assert.match(screen, /loadingTrackContext[\s\S]*?loadingTrackAccent[\s\S]*?loadingTrack/);
   assert.match(screen, /if \(loading\) return <GoalLoadingSkeleton destinationLabel=\{backDestinationLabel\} onBack=\{handleBack\} \/>/);
   assert.match(screen, /useEffect\(\(\) => \{[\s\S]*?\}, \[route\.params\?\.trackId, readRevision\]\);/);
   // ODK-E2E-023: refocus must not overwrite an unsaved draft. The only focus
@@ -330,7 +340,7 @@ test("UI-18 goal deletion sits behind the header menu and asks once before the p
 });
 
 test("goal edit path copy is translated in every locale, not copied from EN", () => {
-  for (const key of ["Time per day", "Not set", "Practice time", "Varies by day", "Reminder settings", "Self-paced has no target date. Choose another goal above to set one."]) {
+  for (const key of ["Time per day", "Not set", "Practice time", "Varies by day", "Reminder settings", "Edit goal", "Self-paced has no target date. Choose another goal to set one."]) {
     const translations = targetDateLocaleCopy.map((copy) => copy[key]);
     assert.ok(translations.every((value) => value?.trim()), `${key} must be translated in all locales`);
     assert.equal(new Set(translations).size, targetDateLocaleCopy.length, `${key} must be translated, not copied from EN`);

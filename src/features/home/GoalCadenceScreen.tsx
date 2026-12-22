@@ -94,10 +94,7 @@ export function GoalLoadingSkeleton({ destinationLabel, onBack }: Readonly<{ des
         <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={styles.loadingShapes}>
           <View style={styles.loadingTitleBlock}>
             <SkeletonShape motion={motion} style={[styles.loadingLine, styles.loadingTitle, { height: 27 * textScale }]} />
-            <View style={styles.loadingTrackContext}>
-              <View style={styles.loadingTrackAccent} />
-              <SkeletonShape motion={motion} style={[styles.loadingLine, styles.loadingTrack, { height: 20 * textScale }]} />
-            </View>
+            <SkeletonShape motion={motion} style={[styles.loadingLine, styles.loadingTrack, { height: 20 * textScale }]} />
           </View>
           <View style={[styles.loadingPanel, largeLayout ? styles.loadingPanelLarge : null]}>
             <SkeletonShape motion={motion} style={[styles.loadingLine, styles.loadingSectionTitle, { height: 17 * textScale }]} />
@@ -520,7 +517,9 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.keyboardAvoiding}>
+      {/* The key gives the summary and the form their own scroll position, so the form opens at its top (UI-73). */}
       <Screen
+        key={editing ? "form" : "summary"}
         ambient
         ambientVariant="goal"
         backAction={{ destinationLabel: backDestinationLabel, onPress: handleBack }}
@@ -537,62 +536,40 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
           </Button>
         ) : (
           // UI-16: the summary's only button sits in the sticky footer (D10), and only while there is no accepted plan.
-          // Goal edit path (11.12.2026): with an accepted plan the schedule is its own "Practice time" row, so the header "Edit" is the one edit action.
+          // Goal edit path (11.12.2026): with an accepted plan the schedule is its own "Practice time" row, so "Edit" under the summary is the one edit action.
           acceptedPlan ? undefined : (
             <Button disabled={goal?.status === "paused"} loading={creatingPlan} onPress={() => { void createAndOpenPlan(track.id); }} style={styles.footerButton} testID={runtimeSelectors.learningPlan.create()}>{t("Create plan")}</Button>
           )
         )}
         footerVariant="sticky"
         headerAccessory={editing ? undefined : (
-          <>
-            {/* UI-16: editing is frequent, so it is a header action (iOS pattern), not a link under the main button. */}
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => startEdit()}
-              style={({ pressed }) => [styles.headerAction, pressed ? styles.menuRowPressed : null]}
-              testID={runtimeSelectors.goalSummary.edit()}
-            >
-              <Text maxFontSizeMultiplier={2} style={styles.headerActionLabel}>{t("Edit")}</Text>
-            </Pressable>
-            <IconButton
-              accessibilityLabel={t("Goal options")}
-              icon="dots-horizontal"
-              onPress={() => setGoalSheet("menu")}
-              testID={runtimeSelectors.goalSummary.menu()}
-            />
-          </>
+          <IconButton
+            accessibilityLabel={t("Goal options")}
+            icon="dots-horizontal"
+            onPress={() => setGoalSheet("menu")}
+            testID={runtimeSelectors.goalSummary.menu()}
+          />
         )}
         scrollFocus={errorFocus ? { key: errorFocus.key, target: errorFocus.field === "minutes" ? minutesFieldRef : daysFieldRef } : undefined}
         style={styles.screenContent}
       >
-        {editing ? (
-          <View style={styles.header}>
-            <View style={styles.titleBlock}>
-              <Text maxFontSizeMultiplier={2} style={styles.title}>{t("Set learning rhythm for this track")}</Text>
-              <View style={styles.trackContext}>
-                <View style={styles.trackAccent} />
-                <Text maxFontSizeMultiplier={2} style={styles.trackLabel}>{t(track.shortTitle)}</Text>
-              </View>
-            </View>
-          </View>
-        ) : (
-          // UI-15: a short title and the track name once, as its subtitle; the goal state lives in the "Goal active" switch.
-          <View style={styles.header}>
-            <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.title}>{t("Learning rhythm")}</Text>
-            <Text maxFontSizeMultiplier={2} style={styles.summaryTrack}>{t(track.shortTitle)}</Text>
-          </View>
-        )}
+        {/* UI-15, UI-75: a short title and the track name once, as its subtitle, both in the summary and in the form. */}
+        <View style={styles.header}>
+          <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.title}>{t(editingSavedGoal ? "Edit goal" : "Learning rhythm")}</Text>
+          <Text maxFontSizeMultiplier={2} style={styles.summaryTrack}>{t(track.shortTitle)}</Text>
+        </View>
 
         {editing ? (
           <CreateGoalForm
             daysFieldRef={daysFieldRef}
             dateInput={dateInput}
             fieldErrors={fieldErrors}
+            goalTypeLast={editingSavedGoal}
             locale={locale}
             minutesFieldRef={minutesFieldRef}
             onChangeDate={setDateInput}
             openDatePickerOnMount={openDatePickerOnEdit}
-          onSelectGoalType={(goalType) => updateDraft((currentDraft) => ({ ...currentDraft, goalType }))}
+            onSelectGoalType={(goalType) => updateDraft((currentDraft) => ({ ...currentDraft, goalType }))}
             onSelectMinutes={selectMinutes}
             onToggleDay={toggleDay}
             palette={palette}
@@ -610,6 +587,7 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
             planSlots={acceptedPlan ? planSlots : null}
             reminderRow={reminderRow}
             locale={locale}
+            onEdit={() => startEdit()}
             onEditTargetDate={() => startEdit(true)}
             onOpenPracticeTime={goal?.status === "paused" || creatingPlan ? undefined : () => { void openExistingPlan(track.id); }}
             onOpenReminders={() => navigation.navigate(ROUTES.NOTIFICATION_SETTINGS, { source: "settings" })}
@@ -634,10 +612,12 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
   );
 }
 
-function CreateGoalForm({ dateInput, daysFieldRef, fieldErrors, locale, minutesFieldRef, onChangeDate, onSelectGoalType, onSelectMinutes, onToggleDay, openDatePickerOnMount = false, palette, selectedDays, selectedGoalType, selectedMinutes, templates, t }: Readonly<{
+function CreateGoalForm({ dateInput, daysFieldRef, fieldErrors, goalTypeLast, locale, minutesFieldRef, onChangeDate, onSelectGoalType, onSelectMinutes, onToggleDay, openDatePickerOnMount = false, palette, selectedDays, selectedGoalType, selectedMinutes, templates, t }: Readonly<{
   dateInput: string;
   daysFieldRef: RefObject<View | null>;
   fieldErrors: GoalFormFieldErrors;
+  /** A saved goal rarely changes its type, so the form starts with what does: date, minutes, days (UI-75). */
+  goalTypeLast: boolean;
   locale: AppLocale;
   minutesFieldRef: RefObject<View | null>;
   onChangeDate: (value: string) => void;
@@ -673,29 +653,70 @@ function CreateGoalForm({ dateInput, daysFieldRef, fieldErrors, locale, minutesF
 
   function clearTargetDate(): void {
     onChangeDate("");
+    setDatePickerVisible(false);
   }
+
+  const goalTypeSection = (
+    <View style={styles.formSection}>
+      <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Goal")}</Text>
+      <View style={styles.choiceGroup}>
+        {templates.map((goalType) => {
+          const copy = GOAL_COPY[goalType];
+          return (
+            <ChoiceRow
+              accessibilityLabel={t(copy.title)}
+              key={goalType}
+              onPress={() => onSelectGoalType(goalType)}
+              selected={selectedGoalType === goalType}
+              testID={runtimeSelectors.goal.goalType(goalType)}
+              title={t(copy.title)}
+              detail={t(copy.detail)}
+            />
+          );
+        })}
+      </View>
+    </View>
+  );
 
   return (
     <View style={styles.form} testID={runtimeSelectors.goal.root()}>
-      <View style={styles.formSection}>
-        <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Goal")}</Text>
-        <View style={styles.choiceGroup}>
-          {templates.map((goalType) => {
-            const copy = GOAL_COPY[goalType];
-            return (
-              <ChoiceRow
-                accessibilityLabel={t(copy.title)}
-                key={goalType}
-                onPress={() => onSelectGoalType(goalType)}
-                selected={selectedGoalType === goalType}
-                testID={runtimeSelectors.goal.goalType(goalType)}
-                title={t(copy.title)}
-                detail={t(copy.detail)}
-              />
-            );
-          })}
+      {goalTypeLast ? null : goalTypeSection}
+
+      {selectedGoalType === "learn_at_own_pace" ? (
+        // Goal edit path (11.12.2026): the target date is not hidden without a way back; the self-paced goal says how to get one.
+        <View style={styles.formSection}>
+          <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Target date")}</Text>
+          <Text maxFontSizeMultiplier={2} style={styles.sectionSubtitle} testID="goal-target-date-self-paced">{t("Self-paced has no target date. Choose another goal to set one.")}</Text>
         </View>
-      </View>
+      ) : (
+        <View style={styles.formSection}>
+          <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Target date")}</Text>
+          <Pressable
+            accessibilityLabel={dateInput ? `${t("Target date")}: ${formatGoalDate(dateInput, locale)}` : t("Add target date")}
+            accessibilityRole="button"
+            onPress={openDatePicker}
+            style={({ pressed }) => [styles.dateField, pressed ? styles.menuRowPressed : null]}
+            testID="goal-target-date-open"
+          >
+            <Text maxFontSizeMultiplier={2} style={styles.targetDateValue} testID={runtimeSelectors.goal.dateInput()}>{dateInput ? formatGoalDate(dateInput, locale) : t("Add target date")}</Text>
+            <Icon color={palette.textSecondary} name="chevron-right" size={18} />
+          </Pressable>
+          <SettingsBottomSheet
+            closeLabel={t("Cancel")}
+            onClose={cancelTargetDate}
+            title={t("Target date")}
+            visible={datePickerVisible}
+          >
+            <GoalTargetDateCalendar
+              locale={locale}
+              onChange={setPendingDate}
+              value={pendingDate}
+            />
+            <Button onPress={applyTargetDate} testID="goal-target-date-set">{t("Set date")}</Button>
+            {dateInput ? <Button onPress={clearTargetDate} testID="goal-target-date-clear" variant="ghost">{t("Clear date")}</Button> : null}
+          </SettingsBottomSheet>
+        </View>
+      )}
 
       <View collapsable={false} ref={minutesFieldRef} style={styles.formSection} testID="goal-track-availability">
         <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Minutes per study day")}</Text>
@@ -722,53 +743,24 @@ function CreateGoalForm({ dateInput, daysFieldRef, fieldErrors, locale, minutesF
         <FieldError label={t("Minutes per study day")} message={fieldErrors.minutes ? t(fieldErrors.minutes) : undefined} testID={runtimeSelectors.goal.fieldError("minutes")} />
       </View>
 
-      {selectedGoalType === "learn_at_own_pace" ? (
-        // Goal edit path (11.12.2026): the target date is not hidden without a way back; the self-paced goal says how to get one.
-        <View style={styles.formSection}>
-          <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Target date")}</Text>
-          <Text maxFontSizeMultiplier={2} style={styles.sectionSubtitle} testID="goal-target-date-self-paced">{t("Self-paced has no target date. Choose another goal above to set one.")}</Text>
-        </View>
-      ) : (
-        <View style={styles.formSection}>
-          <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Target date")}</Text>
-          <View style={styles.dateField} testID={runtimeSelectors.goal.dateInput()}>
-            {dateInput ? <Text maxFontSizeMultiplier={2} style={styles.targetDateValue}>{formatGoalDate(dateInput, locale)}</Text> : null}
-            <Button onPress={openDatePicker} testID="goal-target-date-open" variant="secondary">
-              {t(dateInput ? "Change target date" : "Add target date")}
-            </Button>
-            {dateInput ? <Button onPress={clearTargetDate} testID="goal-target-date-clear" variant="ghost" style={styles.clearDateButton}>{t("Clear date")}</Button> : null}
-          </View>
-          <SettingsBottomSheet
-            closeLabel={t("Cancel")}
-            onClose={cancelTargetDate}
-            title={t("Target date")}
-            visible={datePickerVisible}
-          >
-            <GoalTargetDateCalendar
-              locale={locale}
-              onChange={setPendingDate}
-              value={pendingDate}
-            />
-            <Button onPress={applyTargetDate} testID="goal-target-date-set">{t("Set date")}</Button>
-          </SettingsBottomSheet>
-        </View>
-      )}
-
       <View collapsable={false} ref={daysFieldRef} style={styles.formSection}>
         <Text maxFontSizeMultiplier={2} style={styles.sectionTitle}>{t("Preferred days")}</Text>
         <WeekdayPicker invalid={Boolean(fieldErrors.days)} onToggleDay={onToggleDay} selectedDays={selectedDays} testIDForDay={runtimeSelectors.goal.day} />
         <FieldError label={t("Preferred days")} message={fieldErrors.days ? t(fieldErrors.days) : undefined} testID={runtimeSelectors.goal.fieldError("days")} />
       </View>
+
+      {goalTypeLast ? goalTypeSection : null}
     </View>
   );
 }
 
-function ActiveGoalSummary({ canPause, goal, locale, minutesPerStudyDay, onEditTargetDate, onOpenPracticeTime, onOpenReminders, onTogglePause, onToggleReminders, palette, pausing, planSlots, reminderRow, t }: Readonly<{
+function ActiveGoalSummary({ canPause, goal, locale, minutesPerStudyDay, onEdit, onEditTargetDate, onOpenPracticeTime, onOpenReminders, onTogglePause, onToggleReminders, palette, pausing, planSlots, reminderRow, t }: Readonly<{
   /** Pause and resume need an accepted plan pair (`transitionGoalPlanStatus`). */
   canPause: boolean;
   goal: GoalRecord;
   locale: AppLocale;
   minutesPerStudyDay: number | null;
+  onEdit: () => void;
   onEditTargetDate: () => void;
   /** Opens the accepted plan's schedule editor; undefined while that is not possible (paused goal, busy). */
   onOpenPracticeTime?: () => void;
@@ -831,7 +823,7 @@ function ActiveGoalSummary({ canPause, goal, locale, minutesPerStudyDay, onEditT
               {reminderRow.captionKey ? <Text maxFontSizeMultiplier={2} style={styles.summaryCaption} testID={runtimeSelectors.goalSummary.remindersCaption()}>{tNotifications(reminderRow.captionKey)}</Text> : null}
               {reminderRow.showSettingsLink ? (
                 <Pressable accessibilityRole="button" onPress={onOpenReminders} style={({ pressed }) => [styles.summaryInlineLink, pressed ? styles.menuRowPressed : null]} testID={runtimeSelectors.goalSummary.reminderSettings()}>
-                  <Text maxFontSizeMultiplier={2} style={styles.headerActionLabel}>{t("Reminder settings")}</Text>
+                  <Text maxFontSizeMultiplier={2} style={styles.inlineLinkLabel}>{t("Reminder settings")}</Text>
                 </Pressable>
               ) : null}
             </View>
@@ -855,6 +847,8 @@ function ActiveGoalSummary({ canPause, goal, locale, minutesPerStudyDay, onEditT
           </>
         ) : null}
       </View>
+      {/* UI-73: a visible button next to the values it changes; the header keeps only "⋯". */}
+      <Button onPress={onEdit} testID={runtimeSelectors.goalSummary.edit()} variant="secondary">{t("Edit")}</Button>
     </View>
   );
 }
@@ -969,15 +963,9 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   loadingTitle: { width: "66%" },
   loadingTitleBlock: { gap: spacing.sm },
   loadingTrack: { width: "52%" },
-  loadingTrackAccent: { alignSelf: "stretch", backgroundColor: palette.primary, borderRadius: radius.pill, width: 3 },
-  loadingTrackContext: { alignItems: "center", backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.lg, borderWidth: 1, flexDirection: "row", gap: spacing.md, padding: spacing.lg },
   screenContent: { gap: spacing.xxl, paddingBottom: spacing.xxl, paddingTop: 28 },
   header: { gap: spacing.sm },
-  titleBlock: { gap: spacing.md },
   title: { color: palette.textPrimary, fontSize: 28, fontWeight: "600", lineHeight: 34 },
-  trackAccent: { alignSelf: "stretch", backgroundColor: palette.primary, borderRadius: radius.pill, width: 3 },
-  trackContext: { alignItems: "center", backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.lg, borderWidth: 1, flexDirection: "row", gap: spacing.md, padding: spacing.lg },
-  trackLabel: { color: palette.textPrimary, flexShrink: 1, fontSize: 20, fontWeight: "600", lineHeight: 28 },
   summaryTrack: { ...typography.body, color: palette.textSecondary },
   form: { gap: 28 },
   formSection: { gap: spacing.sm },
@@ -993,8 +981,8 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   sectionTitle: { color: palette.textPrimary, fontSize: 14, fontWeight: "700", lineHeight: 18 },
   sectionSubtitle: { ...typography.small, color: palette.textSecondary, lineHeight: 18 },
   choiceGroup: { gap: spacing.md },
-  dateField: { alignItems: "flex-start", backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.lg, borderWidth: 1, gap: spacing.sm, padding: spacing.md },
-  targetDateValue: { ...typography.bodyStrong, color: palette.textPrimary },
+  dateField: { alignItems: "center", backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.md, borderWidth: 1, flexDirection: "row", gap: spacing.md, justifyContent: "space-between", minHeight: 48, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  targetDateValue: { ...typography.body, color: palette.textPrimary, flexShrink: 1 },
   summaryCard: { backgroundColor: palette.surface, borderColor: palette.effects.subtleBorder, borderRadius: 14, borderWidth: 1, gap: 14, padding: spacing.lg },
   summaryRow: { gap: spacing.xs },
   summaryDivider: { backgroundColor: palette.effects.divider, height: StyleSheet.hairlineWidth, width: "100%" },
@@ -1007,8 +995,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   summaryLinkCopy: { flex: 1, gap: spacing.xs },
   summaryCaption: { ...typography.small, color: palette.textSecondary },
   summaryInlineLink: { alignSelf: "flex-start", justifyContent: "center", minHeight: 44 },
-  headerAction: { alignItems: "center", justifyContent: "center", minHeight: 44, minWidth: 44, paddingHorizontal: spacing.xs },
-  headerActionLabel: { ...typography.bodyStrong, color: palette.primary },
+  inlineLinkLabel: { ...typography.bodyStrong, color: palette.primary },
   error: { color: palette.danger, fontSize: 13, lineHeight: 18 },
   sheetActions: { gap: spacing.md },
   sheetMessage: { ...typography.body, color: palette.textSecondary },
@@ -1018,6 +1005,5 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   dangerLabel: { color: palette.danger },
   fieldInvalid: { borderColor: palette.danger },
   fieldError: { ...typography.small, color: palette.danger },
-  clearDateButton: { paddingHorizontal: 0 },
   footerButton: { width: "100%" },
 });
