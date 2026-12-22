@@ -2172,7 +2172,7 @@ function isAuthFieldFailure(
       borderWidth: 1,
       flexDirection: "row",
       gap: spacing.md,
-      minHeight: 64,
+      minHeight: 48,
       padding: spacing.md,
     },
     radioOptionSelected: {
