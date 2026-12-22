@@ -22,6 +22,7 @@ import {
   Screen,
   SectionLabel,
   SkeletonShape,
+  TabScreenName,
   useSkeletonGlassMotion,
 } from "../../components";
 import { ROUTES } from "../../constants/routes";
@@ -91,7 +92,6 @@ export function PracticeHubLoadingSkeleton() {
       style={styles.practiceHubLoading}
       testID="practice-hub-loading-skeleton"
     >
-      <Text accessible={false} maxFontSizeMultiplier={2} style={styles.pageTitle}>{t("Practice")}</Text>
       <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={styles.practiceHubLoadingShapes}>
         <View style={styles.practiceHubLoadingIntro}>
           <View style={styles.practiceHubLoadingTrackContext}>
@@ -423,7 +423,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
     <View style={styles.shell} testID={runtimeSelectors.practice.hubRoot()}>
       <Screen edges={["top"]} style={styles.screenContent}>
         <View style={styles.pageIntro}>
-          <Text maxFontSizeMultiplier={2} style={styles.pageTitle}>{t("Practice")}</Text>
+          <TabScreenName title={t("Practice")} />
           <Pressable
             accessibilityRole="button"
             onPress={() => navigation.navigate(ROUTES.SELECT_TRACK)}
@@ -738,10 +738,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   },
   pageIntro: {
     gap: 18,
-  },
-  pageTitle: {
-    ...typography.title,
-    color: palette.textPrimary,
   },
   trackContext: {
     alignItems: "center",

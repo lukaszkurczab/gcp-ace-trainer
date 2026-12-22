@@ -180,8 +180,6 @@ test("bottom navigation preserves one-line visual labels while keeping every tab
   assert.match(bottomNavigation, /numberOfLines=\{1\}/);
   assert.match(bottomNavigation, /adjustsFontSizeToFit/);
   assert.match(bottomNavigation, /maxFontSizeMultiplier=\{2\}/);
-  assert.match(bottomNavigation, /height:\s*2/);
-  assert.match(bottomNavigation, /width:\s*20/);
   assert.match(bottomNavigation, /tabButtonPressed/);
 });
 

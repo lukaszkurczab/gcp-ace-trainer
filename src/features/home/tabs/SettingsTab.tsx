@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { showSheetDialog } from "../../../components/SheetDialog";
 import { useTranslation } from "react-i18next";
 
-import { Button, IconTile, InfoBlock, ScreenHeader, SettingsGroup, SettingsNavigationRow, SkeletonShape, useSkeletonGlassMotion } from "../../../components";
+import { Button, IconTile, InfoBlock, SettingsGroup, SettingsNavigationRow, SkeletonShape, TabScreenName, useSkeletonGlassMotion } from "../../../components";
 import { usePatternlyAccount, type AccountCommandResult } from "../../../application/account/AccountSessionProvider";
 import { useAppPreferences, useThemedStyles } from "../../../preferences";
 import { radius, spacing, typography, type AppColors } from "../../../theme";
@@ -49,7 +49,6 @@ export function SettingsLoadingSkeleton() {
       style={styles.settingsLoading}
       testID="settings-loading-skeleton"
     >
-      <ScreenHeader title={t("appSettings")} />
       <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={styles.settingsLoadingShapes}>
         <View style={styles.settingsLoadingIdentity}>
           <SkeletonShape motion={motion} style={styles.settingsLoadingIdentityIcon} />
@@ -217,8 +216,7 @@ export function SettingsTab({
 
   return (
     <View style={styles.page} testID="settings-screen">
-      <ScreenHeader title={text.appSettings} />
-
+      <TabScreenName title={text.appSettings} />
       <View style={styles.identity} testID="settings-identity">
         <IconTile name="user" tone="settings" />
         <View style={styles.identityCopy}>

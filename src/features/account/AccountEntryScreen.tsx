@@ -25,7 +25,7 @@ import * as Google from "expo-auth-session/providers/google";
 import Constants from "expo-constants";
 import { StatusBar } from "expo-status-bar";
 import GoogleIcon from "../../assets/icons/google.svg";
-import { getTrackDisplay, type TrackId } from "../../domain";
+import { getTrackDisplay, type GoalRecord, type TrackId } from "../../domain";
 
 import {
   Button,
@@ -63,6 +63,8 @@ import {
 } from "../../theme";
 import { useAccountCommand } from "./useAccountCommand";
 import { shouldOfferContinueWithoutAccount } from "./accountEntryGuestLink";
+import { WEEKDAY_SHORT_LABEL_KEYS } from "../home/WeekdayPicker";
+import { formatReviewDate } from "../home/learningPlanProposalReview";
 import { PasswordVisibilityButton } from "./PasswordVisibilityButton";
 import { accountSyncAutomaticRetryAllowed, getAccountSyncConflictPresentation } from "./accountSyncConflictPresentation";
 import { useSettingsRecoveryReturn } from "./useSettingsRecoveryReturn";
@@ -905,6 +907,10 @@ function AccountAdoptionScreen({
   const styles = useThemedStyles(createStyles);
   const { t: tCommon } = useTranslation("common");
   const plan = accountData.preview?.plan;
+  const { locale } = useAppPreferences();
+  const describeGoal = (goal: GoalRecord | null | undefined) => goal
+    ? [goal.targetDate ? formatReviewDate(goal.targetDate, locale) : null, goal.preferredDays.map((day) => tCommon(WEEKDAY_SHORT_LABEL_KEYS[day])).join(", ")].filter(Boolean).join(" · ")
+    : "";
   const entryChoice = accountData.guestAdoptionChoice;
   const [conflictChoice, setConflictChoice] = useState<"guest" | "account" | null>(null);
   const [goalPlanChoices, setGoalPlanChoices] = useState<Readonly<Record<string, "guest" | "account">>>({});
@@ -976,7 +982,6 @@ function AccountAdoptionScreen({
             <AuthText style={styles.accountHeading}>{text.conflictChoiceTitle}</AuthText>
             <AuthText style={styles.accountBody}>{text.conflictChoiceDescription}</AuthText>
             <RadioOption
-              description={text.keepGuestData}
               disabled={busyAction !== null}
               label={text.keepGuestData}
               onPress={() => setConflictChoice("guest")}
@@ -984,7 +989,6 @@ function AccountAdoptionScreen({
               testID="account-conflicts-keep-guest"
             />
             <RadioOption
-              description={text.keepAccountData}
               disabled={busyAction !== null}
               label={text.keepAccountData}
               onPress={() => setConflictChoice("account")}
@@ -998,8 +1002,8 @@ function AccountAdoptionScreen({
             <AuthText style={styles.accountHeading}>{text.goalPlanConflictTitle}</AuthText>
             <AuthText style={styles.accountBody}>{tCommon(getTrackDisplay(group.trackId).shortTitle)}</AuthText>
             <AuthText style={styles.accountBody}>{text.goalPlanConflictDescription}</AuthText>
-            <RadioOption description={text.keepGuestData} disabled={busyAction !== null} label={text.keepGuestData} onPress={() => setGoalPlanChoices((current) => ({ ...current, [group.groupId]: "guest" }))} selected={goalPlanChoices[group.groupId] === "guest"} testID={`account-goal-plan-${group.trackId}-keep-guest`} />
-            <RadioOption description={text.keepAccountData} disabled={busyAction !== null} label={text.keepAccountData} onPress={() => setGoalPlanChoices((current) => ({ ...current, [group.groupId]: "account" }))} selected={goalPlanChoices[group.groupId] === "account"} testID={`account-goal-plan-${group.trackId}-keep-account`} />
+            <RadioOption description={describeGoal(accountData.conflictGoals?.[group.trackId]?.guest)} disabled={busyAction !== null} label={text.keepGuestData} onPress={() => setGoalPlanChoices((current) => ({ ...current, [group.groupId]: "guest" }))} selected={goalPlanChoices[group.groupId] === "guest"} testID={`account-goal-plan-${group.trackId}-keep-guest`} />
+            <RadioOption description={describeGoal(accountData.conflictGoals?.[group.trackId]?.account)} disabled={busyAction !== null} label={text.keepAccountData} onPress={() => setGoalPlanChoices((current) => ({ ...current, [group.groupId]: "account" }))} selected={goalPlanChoices[group.groupId] === "account"} testID={`account-goal-plan-${group.trackId}-keep-account`} />
           </View>
         )) : null}
         <View style={styles.accountActionGroup} testID="account-start-fresh">
@@ -1276,7 +1280,7 @@ function RadioOption({
   selected,
   testID,
 }: Readonly<{
-  description: string;
+  description?: string;
   disabled: boolean;
   label: string;
   onPress: () => void;
@@ -1298,7 +1302,7 @@ function RadioOption({
       </View>
       <View style={styles.radioCopy}>
         <AuthText style={styles.accountHeading}>{label}</AuthText>
-        <AuthText style={styles.accountBody}>{description}</AuthText>
+        {description ? <AuthText style={styles.accountBody}>{description}</AuthText> : null}
       </View>
     </Pressable>
   );
@@ -2168,7 +2172,7 @@ function isAuthFieldFailure(
       borderWidth: 1,
       flexDirection: "row",
       gap: spacing.md,
-      minHeight: 64,
+      minHeight: 48,
       padding: spacing.md,
     },
     radioOptionSelected: {

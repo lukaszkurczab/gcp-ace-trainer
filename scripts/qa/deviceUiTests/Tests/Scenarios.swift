@@ -109,9 +109,7 @@ final class Scenarios: DeviceCase {
         if wait(set, 10) {
             set.tap()
             tap(el("patternly:goal:type:prepare_for_an_interview"))
-            app.swipeUp(); app.swipeUp()
-            let m = app.buttons.matching(NSPredicate(format: "label CONTAINS '30 min'")).firstMatch
-            if m.exists { m.tap() }
+            scrollTo(el("goal-target-date-open"))
             tap(el("goal-target-date-open"))
             sleep(1)
             let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.locale = Locale(identifier: "en_US_POSIX")
@@ -122,6 +120,9 @@ final class Scenarios: DeviceCase {
             tap(el("goal-calendar-date-" + f.string(from: target)))
             tap(el("goal-target-date-set"))
             sleep(1)
+            app.swipeUp()
+            let m = app.buttons.matching(NSPredicate(format: "label CONTAINS '30 min'")).firstMatch
+            if m.exists { m.tap() }
             scrollTo(el("patternly:goal:save"))
             tap(el("patternly:goal:save"))
             tap(el("patternly:learning-plan:accept"), 40)

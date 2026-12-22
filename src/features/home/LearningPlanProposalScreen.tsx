@@ -10,8 +10,9 @@ import {
   type LearningPlanProposalResult,
 } from "../../application/learningPlan";
 import { productionLearningPlanProposalRuntime, type LearningPlanProposalScreenRuntime } from "./learningPlanProposalRuntime";
-import { AppShellHeader, Button, Card, EmptyState, IconTile, Screen, SkeletonShape, useSkeletonGlassMotion } from "../../components";
+import { AppShellHeader, Button, Card, EmptyState, Icon, IconTile, Screen, SkeletonShape, useSkeletonGlassMotion } from "../../components";
 import { ROUTES } from "../../constants/routes";
+import { buildFitAdvice, type FitAdvice, type FitSuggestion } from "./learningPlanFitAdvice";
 import { buildProposalReview, formatReviewDate, type ProposalReview, type ProposalReviewFit, type ProposalReviewNext } from "./learningPlanProposalReview";
 import { type LearningPlan, type ProposalOutcome } from "../../domain";
 import { getTrackDisplay, type TrackId } from "../../domain";
@@ -20,7 +21,7 @@ import { useAppPreferences, useThemedStyles, type AppLocale } from "../../prefer
 import { targetCopy, type Translate } from "./homePlanUiContract";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 import { radius, spacing, typography, type AppColors } from "../../theme";
-import { WEEKDAY_LABEL_KEYS, WeekdayChips } from "./WeekdayPicker";
+import { WEEKDAY_LABEL_KEYS, WEEKDAY_SHORT_LABEL_KEYS, WeekdayChips } from "./WeekdayPicker";
 import { isPatternlySmokeRuntime } from "../../infrastructure/runtime/runtimeMode";
 import { readLearningPlanStorageScope } from "../../application/learningReadModels";
 import { useRouteLifetime } from "./routeLifetime";
@@ -220,6 +221,12 @@ export function LearningPlanProposalScreen({ navigation, route, runtime = produc
     if (routes[routes.length - 2]?.name === ROUTES.GOAL_CADENCE) navigation.goBack();
     else navigation.navigate(ROUTES.GOAL_CADENCE, { trackId, returnTo: "progress", edit: true });
   };
+  /** UI-76: the same goal form, at the field a suggestion is about; the draft of the form underneath is kept. */
+  const openGoalField = (field: FitSuggestion["field"]) => {
+    const routes = navigation.getState()?.routes ?? [];
+    if (routes[routes.length - 2]?.name === ROUTES.GOAL_CADENCE) navigation.popTo(ROUTES.GOAL_CADENCE, { field }, { merge: true });
+    else navigation.navigate(ROUTES.GOAL_CADENCE, { trackId, returnTo: "progress", edit: true, field });
+  };
   if (state.kind === "shortfall") {
     const capacity = outcome.sessionCapacity;
     if (capacity.kind !== "shortfall") return null;
@@ -253,7 +260,7 @@ export function LearningPlanProposalScreen({ navigation, route, runtime = produc
       <View style={styles.root} testID={runtimeSelectors.learningPlan.root()}>
         <PlanHeader testID={__DEV__ && isPatternlySmokeRuntime() ? runtimeSelectors.learningPlan.proposalIdentity(proposalId) : undefined} title={t("Review your learning plan")} track={tCommon(track.shortTitle)} />
         <ReviewFactsCard goalType={outcome.goal.goalType} locale={locale} review={review} t={t} tCommon={tCommon} testID={runtimeSelectors.learningPlan.state(state.kind)} />
-        {review.fit.kind === "does_not_fit" ? <FitWarning fit={review.fit} locale={locale} t={t} /> : null}
+        {review.fit.kind === "does_not_fit" ? <FitWarning advice={buildFitAdvice(state.proposal)} disabled={updating} fit={review.fit} locale={locale} onOpenField={openGoalField} t={t} tCommon={tCommon} /> : null}
         {review.fit.kind === "accelerated" ? <FitAccelerated fit={review.fit} locale={locale} t={t} tCommon={tCommon} /> : null}
         <NextSessionLine locale={locale} next={review.next} t={t} tCommon={tCommon} />
         {review.fit.kind === "fits" ? <FitConfirmation fit={review.fit} locale={locale} t={t} /> : null}
@@ -381,24 +388,62 @@ function FitAccelerated({ fit, locale, t, tCommon }: Readonly<{ fit: Extract<Pro
   );
 }
 
-/** Does-not-fit warning (UI-06); its one repair, the goal form with the target date, is the footer's "Adjust schedule". */
-function FitWarning({ fit, locale, t }: Readonly<{ fit: Extract<ProposalReviewFit, { kind: "does_not_fit" }>; locale: AppLocale; t: Translate }>) {
+/**
+ * Does-not-fit warning (UI-06, UI-76): a short title, and under "Show more" the reason in numbers with the changes that
+ * are each enough on their own. The general repair, the whole goal form, stays the footer's "Adjust schedule".
+ */
+function FitWarning({ advice, disabled, fit, locale, onOpenField, t, tCommon }: Readonly<{ advice: FitAdvice | null; disabled: boolean; fit: Extract<ProposalReviewFit, { kind: "does_not_fit" }>; locale: AppLocale; onOpenField(field: FitSuggestion["field"]): void; t: Translate; tCommon: Translate }>) {
   const styles = useThemedStyles(createStyles);
+  const { colors: palette } = useAppPreferences();
+  const [expanded, setExpanded] = useState(false);
   const date = formatReviewDate(fit.targetDate, locale, { year: false });
   const title = fit.reason === "past_target" ? t("review.fit.pastTarget", { date }) : t("review.fit.doesNotFit", { date });
   const detail = fit.reason === "missing_sessions" ? t("review.fit.missingSessions", { count: fit.missingSessions })
     : fit.reason === "past_target" ? t("review.fit.pastTargetDetail")
       : t("review.fit.notEnoughTime");
+  const suggestions = advice?.suggestions ?? [];
   return (
     <View accessibilityLiveRegion="polite" testID="learning-plan-review-does-not-fit">
       <Card variant="warning">
         <View style={styles.inlineRow}>
           <IconTile name="alert-triangle" size={40} tone="warning" />
-          <View style={styles.inlineCopy}><Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.cardTitle}>{title}</Text><Text maxFontSizeMultiplier={2} style={styles.body}>{detail}</Text></View>
+          <View style={styles.inlineCopy}><Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.cardTitle}>{title}</Text>{advice === null ? <Text maxFontSizeMultiplier={2} style={styles.body}>{detail}</Text> : null}</View>
         </View>
+        {advice !== null && expanded ? (
+          <View style={styles.fitDetails} testID="learning-plan-review-fit-details">
+            <Text maxFontSizeMultiplier={2} style={styles.body}>{fitReasonCopy(advice.reason, detail, t, tCommon)}</Text>
+            {suggestions.length > 1 ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("review.fit.anyOneIsEnough")}</Text> : null}
+            {suggestions.length === 0 && advice.reason.kind !== "past_target" ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("review.fit.noSingleChange")}</Text> : null}
+            {suggestions.map((suggestion) => (
+              <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} key={suggestion.field} onPress={() => onOpenField(suggestion.field)} style={({ pressed }) => [styles.fitSuggestion, pressed ? styles.pressed : null]} testID={`learning-plan-review-fit-${suggestion.field}`}>
+                <Text maxFontSizeMultiplier={2} style={styles.fitSuggestionLabel}>{fitSuggestionCopy(suggestion, locale, t, tCommon)}</Text>
+                <Icon color={palette.textSecondary} name="chevron-right" size={20} />
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+        {advice !== null ? (
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setExpanded((value) => !value)} style={({ pressed }) => [styles.fitToggle, pressed ? styles.pressed : null]} testID="learning-plan-review-fit-toggle">
+            <Text maxFontSizeMultiplier={2} style={styles.headerActionLabel}>{t(expanded ? "review.fit.showLess" : "review.fit.showMore")}</Text>
+            <Icon color={palette.primary} name={expanded ? "chevron-up" : "chevron-down"} size={18} />
+          </Pressable>
+        ) : null}
       </Card>
     </View>
   );
+}
+
+function fitReasonCopy(reason: FitAdvice["reason"], pastTargetDetail: string, t: Translate, tCommon: Translate): string {
+  if (reason.kind === "past_target") return pastTargetDetail;
+  if (reason.kind === "sessions") return t("review.fit.reasonSessions", { needed: reason.needed, available: reason.available });
+  const minutes = (count: number) => tCommon("{{count}} min", { count });
+  return t(reason.kind === "time" ? "review.fit.reasonTime" : "review.fit.reasonNextSession", { needed: minutes(reason.needed), available: minutes(reason.available) });
+}
+
+function fitSuggestionCopy(suggestion: FitSuggestion, locale: AppLocale, t: Translate, tCommon: Translate): string {
+  if (suggestion.field === "date") return t("review.fit.suggestDate", { date: formatReviewDate(suggestion.targetDate, locale) });
+  if (suggestion.field === "days") return t("review.fit.suggestDays", { days: suggestion.addDays.map((day) => tCommon(WEEKDAY_SHORT_LABEL_KEYS[day])).join(", ") });
+  return t("review.fit.suggestMinutes", { minutes: tCommon("{{count}} min", { count: suggestion.minutes }) });
 }
 
 function isProposal(state: LearningPlanProposalResult): state is Extract<LearningPlanProposalResult, { proposal: unknown }> { return "proposal" in state; }
@@ -478,6 +523,10 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   dayChips: { justifyContent: "flex-end" },
   inlineRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   inlineCopy: { flex: 1, gap: spacing.xxs },
+  fitDetails: { gap: spacing.sm, marginTop: spacing.md },
+  fitSuggestion: { alignItems: "center", borderTopColor: palette.effects.divider, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: "row", gap: spacing.md, justifyContent: "space-between", minHeight: 48, paddingTop: spacing.sm },
+  fitSuggestionLabel: { ...typography.bodyStrong, color: palette.textPrimary, flex: 1 },
+  fitToggle: { alignItems: "center", alignSelf: "flex-start", flexDirection: "row", gap: spacing.xs, minHeight: 44 },
   headerAction: { alignItems: "center", justifyContent: "center", minHeight: 44, minWidth: 44, paddingHorizontal: spacing.xs },
   headerActionLabel: { ...typography.bodyStrong, color: palette.primary },
   pressed: { opacity: 0.7 },

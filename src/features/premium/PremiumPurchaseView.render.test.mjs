@@ -51,9 +51,13 @@ test('guest: one primary action (sign in), neutral account notice, no store rows
   const account = v.blocks.find((b) => b.props.testID === 'premium-account-required');
   assert.ok(account); assert.equal(account.props.tone, undefined);
   assert.equal(v.blocks.length, 1);
-  for (const id of ['premium-purchase', 'premium-restore', 'premium-manage', 'premium-show-details']) assert.ok(!v.ids.includes(id), id);
+  for (const id of ['premium-purchase', 'premium-restore', 'premium-manage']) assert.ok(!v.ids.includes(id), id);
   for (const id of ['premium-terms', 'premium-privacy', 'premium-subscription-terms']) assert.ok(v.ids.includes(id), id);
-  for (const key of [...legalKeys, 'premiumAgeRequirement']) assert.ok(v.texts.includes(key), key);
+  assert.ok(!v.ids.includes('premium-details'), 'terms are folded when nothing can be bought');
+  await act(async () => { v.root.findByProps({ testID: 'premium-subscription-terms' }).props.onPress(); });
+  const open = v.root.findAllByType('Text').map((n) => [n.props.children].flat().join(''));
+  for (const key of [...legalKeys, 'premiumAgeRequirement']) assert.ok(open.includes(key), key);
+  assert.ok(!open.includes('premiumSeller'), 'seller details need an account');
 });
 
 test('account without Premium: purchase is the only primary action, with price, consent, restore and links', async () => {
@@ -61,7 +65,7 @@ test('account without Premium: purchase is the only primary action, with price, 
   assert.deepEqual(v.primary, ['premium-purchase']);
   assert.ok(v.ids.includes('premium-storefront-price'));
   assert.equal(v.root.findByProps({ testID: 'premium-purchase' }).props.children, 'premiumPurchaseFor');
-  for (const id of ['premium-instant-start-checkbox', 'premium-restore', 'premium-terms', 'premium-privacy', 'premium-show-details']) assert.ok(v.ids.includes(id), id);
+  for (const id of ['premium-instant-start-checkbox', 'premium-restore', 'premium-terms', 'premium-privacy', 'premium-details']) assert.ok(v.ids.includes(id), id);
   assert.ok(!v.ids.includes('premium-manage'));
   assert.ok(!v.ids.includes('premium-refresh'));
   for (const key of [...legalKeys, 'premiumInstantStartConsent']) assert.ok(v.texts.includes(key), key);
@@ -78,6 +82,22 @@ test('purchases unavailable: one status message, no purchase button, restore and
   assert.ok(!v.ids.includes('premium-instant-start-checkbox'));
   for (const id of ['premium-restore', 'premium-manage', 'premium-terms', 'premium-privacy']) assert.ok(v.ids.includes(id), id);
   assert.equal(v.root.findByType('SettingsGroup').props.title, 'premiumAlreadySubscribed');
+});
+
+test('Terms required: one warning with one action to the Terms instead of the purchase', async () => {
+  const opened = [];
+  const v = await view({ hasCurrentLegalAcceptance: false, purchaseEnabled: false, navigation: { navigate: (route) => opened.push(route), goBack() {} } });
+  assert.deepEqual(v.primary, ['premium-terms-required-open']);
+  assert.deepEqual(v.blocks.map((b) => b.props.testID), ['premium-terms-required']);
+  assert.ok(!v.ids.includes('premium-instant-start-checkbox'));
+  v.root.findByProps({ testID: 'premium-terms-required-open' }).props.onPress();
+  assert.deepEqual(opened, ['terms']);
+});
+
+test('purchases unavailable and Terms not accepted: only the unavailable message', async () => {
+  const v = await view({ hasCurrentLegalAcceptance: false, loadState: { kind: 'unavailable' }, purchaseState: { ...base, blocked: true, notice: 'checking' } });
+  assert.deepEqual(v.blocks.map((b) => b.props.testID), ['premium-unavailable']);
+  assert.ok(!v.ids.includes('premium-details'));
 });
 
 test('Premium active: confirmed notice, manage is the primary action, refresh and restore are secondary rows', async () => {

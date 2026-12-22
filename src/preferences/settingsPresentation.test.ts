@@ -167,7 +167,7 @@ test("grouped settings rows follow the Figma 200% text geometry", () => {
   assert.match(settingsTab, /<SettingsGroup dividers title=\{text\.dataPrivacy\} titleGap=\{spacing\.md\}>/);
   assert.match(settingsNavigationRow, /IconTile iconSize=\{24\} name=\{icon\} size=\{32\} tone=\{tone === "destructive" \? "danger" : "settings"\}/);
   assert.match(settingsNavigationRow, /name="chevron-right" size=\{20\}/);
-  assert.match(settingsTab, /<ScreenHeader title=\{text\.appSettings\} \/>/);
+  assert.match(settingsTab, /<TabScreenName title=\{text\.appSettings\} \/>/);
   assert.match(settingsTab, /<SettingsGroup dividers title=\{text\.learning\} titleGap=\{spacing\.md\}>/);
   assert.match(settingsGroup, /dividedRows:[\s\S]*?gap:\s*0/);
 });
@@ -185,7 +185,7 @@ test("InfoBlock and ListRow remount native text when live Dynamic Type scale cha
   assert.match(listRow, /key=\{`list-row-detail-\$\{fontScale\}`\} maxFontSizeMultiplier=\{2\}/);
   assert.match(listRow, /key=\{`list-row-meta-\$\{fontScale\}`\} maxFontSizeMultiplier=\{2\}/);
   assert.match(listRow, /titleNumberOfLines = 2/);
-  assert.match(listRow, /accessibilityLabel=\{accessibilityLabel\}[\s\S]*?accessibilityLiveRegion=\{accessibilityLiveRegion\}[\s\S]*?accessibilityRole="button"[\s\S]*?accessibilityState=\{\{ disabled \}\}/);
+  assert.match(listRow, /accessibilityLabel=\{accessibilityLabel\}[\s\S]*?accessibilityLiveRegion=\{accessibilityLiveRegion\}[\s\S]*?accessibilityRole="button"[\s\S]*?accessibilityState=\{\{ disabled, expanded \}\}/);
   assert.match(listRow, /onPress=\{onPress\}/);
   for (const content of ["title", "meta", "detail"]) assert.match(listRow, new RegExp(`\\{${content}\\}`));
 });
