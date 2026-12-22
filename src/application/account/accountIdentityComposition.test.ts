@@ -793,7 +793,7 @@ test("startup waits for persisted auth resolution before choosing the entry scre
   assert.match(authClient, /onUserChanged: \(listener\) => onAuthStateChanged\(auth, \(user\) => \{\s*current = user;\s*listener\(user \? snapshot\(user\) : null\);/);
   assert.doesNotMatch(authClient, /onUserChanged:[^\n]*listener\(current \? snapshot\(current\) : null\)/);
   // 475b1e5b: the shared startup surface owns the restore/profile-preparing wait (see loadingStateOwnership.test.ts).
-  assert.match(rootNavigator, /state\.kind === "loading" \|\| state\.kind === "profilePreparing"[\s\S]*?<StartupLoadingSurface testID="account-session-restore-loading" \/>/);
+  assert.match(rootNavigator, /state\.kind === "loading" \|\| state\.kind === "profilePreparing"[\s\S]*?<StartupLoadingSurface testID="account-session-restore-loading" status=\{/);
   assert.match(rootNavigator, /import \{ StartupLoadingSurface \} from "\.\.\/content\/application\/startupPreparationSurfaces"/);
   assert.match(rootNavigator, /const applicationSessionReady = isApplicationSessionReady\(state\);/);
   // The readiness states themselves are covered behaviourally in src/navigation/applicationSessionReady.test.ts.

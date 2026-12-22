@@ -9,11 +9,11 @@ test("bootstrap owns one branded phase-aware loading surface with no synthetic c
   const loadingState = source("src/components/LoadingState.tsx");
 
   const presentation = source("src/content/application/startupPreparationSurfaces.tsx");
-  assert.match(presentation, /export function ContentBootstrapLoadingSkeleton\(\)/);
-  assert.match(gate, /state\.kind === "loading"[\s\S]*?<StartupLoadingSurface testID=\{runtimeSelectors\.content\.preparing\(state\.phase\)\} transition=\{account\.isMaterializedAccountTransition\}/);
+  assert.match(presentation, /export function ContentBootstrapLoadingSkeleton\(/);
+  assert.match(gate, /state\.kind === "loading"[\s\S]*?<StartupLoadingSurface testID=\{runtimeSelectors\.content\.preparing\(state\.phase\)\} status=\{t\(PREPARATION_PHASE_COPY\[state\.phase\]\)\} transition=\{account\.isMaterializedAccountTransition\}/);
   // One shared surface for every startup wait: no per-stage variant props.
   assert.doesNotMatch(presentation, /contentSkeleton|center\?:/);
-  assert.match(presentation, /export function StartupLoadingSurface\([\s\S]*?<ContentBootstrapLoadingSkeleton \/>/);
+  assert.match(presentation, /export function StartupLoadingSurface\([\s\S]*?<ContentBootstrapLoadingSkeleton status=\{status\} \/>/);
   assert.match(presentation, /testID="content-bootstrap-loading-skeleton"><AccountProfileTransitionLoadingState/);
   assert.match(gate, /runtimeSelectors\.content\.preparing\(state\.phase\)/);
   assert.match(source("src/application/account/AccountProfileTransitionLoadingState.tsx"), /testID="account-profile-transition-loading"/);
@@ -31,6 +31,25 @@ test("bootstrap owns one branded phase-aware loading surface with no synthetic c
   assert.match(presentation, /<ErrorState[\s\S]*?actionLabel=\{t\("Try again"\)\}[\s\S]*?onActionPress=/);
   assert.doesNotMatch(`${gate}\n${loadingState}`, /Variant|startupProgress|startupContent|Preparing your questions/);
   assert.doesNotMatch(`${gate}\n${loadingState}`, /setInterval|delay\s*:/);
+});
+
+test("no startup gate draws its own full screen while loading; each passes a stage caption to the shared layout", () => {
+  const gates = {
+    "src/application/account/ProfileStoragePreparationGate.tsx": /state\.kind === "loading"\s*\? <StartupLoadingSurface testID="profile-storage-preparing" status=\{t\("Opening local learning data…"\)\} \/>/,
+    "src/navigation/RootNavigator.tsx": /state\.kind === "loading" \|\| state\.kind === "profilePreparing"\) \{\s*return \(\s*<StartupLoadingSurface [^>]*status=\{t\(/,
+    "src/content/application/ContentPreparationGate.tsx": /state\.kind === "loading"\s*\? <StartupLoadingSurface [^>]*status=\{t\(PREPARATION_PHASE_COPY\[state\.phase\]\)\}/,
+    "src/infrastructure/runtime/EnvironmentGate.tsx": /if \(state\.kind === "loading"\) return <EnvironmentLoadingSurface \/>;/,
+  };
+  for (const [path, loadingBranch] of Object.entries(gates)) {
+    assert.match(source(path), loadingBranch, path);
+    assert.doesNotMatch(source(path), /ActivityIndicator|<LoadingState/, path);
+  }
+  const environment = source("src/infrastructure/runtime/EnvironmentLoadingSurface.tsx");
+  assert.match(environment, /<LoadingState description=\{copy\["Checking app data…"\]\} showLogo title=\{copy\["Preparing Patternly"\]\} \/>/);
+  // It runs before the environment fence: nothing that could open stored data.
+  for (const [, specifier] of environment.matchAll(/from "([^"]+)";/g)) {
+    assert.match(specifier!, /^(react-native|react-native-safe-area-context|\.\.\/\.\.\/(components\/(AmbientBackdrop|LoadingState)|locales\/\w+\/common\.json|preferences\/appPreferencesContext|theme\/tokens))$/);
+  }
 });
 
 test("startup wires the real owner and monotonic watchdog with conditional lease and timer epochs", () => {

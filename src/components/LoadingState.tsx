@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import { useAppPreferences, useThemedStyles } from "../preferences/appPreferencesContext";
 import { spacing, typography, type AppColors } from "../theme";
@@ -17,6 +17,9 @@ export function LoadingState({ description, descriptionTestID, showLogo = false,
   const { colorMode } = useAppPreferences();
   const styles = useThemedStyles(createStyles);
   const motion = useSkeletonGlassMotion();
+  const { fontScale } = useWindowDimensions();
+  // Under the centred logo, keep two lines for the status so a longer stage caption does not move the layout.
+  const reserved = showLogo ? { minHeight: typography.processingDescription.lineHeight * 2 * Math.min(fontScale, 2) } : null;
 
   return (
     <View
@@ -32,7 +35,7 @@ export function LoadingState({ description, descriptionTestID, showLogo = false,
       <SkeletonShape motion={motion} style={styles.statusBand} />
       <View style={styles.copy}>
         <Text maxFontSizeMultiplier={2} style={styles.title}>{title}</Text>
-        {description ? <Text maxFontSizeMultiplier={2} style={styles.description} testID={descriptionTestID}>{description}</Text> : null}
+        {description ? <Text maxFontSizeMultiplier={2} style={[styles.description, reserved]} testID={descriptionTestID}>{description}</Text> : null}
       </View>
     </View>
   );

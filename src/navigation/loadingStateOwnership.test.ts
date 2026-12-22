@@ -90,9 +90,8 @@ test("generic pending and profile-transition surfaces use their owned LoadingSta
   // D-T3 (variant B): the post-sign-in profile transition has no logo; application start keeps it.
   assert.match(source("src/application/account/AccountProfileTransitionLoadingState.tsx"), /showLogo = false/);
   const surfaces = source("src/content/application/startupPreparationSurfaces.tsx");
-  assert.match(surfaces, /\{transition \? <AccountProfileTransitionLoadingState \/> : <ContentBootstrapLoadingSkeleton \/>\}/);
-  assert.match(surfaces, /<ContentBootstrapLoadingSkeleton \/>/);
-  assert.match(surfaces, /ContentBootstrapLoadingSkeleton\(\)[\s\S]*?<AccountProfileTransitionLoadingState showLogo \/>/);
+  assert.match(surfaces, /\{transition \? <AccountProfileTransitionLoadingState \/> : <ContentBootstrapLoadingSkeleton status=\{status\} \/>\}/);
+  assert.match(surfaces, /function ContentBootstrapLoadingSkeleton\([\s\S]*?<AccountProfileTransitionLoadingState showLogo status=\{status\} \/>/);
   assert.doesNotMatch(surfaces.slice(surfaces.indexOf("export function ProfileTransitionSurface")), /showLogo/);
   assert.match(source("src/content/application/ContentPreparationGate.tsx"), /transition=\{account\.isMaterializedAccountTransition\}/);
   const shared = source("src/content/application/startupPreparationSurfaces.tsx");
@@ -143,8 +142,8 @@ test("C1 screens own local review and exam loading geometry", () => { assert.mat
 
 test("bootstrap, roadmap, and setup own their phase or screen loading geometry", () => {
   const bootstrap = source("src/content/application/startupPreparationSurfaces.tsx");
-  assert.match(bootstrap, /export function ContentBootstrapLoadingSkeleton\(\)/);
-  assert.match(bootstrap, /<ContentBootstrapLoadingSkeleton \/>/);
+  assert.match(bootstrap, /export function ContentBootstrapLoadingSkeleton\(/);
+  assert.match(bootstrap, /<ContentBootstrapLoadingSkeleton status=\{status\} \/>/);
   assert.match(bootstrap, /testID="content-bootstrap-loading-skeleton"><AccountProfileTransitionLoadingState/);
 
 

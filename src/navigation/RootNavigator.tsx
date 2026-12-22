@@ -207,7 +207,7 @@ export function RootNavigator() {
 
   if (state.kind === "loading" || state.kind === "profilePreparing") {
     return (
-      <StartupLoadingSurface testID="account-session-restore-loading" />
+      <StartupLoadingSurface testID="account-session-restore-loading" status={t(state.kind === "loading" ? "Checking saved sign-in." : "Opening local learning data…")} />
     );
   }
 

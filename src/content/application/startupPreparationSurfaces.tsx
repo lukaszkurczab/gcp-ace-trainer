@@ -12,12 +12,12 @@ import { AccountProfileTransitionLoadingState } from "../../application/account/
 import { abandonUnavailableSessionCopy } from "./abandonUnavailableSessionDialog";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 
-export function ContentBootstrapLoadingSkeleton() {
-  return <View style={{ flex: 1 }} testID="content-bootstrap-loading-skeleton"><AccountProfileTransitionLoadingState showLogo /></View>;
+export function ContentBootstrapLoadingSkeleton({ status }: Readonly<{ status?: string }>) {
+  return <View style={{ flex: 1 }} testID="content-bootstrap-loading-skeleton"><AccountProfileTransitionLoadingState showLogo status={status} /></View>;
 }
-// Every startup wait (storage, saved sign-in, content) renders this one surface, so stages never swap layout.
-export function StartupLoadingSurface({ testID, transition = false }: Readonly<{ testID?: string; transition?: boolean }>) {
-  return <Screen edges={["top", "bottom"]}><View style={{ flex: 1 }} testID={testID}>{transition ? <AccountProfileTransitionLoadingState /> : <ContentBootstrapLoadingSkeleton />}</View></Screen>;
+// Every startup wait (storage, saved sign-in, content) renders this one surface; stages change only the status line.
+export function StartupLoadingSurface({ testID, status, transition = false }: Readonly<{ testID?: string; status?: string; transition?: boolean }>) {
+  return <Screen edges={["top", "bottom"]}><View style={{ flex: 1 }} testID={testID}>{transition ? <AccountProfileTransitionLoadingState /> : <ContentBootstrapLoadingSkeleton status={status} />}</View></Screen>;
 }
 export function StartupUnavailableSurface({ title, description, reassurance, diagnosticCode, onRetry, testID }: Readonly<{ title: string; description: string; reassurance?: string; diagnosticCode?: string | null; onRetry: () => void; testID?: string }>) {
   const { t } = useTranslation("common");

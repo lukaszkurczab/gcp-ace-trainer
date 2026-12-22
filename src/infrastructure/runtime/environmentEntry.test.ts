@@ -43,6 +43,8 @@ function entry(rawMarker: string | null, configMatches = true) {
     if (name === "expo-constants") return { default: { expoConfig: { extra: { patternlyEnvironmentFingerprint: configMatches ? identity.fingerprint : "b".repeat(64) } } } };
     // T2.5: the native first-screen port only calls Nitro; it opens no durable state.
     if (name === "./firstScreenNative") return { reportFirstScreenReady: () => undefined };
+    // Presentation only; its imports are fenced in startupLoadingSurface.test.ts.
+    if (name === "./EnvironmentLoadingSurface") return { EnvironmentLoadingSurface: "environment-loading-surface" };
     return assert.fail(`Unexpected pre-gate dependency: ${name}`);
   }).default;
   const appModule = compile(new URL("../../../App.tsx", import.meta.url), (name) => {
@@ -90,6 +92,13 @@ test("clean installation (no marker) is enrolled automatically with one verified
   assert.equal(state.rootLoads(), 0);
   await state.settle();
   assert.equal(state.rootLoads(), 1); assert.equal(state.writes(), 1);
+});
+
+test("while inspecting, the gate renders only the shared loading surface; a failure then gets its own screen", async () => {
+  const state = entry("corrupt");
+  assert.equal(state.render().type, "environment-loading-surface");
+  await state.settle();
+  assert.equal(state.render().type, "safe");
 });
 
 test("matching stored fingerprint opens regular providers after inspection without rewriting data", async () => {

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactElement } from "react";
-import { ActivityIndicator, Alert, Pressable, SafeAreaView, Text, View } from "react-native";
+import { Alert, Pressable, SafeAreaView, Text, View } from "react-native";
+import { EnvironmentLoadingSurface } from "./EnvironmentLoadingSurface";
 import { createEnvironmentGuard, createNativeEnvironmentMarkerStore, EnvironmentGuardError, type EnvironmentGuardState } from "./environmentGuard";
 import { readEnvironmentIdentity, type EnvironmentIdentity } from "./environmentIdentity";
 import { reportFirstScreenReady } from "./firstScreenNative";
@@ -18,7 +19,7 @@ function environmentRuntime() {
 }
 
 /** The application loader is invoked only after the whole-installation fence passes.
- * This surface cannot import preferences, translations or application providers:
+ * Its surfaces cannot import stored preferences, i18n or application providers:
  * those modules may themselves open durable state. */
 export default function EnvironmentGate({ loadApplication }: Readonly<{ loadApplication: () => ReactElement }>) {
   const [state, setState] = useState<State>({ kind: "loading" });
@@ -58,26 +59,25 @@ export default function EnvironmentGate({ loadApplication }: Readonly<{ loadAppl
   };
 
   if (state.kind === "ready") return loadApplication();
+  if (state.kind === "loading") return <EnvironmentLoadingSurface />;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#0C1324", justifyContent: "center", padding: 24 }}>
       <View accessibilityLiveRegion="polite" testID={`environment-${state.kind}`} style={{ gap: 16 }}>
         <Text accessibilityRole="header" style={{ color: "#FFFFFF", fontSize: 24, fontWeight: "600" }}>
-          {state.kind === "loading" ? "Checking local environment…" : state.kind === "unassigned" ? "Local data needs an environment" : "Local data is protected"}
+          {state.kind === "unassigned" ? "Local data needs an environment" : "Local data is protected"}
         </Text>
-        {state.kind === "loading" ? <ActivityIndicator color="#FFFFFF" /> : <>
-          <Text style={{ color: "#FFFFFF", fontSize: 17 }}>
-            {state.kind === "unassigned"
-              ? "An owner must assign this installation before its data can be opened. Existing data will be kept."
-              : state.kind === "mismatch"
-                ? "This build uses a different environment from the saved data. Return to the matching build to open it. Your data has been kept."
-                : "The local environment could not be verified. Retry after resolving the configuration or storage problem. Your data remains closed."}
-          </Text>
-          {state.identity && <Text selectable style={{ color: "#FFFFFF", fontSize: 16 }}>{`${state.identity.mode}\n${state.identity.apiOrigin}\nFirebase: ${state.identity.firebaseProjectId}\n${state.identity.fingerprint}`}</Text>}
-          {__DEV__ && state.code && <Text selectable style={{ color: "#FFFFFF", fontSize: 16 }}>{state.code}</Text>}
-          <Pressable accessibilityRole="button" onPress={state.kind === "unassigned" ? assign : () => setRevision((value) => value + 1)} style={{ paddingVertical: 16 }}>
-            <Text style={{ color: "#7DD3FC", fontSize: 17 }}>{state.kind === "unassigned" ? "Assign existing data…" : "Retry"}</Text>
-          </Pressable>
-        </>}
+        <Text style={{ color: "#FFFFFF", fontSize: 17 }}>
+          {state.kind === "unassigned"
+            ? "An owner must assign this installation before its data can be opened. Existing data will be kept."
+            : state.kind === "mismatch"
+              ? "This build uses a different environment from the saved data. Return to the matching build to open it. Your data has been kept."
+              : "The local environment could not be verified. Retry after resolving the configuration or storage problem. Your data remains closed."}
+        </Text>
+        {state.identity && <Text selectable style={{ color: "#FFFFFF", fontSize: 16 }}>{`${state.identity.mode}\n${state.identity.apiOrigin}\nFirebase: ${state.identity.firebaseProjectId}\n${state.identity.fingerprint}`}</Text>}
+        {__DEV__ && state.code && <Text selectable style={{ color: "#FFFFFF", fontSize: 16 }}>{state.code}</Text>}
+        <Pressable accessibilityRole="button" onPress={state.kind === "unassigned" ? assign : () => setRevision((value) => value + 1)} style={{ paddingVertical: 16 }}>
+          <Text style={{ color: "#7DD3FC", fontSize: 17 }}>{state.kind === "unassigned" ? "Assign existing data…" : "Retry"}</Text>
+        </Pressable>
       </View>
     </SafeAreaView>
   );

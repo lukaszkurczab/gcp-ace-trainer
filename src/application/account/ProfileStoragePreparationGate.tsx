@@ -119,7 +119,7 @@ export function ProfileStoragePreparationGate({ children }: { children: ReactNod
   const body = state.kind === "ready"
     ? <PreparedProfileStorageContext.Provider value={{ profile: state.profile, logoutControl: state.logoutControl, logoutControlSnapshot: state.logoutControlSnapshot }}>{children}</PreparedProfileStorageContext.Provider>
     : state.kind === "loading"
-      ? <StartupLoadingSurface testID="profile-storage-preparing" />
+      ? <StartupLoadingSurface testID="profile-storage-preparing" status={t("Opening local learning data…")} />
       : lostKey
         ? <EncryptedStorageRecoverySurface
             onContinue={retry}
