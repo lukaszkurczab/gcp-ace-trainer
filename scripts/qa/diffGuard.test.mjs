@@ -32,6 +32,15 @@ test("bank content is allowed only on quality branches", () => {
   assert.deepEqual(evaluate({ names: names(file), added: new Map() }, { branch: "quality/fesd-sla" }), []);
 });
 
+test("removing, renaming or moving a learning-unit file fails even on quality branches", () => {
+  const unit = "content/frontend-system-design-interview/n09/n09-b03.json";
+  const deleted = (file) => ({ names: [{ status: "D", file }], added: new Map() });
+  assert.deepEqual(idsOf(evaluate(deleted(unit), { branch: "quality/fesd-sla" })), ["unit-file-removed"]);
+  assert.equal(summarize(evaluate(deleted(unit), { branch: "quality/fesd-sla", allow: ["unit-file-removed"] })).fail, 0);
+  assert.deepEqual(evaluate({ names: names(unit), added: new Map() }, { branch: "quality/fesd-sla" }), []);
+  assert.deepEqual(evaluate(deleted("content/approach-challenges/coding-interview-dsa-problem-solving/arrays_and_strings/acm-b02-01.json"), { branch: "quality/acm-sla" }), []);
+});
+
 test("secrets, env files, release config and protected branches fail; env examples do not", () => {
   const findings = evaluate({
     names: names(".env.smoke.local", ".env.example", "eas.json", "src/a.ts"),
