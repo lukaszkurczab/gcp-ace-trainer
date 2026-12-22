@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
-import { approachChallengeDetailLines, detailLines } from "./feedbackDetails";
+import { approachChallengeDetailLines, detailItems, detailLines } from "./feedbackDetails";
 
 test("structured Claude feedback renders explanatory text without leaking block metadata", () => {
   assert.deepEqual(detailLines({
@@ -40,4 +41,31 @@ test("ACM authored Details retain string, array, structured lesson and ID-like p
     [{ blocks: [{ type: "paragraph", text: "Object lesson" }] }, ["Object lesson"]],
   ] as const) assert.deepEqual(approachChallengeDetailLines({ ...base, details }), expected);
   assert.deepEqual(approachChallengeDetailLines({ ...base, details: {} }), ["Fallback reason", "Fallback option", "Fallback rationale"]);
+});
+
+test("UI-62: an image block becomes an image with its alt text and never a raw path or the word image", () => {
+  const image = { type: "image", assetId: "algorithms/x", alt: "Two rows." };
+  const details = { blocks: [{ type: "paragraph", text: "Before." }, image, { type: "paragraph", text: "After." }] };
+  assert.deepEqual(detailItems(details), ["Before.", image, "After."]);
+  assert.deepEqual(detailItems([...detailItems(details)]), ["Before.", image, "After."], "projecting twice keeps the image");
+  assert.deepEqual(detailLines(details), ["Before.", "After."]);
+  assert.deepEqual(detailItems({ type: "image", assetId: "algorithms/x" }), [], "an image without alt text is not shown");
+});
+
+test("UI-62: every image block in the bundled banks has a shipped asset", () => {
+  const directory = "src/content/generated/canonical-content";
+  const registry = readFileSync("src/features/practice/FeedbackImage.tsx", "utf8");
+  const assetIds = new Set<string>();
+  const visit = (value: unknown): void => {
+    if (!value || typeof value !== "object") return;
+    if ((value as { type?: unknown }).type === "image") {
+      const [item] = detailItems(value as never);
+      assert.ok(item && typeof item !== "string", "image block carries an asset id and alt text");
+      assetIds.add(item.assetId);
+    }
+    Object.values(value).forEach(visit);
+  };
+  for (const file of readdirSync(directory)) if (file.endsWith(".json")) visit(JSON.parse(readFileSync(`${directory}/${file}`, "utf8")));
+  assert.ok(assetIds.size > 0);
+  for (const id of assetIds) assert.ok(registry.includes(`"${id}": {`), `${id} is registered`);
 });

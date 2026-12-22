@@ -11,7 +11,8 @@ import type { AppColors } from "../../theme";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
 import type { ResolvedContentRef } from "../../domain";
 import { ContentReportSheet, type ContentReportSurfaceContext } from "../reports/ContentReportSheet";
-import { detailLines, splitFeedbackMessages } from "./feedbackDetails";
+import { FeedbackImage } from "./FeedbackImage";
+import { detailItems, splitFeedbackMessages } from "./feedbackDetails";
 import { createOneTimeTextMinimumHeight, textMeasurementKey } from "../../components/textLayoutHeight";
 
 function FeedbackText({ contextKey, physicalScale, style, text }: Readonly<{ contextKey: string; physicalScale: number; style: StyleProp<TextStyle>; text: string }>) {
@@ -65,13 +66,13 @@ export function PracticeFeedbackContent({ feedback, itemId, initiallyExpanded = 
           physicalScale={windowScale}
           style={styles.detailText}
           text={message.text}
-        />)}{detailLines(feedback.details).map((line, index) => <FeedbackText
+        />)}{detailItems(feedback.details).map((item, index) => typeof item === "string" ? <FeedbackText
           key={`detail:${index}`}
-          contextKey={textMeasurementKey(line, windowWidth, fontScale, windowScale)}
+          contextKey={textMeasurementKey(item, windowWidth, fontScale, windowScale)}
           physicalScale={windowScale}
           style={styles.detailText}
-          text={line}
-        />)}{children}</View> : null}
+          text={item}
+        /> : <FeedbackImage key={`detail:${index}`} image={item} />)}{children}</View> : null}
       </View>
     </View>
   );
@@ -82,9 +83,9 @@ export function PracticeFeedbackBlock({ feedback, item, itemId, reportSurface, i
   const { fontScale, scale: windowScale, width: windowWidth } = useWindowDimensions();
   const { t } = useTranslation("common");
   const [sourceError, setSourceError] = useState(false);
-  const contentFeedback = { ...feedback, details: detailLines(feedback.details).filter((line) => !feedback.sources?.some((source) => source.url === line)) };
+  const contentFeedback = { ...feedback, details: detailItems(feedback.details).filter((item) => !feedback.sources?.some((source) => source.url === item)) };
   return <PracticeFeedbackContent feedback={contentFeedback} itemId={itemId} initiallyExpanded={initiallyExpanded}>
-    <View style={styles.sources}><FeedbackText contextKey={textMeasurementKey(t("Source"), windowWidth, fontScale, windowScale)} physicalScale={windowScale} style={styles.sourceLabel} text={t("Source")} />{feedback.sources?.length ? feedback.sources.map((source, index) => {
+    {feedback.sources?.length ? <View style={styles.sources}><FeedbackText contextKey={textMeasurementKey(t("Source"), windowWidth, fontScale, windowScale)} physicalScale={windowScale} style={styles.sourceLabel} text={t("Source")} />{feedback.sources.map((source, index) => {
           return <View key={`${source.role}:${source.url}`} style={styles.sourceItem} testID={`question-source-item-${itemId}-${index}`}>
             <Text maxFontSizeMultiplier={2} style={styles.sourceItemLabel}>{source.role === "course" ? t("Course module") : t("Documentation")}</Text>
             <Pressable accessibilityLabel={[t("Open source"), source.role === "course" ? t("Course module") : t("Documentation"), source.title ?? source.host, source.section, source.requiresAccount ? t("Requires an Anthropic Partner Academy account") : undefined].filter(Boolean).join(" ")} accessibilityRole="link" onPress={() => { setSourceError(false); void openCanonicalSourceLink(source, openSource).then((result) => setSourceError(result === "failed")); }} testID={`question-source-link-${itemId}-${index}`}>
@@ -93,7 +94,7 @@ export function PracticeFeedbackBlock({ feedback, item, itemId, reportSurface, i
             {source.section ? <FeedbackText contextKey={textMeasurementKey(source.section, windowWidth, fontScale, windowScale)} physicalScale={windowScale} style={styles.sourceMetadata} text={source.section} /> : null}
             {source.requiresAccount ? <Text maxFontSizeMultiplier={2} style={styles.sourceMetadata}>{t("Requires an Anthropic Partner Academy account")}</Text> : null}
           </View>;
-        }) : <FeedbackText contextKey={textMeasurementKey(t("Source unavailable"), windowWidth, fontScale, windowScale)} physicalScale={windowScale} style={styles.sourceUnavailable} text={t("Source unavailable")} />}{sourceError ? <Text accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.sourceError}>{t("The source could not be opened.")}</Text> : null}</View>{showReport ? <ContentReportSheet item={item} surface={reportSurface} /> : null}
+        })}{sourceError ? <Text accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.sourceError}>{t("The source could not be opened.")}</Text> : null}</View> : null}{showReport ? <ContentReportSheet item={item} surface={reportSurface} /> : null}
   </PracticeFeedbackContent>;
 }
 
@@ -113,5 +114,4 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   sourceLink: { ...typography.bodyStrong, color: palette.primary, textDecorationLine: "underline" },
   sourceItem: { gap: spacing.xxs },
   sources: { gap: spacing.md },
-  sourceUnavailable: { ...typography.body, color: palette.textMuted },
 });

@@ -77,14 +77,14 @@ test("Details JSX gates authored messages on expansion and keeps their text scal
     props: { ...props, ...(children.length ? { children: children.length === 1 ? children[0] : children } : {}) },
   });
   const runtimeSelectors = { session: { details: (id: string) => `details-${id}` } };
-  const detailLines = () => [];
+  const detailItems = () => [];
   const evaluate = (detailsOpen: boolean) => new Function(
-    "detailsOpen", "detailMessages", "jsx", "View", "Text", "Pressable", "FeedbackText", "textMeasurementKey", "windowWidth", "fontScale", "windowScale", "styles", "runtimeSelectors", "itemId", "feedback", "detailLines", "sourceError", "t", "openCanonicalSourceLink", "openSource", "showReport", "ContentReportSheet", "item", "reportSurface", "setSourceError", "children",
+    "detailsOpen", "detailMessages", "jsx", "View", "Text", "Pressable", "FeedbackText", "textMeasurementKey", "windowWidth", "fontScale", "windowScale", "styles", "runtimeSelectors", "itemId", "feedback", "detailItems", "sourceError", "t", "openCanonicalSourceLink", "openSource", "showReport", "ContentReportSheet", "item", "reportSurface", "setSourceError", "children",
     javascript,
   )(
     detailsOpen, [{ kind: "wrong_option", targetId: "wrong", text: "Authored explanation." }], hostJsx, "View", "Text", "Pressable", "FeedbackText", textMeasurementKey, 328, 3.571, 3, { details: "details-style", sources: "sources-style", sourceLabel: "label-style", sourceUnavailable: "unavailable-style", detailText: "message-style" },
     runtimeSelectors, "item-1", { details: "details", messages: [{ kind: "wrong_option", targetId: "wrong", text: "Authored explanation." }], sources: [] },
-    detailLines, false, (value: string) => value, () => "opened", async () => "opened", false, "ContentReportSheet", "item", "report", () => undefined, undefined,
+    detailItems, false, (value: string) => value, () => "opened", async () => "opened", false, "ContentReportSheet", "item", "report", () => undefined, undefined,
   );
   const collapsed = evaluate(false);
   assert.equal(collapsed, null);

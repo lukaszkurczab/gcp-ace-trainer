@@ -106,7 +106,7 @@ test("both feedback text paths preserve outer sibling identity and use the share
   const source = feedbackNodes.map((node) => node.getText(file)).join("\n");
   assert.match(source, /key=\{`\$\{message\.kind\}:\$\{message\.targetId\}`\}/);
   assert.match(source, /key=\{`detail:\$\{index\}`\}/);
-  assert.equal((source.match(/textMeasurementKey\(/g) ?? []).length, 7);
+  assert.equal((source.match(/textMeasurementKey\(/g) ?? []).length, 6);
   assert.doesNotMatch(practiceFeedbackSource, /native28-layout-probe|gcp-ace-gcpace-n01-b03-001|minHeight:\s*221/);
 });
 
@@ -121,7 +121,7 @@ test("Source text adapters reset measured layout by geometry and retain the actu
     ts.forEachChild(node, visit);
   };
   visit(file);
-  assert.equal(texts.length, 4);
+  assert.equal(texts.length, 3);
   const expression = (node: ts.JsxSelfClosingElement | ts.JsxOpeningElement, name: string) => {
     const attribute = node.attributes.properties.find((p): p is ts.JsxAttribute => ts.isJsxAttribute(p) && p.name.getText(file) === name);
     assert.ok(attribute?.initializer);

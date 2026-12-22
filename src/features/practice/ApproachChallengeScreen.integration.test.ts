@@ -119,6 +119,7 @@ const sharedDetailsDisclosure = loadComponent("../../components/DetailsDisclosur
   "../preferences": preferencesProvider, "../theme": require("../../theme/tokens.ts"), "./Icon": { Icon: host("Icon") },
 }).DetailsDisclosure;
 const sharedFeedback = loadComponent("./PracticeFeedbackBlock.tsx", {
+  "./FeedbackImage": { FeedbackImage: host("FeedbackImage") },
   react: React, "react-native": native, "react-i18next": { useTranslation: () => ({ t: interpolation }) },
   "../../components": { ...components, DetailsDisclosure: sharedDetailsDisclosure },
   "../../preferences": preferencesProvider, "../../theme": require("../../theme/tokens.ts"),
