@@ -34,9 +34,12 @@ test("multiple choice and selection markers are drawn, not Unicode glyphs", () =
 
 test("result states are not colour-only and statement selects use an icon, not a Unicode arrow", () => {
   const source = read("./AnswerOption.tsx");
-  assert.match(source, /resultIcon/);
-  assert.match(source, /name: "check"/);
-  assert.match(source, /name: "close"/);
-  assert.match(source, /checkBoxOmitted: \{[^}]*borderStyle: "dashed"/, "omitted correct option has its own marker");
+  assert.match(source, /correctBorder = \{ borderWidth: 3,/);
+  for (const state of ["correct", "omittedCorrect"]) assert.match(source, new RegExp(`\\b${state}: \\{[^}]*\\.\\.\\.correctBorder`), `${state} has the thick border`);
+  for (const state of ["incorrect", "partial"]) assert.doesNotMatch(new RegExp(`\\n  ${state}: \\{([^}]*)\\}`).exec(source)?.[1] ?? "correctBorder", /correctBorder|borderWidth/, `${state} keeps the thin border`);
+  assert.match(source, /styles\.letterBadge, tone, resultFill\]/, "the badge fills only for the user's own choice");
+  assert.match(source, /resultFill = state === "correct" \? styles\.fillCorrect : state === "partial" \? styles\.fillPartial : state === "incorrect" \? styles\.fillIncorrect : null/);
+  assert.equal(source.match(/<Icon /g)?.length, 1, "UI-67: only the unchecked-answer checkbox tick is an icon");
+  assert.match(source, /state === "selected" \? <Icon /);
   assert.doesNotMatch(read("../features/exam/ExamResponseControls.tsx"), /▾/);
 });

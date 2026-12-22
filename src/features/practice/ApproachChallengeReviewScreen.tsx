@@ -4,7 +4,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
 import { getApproachChallengeDetailedHistory, type ApproachChallengeDetailedHistory } from "../../application/coding-interview/approachChallengeSessionFacade";
 import { captureProfileReadFence } from "../../application/profileReadFence";
-import { AnswerOption, BackLink, Button, Card, ErrorState } from "../../components";
+import { AnswerOption, BackLink, Button, ErrorState } from "../../components";
 import { ROUTES } from "../../constants";
 import type { RootStackParamList } from "../../navigation";
 import { useThemedStyles } from "../../preferences";
@@ -64,7 +64,7 @@ export function ApproachChallengeReviewScreen({ navigation, route }: Props) {
       <Button disabled={!next} onPress={() => { if (next) setCurrent(next.stages[0].occurrenceId); }} style={styles.action}>{t("Next")}</Button>
     </View>}
   >
-    {problem.stages.map(stage => <Card key={stage.occurrenceId}>
+    {problem.stages.map(stage => <View key={stage.occurrenceId} style={styles.stage}>
       <Text maxFontSizeMultiplier={2} style={styles.title}>{t(stage.stage === "approach" ? "Approach" : "Complexity")}</Text>
       <ApproachChallengeQuestion prompt={stage.prompt} constraints={stage.stage === "approach" ? [] : stage.constraints} />
       {readOptions(stage.interaction.model).map((option, optionIndex) => {
@@ -79,11 +79,12 @@ export function ApproachChallengeReviewScreen({ navigation, route }: Props) {
       })}
       {stage.response === null ? <Text maxFontSizeMultiplier={2} style={styles.copy}>{t("Not answered")}</Text> : null}
       <ApproachChallengeFeedback stage={stage} />
-    </Card>)}
+    </View>)}
     {problem.methodReveal ? <Text maxFontSizeMultiplier={2} style={styles.copy}>{t(problem.methodReveal.title)}: {t(problem.methodReveal.description)}</Text> : null}
   </SessionShell>;
 }
 const createStyles = (colors: AppColors) => StyleSheet.create({
   actions: { flexDirection: "row", gap: spacing.md }, action: { flex: 1 },
+  stage: { gap: spacing.md },
   title: { ...typography.bodyStrong, color: colors.textPrimary }, copy: { ...typography.body, color: colors.textSecondary },
 });

@@ -31,8 +31,7 @@ test("active simulation surface fills the viewport and keeps navigator presentat
   assert.match(source, /<FlagToggle flagged=\{Boolean\(projection\.flagged\)\} onPress=\{projection\.onToggleFlag\}/);
   assert.match(source, /runtimeSelectors\.simulation\.flag\(runtimeIdentity\.sessionId\)/);
   assert.match(source, /actionBar: \{ gap: spacing\.sm, width: "100%" \}/);
-  assert.match(source, /questionCard: \{ backgroundColor: "transparent", borderWidth: 0, padding: 0 \}/);
-  assert.match(source, /styles\.questionLabel[\s\S]*t\("QUESTION"\)/);
+  assert.match(source, /<QuestionBlock action=\{flagAction\}[\s\S]*<\/QuestionBlock>\s*<ResponseControl/, "answers sit outside the question card");
   assert.match(source, /<SimulationQuestionNavigator onDismiss=/);
   assert.match(source, /visible=\{navigatorVisible\}/);
   assert.match(source, /<Modal animationType=\{reduceMotion \? "none" : "slide"\}/);

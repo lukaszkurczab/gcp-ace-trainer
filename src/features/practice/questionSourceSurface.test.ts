@@ -7,8 +7,7 @@ const certificationSession = readFileSync("src/features/practice/CertificationPr
 const algorithmsSession = readFileSync("src/features/practice/PracticeSessionScreen.tsx", "utf8");
 const designSession = readFileSync("src/features/practice/DesignInterviewPracticeScreen.tsx", "utf8");
 
-test("source links expose exact targets and unavailable has no press handler", () => {
-  assert.match(source, /feedback\.sources\?\.length \? feedback\.sources\.map/);
+test("source links expose exact targets and a missing source leaves no row", () => {
   assert.match(source, /accessibilityRole="link"/);
   assert.match(source, /openCanonicalSourceLink\(source, openSource\)/);
   assert.match(source, /openSource = \(url\) => Linking\.openURL\(url\)/);
@@ -17,11 +16,9 @@ test("source links expose exact targets and unavailable has no press handler", (
   assert.match(source, /source\.section \? <FeedbackText/);
   assert.match(source, /source\.requiresAccount \? <Text[\s\S]*?t\("Requires an Anthropic Partner Academy account"\)/);
   assert.match(source, /source\.host/);
-  const unavailable = source.match(/: <FeedbackText ([^>]+) \/>/)?.[1];
-  assert.ok(unavailable, "unavailable source remains a non-pressable feedback text");
-  assert.match(unavailable, /style=\{styles\.sourceUnavailable\}/);
-  assert.match(unavailable, /text=\{t\("Source unavailable"\)\}/);
-  assert.doesNotMatch(unavailable, /onPress|accessibilityRole="link"/);
+  // UI-62: a question without a source shows no source row at all.
+  assert.match(source, /\{feedback\.sources\?\.length \? <View style=\{styles\.sources\}>[\s\S]*<\/View> : null\}\{showReport/);
+  assert.doesNotMatch(source, /Source unavailable/);
   assert.doesNotMatch(source, /canOpenURL|google\.com\/search|fallback/i);
 });
 

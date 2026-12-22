@@ -39,6 +39,7 @@ test("onPrimary keeps goal status and selected day labels above normal-text cont
   assert.ok(contrastRatio(colors.light.onPrimary, colors.light.warning) >= minimumNormalTextContrast, "light onPrimary on warning");
   assert.ok(contrastRatio(colors.dark.onPrimary, colors.dark.success) >= minimumNormalTextContrast, "dark onPrimary on success");
   assert.ok(contrastRatio(colors.dark.onPrimary, colors.dark.warning) >= minimumNormalTextContrast, "dark onPrimary on warning");
+  for (const mode of ["light", "dark"] as const) assert.ok(contrastRatio(colors[mode].onPrimary, colors[mode].danger) >= minimumNormalTextContrast, `${mode} onPrimary on danger (UI-67 filled badge)`);
 });
 
 test("muted text keeps normal-text contrast on every base surface in both themes", () => {

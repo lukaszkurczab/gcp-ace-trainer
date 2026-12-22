@@ -55,6 +55,7 @@ function loadQuestionCard() {
     "react-native": { Text: "Text", View: "View", StyleSheet: { create: value => value }, useWindowDimensions: () => ({ fontScale: 1 }) },
     "../../preferences": { useThemedStyles: () => new Proxy({}, { get: () => ({}) }) },
     "../../theme": { radius: {}, spacing: {}, typography: {} },
+    "./QuestionBlock": { QuestionBlock: "View" },
     "../glossary/GlossaryPrompt": { GlossaryPromptText: "Text" }, // renders plain text without a glossary input; never adds hints
     "../../testing/runtimeSelectors": { runtimeSelectors: { session: { question: id => id } } },
   };

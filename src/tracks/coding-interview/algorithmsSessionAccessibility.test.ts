@@ -58,7 +58,7 @@ test("interactive Algorithms session controls use real 48-point minimum geometry
   assert.match(answerOption, /letterText:\s*\{[^}]*fontSize:\s*12[^}]*lineHeight:\s*16/);
   assert.match(answerOption, /<Text(?:\s+key=\{[^>]*\})?\s+maxFontSizeMultiplier=\{2\}/);
   assert.match(button, /base:\s*\{[\s\S]*?minHeight:\s*48[\s\S]*?minWidth:\s*48/);
-  assert.match(answerOption, /<Text(?:\s+key=\{[^>]*\})?\s+maxFontSizeMultiplier=\{2\}\s+style=\{\[styles\.letterText, correctness\]\}>\{letter\}<\/Text>/);
+  assert.match(answerOption, /<Text(?:\s+key=\{[^>]*\})?\s+maxFontSizeMultiplier=\{2\}\s+style=\{\[styles\.letterText, resultTone, resultFill \? styles\.onFill : null\]\}>\{letter\}<\/Text>/);
   assert.match(practiceControls, /moveButton:\s*\{[^}]*minHeight:\s*48[^}]*minWidth:\s*48/);
   // UI-22: dimension values reuse the AnswerOption card (minHeight 54, asserted above) instead of a chip style.
   assert.match(practiceControls, /OptionComponent=\{AnswerOption\}/);
@@ -246,7 +246,8 @@ test("Practice Hub retains its mode layout and canonical ownership", () => {
 test("Practice Question Shell keeps the Figma prompt-to-answer rhythm", () => {
   const surface = source("src/features/practice/PracticeSessionSurface.tsx");
 
-  assert.match(source("src/features/practice/PracticeQuestionCard.tsx"), /questionCard:\s*\{[\s\S]*?gap:\s*spacing\.md/);
+  assert.match(source("src/features/practice/PracticeQuestionCard.tsx"), /<QuestionBlock action=\{questionLabelAction\}/);
+  assert.match(source("src/features/practice/QuestionBlock.tsx"), /<Card [\s\S]*accessibilityRole="header"[^\n]*t\("Question"\)/, "UI-65: one card per question, heading only for screen readers");
   assert.match(surface, /questionAndResponse:\s*\{\s*gap:\s*spacing\.md\s*\}/);
 });
 

@@ -2,7 +2,7 @@ import "./infrastructure/identity/installNativeSha256";
 import { NavigationContainer } from "@react-navigation/native";
 import { useEffect, useSyncExternalStore } from "react";
 import { StatusBar } from "expo-status-bar";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { initialWindowMetrics, SafeAreaProvider } from "react-native-safe-area-context";
 
 import "./i18n";
 import { RootNavigator } from "./navigation/RootNavigator";
@@ -31,7 +31,7 @@ export default function RegularApplicationRoot() {
   // on profile storage; start it before the storage gate opens.
   useEffect(() => { prewarmAccountAuthRestore(); }, []);
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <AppPreferencesProvider>
         <ProfileStoragePreparationGate>
           <PatternlyAccountProvider>

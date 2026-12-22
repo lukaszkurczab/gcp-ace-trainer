@@ -95,7 +95,10 @@ export function ContentReportSheet({ item, surface }: Readonly<{ item: ResolvedC
 
   return (
     <>
-      <Button leadingIcon="flag" onPress={open} style={styles.trigger} testID={`content-report-open-${item.questionId}`} variant="secondary">{t("Report an issue")}</Button>
+      {/* UI-63: a quiet text action; the flag icon belongs to marking exam questions only. */}
+      <Pressable accessibilityLabel={t("Report an issue with this question")} accessibilityRole="button" onPress={open} style={({ pressed }) => [styles.trigger, pressed ? styles.triggerPressed : null]} testID={`content-report-open-${item.questionId}`}>
+        <Text maxFontSizeMultiplier={2} style={styles.triggerText}>{t("Report an issue")}</Text>
+      </Pressable>
       <Modal accessibilityViewIsModal animationType="slide" onRequestClose={close} transparent visible={visible}>
         <View style={styles.backdrop}>
           <Pressable accessibilityLabel={t("Close report form")} accessibilityRole="button" onPress={close} style={styles.dismissArea} />
@@ -200,6 +203,8 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   statusAccepted: { ...typography.body, color: palette.success },
   statusPending: { ...typography.body, color: palette.textSecondary },
   title: { ...typography.title, color: palette.textPrimary },
-  trigger: { alignSelf: "flex-start", marginTop: spacing.sm },
+  trigger: { alignSelf: "flex-start", justifyContent: "center", minHeight: 48 },
+  triggerPressed: { opacity: 0.6 },
+  triggerText: { ...typography.caption, color: palette.textSecondary, textDecorationLine: "underline" },
   warning: { ...typography.bodyStrong, color: palette.textPrimary },
 });

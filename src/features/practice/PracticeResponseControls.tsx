@@ -12,7 +12,7 @@ import { practiceOptionCorrectnessValue, practiceOptionIsSelected, type Practice
 import { useThemedStyles } from "../../preferences";
 import type { AppColors } from "../../theme";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
-import { PracticeDimensionValueButton } from "./PracticeDimensionValueButton";
+import { PracticeDimensionValueButton, type PracticeDimensionValueState } from "./PracticeDimensionValueButton";
 import { createPracticeResponseRendererRegistry, PracticeResponseRendererHost, type PracticeResponseRenderer, type PracticeResponseRendererProps } from "./practiceResponseRendererRegistry";
 import { dimensionTitle } from "./dimensionTitle";
 
@@ -96,6 +96,7 @@ function renderDimensions(props: PracticeResponseRendererProps) {
   const model = control.model as PracticeComplexityControl;
   if (control.interactionType !== "complexity" && control.interactionType !== "decision_matrix" || !model || model.kind !== "complexity") throw new Error("Value response control does not match its interaction binding.");
   const styles = useThemedStyles(createStyles);
+  const { t } = useTranslation("common");
   // UI-22: each dimension is its own section with a header title; its values are the same
   // full-width AnswerOption cards (letter badge A, B, C…) used for A–D options.
   return (
@@ -104,19 +105,22 @@ function renderDimensions(props: PracticeResponseRendererProps) {
         <View key={dimension.id} style={styles.dimension}>
           <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.dimensionTitle}>{dimensionTitle(dimension)}</Text>
           <View style={styles.stack}>
-            {dimension.values.map((value, index) => (
-              <PracticeDimensionValueButton
+            {dimension.values.map((value, index) => {
+              const label = complexityValueAccessibilityLabel(dimensionTitle(dimension), value.text);
+              const correctness = value.state ? practiceOptionCorrectnessValue(value.state) : undefined;
+              return <PracticeDimensionValueButton
                 OptionComponent={AnswerOption}
-                accessibilityLabel={complexityValueAccessibilityLabel(dimensionTitle(dimension), value.text)}
-                checked={dimension.selectedValues?.includes(value.id) ?? false}
+                accessibilityLabel={correctness ? `${label}. ${t(correctness)}` : label}
+                checked={value.state ? practiceOptionIsSelected(value.state) : dimension.selectedValues?.includes(value.id) ?? false}
                 editable={editable}
                 index={index}
                 key={value.id}
                 onPress={() => onComplexityValuePress(dimension.id, value.id)}
+                resultState={value.state as PracticeDimensionValueState | undefined}
                 testID={itemId ? runtimeSelectors.session.complexityValue(itemId, dimension.id, value.id) : undefined}
                 text={value.text}
-              />
-            ))}
+              />;
+            })}
           </View>
         </View>
       ))}
@@ -144,7 +148,6 @@ function ChoiceOption({ editable, index, itemId, onPress, option, role }: Readon
     disabled={!editable}
     letter={String.fromCharCode(65 + index)} marker={role === "checkbox" ? "checkbox" : "letter"}
     onPress={onPress}
-    reserveResultSpace
     state={option.state === "neutral" ? "default" : option.state as AnswerOptionState}
     testID={itemId ? runtimeSelectors.session.option(itemId, option.id) : undefined}
     text={option.text}

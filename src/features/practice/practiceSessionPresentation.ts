@@ -3,6 +3,7 @@ import { TrainingApplicationFailure } from "../../application/trainingLifecycle"
 import { describeOperationalFailure } from "../../application/operationalDiagnostics";
 import type { JsonValue } from "../../content/canonical";
 import type { CanonicalSourceLink } from "../../application/canonical/canonicalSourceLinks";
+import { dimensionValueControlId } from "../../application/canonical/dimensionReviewControls";
 
 export const REVIEW_CYCLE_CONFLICT_MESSAGE = "Your answer is saved, but no review credit was applied because the review cycle changed.";
 
@@ -70,7 +71,7 @@ export type PracticeComplexityControl = Readonly<{
     id: string;
     label?: string;
     selectedValues?: readonly string[];
-    values: readonly Readonly<{ id: string; text: string }>[];
+    values: readonly Readonly<{ id: string; state?: PracticeOptionState; text: string }>[];
   }> [];
   interactionType: "complexity" | "decision_matrix";
   kind: "complexity";
@@ -283,6 +284,7 @@ function projectOrderingControl(input: PracticeControlProjectionInput): Practice
 function projectComplexityControl(input: PracticeControlProjectionInput): PracticeComplexityControl {
   const renderer = builtinRendererModel(input.renderer.model);
   if (!renderer || typeof renderer !== "object" || !("kind" in renderer) || renderer.kind !== "complexity") throw new Error("Value interaction presentation is invalid.");
+  const feedbackById = new Map(input.feedbackControls?.map((control) => [control.id, control.state]));
   const selectedValues = input.localResponse?.kind === "complexity" ? input.localResponse.selectedValuesByDimension : {};
   return Object.freeze({
     kind: "complexity",
@@ -290,7 +292,10 @@ function projectComplexityControl(input: PracticeControlProjectionInput): Practi
     dimensions: Object.freeze(renderer.dimensions.map((dimension) => Object.freeze({
       id: dimension.id,
       ...(dimension.label ? { label: dimension.label } : {}),
-      values: dimension.values,
+      values: feedbackById.size === 0 ? dimension.values : Object.freeze(dimension.values.map((value) => {
+        const state = feedbackById.get(dimensionValueControlId(dimension.id, value.id));
+        return state === undefined ? value : Object.freeze({ ...value, state: state === "neutral" ? "not_selected" as const : state });
+      })),
       ...(selectedValues[dimension.id]?.length ? { selectedValues: selectedValues[dimension.id] } : dimension.selectedValues?.length ? { selectedValues: dimension.selectedValues } : {}),
     }))),
   });

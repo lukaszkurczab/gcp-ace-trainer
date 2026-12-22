@@ -21,14 +21,15 @@ type AnswerOptionProps = Readonly<{
   marker?: "letter" | "checkbox";
   onPress: () => void;
   resultLabel?: string;
-  /** Keeps room for the result icon from the start, so checking an answer does not re-wrap its text. */
-  reserveResultSpace?: boolean;
   state: AnswerOptionState;
   testID?: string;
   text: string;
 }>;
 
-/** Canonical Figma Answer Option used by Practice, Simulation, and Review. */
+/**
+ * Canonical Figma Answer Option used by Practice, Simulation, and Review.
+ * Result without icons and not by hue alone (UI-67): a thick border is the correct answer, a filled badge is the user's own choice.
+ */
 export function AnswerOption({
   accessibilityLabel,
   accessibilityRole,
@@ -39,7 +40,6 @@ export function AnswerOption({
   marker = "letter",
   onPress,
   resultLabel,
-  reserveResultSpace = false,
   state,
   testID,
   text,
@@ -47,14 +47,10 @@ export function AnswerOption({
   const styles = useThemedStyles(createStyles);
   const { fontScale, scale: physicalScale, width: windowWidth } = useWindowDimensions();
   const selected = state === "selected" || state === "correct" || state === "partial" || state === "incorrect";
-  const correctness = state === "correct" || state === "omitted_correct" ? styles.letterCorrect : state === "partial" ? styles.letterPartial : state === "incorrect" ? styles.letterIncorrect : state === "selected" ? styles.letterSelected : null;
+  const resultTone = state === "correct" || state === "omitted_correct" ? styles.letterCorrect : state === "partial" ? styles.letterPartial : state === "incorrect" ? styles.letterIncorrect : state === "selected" ? styles.letterSelected : null;
   const tone = state === "correct" || state === "omitted_correct" ? styles.toneCorrect : state === "partial" ? styles.tonePartial : state === "incorrect" ? styles.toneIncorrect : state === "selected" ? styles.toneSelected : null;
-  const checkFill = state === "correct" ? styles.fillCorrect : state === "partial" ? styles.fillPartial : state === "incorrect" ? styles.fillIncorrect : styles.fillSelected;
-  const reviewBorder = state === "correct" || state === "omitted_correct" || state === "partial" || state === "incorrect";
-  // Result is never colour-only: a drawn icon backs the border colour (decorative; the row label carries the wording).
-  const resultIcon = state === "correct" || state === "omitted_correct" ? { color: (st: ReturnType<typeof createStyles>) => st.letterCorrect.color, name: "check" as const }
-    : state === "incorrect" ? { color: (st: ReturnType<typeof createStyles>) => st.letterIncorrect.color, name: "close" as const }
-    : state === "partial" ? { color: (st: ReturnType<typeof createStyles>) => st.letterPartial.color, name: "alert-triangle" as const } : null;
+  const resultFill = state === "correct" ? styles.fillCorrect : state === "partial" ? styles.fillPartial : state === "incorrect" ? styles.fillIncorrect : null;
+  const reviewBorder = resultFill !== null || state === "omitted_correct";
   const optionText = <OptionTextLayout key={JSON.stringify([textMeasurementKey(text, windowWidth, fontScale, physicalScale), letter, reviewBorder])} physicalScale={physicalScale} style={resultLabel ? [styles.text, styles.labeledOptionText] : styles.text} text={text} />;
 
   return (
@@ -69,20 +65,16 @@ export function AnswerOption({
       testID={testID}
     >
       {marker === "checkbox"
-        ? <View style={[styles.checkBox, selected ? checkFill : tone, state === "omitted_correct" ? styles.checkBoxOmitted : null]}>
-          {selected ? <Icon color={styles.checkMark.color} name={state === "incorrect" ? "close" : "check"} size={16} /> : null}
-          {state === "omitted_correct" ? <Icon color={styles.omittedMark.color} name="check" size={16} /> : null}
+        ? <View style={[styles.checkBox, tone, resultFill, state === "selected" ? styles.fillSelected : null]}>
+          {state === "selected" ? <Icon color={styles.onFill.color} name="check" size={16} /> : null}
         </View>
-        : <View style={[styles.letterBadge, tone]}>
-          <Text key={`letter:${fontScale}`} maxFontSizeMultiplier={2} style={[styles.letterText, correctness]}>{letter}</Text>
+        : <View style={[styles.letterBadge, tone, resultFill]}>
+          <Text key={`letter:${fontScale}`} maxFontSizeMultiplier={2} style={[styles.letterText, resultTone, resultFill ? styles.onFill : null]}>{letter}</Text>
         </View>}
       {resultLabel ? <View style={styles.labeledText}>
-        <Text maxFontSizeMultiplier={2} style={[styles.resultLabel, correctness]}>{resultLabel}</Text>
+        <Text maxFontSizeMultiplier={2} style={[styles.resultLabel, resultTone]}>{resultLabel}</Text>
         {optionText}
       </View> : optionText}
-      {resultIcon && marker === "letter" ? <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.resultIcon}>
-        <Icon color={resultIcon.color(styles)} name={resultIcon.name} size={20} />
-      </View> : reserveResultSpace && marker === "letter" ? <View style={styles.resultIcon} /> : null}
     </Pressable>
   );
 }
@@ -110,21 +102,18 @@ function stateStyle(state: AnswerOptionState, styles: ReturnType<typeof createSt
   return styles.default;
 }
 
-/** The thicker result border takes its width from the padding, so the text keeps its place. */
-const resultPadding = spacing.lg - 0.5;
+/** The thicker border takes its width from the padding, so the text keeps its place. */
+const correctBorder = { borderWidth: 3, padding: spacing.lg - 1.5 } as const;
 
 const createStyles = (palette: AppColors) => StyleSheet.create({
-  correct: { backgroundColor: palette.successSoft, borderColor: palette.success, borderWidth: 2, padding: resultPadding },
+  correct: { backgroundColor: palette.successSoft, borderColor: palette.success, ...correctBorder },
   default: { backgroundColor: palette.elevatedSurface, borderColor: palette.border },
-  incorrect: { backgroundColor: palette.dangerSoft, borderColor: palette.danger, borderWidth: 2, padding: resultPadding },
-  partial: { backgroundColor: palette.warningSoft, borderColor: palette.warning, borderWidth: 2, padding: resultPadding },
+  incorrect: { backgroundColor: palette.dangerSoft, borderColor: palette.danger },
+  partial: { backgroundColor: palette.warningSoft, borderColor: palette.warning },
   labeledText: { flex: 1, gap: spacing.xs },
   labeledOptionText: { flex: 0 },
   checkBox: { alignItems: "center", borderColor: palette.borderStrong, borderRadius: radius.sm, borderWidth: 1.5, height: 24, justifyContent: "center", width: 24 },
-  checkBoxOmitted: { borderColor: palette.success, borderStyle: "dashed" },
-  omittedMark: { color: palette.success },
-  resultIcon: { alignItems: "center", justifyContent: "center", width: 20 },
-  checkMark: { color: palette.onPrimary },
+  onFill: { color: palette.onPrimary },
   fillCorrect: { backgroundColor: palette.success, borderColor: palette.success },
   fillIncorrect: { backgroundColor: palette.danger, borderColor: palette.danger },
   fillPartial: { backgroundColor: palette.warning, borderColor: palette.warning },
@@ -141,7 +130,7 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   letterText: { color: palette.textMuted, fontSize: 12, fontWeight: "600", letterSpacing: 0.5, lineHeight: 16 },
   locked: { opacity: 0.9 },
   notSelected: { backgroundColor: palette.elevatedSurface, borderColor: palette.borderStrong },
-  omittedCorrect: { backgroundColor: palette.successSoft, borderColor: palette.success, borderStyle: "solid", borderWidth: 2, padding: resultPadding },
+  omittedCorrect: { backgroundColor: palette.successSoft, borderColor: palette.success, borderStyle: "solid", ...correctBorder },
   option: { alignItems: "center", borderRadius: radius.lg, borderWidth: 1.5, flexDirection: "row", gap: 14, minHeight: 54, padding: spacing.lg },
   pressed: { opacity: 0.82 },
   resultLabel: { ...typography.caption, fontWeight: "600" },

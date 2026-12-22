@@ -58,7 +58,6 @@ export function ReviewLoadingSkeleton({ destinationLabel, onBack }: ReviewLoadin
             <SkeletonShape motion={motion} style={[styles.line, styles.filterTab, { height: 34 * textScale }]} />
           </View>
           <View style={styles.question} testID="review-loading-question">
-            <SkeletonShape motion={motion} style={[styles.line, styles.questionEyebrow, { height: 12 * textScale }]} />
             <SkeletonShape motion={motion} style={[styles.line, styles.questionLine, { height: 22 * textScale }]} />
             <SkeletonShape motion={motion} style={[styles.line, styles.questionLineShort, { height: 17 * textScale }]} />
           </View>
@@ -95,7 +94,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   headerTitle: { ...typography.navigationContext, color: palette.textPrimary, flexShrink: 1, minWidth: 0 },
   line: { backgroundColor: palette.progress.loadingTrack, borderColor: palette.border, borderRadius: radius.md, borderWidth: 1 },
   question: { backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.lg, borderWidth: 1, gap: spacing.sm, padding: spacing.lg },
-  questionEyebrow: { width: "24%" },
   questionLine: { width: "92%" },
   questionLineShort: { width: "68%" },
   response: { gap: spacing.sm },

@@ -1,13 +1,23 @@
 import type { JsonValue } from "../../content/canonical";
 
-/** Flattens structured feedback to human-readable content without rendering schema metadata. */
-export function detailLines(value: JsonValue): readonly string[] {
+export type FeedbackImageDetail = Readonly<{ type: "image"; assetId: string; alt: string }>;
+
+/** Readable lines and images of structured feedback in authored order; schema metadata is never rendered. */
+export function detailItems(value: JsonValue): readonly (string | FeedbackImageDetail)[] {
   if (value === null || typeof value === "number" || typeof value === "boolean") return [String(value)];
   if (typeof value === "string") return value.trim() ? [value] : [];
-  if (Array.isArray(value)) return (value as readonly JsonValue[]).flatMap(detailLines);
+  if (Array.isArray(value)) return (value as readonly JsonValue[]).flatMap(detailItems);
   const record = value as Readonly<Record<string, JsonValue>>;
+  if (record.type === "image") {
+    // An image without a description cannot be shown to everyone, so it is treated as missing.
+    return typeof record.assetId === "string" && typeof record.alt === "string" && record.alt.trim() ? [{ type: "image", assetId: record.assetId, alt: record.alt }] : [];
+  }
   if (typeof record.text === "string" && record.text.trim()) return [record.text];
-  return Object.values(record).flatMap(detailLines);
+  return Object.values(record).flatMap(detailItems);
+}
+
+export function detailLines(value: JsonValue): readonly string[] {
+  return detailItems(value).filter((item): item is string => typeof item === "string");
 }
 
 /** Q1 uses exact authored Details; old empty lessons keep the pinned method explanation. */

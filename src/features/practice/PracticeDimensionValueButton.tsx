@@ -15,7 +15,7 @@ export type PracticeDimensionValueCardProps = Readonly<{
 }>;
 
 /** Answer-option state a dimension value card can show (subset of AnswerOptionState). */
-export type PracticeDimensionValueState = "default" | "selected" | "not_selected";
+export type PracticeDimensionValueState = "default" | "selected" | "not_selected" | "correct" | "incorrect" | "omitted_correct";
 
 export function practiceDimensionValueState(checked: boolean, editable: boolean): PracticeDimensionValueState {
   if (checked) return "selected";
@@ -35,6 +35,8 @@ export function PracticeDimensionValueButton(props: Readonly<{
   editable: boolean;
   index: number;
   onPress: () => void;
+  /** Known only after the answer is checked (UI-66). */
+  resultState?: PracticeDimensionValueState;
   text: string;
   testID?: string;
 }>) {
@@ -46,7 +48,7 @@ export function PracticeDimensionValueButton(props: Readonly<{
     letter: String.fromCharCode(65 + props.index),
     marker: "letter",
     onPress: props.onPress,
-    state: practiceDimensionValueState(props.checked, props.editable),
+    state: props.resultState ?? practiceDimensionValueState(props.checked, props.editable),
     testID: props.testID,
     text: props.text,
   };
