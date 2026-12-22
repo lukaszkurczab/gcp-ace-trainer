@@ -1,6 +1,7 @@
 import { memo, useMemo } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { withInlineCode } from "../../components/inlineCode";
 import { useThemedStyles } from "../../preferences";
 import { spacing, type AppColors } from "../../theme";
 import { approachPromptConstraints, approachPromptParagraphs, formatApproachExample, parseApproachChallengePrompt } from "./approachChallengePrompt";
@@ -12,24 +13,24 @@ export const ApproachChallengeQuestion = memo(function ApproachChallengeQuestion
   const document = useMemo(() => parseApproachChallengePrompt(prompt), [prompt]);
   const uniqueConstraints = useMemo(() => approachPromptConstraints(document, constraints), [document, constraints]);
   return <QuestionBlock><View style={styles.document}>
-    {document.title ? <Text selectable accessibilityRole="header" style={styles.title}>{document.title}</Text> : null}
+    {document.title ? <Text selectable accessibilityRole="header" style={styles.title}>{withInlineCode(document.title)}</Text> : null}
     {document.parts.filter(part => part.kind !== "constraints").map((part, index) => {
-      if (part.kind === "paragraph") return <View key={index} style={styles.paragraphs}>{approachPromptParagraphs(part.text).map((text, paragraph) => <Text key={paragraph} selectable style={styles.body}>{text}</Text>)}</View>;
+      if (part.kind === "paragraph") return <View key={index} style={styles.paragraphs}>{approachPromptParagraphs(part.text).map((text, paragraph) => <Text key={paragraph} selectable style={styles.body}>{withInlineCode(text)}</Text>)}</View>;
       const example = part.kind === "example" && part.label !== "Examples:" ? formatApproachExample(part.text) : null;
       return <View key={index} style={styles.section}>
         <Text accessibilityRole="header" style={styles.label}>{part.label}</Text>
         {example ? <>
           <View style={styles.example}>
-            <Text selectable style={styles.code}><Text style={styles.codeLabel}>{t("Input")}: </Text>{example.input}</Text>
-            <Text selectable style={styles.code}><Text style={styles.codeLabel}>{t("Output")}: </Text>{example.output}</Text>
+            <Text selectable style={styles.code}><Text style={styles.codeLabel}>{t("Input")}: </Text>{withInlineCode(example.input)}</Text>
+            <Text selectable style={styles.code}><Text style={styles.codeLabel}>{t("Output")}: </Text>{withInlineCode(example.output)}</Text>
           </View>
-          {example.following ? <Text selectable style={styles.body}>{example.following}</Text> : null}
-        </> : approachPromptParagraphs(part.text).map((text, paragraph) => <Text key={paragraph} selectable style={styles.exampleText}>{text}</Text>)}
+          {example.following ? <Text selectable style={styles.body}>{withInlineCode(example.following)}</Text> : null}
+        </> : approachPromptParagraphs(part.text).map((text, paragraph) => <Text key={paragraph} selectable style={styles.exampleText}>{withInlineCode(text)}</Text>)}
       </View>;
     })}
     {uniqueConstraints.length ? <View style={styles.section}>
       <Text accessibilityRole="header" style={styles.label}>{t("Constraints")}</Text>
-      {uniqueConstraints.map((constraint, index) => <Text key={index} selectable style={styles.body}>• {constraint}</Text>)}
+      {uniqueConstraints.map((constraint, index) => <Text key={index} selectable style={styles.body}>• {withInlineCode(constraint)}</Text>)}
     </View> : null}
   </View></QuestionBlock>;
 });

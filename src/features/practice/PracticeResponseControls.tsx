@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { AnswerOption, type AnswerOptionState } from "../../components";
+import { withInlineCode } from "../../components/inlineCode";
 import { radius, spacing, typography } from "../../theme";
 import {
   complexityValueAccessibilityLabel,
@@ -78,7 +79,7 @@ function renderOrdering(props: PracticeResponseRendererProps) {
       {model.elements.map((element, index) => (
         <View key={element.id} style={styles.orderRow} testID={itemId ? runtimeSelectors.session.option(itemId, element.id) : undefined}>
           <Text maxFontSizeMultiplier={2} style={styles.orderIndex}>{index + 1}</Text>
-          <Text maxFontSizeMultiplier={2} style={styles.optionText}>{element.text}</Text>
+          <Text maxFontSizeMultiplier={2} style={styles.optionText}>{withInlineCode(element.text)}</Text>
           {editable ? (
             <View style={styles.orderActions}>
               <OrderingMove disabled={index === 0} direction="up" elementLabel={element.text} index={index} onPress={() => onOrderingMove(element.id, "up")} total={model.elements.length} />

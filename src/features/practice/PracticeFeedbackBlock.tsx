@@ -14,6 +14,7 @@ import { ContentReportSheet, type ContentReportSurfaceContext } from "../reports
 import { FeedbackImage } from "./FeedbackImage";
 import { detailItems, splitFeedbackMessages } from "./feedbackDetails";
 import { createOneTimeTextMinimumHeight, textMeasurementKey } from "../../components/textLayoutHeight";
+import { withInlineCode } from "../../components/inlineCode";
 
 function FeedbackText({ contextKey, physicalScale, style, text }: Readonly<{ contextKey: string; physicalScale: number; style: StyleProp<TextStyle>; text: string }>) {
   return <FeedbackTextLayout key={contextKey} physicalScale={physicalScale} style={style} text={text} />;
@@ -29,7 +30,7 @@ function FeedbackTextLayout({ physicalScale, style, text }: Readonly<{ physicalS
       if (nextMinimumHeight !== undefined) setMinimumHeight(nextMinimumHeight);
     }}
     style={minimumHeight === undefined ? style : [style, { minHeight: minimumHeight }]}
-  >{text}</Text>;
+  >{withInlineCode(text)}</Text>;
 }
 
 /** Shared answer explanation; account/content reporting remains in the owning wrapper. */
@@ -45,7 +46,7 @@ export function PracticeFeedbackContent({ feedback, itemId, initiallyExpanded = 
     <View style={styles.feedbackCard} testID={runtimeSelectors.session.feedback(itemId)}>
       <View style={styles.reasonPanel} testID={runtimeSelectors.session.result(itemId, feedback.result)}>
         <Text key={`reason-label:${fontScale}`} maxFontSizeMultiplier={2} style={styles.reasonLabel}>{t("Reason")}</Text>
-        <Text key={`reason:${fontScale}`} accessibilityLabel={`${t("Answer explanation.")} ${feedback.reason}`} maxFontSizeMultiplier={2} style={styles.reason} testID={runtimeSelectors.session.reason(itemId)}>{feedback.reason}</Text>
+        <Text key={`reason:${fontScale}`} accessibilityLabel={`${t("Answer explanation.")} ${feedback.reason}`} maxFontSizeMultiplier={2} style={styles.reason} testID={runtimeSelectors.session.reason(itemId)}>{withInlineCode(feedback.reason)}</Text>
       </View>
       {inlineMessages.length > 0 ? <View style={styles.reasonPanel} testID={runtimeSelectors.session.answerChoiceFeedback(itemId)}>
         <Text key={`choice-label:${fontScale}`} maxFontSizeMultiplier={2} style={styles.reasonLabel}>{t("feedback.yourAnswer")}</Text>

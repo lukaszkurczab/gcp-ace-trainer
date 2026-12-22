@@ -110,7 +110,9 @@ const setupControls = loadComponent("./PracticeSetupControls.tsx", {
   react: React, "react-native": native, "../../preferences": preferencesProvider,
   "../../theme": require("../../theme/tokens.ts"),
 });
+const inlineCode = loadComponent("../../components/inlineCode.tsx", { "react-native": native });
 const questionContent = loadComponent("./ApproachChallengeQuestion.tsx", {
+  "../../components/inlineCode": inlineCode,
   react: React, "react-native": native, "react-i18next": { useTranslation: () => ({ t: interpolation }) },
   "../../preferences": preferencesProvider, "../../theme": require("../../theme/tokens.ts"),
   "./approachChallengePrompt": require("./approachChallengePrompt.ts"),
@@ -121,6 +123,7 @@ const sharedDetailsDisclosure = loadComponent("../../components/DetailsDisclosur
   "../preferences": preferencesProvider, "../theme": require("../../theme/tokens.ts"), "./Icon": { Icon: host("Icon") },
 }).DetailsDisclosure;
 const sharedFeedback = loadComponent("./PracticeFeedbackBlock.tsx", {
+  "../../components/inlineCode": inlineCode,
   "./FeedbackImage": { FeedbackImage: host("FeedbackImage") },
   react: React, "react-native": native, "react-i18next": { useTranslation: () => ({ t: interpolation }) },
   "../../components": { ...components, DetailsDisclosure: sharedDetailsDisclosure },
@@ -157,12 +160,14 @@ const historySummary = loadComponent("./ApproachChallengeSummary.tsx", {
   "./approachChallengePresentation": require("./approachChallengePresentation.ts"),
 });
 const actualAnswerOption = loadComponent("../../components/AnswerOption.tsx", {
+  "./inlineCode": inlineCode,
   react: React, "react-native": native, "../preferences": preferencesProvider, "../theme": require("../../theme/tokens.ts"),
   "./textLayoutHeight": require("../../components/textLayoutHeight.ts"), "./Icon": { Icon: host("Icon") },
 });
 const reviewAnswerOption = (props: any) => React.createElement("AnswerOption", props, React.createElement(actualAnswerOption.AnswerOption, props));
 const readOptionsForTest = require("./approachChallengePresentation.ts").readOptions;
 const answerReviewList = loadComponent("./AnswerReviewList.tsx", {
+  "../../components/inlineCode": inlineCode,
   react: React, "react-native": native, "react-i18next": { useTranslation: () => ({ t: interpolation }) },
   "../../components": { ...components, Badge: host("Badge"), SkeletonShape: host("SkeletonShape"), useSkeletonGlassMotion: () => null },
   "../../preferences": preferencesProvider, "../../theme": require("../../theme/tokens.ts"),
