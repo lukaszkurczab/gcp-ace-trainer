@@ -13,12 +13,12 @@ export function captureHomeShellReadFence(trackId: TrackId | null): () => void {
   return () => {
     const current = readHomeShellInputSnapshot(trackId, policy, productionTrackAdmissionContext);
     if (current.storageScope !== first.storageScope || canonicalSerialize(current.facts) !== expectedFacts) {
-      throw new Error("Home learning sources changed during read.");
+      throw new HomeShellSourcesChangedError();
     }
   };
 }
 
-/** A Today input was written (or the profile changed) while a reused Today snapshot was being read. */
+/** A Today input was written (or the profile changed) while Today was being read; reading again is enough. */
 export class HomeShellSourcesChangedError extends Error {
   constructor() {
     super("Home learning sources changed during read.");

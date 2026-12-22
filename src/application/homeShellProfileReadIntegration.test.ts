@@ -47,8 +47,9 @@ function commandSource() {
 async function runHome(
   changeAfterGoal: () => Promise<void> = async () => {},
   changeAfterDashboard: () => Promise<void> = async () => {},
+  rereadsSoFar = 0,
 ) {
-  const outcome: { published: { homeHistory: { attemptIds: readonly string[] } } | null; readError: string | null } = { published: null, readError: null };
+  const outcome: { published: { homeHistory: { attemptIds: readonly string[] } } | null; readError: string | null; rereads: number } = { published: null, readError: null, rereads: 0 };
   const context = {
     isActive: true, shellReadReady: { current: false }, accountRef: { current: { state: { kind: "guest" }, readCurrentPremiumAccess: () => "denied" } },
     getActiveTrackId: reads.loadLocalActiveTrackId, getAttempts: reads.loadExamSummaries, getPracticeHistory: reads.loadPracticeHistory,
@@ -70,7 +71,7 @@ async function runHome(
     SLA_TRACE: false, markStartup: () => {}, slaTodayPending: { current: false }, slaShellReadFresh: { current: false },
     readTodaySnapshotKey: () => null, todaySnapshotActor: () => "guest", readTodaySnapshot: () => null, writeTodaySnapshot: () => {},
     readPremiumAccessRevision: () => 0, shownPremiumAccessRef: { current: null },
-    forceShellComputeRef: { current: false }, firstScreenSourceRef: { current: null }, setShellReload: () => {},
+    forceShellComputeRef: { current: false }, firstScreenSourceRef: { current: null }, setShellReload: () => { outcome.rereads += 1; }, sourceRereadsRef: { current: rereadsSoFar },
     // T27: the reused-snapshot fence and the deferred recompute (not reached without a snapshot key).
     captureHomeShellEpochFence, HomeShellSourcesChangedError, whenStartupBackgroundWorkAllowed: () => ({ promise: Promise.resolve(), cancel() {} }),
     // T27: Home publishes a history summary; the ids show which persisted answers it was read from.
@@ -127,7 +128,8 @@ test("actual Home command rejects profile changes after Activity reads and befor
       const stored = await reads.loadTrainingAttempts();
       assert.deepEqual(stored.value.map((attempt) => attempt.id).sort(), ["a-answer", "b-answer"]);
       assert.equal(changed.published, null, "Home must not publish pre-write evidence as current same-profile data");
-      assert.ok(changed.readError);
+      assert.equal(changed.readError, null, "a write during the read is not a load failure");
+      assert.equal(changed.rereads, 1);
       const retry = await runHome();
       assert.equal(retry.readError, null);
       assert.deepEqual([...(retry.published?.homeHistory.attemptIds ?? [])].sort(), ["a-answer", "b-answer"]);
@@ -146,10 +148,26 @@ test("actual Home command rejects profile changes after Activity reads and befor
       const stored = await reads.loadTrainingAttempts();
       assert.deepEqual(stored.value.map((attempt) => attempt.id).sort(), ["a-answer", "b-answer", "c-answer"]);
       assert.equal(changed.published, null, "the final synchronous source check must cover changes after the last awaited read");
-      assert.ok(changed.readError);
+      assert.equal(changed.readError, null);
+      assert.equal(changed.rereads, 1);
       const retry = await runHome();
       assert.equal(retry.readError, null);
       assert.deepEqual([...(retry.published?.homeHistory.attemptIds ?? [])].sort(), ["a-answer", "b-answer", "c-answer"]);
+    });
+    await t.test("sources that keep changing end in the retryable error, not in an endless re-read", async () => {
+      const freshItem = { ...item, questionId: track.questions[3]!.questionId };
+      const changed = await runHome(async () => {
+        await addTrainingAttempt(createTrainingAttempt({
+          id: "d-answer", sessionId: "d-answer", trackId: CODING_INTERVIEW_TRACK_ID,
+          modeId: track.modes[0]!.modeId, occurrenceId: "d-answer", item: freshItem,
+          response: { answer: "fixture" }, result: { kind: "correct", earnedPoints: 1, maxPoints: 1 },
+          reviewEvidence: { sourceItem: freshItem, taxonomyOrSkillRefs: [] },
+          answeredAt: "2026-10-02T10:03:00.000Z", committedAt: "2026-10-02T10:03:00.000Z",
+        }), productionTrackAdmissionContext);
+      }, undefined, 3);
+      assert.equal(changed.published, null);
+      assert.ok(changed.readError);
+      assert.equal(changed.rereads, 0);
     });
     await t.test("A→B after Activity read rejects publication", async () => {
       const switched = await runHome(() => select("home-read-fixture-b"));

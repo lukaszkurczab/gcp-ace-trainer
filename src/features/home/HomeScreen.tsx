@@ -183,6 +183,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const [loadedOwner, setLoadedOwner] = useState<HomeSnapshotOwner | null>(null);
   const [hasLoadedActiveTrack, setHasLoadedActiveTrack] = useState(false);
   const [shellReload, setShellReload] = useState(0);
+  const sourceRereadsRef = useRef(0);
   const [shellReadError, setShellReadError] = useState<string | null>(null);
   // T2.5: the read behind the committed `data`, for the native first-screen record.
   const firstScreenSourceRef = useRef<Readonly<{ epoch: number; profileId: string; actor: string; revision: string; capturedAt: string }> | null>(null);
@@ -310,6 +311,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               loadActivitySessionRecords({ getAttempts: () => trainingAttemptsRead }),
               savedTrackId ? homePlanSnapshotReader.read({ trackId: savedTrackId, now: readNow, premiumAccess: premiumRead.access }) : Promise.resolve(null),
             ]);
+            if (homePlan?.kind === "unavailable" && homePlan.reason === "concurrent_change") throw new HomeShellSourcesChangedError();
             requireHomePlanReadIntegrity(homePlan);
             // T2.0: projections over a large history are split by event-loop
             // yields so no single stretch blocks the JS thread; the profile and
@@ -385,6 +387,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               ? { epoch: snapshotKey.firstScreenEpoch, profileId: snapshotKey.profileId, actor: todaySnapshotActor(accountRef.current.state), revision: snapshotKey.revision, capturedAt: projected.capturedAt ?? readNow }
               : null;
             shellReadReady.current = true;
+            sourceRereadsRef.current = 0;
             // A successful recovery moves lastSuccessfulSyncAt, which reads Today again.
             if (recoverAfterPublish && !activeSession) void accountRef.current.retryAccountSync().catch(() => undefined);
             if (snapshotKey && !reused) {
@@ -417,13 +420,15 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             }
           }
         } catch (error) {
-          if (isActive && error instanceof HomeShellSourcesChangedError) {
-            // T27: a Today input changed during a reused-snapshot read; read again (the new
-            // revision token makes it a full, fenced compute).
+          if (isActive && error instanceof HomeShellSourcesChangedError && sourceRereadsRef.current < 3) {
+            // A Today input was written during the read (e.g. account sync): read again instead of
+            // showing an error. Bounded, so a source that never settles still ends in "Try again".
+            sourceRereadsRef.current += 1;
             setShellReload((reload) => reload + 1);
             return;
           }
           if (isActive) {
+            sourceRereadsRef.current = 0;
             setShellReadError("We couldn't load your Patternly data. Check your connection and try again.");
             setHasLoadedActiveTrack(true);
           }
