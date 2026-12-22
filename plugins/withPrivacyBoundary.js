@@ -31,6 +31,12 @@ const REMOVED_ANDROID_PERMISSIONS = [
 ];
 
 const REQUIRED_ANDROID_PERMISSION = "android.permission.INTERNET";
+// Android 11+ hides other apps unless the manifest asks for them. Without these two
+// lookups Custom Tabs (Google sign-in) and Play Billing fail before opening anything.
+const ALLOWED_ANDROID_QUERY_ACTIONS = Object.freeze([
+  "android.support.customtabs.action.CustomTabsService",
+  "com.android.vending.billing.InAppBillingService.BIND",
+]);
 
 // Keep credential-encrypted, device-protected and external app storage local.
 // "root" alone does not cover the other Android backup domains.
@@ -155,7 +161,11 @@ function withAndroidBackupPolicy(config) {
     { $: { "android:name": REQUIRED_ANDROID_PERMISSION, "tools:node": "replace" } },
     ...REMOVED_ANDROID_PERMISSIONS.map((name) => ({ $: { "android:name": name, "tools:node": "remove" } })),
   ];
-  manifest.queries = [{ $: { "tools:node": "remove" } }];
+  // "replace" drops every <queries> that libraries declare and keeps only this list.
+  manifest.queries = [{
+    $: { "tools:node": "replace" },
+    intent: ALLOWED_ANDROID_QUERY_ACTIONS.map((name) => ({ action: [{ $: { "android:name": name } }] })),
+  }];
   const application = manifest.application?.[0];
   if (!application) throw new Error("Patternly Android manifest has no application element.");
   const fingerprintName = "com.patternly.environmentFingerprint";
