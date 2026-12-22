@@ -98,7 +98,7 @@ import { getActiveTrainingSession } from "../../storage/repositories/trainingSes
 import { normalizeGoalRecord } from "../../domain/goals/goalContracts";
 import { normalizeLearningPlan } from "../../domain";
 import type { GoalRecord, LearningPlan } from "../../domain";
-import { isGoalRecordForPolicy } from "../../domain/goals/goalContracts";
+import { isGoalRecordForPolicy, isGoalRecordShape } from "../../domain/goals/goalContracts";
 import { requireGoalPolicy } from "../../domain/tracks/trackGoalPolicies";
 import { productionLearningDataAdmissionContext } from "../tracks/trackAdmissionContext";
 import { isLearningPlanV1ForTrack } from "../../domain";
@@ -181,19 +181,31 @@ async function offerStagedGuestAdoption(api: PatternlyApiClient, session: Accoun
   }
   try {
     const preview = await api.previewAccountAdoption(source.snapshot);
-    return previewSession(preview, await getAccountSyncState());
+    return previewSession(preview, await getAccountSyncState(), source.snapshot.records);
   } catch (error) {
     return failureSession(await recordFailure(await getAccountSyncState(), classifyDataFailure(error)), false);
   }
 }
 
-function previewSession(preview: AdoptionPreviewResponseDto, state: AccountSyncState): AccountDataSession {
-  return Object.freeze({ status: "previewReady", preview, lastSuccessfulSyncAt: state.lastSuccessfulSyncAt, pendingMutationCount: state.pendingMutationCount, blockingConflictCode: preview.plan.conflictRecordIds.length > 0 || preview.preview.goalPlanConflictGroups.length > 0 ? "adoption_conflict" : null, lastFailureCode: null, activeSessionBlocked: false, guestAdoptionChoice: state.guestAdoptionChoice });
+/** The goal behind each side of a goal/plan conflict, so the choice can show what differs. */
+export function goalPlanConflictGoals(preview: AdoptionPreviewResponseDto, guestRecords: readonly GuestMergeRecordDto[]): GoalPlanConflictGoals {
+  const goalOf = (records: readonly GuestMergeRecordDto[], trackId: string): GoalRecord | null => {
+    const goal = records.find((record) => record.recordType === "goal" && record.trackId === trackId)?.state.record;
+    return isGoalRecordShape(goal) ? goal : null;
+  };
+  return Object.freeze(Object.fromEntries(preview.preview.goalPlanConflictGroups.map(({ trackId }) => [trackId, { guest: goalOf(guestRecords, trackId), account: goalOf(preview.remoteRecords, trackId) }])));
 }
+
+function previewSession(preview: AdoptionPreviewResponseDto, state: AccountSyncState, guestRecords: readonly GuestMergeRecordDto[]): AccountDataSession {
+  return Object.freeze({ status: "previewReady", preview, conflictGoals: goalPlanConflictGoals(preview, guestRecords), lastSuccessfulSyncAt: state.lastSuccessfulSyncAt, pendingMutationCount: state.pendingMutationCount, blockingConflictCode: preview.plan.conflictRecordIds.length > 0 || preview.preview.goalPlanConflictGroups.length > 0 ? "adoption_conflict" : null, lastFailureCode: null, activeSessionBlocked: false, guestAdoptionChoice: state.guestAdoptionChoice });
+}
+
+export type GoalPlanConflictGoals = Readonly<Record<string, Readonly<{ guest: GoalRecord | null; account: GoalRecord | null }>>>;
 
 export type AccountDataSession = Readonly<{
   status: "initialSyncRequired" | "previewReady" | "syncing" | "synced" | "resumeRequired" | "offlinePending" | "conflict" | "failed" | "signOutPending" | "remoteDeletionPending" | "localCleanupPending";
   preview: AdoptionPreviewResponseDto | null;
+  conflictGoals?: GoalPlanConflictGoals;
   lastSuccessfulSyncAt: string | null;
   pendingMutationCount: number;
   blockingConflictCode: string | null;
@@ -222,6 +234,7 @@ export type AccountDeletionResult = Readonly<{ ok: true; proofId: string } | { o
 
 const nowIso = () => new Date().toISOString();
 const GUEST_MERGE_PARTITION_TIMESTAMP = "1970-01-01T00:00:00.000Z";
+const GUEST_MERGE_DEVICE_TRACK_TIMESTAMP = "1970-01-01T00:00:00.001Z";
 
 function syncPlanItemAsOutboxEntry(item: AccountSyncPlanItem): AccountOutboxEntry {
   return Object.freeze({
@@ -477,7 +490,7 @@ async function loadAccountDataSessionUnlocked(
         const executed = await api.confirmAccountAdoption({ deviceId: source?.snapshot.guestUserId ?? installation.installationId, snapshot: transportSnapshot, confirmation });
         if (source) resolveGuestAdoptionSource(source);
         await markAccountMaterializationPending(executed.operationId, confirmation.previewFingerprint, accountId);
-        const materialized = await materializeGuestMergeResult(accountId, executed.records, executed.accountRevision);
+        const materialized = await materializeGuestMergeResult(accountId, executed.records, executed.accountRevision, transportSnapshot.records);
         await retireResolvedGuest();
         return materialized;
       } catch (error) {
@@ -512,7 +525,7 @@ async function loadAccountDataSessionUnlocked(
         const preview = await api.previewAccountAdoption(transportSnapshot);
         assertAccountDataLoadCanContinue(options);
         if (!isAccountDataLoadOwnerCurrent(owner)) return explicitFailureSession(null, "account_binding_mismatch", false);
-        return previewSession(preview, state);
+        return previewSession(preview, state, transportSnapshot.records);
       } catch (error) {
         assertAccountDataLoadCanContinue(options);
         if (!isAccountDataLoadOwnerCurrent(owner)) return explicitFailureSession(null, "account_binding_mismatch", false);
@@ -643,7 +656,7 @@ async function confirmAccountDataAdoptionUnlocked(api: PatternlyApiClient, accou
     const executed = await api.confirmAccountAdoption({ deviceId: transportSnapshot.guestUserId, snapshot: transportSnapshot, confirmation });
     if (source) resolveGuestAdoptionSource(source);
     await markAccountMaterializationPending(executed.operationId, confirmation.previewFingerprint, accountId);
-    const materialized = await materializeGuestMergeResultUnlocked(accountId, executed.records, executed.accountRevision);
+    const materialized = await materializeGuestMergeResultUnlocked(accountId, executed.records, executed.accountRevision, transportSnapshot.records);
     await retireResolvedGuest();
     return materialized;
   } catch (error) {
@@ -886,17 +899,18 @@ async function readStagedAdoptionGuards(accountId: string): Promise<void> {
   if (snapshot.pendingJournal) throw new AccountDataFailure("journal_recovery_required");
 }
 
-async function materializeGuestMergeResult(accountId: string, records: readonly GuestMergeRecordDto[], remoteAccountRevision: number): Promise<AccountDataSession> {
+async function materializeGuestMergeResult(accountId: string, records: readonly GuestMergeRecordDto[], remoteAccountRevision: number, guestRecords: readonly GuestMergeRecordDto[]): Promise<AccountDataSession> {
   return withLocalLearningWriteOperation(async () => {
-    return materializeGuestMergeResultUnlocked(accountId, records, remoteAccountRevision);
+    return materializeGuestMergeResultUnlocked(accountId, records, remoteAccountRevision, guestRecords);
   });
 }
 
-async function materializeGuestMergeResultUnlocked(accountId: string, records: readonly GuestMergeRecordDto[], remoteAccountRevision: number): Promise<AccountDataSession> {
+async function materializeGuestMergeResultUnlocked(accountId: string, records: readonly GuestMergeRecordDto[], remoteAccountRevision: number, guestRecords: readonly GuestMergeRecordDto[]): Promise<AccountDataSession> {
+  const deviceTrackId = guestRecords.find((record) => record.recordType === "active_track" && record.state.deleted !== true)?.trackId ?? null;
   const partition = await partitionRemoteAccountDataForRecovery({
     accountId,
     generation: 0,
-    records: toGuestMergePartitionRecords(records),
+    records: toGuestMergePartitionRecords(records, deviceTrackId),
   });
   const localRecords = partition.records;
   const snapshot = await buildAccountDataSnapshot();
@@ -952,8 +966,13 @@ async function materializeRemoteAccountDataUnlocked(accountId: string, records: 
   return sessionFromState(finished, false);
 }
 
-export function toGuestMergePartitionRecords(records: readonly GuestMergeRecordDto[]): readonly RemoteAccountDataRecord[] {
-  if (records.filter((record) => record.recordType === "active_track" && record.state.deleted !== true).length > 1) {
+/**
+ * The merge result carries no timestamps, and the account and the guest may each bring a live active track.
+ * The track used on this device stays current; the next sync retires the other one, as after any track change.
+ */
+export function toGuestMergePartitionRecords(records: readonly GuestMergeRecordDto[], deviceTrackId: string | null): readonly RemoteAccountDataRecord[] {
+  const activeTracks = records.filter((record) => record.recordType === "active_track" && record.state.deleted !== true);
+  if (activeTracks.length > 1 && !activeTracks.some((record) => record.trackId === deviceTrackId)) {
     throw new AccountDataFailure("account_data_track_invalid");
   }
   return Object.freeze(records.map((record) => Object.freeze({
@@ -963,7 +982,7 @@ export function toGuestMergePartitionRecords(records: readonly GuestMergeRecordD
     state: record.state,
     trackId: record.trackId,
     version: record.version,
-    updatedAt: GUEST_MERGE_PARTITION_TIMESTAMP,
+    updatedAt: record.recordType === "active_track" && record.trackId === deviceTrackId ? GUEST_MERGE_DEVICE_TRACK_TIMESTAMP : GUEST_MERGE_PARTITION_TIMESTAMP,
   })));
 }
 

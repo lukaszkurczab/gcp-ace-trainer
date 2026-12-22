@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { CODING_INTERVIEW_TRACK_ID } from "../../domain";
+import { CODING_INTERVIEW_TRACK_ID, GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID } from "../../domain";
+import { accountDataRecordFingerprint } from "../../storage/repositories/accountDataRepository";
 import type { PatternlyApiClient } from "../../infrastructure/clients/PatternlyApiClientAdapter";
 import type { StorageManifestStore } from "../../infrastructure/storage/encryptedStorageBootstrap";
 import { MemoryKeyValueStorage, activatePreparedProfile, closeActiveProfileStorage, getActiveStorageProfileOrNull, installKeyValueStorageForTests, prepareProfileStorage, setProfileStoragePreparationFactoryForTests } from "../../infrastructure/storage/mmkvClient";
@@ -130,6 +131,20 @@ test("sign-in to an account with a local profile offers the guest data for adopt
   assert.equal(await getActiveTrackId(), CODING_INTERVIEW_TRACK_ID);
   assert.equal((await fixture.profiles()).some((profile) => profile.id === fixture.guest.id), false);
   assert.equal((await load(api)).status, "synced");
+});
+
+test("adopting a guest whose active track differs from the account's opens the account on the device track", async () => {
+  const accountTrack = GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID;
+  const record = { recordId: "current", recordType: "active_track" as const, state: { trackId: accountTrack }, trackId: accountTrack, version: 1 };
+  await createFixture({ localAccountProfile: true, guestTrack: CODING_INTERVIEW_TRACK_ID });
+  const { api } = createApi();
+  await signIn(api);
+  const session = await load(api);
+  const merged = { ...api, confirmAccountAdoption: async (input: Parameters<PatternlyApiClient["confirmAccountAdoption"]>[0]) => ({ ...await api.confirmAccountAdoption(input), records: [...input.snapshot.records, { ...record, fingerprint: accountDataRecordFingerprint(record) }] }) } as unknown as PatternlyApiClient;
+
+  const confirmed = await confirmAccountDataAdoption(merged, ACCOUNT_ID, session.preview!, [], []);
+  assert.deepEqual([confirmed.status, confirmed.lastFailureCode], ["synced", null]);
+  assert.equal(await getActiveTrackId(), CODING_INTERVIEW_TRACK_ID);
 });
 
 test("an adoption interrupted after the server ACK finishes on the next load and only then retires the guest", async () => {
