@@ -1,6 +1,6 @@
 /** Isolated native acceptance entry. Never imported by the production app. No account/storage providers or real SDK. */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AppState, View } from "react-native";
+import { AppState, useColorScheme, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { registerRootComponent } from "expo";
 import i18n from "../../src/i18n";
@@ -16,7 +16,7 @@ import { PrivacyPolicyScreen } from "../../src/features/home/PrivacyPolicyScreen
 import type { AvailableLocale } from "../../src/preferences/localeResolver";
 
 const KEY = Symbol.for("patternly.premium18.fixture");
-const scenarios = ["ready", "pending", "unknown", "cancelled", "active", "restore-failure", "checkout-off", "guest", "offline", "manage-unavailable", "offer-failure"];
+const scenarios = ["ready", "pending", "unknown", "cancelled", "active", "restore-failure", "checkout-off", "guest", "offline", "manage-unavailable", "offer-failure", "terms-required"];
 const pkg = { identifier: "$rc_monthly", product: { identifier: "com.lkurczab.patternly.premium.monthly", priceString: "49,99 zł", productType: "AUTO_RENEWABLE_SUBSCRIPTION", subscriptionPeriod: "P1M" } };
 const confirmation = { confirmationId: "00000000-0000-4000-8000-000000000018", termsVersion: "fixture", productIdentifier: pkg.product.identifier, storefrontPrice: pkg.product.priceString, locale: "pl", immediateStartRequested: true } as const;
 const baseAttempt: PurchaseAttemptDto = { attemptId: confirmation.confirmationId, outcome: "initiated", acceptedAt: "2026-10-15T00:00:00.000Z", startExpiresAt: "2026-10-15T00:15:00.000Z", initiatedAt: "2026-10-15T00:01:00.000Z", transactionKey: null, resolutionReason: null, dispatchAllowed: true };
@@ -66,7 +66,8 @@ function Fixture() {
       if (value === "manage") { const result = await fixture.adapter.managementURL(); if (result.status !== "success") setManagementFailure("unavailable"); }
     } finally { setBusy(null); }
   };
-  const preferences = { ...deriveAppPreferencesPresentation("dark", config.locale, "dark", config.locale), ready: true, setAppearance: async () => {}, setLanguage: async () => {} };
+  const scheme = useColorScheme() === "light" ? "light" : "dark";
+  const preferences = { ...deriveAppPreferencesPresentation(scheme, config.locale, scheme, config.locale), ready: true, setAppearance: async () => {}, setLanguage: async () => {} };
   useEffect(() => {
     setAccepted(false); setRoute(null); setManagementFailure(null); setState(fixture.coordinator.getState());
     const unsubscribe = fixture.coordinator.subscribe(setState); void fixture.coordinator.reload();
@@ -87,10 +88,10 @@ function Fixture() {
     return () => { delete runtime[KEY]; };
   });
   const navigation = { navigate: (name: string) => setRoute(name), goBack: () => setRoute(null) } as unknown as PremiumPurchaseViewProps["navigation"];
-  return <SafeAreaProvider><AppPreferencesPresentationProvider value={preferences}><View style={{ flex: 1 }}>
+  return <SafeAreaProvider><AppPreferencesPresentationProvider value={preferences}><View style={{ backgroundColor: preferences.colors.background, flex: 1 }}>
     {route === ROUTES.TERMS_OF_SERVICE ? <TermsOfServiceScreen navigation={navigation as never} route={{} as never} /> : route === ROUTES.PRIVACY_POLICY ? <PrivacyPolicyScreen navigation={navigation as never} route={{} as never} /> : <PremiumPurchaseView
       navigation={navigation} accountKind={config.scenario === "guest" ? "guest" : config.scenario === "offline" ? "localOffline" : "authenticated"}
-      hasCurrentLegalAcceptance checkoutEnabled={config.scenario !== "checkout-off"}
+      hasCurrentLegalAcceptance={config.scenario !== "terms-required"} checkoutEnabled={config.scenario !== "checkout-off"}
       loadState={config.scenario === "offer-failure" ? { kind: "failure" } : ["checkout-off", "guest", "offline"].includes(config.scenario) ? { kind: "unavailable" } : { kind: "ready", package: pkg }}
       busy={busy} purchaseState={state} managementFailure={managementFailure} instantStartAccepted={accepted} serviceAvailable={!['guest', 'offline'].includes(config.scenario)}
       purchaseEnabled={accepted && !state.blocked && config.scenario !== "checkout-off"} storeActionsAvailable={!['guest', 'offline'].includes(config.scenario)} onToggleConsent={() => setAccepted((v) => !v)} onAction={(v) => void action(v)} onRefresh={() => void fixture.coordinator.reload()} />}

@@ -11,13 +11,13 @@ try {
   if (environment.PATTERNLY_RUNTIME_MODE !== 'smoke') throw Error('fixture_environment_rejected');
   const source = fileURLToPath(new URL('../../', import.meta.url));
   const project = mkdtempSync(join(tmpdir(), 'patternly-premium18-ui-'));
-  for (const name of ['src', 'assets', 'config', 'plugins', 'scripts/qa']) cpSync(join(source, name), join(project, name), { recursive: true });
+  for (const name of ['src', 'assets', 'config', 'integration', 'plugins', 'scripts/qa']) cpSync(join(source, name), join(project, name), { recursive: true });
   for (const name of ['metro.config.js', 'app.config.js', 'tsconfig.json']) cpSync(join(source, name), join(project, name));
   const pkg = JSON.parse(readFileSync(join(source, 'package.json'), 'utf8'));
   pkg.main = 'scripts/qa/premium18Fixture.tsx'; writeFileSync(join(project, 'package.json'), JSON.stringify(pkg));
   symlinkSync(resolve(source, 'node_modules'), join(project, 'node_modules'), 'dir');
   console.log(`Premium18 isolated fixture: ${project}`);
-  const child = spawn(process.execPath, [join(project, 'node_modules/expo/bin/cli'), 'start', '--localhost', '--port', '8081'], {
+  const child = spawn(process.execPath, [join(project, 'node_modules/expo/bin/cli'), 'start', '--localhost', '--port', process.env.PATTERNLY_METRO_PORT ?? '8081'], {
     cwd: project, env: { ...process.env, ...environment, CI: '1', EXPO_OFFLINE: '1', EXPO_NO_DOTENV: '1', PATTERNLY_METRO_DISABLE_WATCHMAN: '1' }, stdio: 'inherit',
   });
   for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => child.kill(signal));

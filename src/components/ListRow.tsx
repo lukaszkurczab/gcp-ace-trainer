@@ -11,6 +11,8 @@ type ListRowProps = {
   accessibilityLiveRegion?: AccessibilityProps["accessibilityLiveRegion"];
   detail?: string;
   disabled?: boolean;
+  /** Set on a row that unfolds content below it. */
+  expanded?: boolean;
   leading?: ReactNode;
   meta?: string;
   onPress?: () => void;
@@ -28,6 +30,7 @@ export function ListRow({
   accessibilityLiveRegion,
   detail,
   disabled = false,
+  expanded,
   leading,
   meta,
   onPress,
@@ -69,7 +72,7 @@ export function ListRow({
         accessibilityLabel={accessibilityLabel}
         accessibilityLiveRegion={accessibilityLiveRegion}
         accessibilityRole="button"
-        accessibilityState={{ disabled }}
+        accessibilityState={{ disabled, expanded }}
         disabled={disabled}
         onPress={onPress}
         style={({ pressed }) => [rowStyle, pressed ? styles.pressed : null]}
