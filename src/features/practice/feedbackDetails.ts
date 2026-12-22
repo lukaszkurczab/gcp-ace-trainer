@@ -2,6 +2,9 @@ import type { JsonValue } from "../../content/canonical";
 
 export type FeedbackImageDetail = Readonly<{ type: "image"; assetId: string; alt: string }>;
 
+// These keys describe the block (its kind, code language, step identifiers), not the lesson.
+const DETAIL_METADATA_KEYS: ReadonlySet<string> = new Set(["type", "language", "relation"]);
+
 /** Readable lines and images of structured feedback in authored order; schema metadata is never rendered. */
 export function detailItems(value: JsonValue): readonly (string | FeedbackImageDetail)[] {
   if (value === null || typeof value === "number" || typeof value === "boolean") return [String(value)];
@@ -13,7 +16,7 @@ export function detailItems(value: JsonValue): readonly (string | FeedbackImageD
     return typeof record.assetId === "string" && typeof record.alt === "string" && record.alt.trim() ? [{ type: "image", assetId: record.assetId, alt: record.alt }] : [];
   }
   if (typeof record.text === "string" && record.text.trim()) return [record.text];
-  return Object.values(record).flatMap(detailItems);
+  return Object.entries(record).flatMap(([key, child]) => DETAIL_METADATA_KEYS.has(key) ? [] : detailItems(child));
 }
 
 export function detailLines(value: JsonValue): readonly string[] {

@@ -43,6 +43,24 @@ test("ACM authored Details retain string, array, structured lesson and ID-like p
   assert.deepEqual(approachChallengeDetailLines({ ...base, details: {} }), ["Fallback reason", "Fallback option", "Fallback rationale"]);
 });
 
+test("list, code and ordering blocks show their text and never the block type, code language or step identifiers", () => {
+  assert.deepEqual(detailLines({ blocks: [{ items: ["One", "Two"], type: "bullet_list" }, { code: "open <a>", language: "pseudocode", type: "code" }] }), ["One", "Two", "open <a>"]);
+  assert.deepEqual(detailLines({ causalRelations: [{ relation: "q1_find->q1_fix", why: "The fix depends on the finding." }] }), ["The fix depends on the finding."]);
+});
+
+test("no explanation line in the bundled banks is a bare identifier", () => {
+  const directory = "src/content/generated/canonical-content";
+  const visit = (value: unknown): void => {
+    if (!value || typeof value !== "object") return;
+    const feedback = (value as { feedback?: unknown }).feedback;
+    if (feedback && typeof feedback === "object" && "details" in feedback) {
+      for (const line of detailLines((feedback as { details: never }).details)) assert.doesNotMatch(line, /^[^\s:/]*(_|->)[^\s:/]*$/, `"${line}" is shown to the learner`);
+    }
+    Object.values(value).forEach(visit);
+  };
+  for (const file of readdirSync(directory)) if (file.endsWith(".json")) visit(JSON.parse(readFileSync(`${directory}/${file}`, "utf8")));
+});
+
 test("UI-62: an image block becomes an image with its alt text and never a raw path or the word image", () => {
   const image = { type: "image", assetId: "algorithms/x", alt: "Two rows." };
   const details = { blocks: [{ type: "paragraph", text: "Before." }, image, { type: "paragraph", text: "After." }] };
