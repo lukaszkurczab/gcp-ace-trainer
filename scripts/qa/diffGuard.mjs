@@ -20,11 +20,13 @@ const SECRET_LINE_PATTERNS = [
   /\b(?:password|secret|token)\s*[:=]\s*["'][^"'\s]{12,}["']/iu,
 ];
 
-/** Path rules: a changed file whose path matches `path` is a finding. `unless` can exempt a branch. */
+/** Path rules: a changed file whose path matches `path` is a finding. `unless` can exempt a branch; `status` limits a rule to one git status. */
 export const PATH_RULES = [
   { id: "legal-text", severity: "FAIL", path: /(^|\/)src\/locales\/[a-z]{2}\/legal\.json$/u, message: "Legal text (legal.json) may be changed only after the owner's legal approval." },
   { id: "legal-source", severity: "FAIL", path: /(^|\/)src\/legal\/(?!.*\.test\.)[^/]+$/u, message: "Legal document sources need the legal approval process." },
   { id: "bank-content", severity: "FAIL", path: /(^|\/)(content|config\/(curricula|taxonomy|quality-ratchet))\/.+\.json$/u, unlessBranch: /^quality\//u, message: "Question-bank content changes belong to the content pipeline (branch quality/<bank>, SLA checks)." },
+  // Learner history (reviews, unit credit, progress) hangs on the unit, i.e. on content/<track>/<nodeId>/<mentalUnitId>.json.
+  { id: "unit-file-removed", severity: "FAIL", status: "D", path: /^content\/(?!approach-challenges\/|glossaries\/|migration-evidence\/)[^/]+\/[^/]+\/[^/]+\.json$/u, message: "A learning-unit file was removed, renamed or moved. Saved reviews and progress of that unit lose their material; this needs the owner's decision." },
   { id: "generated-content", severity: "FAIL", path: /(^|\/)src\/content\/generated\//u, message: "Generated canonical content is synchronised by the content release script, never edited by hand." },
   { id: "release-config", severity: "FAIL", path: /(^|\/)(eas\.json|firebase\.json|firebase\.[a-z-]+\.json|\.firebaserc|app\.config\.[jt]s|app\.json)$/u, message: "Release, build and hosting configuration needs the owner's decision." },
   { id: "ci-workflow", severity: "FAIL", path: /(^|\/)\.github\/workflows\//u, message: "CI/deploy workflows need the owner's decision." },
@@ -63,7 +65,7 @@ export function evaluate({ names, added }, { branch = "", allow = [] } = {}) {
   const push = (finding) => findings.push({ ...finding, allowed: allow.includes(finding.id) });
   for (const { status, file } of names) {
     for (const rule of PATH_RULES) {
-      if (!rule.path.test(file) || rule.exempt?.test(file)) continue;
+      if (!rule.path.test(file) || rule.exempt?.test(file) || (rule.status && rule.status !== status)) continue;
       if (rule.unlessBranch?.test(branch)) continue;
       push({ id: rule.id, severity: rule.severity, file, message: rule.message });
     }

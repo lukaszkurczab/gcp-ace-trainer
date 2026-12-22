@@ -6,6 +6,7 @@ import { contentPackageRuntimeOwner } from "../contentPackageRuntimeOwner";
 import { projectCanonicalNodePerformance } from "../canonical/canonicalProgressEvidence";
 import { buildCloudCertificationProgressViewModel, type CloudCertificationProgressViewModel } from "../../tracks/certification";
 import { projectLearningEvidence, type LearningEvidenceProjection } from "./learningEvidenceProjection";
+import { completionAttemptIdentity } from "../../domain/learning/packageCompletionRule";
 import { projectCodingProgress } from "../coding-interview/codingProgressProjection";
 import { LearningProjectionUnavailableError } from "../learningProjectionFailure";
 import type { ProgressEvidenceModel, ProgressTabPerformanceScore } from "./progressProjectionContracts";
@@ -18,7 +19,7 @@ export function projectProgressEvidence(input: Readonly<{ activeTrackId: TrackId
     const model = input.activeTrackId === CODING_INTERVIEW_TRACK_ID
       ? projectCodingProgress(track, evidence, input.now)
       : input.activeTrackId === GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID
-        ? buildCloudProgressTabModel(buildCloudCertificationProgressViewModel({ attempts: evidence.attempts, reviewQueueItems: evidence.reviews, now: input.now, artifactSha256: track.artifactSha256 }), projectGoogleCloudDomainPerformance(track, evidence.attempts))
+        ? buildCloudProgressTabModel(buildCloudCertificationProgressViewModel({ attempts: evidence.attempts, reviewQueueItems: evidence.reviews, now: input.now }), projectGoogleCloudDomainPerformance(track, evidence.attempts))
         : buildInstalledPackageProgressTabModel(input.activeTrackId, track, evidence, input.now);
     const descriptor = findTrackDescriptor(input.activeTrackId);
     const performanceScores = model.performanceScores.map(score => {
@@ -97,11 +98,13 @@ const GOOGLE_CLOUD_PROGRESS_DOMAINS = new Map([
 function projectGoogleCloudDomainPerformance(track: TrainingCatalog, attempts: readonly TrainingAttempt[]): ProgressTabPerformanceScore[] {
   const scores = new Map<string, ProgressTabPerformanceScore>();
   for (const attempt of attempts) {
-    if (track.trackId !== GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID || attempt.trackId !== track.trackId || attempt.item.trackId !== track.trackId
-      || attempt.item.contentVersion !== track.contentVersion || attempt.item.artifactSha256 !== track.artifactSha256) continue;
-    const question = track.getQuestion(attempt.item.questionId);
-    if (!question) throw new Error("Google Cloud progress item is absent from its verified package.");
-    const id = GOOGLE_CLOUD_PROGRESS_DOMAINS.get(question.contentDomainId ?? "");
+    if (track.trackId !== GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID || attempt.trackId !== track.trackId || attempt.item.trackId !== track.trackId) continue;
+    const current = attempt.item.contentVersion === track.contentVersion && attempt.item.artifactSha256 === track.artifactSha256;
+    // An answer saved on an older bank version follows its saved learning unit (CONTENT-HISTORY-01); a unit that left the bank has no domain.
+    const question = current ? track.getQuestion(attempt.item.questionId)
+      : track.getQuestionsForMentalUnit(completionAttemptIdentity(track, attempt, track.getQuestion)?.mentalUnitId ?? "")[0];
+    if (!question && current) throw new Error("Google Cloud progress item is absent from its verified package.");
+    const id = GOOGLE_CLOUD_PROGRESS_DOMAINS.get(question?.contentDomainId ?? "");
     if (!id) continue;
     const score = scores.get(id) ?? { id, label: id, correct: 0, total: 0, percent: 0 };
     score.total += 1;

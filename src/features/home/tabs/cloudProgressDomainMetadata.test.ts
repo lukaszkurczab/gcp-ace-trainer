@@ -135,21 +135,35 @@ test("GCP current question domains group correct, partial and incorrect answers 
   assert.throws(() => gcpProgress([correct, { ...correct, result: { kind: "incorrect", earnedPoints: 0, maxPoints: 1 } }]), /conflicting record identities/);
 });
 
-test("GCP historical, foreign-version, foreign-hash and foreign-track attempts cannot acquire current domain scores", async () => {
+test("GCP answers saved on an older bank version count in the domain of their saved learning unit, never by question id", async () => {
   await contentPackageRuntimeOwner.verifyBundledPackages();
   const track = contentPackageRuntimeOwner.getPreparedDiscovery(GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID).track;
-  const current = domainAttempt(track, track.questions[0]!, "current");
-  const foreignItems = [
+  const question = track.questions[0]!;
+  const current = domainAttempt(track, question, "current");
+  const olderItems = [
     { ...current.item, contentVersion: "historical-version" },
     { ...current.item, artifactSha256: "0".repeat(64) },
     { ...current.item, contentVersion: "historical-version", artifactSha256: "0".repeat(64), questionId: "historical-only-question" },
   ];
-  const historical = foreignItems.map((item, index) => createTrainingAttempt({ ...current, id: `foreign-pin-${index}`, item,
+  const older = olderItems.map((item, index) => createTrainingAttempt({ ...current, id: `older-pin-${index}`, item,
     reviewEvidence: { ...current.reviewEvidence, sourceItem: item } }));
+  // The question id still exists in the current bank, but without a saved unit the answer is not attributed.
+  const unattributed = createTrainingAttempt({ ...current, id: "older-unattributed", item: olderItems[0]!,
+    reviewEvidence: { sourceItem: olderItems[0]!, taxonomyOrSkillRefs: [] } });
+  // A unit that left the bank keeps its answer in the total, without a current domain.
+  const retired = createTrainingAttempt({ ...current, id: "older-retired-unit", item: olderItems[0]!,
+    reviewEvidence: { sourceItem: olderItems[0]!, taxonomyOrSkillRefs: [{ axisId: "node", nodeId: question.nodeId }, { axisId: "mental_unit", nodeId: "retired-unit" }] } });
   const foreignTrack = contentPackageRuntimeOwner.getPreparedDiscovery(CLAUDE_CERTIFIED_ARCHITECT_PROFESSIONAL_CERTIFICATION_TRACK_ID).track;
   const foreign = domainAttempt(foreignTrack, foreignTrack.questions[0]!, "foreign-track");
-  assert.deepEqual(gcpProgress([...historical, foreign]).performanceScores, []);
-  assert.deepEqual(gcpProgress([current, ...historical, foreign]).performanceScores, gcpProgress([current]).performanceScores);
+  const total = (projection: ReturnType<typeof gcpProgress>) => projection.metrics.find(metric => metric.label === "Total attempts")?.value;
+  const domainId = gcpProgress([current]).performanceScores[0]!.id;
+  const olderOnly = gcpProgress([...older, unattributed, retired, foreign]);
+  assert.equal(olderOnly.hasData, true);
+  assert.equal(total(olderOnly), 4);
+  assert.deepEqual(olderOnly.performanceScores.map(({ id, correct, total }) => ({ id, correct, total })), [{ id: domainId, correct: 3, total: 3 }]);
+  const together = gcpProgress([current, ...older]);
+  assert.equal(total(together), 4);
+  assert.deepEqual(together.performanceScores.map(({ id, correct, total }) => ({ id, correct, total })), [{ id: domainId, correct: 4, total: 4 }]);
   assert.throws(() => gcpProgress([{ ...current, item: { ...current.item, trackId: foreignTrack.trackId } }]), /Durable training attempt is invalid/);
 });
 
