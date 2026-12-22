@@ -1,15 +1,15 @@
-import { GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID, isArtifactSha256, isActiveReviewQueueEntry, manualRequestIdForEntry, type EvidenceRef, type ReviewQueueEntry, type TrainingAttempt } from "../../domain";
+import { GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID, isActiveReviewQueueEntry, manualRequestIdForEntry, type EvidenceRef, type ReviewQueueEntry, type TrainingAttempt } from "../../domain";
 import { isCertificationPracticeModeId } from "./domain/certificationModes";
 export type CloudCertificationProgressIssue = { key: string; message: string; operation: "read" | "write" | "remove" | "parse" };
 
 export type CloudCertificationTaxonomyPerformance = { axisId: string; correctCount: number; incorrectCount: number; label: string; nodeId: string; partialCount: number; percent: number; taxonomyRef: EvidenceRef; totalAttempts: number };
 export type CloudCertificationProgressViewModel = { correctCount: number; degraded: boolean; dueReviewCount: number; manualReviewCount: number; examAttemptCount: number; firstAttemptAccuracy: { correct: number; percent: number; total: number }; highPriorityReviewCount: number; incorrectCount: number; issues: CloudCertificationProgressIssue[]; ok: boolean; partialCount: number; practiceAttemptCount: number; recentAccuracy: { correct: number; percent: number; total: number; windowAttemptCount: number }; repeatedMistakeTypes: { count: number; taxonomyRef: EvidenceRef }[]; scheduledReviewCount: number; taxonomyPerformance: CloudCertificationTaxonomyPerformance[]; totalAttempts: number; weakTaxonomyNodes: CloudCertificationTaxonomyPerformance[] };
-export type CloudCertificationProgressViewModelInput = { attempts: readonly TrainingAttempt<unknown>[]; issues?: readonly CloudCertificationProgressIssue[]; now?: string; artifactSha256: string; recentAttemptCount?: number; reviewQueueItems?: readonly ReviewQueueEntry[] };
+export type CloudCertificationProgressViewModelInput = { attempts: readonly TrainingAttempt<unknown>[]; issues?: readonly CloudCertificationProgressIssue[]; now?: string; recentAttemptCount?: number; reviewQueueItems?: readonly ReviewQueueEntry[] };
 
 export function buildCloudCertificationProgressViewModel(input: CloudCertificationProgressViewModelInput): CloudCertificationProgressViewModel {
-  if (!isArtifactSha256(input.artifactSha256)) throw new Error("Certification progress requires an exact artifact SHA-256.");
-  const attempts = input.attempts.filter((attempt) => attempt.trackId === GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID && attempt.item.trackId === GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID && attempt.item.artifactSha256 === input.artifactSha256);
-  const reviews = (input.reviewQueueItems ?? []).filter((entry) => entry.trackId === GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID && entry.sourceItem.trackId === GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID && entry.sourceItem.artifactSha256 === input.artifactSha256);
+  // Answers and reviews follow the learner across bank versions (CONTENT-HISTORY-01), so only the track is filtered here.
+  const attempts = input.attempts.filter((attempt) => attempt.trackId === GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID && attempt.item.trackId === GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID);
+  const reviews = (input.reviewQueueItems ?? []).filter((entry) => entry.trackId === GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID && entry.sourceItem.trackId === GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID);
   const now = input.now ?? new Date().toISOString();
   const recentCount = input.recentAttemptCount ?? 10;
   const taxonomyPerformance = buildTaxonomyPerformance(attempts);
