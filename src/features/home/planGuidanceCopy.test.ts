@@ -59,6 +59,8 @@ test("UI-10: due reviews and a passed slot time are mentioned only when they exi
   const done = homePlanCardCopy({ plan: plan({ day: { status: "completed", slot: null, slotTimePassed: false } }), guidance: noForecast as never, t, tCommon });
   assert.equal(done.title, t("homePlan.day.completed"));
   assert.equal(done.detail, "10 questions · Arrays and strings");
+  const wholeTrack = homePlanCardCopy({ plan: plan({ identity: { trackId: "coding-interview-dsa-problem-solving" }, session: { areaLabel: "Track", sessionLength: 40 }, day: { status: "completed", slot: null, slotTimePassed: false } }), guidance: noForecast as never, t, tCommon });
+  assert.equal(wholeTrack.detail, "40 questions · Coding Interview");
 });
 
 test("tight target (11.12.2026): an unreachable or overdue target never blocks Today; today's session leads and the warning is its note", () => {

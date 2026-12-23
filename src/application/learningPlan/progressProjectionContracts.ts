@@ -141,7 +141,7 @@ export type ProgressEvidenceModel = {
   reviewActionLabel: string;
   reviewQueueCount: number;
   reviewQueueCopy: string;
-  reviewQueueCopyParams?: Readonly<{ count?: number; dueCount?: number; manualCount?: number }>;
+  reviewQueueCopyParams?: Readonly<{ count?: number; dueCount?: number; highPriorityCount?: number; manualCount?: number }>;
   warning?: string;
 };
 

@@ -61,7 +61,8 @@ export function SimulationSessionSurface({ projection }: SimulationSessionSurfac
       >
         {preparing ? <SimulationLoadingSkeleton /> : (
           <>
-            {projection.state !== "editable" ? <Text maxFontSizeMultiplier={2} style={styles.title}>{t(projection.title)}</Text> : null}
+            {/* A confirmation sheet keeps the question behind it; the top bar already names the mode. */}
+            {projection.state !== "editable" && !projection.confirmation ? <Text maxFontSizeMultiplier={2} style={styles.title}>{t(projection.title)}</Text> : null}
             {savedResponse ? <SavedQuestionContext onNavigator={() => setNavigatorVisible(true)} /> : null}
             {savedResponse ? <SavedStatus /> : null}
             {projection.notice && projection.state !== "editable" ? <Notice notice={projection.notice} /> : null}

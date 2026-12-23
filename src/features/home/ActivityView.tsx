@@ -278,7 +278,7 @@ function ActivityRow({ expanded, item, last, onPress }: Readonly<{ expanded?: bo
 }
 
 function activityCountLabel(item: ActivityItem, translate: (value: string) => string): string {
-  if (item.answerCount === item.totalCount) return `${item.totalCount} ${translate(item.totalCount === 1 ? "item" : "items")}`;
+  if (item.answerCount === item.totalCount) return `${item.itemCount} ${translate(item.itemCount === 1 ? "item" : "items")}`;
   if (item.status === "ended-early") return `${item.answerCount} ${translate("of")} ${item.totalCount} ${translate("answered")}`;
   return `${item.answerCount} ${translate("answered")} · ${Math.max(0, item.totalCount - item.answerCount)} ${translate("unanswered")}`;
 }

@@ -26,6 +26,8 @@ export type ActivityItem = Readonly<{
   kind: "canonical" | "unavailable";
   modeId: string;
   modeTitle: string;
+  /** Tasks in the session: an Approach Challenge stores two answers (`totalCount`) per task. */
+  itemCount: number;
   sessionId: string;
   scopeLabel: string | null;
   status: "completed" | "ended-early" | "time-expired";
@@ -73,6 +75,7 @@ function toActivityItem(record: ActivityRecord, now: Date): ActivityItem {
     icon: activityIcon(session.modeId),
     id: session.id,
     interaction: activityInteraction(record, track.familyId),
+    itemCount: isApproachChallengeTrainingAttempt(session.trackId, session.modeId) ? totalCount / 2 : totalCount,
     kind: "canonical",
     modeId: session.modeId,
     modeTitle: modeLabel(session.modeId),
@@ -99,6 +102,7 @@ function toUnavailableActivityItem(record: ActivityUnavailableSessionRecord, now
     icon: activityIcon(record.modeId),
     id: record.id,
     interaction: { kind: "toggle_unavailable_details" },
+    itemCount: isApproachChallengeTrainingAttempt(record.trackId, record.modeId) ? record.totalCount / 2 : record.totalCount,
     kind: "unavailable",
     modeId: record.modeId,
     modeTitle: "Unavailable session",

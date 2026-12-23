@@ -41,6 +41,12 @@ test("real embedded limits merge with unique assumptions once without conflating
   assert.ok(values.includes("x=1.25.") && values.includes("x=12.5.") && values.includes("X=1.25."));
 });
 
+test("a semicolon inside a sentence does not break a constraint into two bullets", () => {
+  const sentences = ["Count each addition as constant time; the input array is not auxiliary space.", "Bit tests cost constant time; 32 is fixed, not a size parameter."];
+  assert.deepEqual(approachPromptConstraints({ title: null, parts: [] }, sentences), sentences);
+  assert.deepEqual(approachPromptConstraints({ title: null, parts: [] }, ["length ≥ 1; start+length ≤ n."]), ["length ≥ 1", "start+length ≤ n."]);
+});
+
 test("numbered and edge-case examples get separate sections, preserving inline limits", () => {
   const result = parseApproachChallengePrompt("Route markers\n\nReturn the count. Constraints: n >= 0. Example 1: [(0,0)] -> 0. Example 2 (edge case): [] -> 0.");
   assert.equal(result.title, "Route markers");

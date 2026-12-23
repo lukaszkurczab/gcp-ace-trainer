@@ -66,7 +66,8 @@ function splitExampleTask(text: string): Readonly<{ example: string; following: 
 export function approachPromptConstraints(document: ApproachPrompt, constraints: readonly string[]): readonly string[] {
   const seen = new Set<string>();
   return [...document.parts.filter(part => part.kind === "constraints").map(part => part.text), ...constraints]
-    .flatMap(text => text.split(/[;\n]+/u)).map(text => text.replace(/^\s*•\s*/u, "").trim()).filter(text => {
+    // ";" separates bullets only before another limit ("… ; -1 ≤ x"); elsewhere it sits inside a sentence.
+    .flatMap(text => text.split(/\n+|;\s*(?=[^\s;]+\s*[≤≥<>])/u)).map(text => text.replace(/^\s*•\s*/u, "").trim()).filter(text => {
       const identity = text.replace(/\s+/gu, "").replace(/\.+$/u, "");
       if (!identity || seen.has(identity)) return false;
       seen.add(identity); return true;

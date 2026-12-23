@@ -52,9 +52,7 @@ export function projectCodingProgress(
     reviewActionEnabled: dueReviewCount + manualReviewCount > 0,
     reviewActionLabel: "Review weak areas",
     reviewQueueCount: dueReviewCount + manualReviewCount,
-    reviewQueueCopy: formatAlgorithmsReviewQueueCopy(dueReviewCount, algorithmsReviewItems.length, manualReviewCount),
-    ...(dueReviewCount > 0 && manualReviewCount > 0 ? { reviewQueueCopyParams: { dueCount: dueReviewCount, manualCount: manualReviewCount } } : {}),
-    ...(dueReviewCount === 0 && manualReviewCount > 0 ? { reviewQueueCopyParams: { count: manualReviewCount } } : {}),
+    ...formatAlgorithmsReviewQueueCopy(dueReviewCount, algorithmsReviewItems.length, manualReviewCount),
   };
 }
 
@@ -551,19 +549,19 @@ function getNodeEvidenceLabel(node: {
   return labels[node.status];
 }
 
-function formatAlgorithmsReviewQueueCopy(dueCount: number, totalCount: number, manualCount = 0): string {
+function formatAlgorithmsReviewQueueCopy(dueCount: number, totalCount: number, manualCount = 0): Pick<ProgressEvidenceModel, "reviewQueueCopy" | "reviewQueueCopyParams"> {
+  // The screen shows this sentence only when something is due or requested, so the two plain sentences stay untranslated.
   if (dueCount === 0 && totalCount === 0) {
-    return "No Coding Interview review items right now.";
+    return { reviewQueueCopy: "No Coding Interview review items right now." };
   }
 
   if (dueCount === 0) {
-    if (manualCount > 0) return "home.review.manualReady";
-    return `${totalCount} scheduled Coding Interview ${totalCount === 1 ? "item is" : "items are"} not due yet.`;
+    if (manualCount > 0) return { reviewQueueCopy: "home.review.manualReady", reviewQueueCopyParams: { count: manualCount } };
+    return { reviewQueueCopy: `${totalCount} scheduled Coding Interview ${totalCount === 1 ? "item is" : "items are"} not due yet.` };
   }
 
-  const dueCopy = `${dueCount} due Coding Interview ${dueCount === 1 ? "item needs" : "items need"} review`;
-  if (manualCount > 0) return "home.review.dueAndManual";
-  return `${dueCopy}.`;
+  if (manualCount > 0) return { reviewQueueCopy: "home.review.dueAndManual", reviewQueueCopyParams: { dueCount, manualCount } };
+  return { reviewQueueCopy: "home.review.dueNow", reviewQueueCopyParams: { count: dueCount } };
 }
 
 
