@@ -3,7 +3,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
+import { getTrackDisplays } from "../domain/tracks/trackRegistry";
 import i18n from "../i18n";
+import { CERTIFICATION_MODES } from "../tracks/certification/domain/certificationModes";
 
 const localesRoot = path.resolve("src/locales");
 const locales = ["en", "pl", "de", "fr", "es", "it", "et"] as const;
@@ -109,4 +111,14 @@ test("i18next has no language or namespace fallback", () => {
     assert.equal(i18n.t("__odk117_missing_translation__", { lng: locale }), "__odk117_missing_translation__");
     assert.equal(i18n.t("__odk117_missing_translation__", { lng: locale, ns: "legal" }), "__odk117_missing_translation__");
   }
+});
+
+test("every certification mode title is a translation key", () => {
+  const common = JSON.parse(readFileSync(path.join(localesRoot, "en", "common.json"), "utf8")) as Record<string, unknown>;
+  for (const mode of CERTIFICATION_MODES) assert.equal(typeof common[mode.title], "string", `missing common key: ${mode.title}`);
+});
+
+test("every track description is a translation key", () => {
+  const common = JSON.parse(readFileSync(path.join(localesRoot, "en", "common.json"), "utf8")) as Record<string, unknown>;
+  for (const track of getTrackDisplays()) assert.equal(typeof common[track.description], "string", `missing common key: ${track.description}`);
 });

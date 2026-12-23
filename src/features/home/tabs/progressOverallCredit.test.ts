@@ -44,7 +44,8 @@ test("progress areas and Coding effectiveness exclude raw partial points from ov
   assert.ok(area);
   assert.equal(area.correct, 1);
   assert.equal(area.total, 2);
-  assert.equal(area.detail, "1/2 points");
+  assert.equal(area.earned, 1);
+  assert.equal(area.max, 2);
   assert.equal(area.percent, 50);
 
   const coding = contentPackageRuntimeOwner.getPreparedDiscovery("coding-interview-dsa-problem-solving").track;
