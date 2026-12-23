@@ -139,7 +139,8 @@ function ChoiceOption({ editable, index, itemId, onPress, option, role }: Readon
 }>) {
   const selected = practiceOptionIsSelected(option.state);
   const { t } = useTranslation("common");
-  const correctness = practiceOptionCorrectnessValue(option.state);
+  // The checked state already says selected or not; the value adds only the grading.
+  const correctness = option.state === "selected" || option.state === "not_selected" ? undefined : practiceOptionCorrectnessValue(option.state);
 
   return <AnswerOption
     accessibilityLabel={option.text}

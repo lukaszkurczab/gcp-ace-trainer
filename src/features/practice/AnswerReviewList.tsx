@@ -67,7 +67,8 @@ function AnswerReviewListRow({ row }: Readonly<{ row: AnswerReviewRow }>) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation("common");
   const { fontScale } = useWindowDimensions();
-  const label = `${t("Question")} ${row.number}: ${row.title}. ${row.badges.map((badge) => badge.label).join(", ")}`;
+  // A title that already ends its sentence gets no second period in the screen-reader label.
+  const label = `${t("Question")} ${row.number}: ${row.title}${/[.?!…:]$/u.test(row.title) ? "" : "."} ${row.badges.map((badge) => badge.label).join(", ")}`;
   return (
     <Pressable
       accessibilityLabel={label}
