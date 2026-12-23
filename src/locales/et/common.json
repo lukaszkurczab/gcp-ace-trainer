@@ -1041,6 +1041,7 @@
   "Not answered": "Vastamata",
   "Method": "Meetod",
   "Choose an approach": "Vali lähenemine",
+  "Pick the approach that meets every requirement at the lowest time and memory cost.": "Vali lähenemine, mis täidab kõik nõuded väikseima aja- ja mälukuluga.",
   "Analyze the complexity": "Analüüsi keerukust",
   "Saving…": "Salvestamine…",
   "Continue to complexity": "Jätka keerukuse juurde",

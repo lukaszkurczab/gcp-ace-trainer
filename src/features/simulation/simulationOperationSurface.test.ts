@@ -70,8 +70,7 @@ test("accepted Design finalization locks editing and exposes Resume only for an 
 
 test("simulation pause/end uses one Figma action sheet and keeps the destructive command reachable", () => {
   assert.match(screen, /overlay === "pause_end"/);
-  assert.match(screen, /title: "Action required"/);
-  assert.match(screen, /description: "Review this action before continuing\."/);
+  assert.match(screen, /title: "Pause or end this session\?", description: "Leave and resume later, or abandon it permanently\. Answers already saved remain available\.", dismiss:/);
   assert.match(screen, /label: "Keep working"/);
   assert.match(screen, /label: "Leave and resume later"/);
   assert.match(screen, /label: "End simulation"/);
@@ -91,4 +90,12 @@ test("simulation finish confirmation uses the Figma action-required copy and rev
   assert.match(surface, /accessibilityLabel=\{t\(dismiss\.label\)\}/);
   assert.match(surface, /confirmationTitle:\s*\{[^}]*fontSize:\s*22[^}]*fontWeight:\s*"600"[^}]*letterSpacing:\s*-0\.3[^}]*lineHeight:\s*28/);
   assert.match(surface, /layout=\{projection\.confirmation \? "simulationConfirmation"/);
+});
+
+test("MOCK-HEADER-EN: the session header translates the position word and the screen-reader labels", () => {
+  const surface = readFileSync("src/features/simulation/SimulationSessionSurface.tsx", "utf8");
+  // Producers format "3 of 40" in English; English output must stay as it is, because the Maestro flows pin it.
+  assert.match(surface, /projection\.position\?\.label\.replace\(" of ", ` \$\{t\("of"\)\} `\)/);
+  assert.match(surface, /`\$\{t\("Open question navigator"\)\}, \$\{positionLabel\}`/);
+  assert.match(surface, /`\$\{t\("Time remaining"\)\} \$\{projection\.timer\.label\}`/);
 });
