@@ -56,7 +56,7 @@ const activeReview = {
   ...baseReview,
   id: "review-active-compat-001",
   dueAt: now,
-  policyVersion: "bizq04-v1",
+  policyVersion: "bizq04-v2",
   stage: "repair24",
   status: "active",
 };
@@ -65,7 +65,7 @@ const completedReview = {
   id: "review-completed-compat-001",
   reasons: ["scheduled_retrieval"],
   persistent: false,
-  policyVersion: "bizq04-v1",
+  policyVersion: "bizq04-v2",
   stage: "retention28",
   status: "completed",
   completedAt: now,

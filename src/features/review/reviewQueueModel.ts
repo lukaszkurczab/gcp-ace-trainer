@@ -214,7 +214,8 @@ function formatTaxonomyNodeLabel(ref: EvidenceRef): string {
 }
 
 function formatReviewReason(reason: ReviewReason): string {
-  return formatNodeId(reason);
+  // Owner rule: no "with help" rating is shown; a look-up cycle reads as an ordinary recheck.
+  return formatNodeId(reason === "assisted" ? "scheduled_retrieval" : reason);
 }
 
 function formatNodeId(value: string): string {

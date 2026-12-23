@@ -15,12 +15,14 @@ import { FeedbackImage } from "./FeedbackImage";
 import { detailItems, splitFeedbackMessages } from "./feedbackDetails";
 import { createOneTimeTextMinimumHeight, textMeasurementKey } from "../../components/textLayoutHeight";
 import { withInlineCode } from "../../components/inlineCode";
+import { useGlossaryText } from "../glossary/GlossaryPrompt";
+import type { PracticeGlossaryInput } from "../glossary/glossaryPolicy";
 
-function FeedbackText({ contextKey, physicalScale, style, text }: Readonly<{ contextKey: string; physicalScale: number; style: StyleProp<TextStyle>; text: string }>) {
-  return <FeedbackTextLayout key={contextKey} physicalScale={physicalScale} style={style} text={text} />;
+function FeedbackText({ contextKey, ...layout }: Readonly<{ contextKey: string; physicalScale: number; style: StyleProp<TextStyle>; text: string; content?: ReactNode }>) {
+  return <FeedbackTextLayout key={contextKey} {...layout} />;
 }
 
-function FeedbackTextLayout({ physicalScale, style, text }: Readonly<{ physicalScale: number; style: StyleProp<TextStyle>; text: string }>) {
+function FeedbackTextLayout({ physicalScale, style, text, content }: Readonly<{ physicalScale: number; style: StyleProp<TextStyle>; text: string; content?: ReactNode }>) {
   const [minimumHeight, setMinimumHeight] = useState<number>();
   const [measureOnce] = useState(() => createOneTimeTextMinimumHeight(physicalScale));
   return <Text
@@ -30,62 +32,75 @@ function FeedbackTextLayout({ physicalScale, style, text }: Readonly<{ physicalS
       if (nextMinimumHeight !== undefined) setMinimumHeight(nextMinimumHeight);
     }}
     style={minimumHeight === undefined ? style : [style, { minHeight: minimumHeight }]}
-  >{withInlineCode(text)}</Text>;
+  >{content ?? withInlineCode(text)}</Text>;
 }
 
 /** Shared answer explanation; account/content reporting remains in the owning wrapper. */
-export function PracticeFeedbackContent({ feedback, itemId, initiallyExpanded = false, children }: Readonly<{ feedback: Pick<PracticeFeedback, "details" | "messages" | "reason" | "result">; itemId: string; initiallyExpanded?: boolean; children?: ReactNode }>) {
+export function PracticeFeedbackContent({ feedback, itemId, initiallyExpanded = false, glossary, children }: Readonly<{ feedback: Pick<PracticeFeedback, "details" | "messages" | "reason" | "result">; itemId: string; initiallyExpanded?: boolean; glossary?: PracticeGlossaryInput; children?: ReactNode }>) {
   const styles = useThemedStyles(createStyles);
   const { fontScale, scale: windowScale, width: windowWidth } = useWindowDimensions();
   const { t } = useTranslation("common");
   const [detailsOpen, setDetailsOpen] = useState(initiallyExpanded);
   // Owner decision 04.12.2026: choice messages of an incorrect or partial answer are shown at once.
   const { inline: inlineMessages, details: detailMessages } = splitFeedbackMessages(feedback.result, feedback.messages);
+  const details = detailItems(feedback.details);
+  // Terms are planned over the visible texts in reading order, so each is underlined once (G3b).
+  // A look-up from feedback comes after the answer: `occurrence` is dropped, so it never touches reviews.
+  const { renderText, extras } = useGlossaryText(glossary && { trackId: glossary.trackId, termIds: glossary.termIds }, [
+    feedback.reason,
+    ...inlineMessages.map((message) => message.text),
+    ...(detailsOpen ? [...detailMessages.map((message) => message.text), ...details.map((item) => typeof item === "string" ? item : "")] : []),
+  ]);
+  const detailOffset = 1 + inlineMessages.length;
   const detailsDisclosure = <DetailsDisclosure expanded={detailsOpen} onPress={() => setDetailsOpen((current) => !current)} testID={runtimeSelectors.session.detailsToggle(itemId)} />;
   return (
     <View style={styles.feedbackCard} testID={runtimeSelectors.session.feedback(itemId)}>
       <View style={styles.reasonPanel} testID={runtimeSelectors.session.result(itemId, feedback.result)}>
         <Text key={`reason-label:${fontScale}`} maxFontSizeMultiplier={2} style={styles.reasonLabel}>{t("Reason")}</Text>
-        <Text key={`reason:${fontScale}`} accessibilityLabel={`${t("Answer explanation.")} ${feedback.reason}`} maxFontSizeMultiplier={2} style={styles.reason} testID={runtimeSelectors.session.reason(itemId)}>{withInlineCode(feedback.reason)}</Text>
+        <Text key={`reason:${fontScale}`} accessibilityLabel={`${t("Answer explanation.")} ${feedback.reason}`} maxFontSizeMultiplier={2} style={styles.reason} testID={runtimeSelectors.session.reason(itemId)}>{renderText(0)}</Text>
       </View>
       {inlineMessages.length > 0 ? <View style={styles.reasonPanel} testID={runtimeSelectors.session.answerChoiceFeedback(itemId)}>
         <Text key={`choice-label:${fontScale}`} maxFontSizeMultiplier={2} style={styles.reasonLabel}>{t("feedback.yourAnswer")}</Text>
-        {inlineMessages.map((message) => <FeedbackText
+        {inlineMessages.map((message, index) => <FeedbackText
           key={`${message.kind}:${message.targetId}`}
           contextKey={textMeasurementKey(message.text, windowWidth, fontScale, windowScale)}
           physicalScale={windowScale}
           style={styles.reason}
           text={message.text}
+          content={renderText(1 + index)}
         />)}
       </View> : null}
+      {extras}
       <View style={styles.detailsSection}>
         <View style={styles.detailsDivider} />
         {detailsDisclosure}
-        {detailsOpen ? <View style={styles.details} testID={runtimeSelectors.session.details(itemId)}>{detailMessages.map((message) => <FeedbackText
+        {detailsOpen ? <View style={styles.details} testID={runtimeSelectors.session.details(itemId)}>{detailMessages.map((message, index) => <FeedbackText
           key={`${message.kind}:${message.targetId}`}
           contextKey={textMeasurementKey(message.text, windowWidth, fontScale, windowScale)}
           physicalScale={windowScale}
           style={styles.detailText}
           text={message.text}
-        />)}{detailItems(feedback.details).map((item, index) => typeof item === "string" ? <FeedbackText
+          content={renderText(detailOffset + index)}
+        />)}{details.map((item, index) => typeof item === "string" ? <FeedbackText
           key={`detail:${index}`}
           contextKey={textMeasurementKey(item, windowWidth, fontScale, windowScale)}
           physicalScale={windowScale}
           style={styles.detailText}
           text={item}
+          content={renderText(detailOffset + detailMessages.length + index)}
         /> : <FeedbackImage key={`detail:${index}`} image={item} />)}{children}</View> : null}
       </View>
     </View>
   );
 }
 
-export function PracticeFeedbackBlock({ feedback, item, itemId, reportSurface, initiallyExpanded = false, showReport = true, openSource = (url) => Linking.openURL(url) }: Readonly<{ feedback: PracticeFeedback; item: ResolvedContentRef; itemId: string; reportSurface: ContentReportSurfaceContext; initiallyExpanded?: boolean; showReport?: boolean; openSource?: (url: string) => Promise<unknown> }>) {
+export function PracticeFeedbackBlock({ feedback, item, itemId, reportSurface, initiallyExpanded = false, showReport = true, glossary, openSource = (url) => Linking.openURL(url) }: Readonly<{ feedback: PracticeFeedback; item: ResolvedContentRef; itemId: string; reportSurface: ContentReportSurfaceContext; initiallyExpanded?: boolean; showReport?: boolean; glossary?: PracticeGlossaryInput; openSource?: (url: string) => Promise<unknown> }>) {
   const styles = useThemedStyles(createStyles);
   const { fontScale, scale: windowScale, width: windowWidth } = useWindowDimensions();
   const { t } = useTranslation("common");
   const [sourceError, setSourceError] = useState(false);
   const contentFeedback = { ...feedback, details: detailItems(feedback.details).filter((item) => !feedback.sources?.some((source) => source.url === item)) };
-  return <PracticeFeedbackContent feedback={contentFeedback} itemId={itemId} initiallyExpanded={initiallyExpanded}>
+  return <PracticeFeedbackContent feedback={contentFeedback} glossary={glossary} itemId={itemId} initiallyExpanded={initiallyExpanded}>
     {feedback.sources?.length ? <View style={styles.sources}><FeedbackText contextKey={textMeasurementKey(t("Source"), windowWidth, fontScale, windowScale)} physicalScale={windowScale} style={styles.sourceLabel} text={t("Source")} />{feedback.sources.map((source, index) => {
           return <View key={`${source.role}:${source.url}`} style={styles.sourceItem} testID={`question-source-item-${itemId}-${index}`}>
             <Text maxFontSizeMultiplier={2} style={styles.sourceItemLabel}>{source.role === "course" ? t("Course module") : t("Documentation")}</Text>

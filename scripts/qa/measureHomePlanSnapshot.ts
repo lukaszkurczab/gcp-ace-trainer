@@ -62,7 +62,7 @@ async function main() {
     });
     for (const session of sessions) writeCanonicalJson(STORAGE_KEYS.trainingSession(session.id), session);
     writeCanonicalJson(STORAGE_KEYS.TRAINING_SESSION_INDEX, sessions.map(session => session.id));
-    const reviews: ReviewQueueEntry[] = attempts.slice(0, reviewCount).map((attempt, index) => ({ id: `perf03-review:${index}`, trackId, sourceAttemptId: attempt.id, sourceSessionId: attempt.sessionId, sourceItem: attempt.item, taxonomyOrSkillRefs: [], reasons: ["scheduled_retrieval"], createdAt: attempt.answeredAt, dueAt: "2026-10-01T12:00:00.000Z", consecutiveAfterDueSuccesses: 0, persistent: false, policyVersion: "bizq04-v1", stage: "retention7", status: "active" }));
+    const reviews: ReviewQueueEntry[] = attempts.slice(0, reviewCount).map((attempt, index) => ({ id: `perf03-review:${index}`, trackId, sourceAttemptId: attempt.id, sourceSessionId: attempt.sessionId, sourceItem: attempt.item, taxonomyOrSkillRefs: [], reasons: ["scheduled_retrieval"], createdAt: attempt.answeredAt, dueAt: "2026-10-01T12:00:00.000Z", consecutiveAfterDueSuccesses: 0, persistent: false, policyVersion: "bizq04-v2", stage: "retention7", status: "active" }));
     for (const review of reviews) writeCanonicalJson(STORAGE_KEYS.reviewEntry(review.id), review);
     writeCanonicalJson(STORAGE_KEYS.REVIEW_INDEX, reviews.map(review => review.id));
     if (active) {

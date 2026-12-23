@@ -34,7 +34,7 @@ function reviewEntries(trackId: TrackId, dueAts: readonly string[]): ReviewQueue
       createdAt: "2026-12-01T10:00:00.000Z",
       consecutiveAfterDueSuccesses: 0,
       persistent: true,
-      policyVersion: "bizq04-v1",
+      policyVersion: "bizq04-v2",
       stage: "repair24",
       status: "active",
     } satisfies ReviewQueueEntry;

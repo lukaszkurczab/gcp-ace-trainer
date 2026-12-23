@@ -1,3 +1,4 @@
+import { REVIEW_CYCLE_POLICY_VERSION } from "../../domain/learning/reviewQueueEntry";
 import {
   getTrackRegistration,
   isActiveReviewQueueEntry,
@@ -97,7 +98,7 @@ export async function setQuestionNeedsReview(
         { axisId: "node", nodeId: exactQuestion.question.nodeId, role: "primary" },
         { axisId: "mental_unit", nodeId: exactQuestion.question.mentalUnitId, role: "primary" },
       ],
-      policyVersion: "bizq04-v1",
+      policyVersion: REVIEW_CYCLE_POLICY_VERSION,
       stage: "manual_requested",
       status: "active",
     };

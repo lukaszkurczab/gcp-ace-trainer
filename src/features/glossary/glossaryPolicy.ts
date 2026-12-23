@@ -1,6 +1,7 @@
 import { resolveQuestionGlossaryTerms } from "../../content/glossary/glossaryRegistry";
 import { planGlossarySegments, type GlossarySegment } from "../../content/glossary/glossaryMatch";
 import type { GlossaryTerm } from "../../content/glossary/glossaryTypes";
+import type { GlossaryOccurrence } from "../../application/glossary/glossaryPeeks";
 
 /**
  * Where the glossary may appear (LEARN-GLOSSARY-01 table). Learning modes and answer reviews: yes, before and
@@ -17,14 +18,16 @@ export function isGlossaryAllowedForMode(modeId: string | null | undefined): boo
 export type PracticeGlossaryInput = Readonly<{
   trackId: string;
   termIds: readonly string[];
-  /** G4 flips this on: the sheet then tells the learner the question returns sooner. Unused in G3. */
+  /** The answer this question is waiting for; a definition opened before it counts as help (G4). */
+  occurrence?: GlossaryOccurrence;
+  /** Set by the practice surface only before the answer: the sheet says so and the look-up is recorded. */
   showReviewNotice?: boolean;
 }>;
 
 /** Screen helper: the input for `PracticeQuestionCard`, or undefined when the mode forbids the glossary or the question has no terms. */
-export function buildPracticeGlossaryInput(args: Readonly<{ trackId: string; modeId: string | null | undefined; termIds: readonly string[] | undefined }>): PracticeGlossaryInput | undefined {
+export function buildPracticeGlossaryInput(args: Readonly<{ trackId: string; modeId: string | null | undefined; termIds: readonly string[] | undefined; occurrence?: GlossaryOccurrence }>): PracticeGlossaryInput | undefined {
   if (!isGlossaryAllowedForMode(args.modeId) || !args.termIds || args.termIds.length === 0) return undefined;
-  return Object.freeze({ trackId: args.trackId, termIds: args.termIds });
+  return Object.freeze({ trackId: args.trackId, termIds: args.termIds, ...(args.occurrence ? { occurrence: args.occurrence } : {}) });
 }
 
 /** Answer review (after a session or a mock exam/interview) is learning after the fact and never affects a result. */

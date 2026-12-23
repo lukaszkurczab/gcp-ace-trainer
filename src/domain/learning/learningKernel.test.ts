@@ -25,7 +25,7 @@ test("attempt, evidence, reasons, and learning evidence stay family neutral", ()
   const attempt = createTrainingAttempt({ occurrenceId: "occurrence-1", id: "a1", sessionId: "s1", trackId: ref.trackId, modeId: "practice", item: ref, response: { selected: "a" }, result, reviewEvidence: { sourceItem: ref, taxonomyOrSkillRefs: [{ axisId: "skill", nodeId: "one" }] }, answeredAt: "2026-01-01T00:00:00.000Z", committedAt: "2026-01-01T00:00:00.000Z" });
   assert.equal(Object.isFrozen(attempt), true);
   assert.throws(() => createTrainingAttempt({ ...attempt, reviewEvidence: { ...attempt.reviewEvidence, sourceItem: { ...attempt.item, trackId: "other-track" } } }), /same resolved content reference/);
-  assert.deepEqual(REVIEW_REASONS, ["incorrect", "partial", "hint_used", "wrong_pattern", "wrong_strategy", "complexity_error", "repeated_mistake", "scheduled_retrieval", "weak_taxonomy_area", "manual_mark"]);
+  assert.deepEqual(REVIEW_REASONS, ["incorrect", "partial", "hint_used", "wrong_pattern", "wrong_strategy", "complexity_error", "repeated_mistake", "scheduled_retrieval", "weak_taxonomy_area", "manual_mark", "assisted"]);
 });
 
 test("lifecycle record guards and completed-result coverage are explicit", () => {

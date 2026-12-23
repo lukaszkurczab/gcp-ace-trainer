@@ -18,7 +18,7 @@ function attempt(id: string, sessionId: string, questionId: string, kind: "corre
 function entry(id: string, questionId: string, stage: ReviewCycleStage, dueAt: string, overrides: Partial<ReviewQueueEntry> = {}): ReviewQueueEntry {
   return { id, trackId, sourceAttemptId: `source-${id}`, sourceSessionId: "older-session", sourceItem: ref(questionId), taxonomyOrSkillRefs: [],
     reasons: stage.startsWith("repair") ? ["incorrect"] : ["scheduled_retrieval"], dueAt, createdAt: "2026-12-01T09:00:00.000Z",
-    consecutiveAfterDueSuccesses: 0, persistent: true, policyVersion: "bizq04-v1", stage, status: "active", ...overrides };
+    consecutiveAfterDueSuccesses: 0, persistent: true, policyVersion: "bizq04-v2", stage, status: "active", ...overrides };
 }
 
 test("groups the session's answered items into repair and retention with the earliest due time", () => {

@@ -84,7 +84,7 @@ test("Progress uses the canonical copy for due reviews and future manual request
     consecutiveAfterDueSuccesses: 0,
     persistent: false,
     manualRequestId: `manual:${"a".repeat(64)}`,
-    policyVersion: "bizq04-v1",
+    policyVersion: "bizq04-v2",
     stage: "retention7",
     status: "active",
   };
@@ -116,7 +116,7 @@ test("Progress counts a due item and a separate future manual request while pres
     createdAt: "2025-12-30T00:00:00.000Z",
     consecutiveAfterDueSuccesses: 0,
     persistent: false,
-    policyVersion: "bizq04-v1",
+    policyVersion: "bizq04-v2",
     stage: "retention7",
     status: "active",
   };
@@ -134,7 +134,7 @@ test("Progress counts a due item and a separate future manual request while pres
     consecutiveAfterDueSuccesses: 0,
     persistent: false,
     manualRequestId: `manual:${"b".repeat(64)}`,
-    policyVersion: "bizq04-v1",
+    policyVersion: "bizq04-v2",
     stage: "retention7",
     status: "active",
   };
@@ -172,7 +172,7 @@ test("Coding Progress copy includes manual requests alongside due work", async (
     consecutiveAfterDueSuccesses: 0,
     persistent: false,
     ...(manual ? { manualRequestId: `manual:${"e".repeat(64)}` } : {}),
-    policyVersion: "bizq04-v1",
+    policyVersion: "bizq04-v2",
     stage: "retention7",
     status: "active",
   } as ReviewQueueEntry);

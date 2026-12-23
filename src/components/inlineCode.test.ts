@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import ts from "typescript";
 import vm from "node:vm";
+import { buildGlossaryPresentation } from "../features/glossary/glossaryPolicy";
 
 type Part = Readonly<{ code: boolean; text: string }>;
 type Module = Readonly<{ splitInlineCode(text: string): readonly Part[]; withInlineCode(text: string): unknown }>;
@@ -34,4 +35,14 @@ test("a lone backtick and a JavaScript template literal stay as written", () => 
     assert.ok(plain(splitInlineCode(text)).every((part: Part) => !part.code));
   }
   assert.deepEqual(plain(splitInlineCode("`${a}` then `b`")), [{ code: false, text: "`${a}`" }, { code: false, text: " then " }, { code: true, text: "b" }]);
+});
+
+test("glossary underlines and code spans share one text: each term once, code kept", () => {
+  const { splitInlineCode } = load();
+  const parts = ["The `push` is cheap on average.", "That is its amortized cost; amortized again."].flatMap((text) => plain(splitInlineCode(text)) as Part[]);
+  const presentation = buildGlossaryPresentation({ trackId: "coding-interview-dsa-problem-solving", termIds: ["amortized-analysis"] }, parts.map((part) => part.text));
+  assert.ok(presentation);
+  assert.deepEqual(parts.filter((part) => part.code).map((part) => part.text), ["push"]);
+  assert.equal(presentation.segmentsByText.flat().filter((segment) => segment.termId).length, 1);
+  assert.deepEqual(presentation.segmentsByText.map((segments) => segments.map((segment) => segment.text).join("")), parts.map((part) => part.text));
 });

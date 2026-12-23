@@ -199,7 +199,7 @@ function buildPayloads(artifact: Artifact, artifactText: string, hash: (s: strin
       attemptIds.push(id);
       if (!correct && reviewIds.length < 300) {
         const rid = `review-${id}`;
-        records.push({ key: `review:${rid}`, kind: "review", raw: env({ id: rid, item, reason: "incorrect_answer", stage: "repair24", policyVersion: "bizq04-v1", sourceAttemptId: id, createdAt: iso(start + i * 55_000), dueAt: iso(start + 86_400_000), status: "active" }, 2) });
+        records.push({ key: `review:${rid}`, kind: "review", raw: env({ id: rid, item, reason: "incorrect_answer", stage: "repair24", policyVersion: "bizq04-v2", sourceAttemptId: id, createdAt: iso(start + i * 55_000), dueAt: iso(start + 86_400_000), status: "active" }, 2) });
         reviewIds.push(rid);
       }
     });

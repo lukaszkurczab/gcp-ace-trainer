@@ -138,7 +138,7 @@ test("actual practice result shows what its answers bring back for review and wh
     id: `review-${index}`, trackId: session.trackId, sourceAttemptId: attempt.id, sourceSessionId: session.id, sourceItem: attempt.item, taxonomyOrSkillRefs: [],
     reasons: attempt.result.kind === "correct" ? ["scheduled_retrieval"] : ["incorrect"], createdAt: attempt.answeredAt,
     dueAt: attempt.result.kind === "correct" ? "2026-10-21T12:00:00.000Z" : "2026-10-15T12:00:00.000Z",
-    consecutiveAfterDueSuccesses: 0, persistent: true, policyVersion: "bizq04-v1", stage: attempt.result.kind === "correct" ? "retention7" : "repair24", status: "active",
+    consecutiveAfterDueSuccesses: 0, persistent: true, policyVersion: "bizq04-v2", stage: attempt.result.kind === "correct" ? "retention7" : "repair24", status: "active",
   }));
   const rendered = await runActualResultScreen({ reviewEntries });
   const card = rendered.byType("Card").find((node) => node.props.testID === "review-schedule");

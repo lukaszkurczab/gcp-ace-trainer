@@ -65,7 +65,7 @@ test("Details JSX gates authored messages on expansion and keeps their text scal
     ts.forEachChild(node, visit);
   };
   visit(file);
-  const expandedBranch = detailsConditionals.find((node) => node.whenTrue.getText(file).includes("detailMessages.map"));
+  const expandedBranch = detailsConditionals.find((node) => node.whenTrue.getText(file).includes("<FeedbackText"));
   assert.ok(expandedBranch, "expanded Details branch renders feedback messages");
   assert.equal(expandedBranch.whenFalse.kind, ts.SyntaxKind.NullKeyword);
   const expression = `(${expandedBranch.getText(file)})`;
@@ -79,12 +79,12 @@ test("Details JSX gates authored messages on expansion and keeps their text scal
   const runtimeSelectors = { session: { details: (id: string) => `details-${id}` } };
   const detailItems = () => [];
   const evaluate = (detailsOpen: boolean) => new Function(
-    "detailsOpen", "detailMessages", "jsx", "View", "Text", "Pressable", "FeedbackText", "textMeasurementKey", "windowWidth", "fontScale", "windowScale", "styles", "runtimeSelectors", "itemId", "feedback", "detailItems", "sourceError", "t", "openCanonicalSourceLink", "openSource", "showReport", "ContentReportSheet", "item", "reportSurface", "setSourceError", "children",
+    "detailsOpen", "detailMessages", "jsx", "View", "Text", "Pressable", "FeedbackText", "textMeasurementKey", "windowWidth", "fontScale", "windowScale", "styles", "runtimeSelectors", "itemId", "feedback", "detailItems", "sourceError", "t", "openCanonicalSourceLink", "openSource", "showReport", "ContentReportSheet", "item", "reportSurface", "setSourceError", "children", "renderText", "detailOffset", "details",
     javascript,
   )(
     detailsOpen, [{ kind: "wrong_option", targetId: "wrong", text: "Authored explanation." }], hostJsx, "View", "Text", "Pressable", "FeedbackText", textMeasurementKey, 328, 3.571, 3, { details: "details-style", sources: "sources-style", sourceLabel: "label-style", sourceUnavailable: "unavailable-style", detailText: "message-style" },
     runtimeSelectors, "item-1", { details: "details", messages: [{ kind: "wrong_option", targetId: "wrong", text: "Authored explanation." }], sources: [] },
-    detailItems, false, (value: string) => value, () => "opened", async () => "opened", false, "ContentReportSheet", "item", "report", () => undefined, undefined,
+    detailItems, false, (value: string) => value, () => "opened", async () => "opened", false, "ContentReportSheet", "item", "report", () => undefined, undefined, () => undefined, 2, [],
   );
   const collapsed = evaluate(false);
   assert.equal(collapsed, null);

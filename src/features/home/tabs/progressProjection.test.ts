@@ -66,7 +66,7 @@ test("due, repeated-mistake, completed and future-manual reviews preserve node a
   const first = track.questions[0]!;
   const other = track.questions.find((question) => question.nodeId !== first.nodeId)!;
   const entry = (id: string, questionId: string): ReviewQueueEntry => ({
-    id, trackId: track.trackId as ReviewQueueEntry["trackId"], sourceAttemptId: `source:${id}`, sourceSessionId: "projection-session", sourceItem: { trackId: track.trackId, contentVersion: track.contentVersion, artifactSha256: track.artifactSha256, questionId }, taxonomyOrSkillRefs: [], reasons: ["scheduled_retrieval"], dueAt: "2026-01-01T00:00:00.000Z", createdAt: "2025-12-25T00:00:00.000Z", consecutiveAfterDueSuccesses: 0, persistent: false, policyVersion: "bizq04-v1", stage: "retention7", status: "active",
+    id, trackId: track.trackId as ReviewQueueEntry["trackId"], sourceAttemptId: `source:${id}`, sourceSessionId: "projection-session", sourceItem: { trackId: track.trackId, contentVersion: track.contentVersion, artifactSha256: track.artifactSha256, questionId }, taxonomyOrSkillRefs: [], reasons: ["scheduled_retrieval"], dueAt: "2026-01-01T00:00:00.000Z", createdAt: "2025-12-25T00:00:00.000Z", consecutiveAfterDueSuccesses: 0, persistent: false, policyVersion: "bizq04-v2", stage: "retention7", status: "active",
   });
   const model = buildProgressTabModel({ activeTrackId: track.trackId, activityRecords: [], trainingAttempts: [], now: "2026-01-15T00:00:00.000Z", timezone: "UTC", reviewQueueItems: [
     entry("due", first.questionId),
@@ -118,7 +118,7 @@ test("Claude Progress keeps historical due obligations and their exact retained 
   const retained = JSON.parse(readFileSync(new URL("../../../content/generated/retained-content/claude-pre-qle-v2.json", import.meta.url), "utf8"));
   const old = retained.artifact.questions.find((q: { questionId: string }) => !track.getQuestion(q.questionId));
   assert.ok(old, "actual retained package has a replaced question absent from discovery");
-  const entry: ReviewQueueEntry = { id: "historical-due", trackId: track.trackId as ReviewQueueEntry["trackId"], sourceAttemptId: "historical-attempt", sourceSessionId: "historical-session", sourceItem: { trackId: track.trackId, questionId: old.questionId, contentVersion: retained.lock.contentVersion, artifactSha256: retained.lock.sha256 }, taxonomyOrSkillRefs: [], reasons: ["scheduled_retrieval"], createdAt: "2026-01-01T00:00:00.000Z", dueAt: "2026-01-15T00:00:00.000Z", status: "active", consecutiveAfterDueSuccesses: 0, persistent: false, policyVersion: "bizq04-v1", stage: "retention7" };
+  const entry: ReviewQueueEntry = { id: "historical-due", trackId: track.trackId as ReviewQueueEntry["trackId"], sourceAttemptId: "historical-attempt", sourceSessionId: "historical-session", sourceItem: { trackId: track.trackId, questionId: old.questionId, contentVersion: retained.lock.contentVersion, artifactSha256: retained.lock.sha256 }, taxonomyOrSkillRefs: [], reasons: ["scheduled_retrieval"], createdAt: "2026-01-01T00:00:00.000Z", dueAt: "2026-01-15T00:00:00.000Z", status: "active", consecutiveAfterDueSuccesses: 0, persistent: false, policyVersion: "bizq04-v2", stage: "retention7" };
   const buildReviews = (reviews: readonly ReviewQueueEntry[], now = "2026-01-15T00:00:00.000Z") => buildProgressTabModel({ activeTrackId: track.trackId, activityRecords: [], trainingAttempts: [], reviewQueueItems: reviews, now, timezone: "UTC" });
   const before = JSON.stringify(entry);
   const model = buildReviews([entry]);

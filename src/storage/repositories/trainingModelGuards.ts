@@ -1,6 +1,6 @@
 import { isLegacyReviewUnitProof } from "../../domain/learning/mentalUnitEvidence";
 import { isCaseAttemptEvidence, CASE_TRACK_ID } from "../../domain/learning/caseEvidence";
-import { REVIEW_REASONS, REVIEW_CYCLE_STAGES, isManualRequestId, type ReviewQueueEntry } from "../../domain/learning/reviewQueueEntry";
+import { REVIEW_CYCLE_POLICY_VERSION, REVIEW_REASONS, REVIEW_CYCLE_STAGES, isManualRequestId, type ReviewQueueEntry } from "../../domain/learning/reviewQueueEntry";
 import { createAttemptResult, type AttemptResultComponent } from "../../domain/learning/attemptResult";
 import { isApproachChallengeTrainingAttempt } from "../../domain/learning/trainingAttemptModes";
 import { createTrainingSession, type TrainingSession } from "../../domain/learning/trainingSession";
@@ -154,7 +154,8 @@ export function isTrainingSession(value: unknown, admission: TrackAdmissionConte
 
 export function isTrainingAttempt(value: unknown, admission: TrackAdmissionContext): value is TrainingAttempt<unknown> {
   if (!isRecord(value) || "confidence" in value || "itemType" in value) return false;
-  if (!hasOnlyKeys(value, ["id", "sessionId", "trackId", "modeId", "occurrenceId", "item", "response", "result", "reviewEvidence", "answeredAt", "committedAt", "durationMs"])) return false;
+  if (!hasOnlyKeys(value, ["id", "sessionId", "trackId", "modeId", "occurrenceId", "item", "response", "result", "reviewEvidence", "answeredAt", "committedAt", "durationMs", "glossaryAssist"])) return false;
+  if (value.glossaryAssist !== undefined && !isGlossaryAssist(value.glossaryAssist)) return false;
   if (!(isNonEmptyString(value.id) && isNonEmptyString(value.sessionId) && typeof value.trackId === "string" &&
     isTrackAdmitted(admission, value.trackId) && isNonEmptyString(value.modeId) && isNonEmptyString(value.occurrenceId) && isResolvedContentRef(value.item) &&
     isTimestamp(value.answeredAt) && isTimestamp(value.committedAt) && isJsonValue(value.response) &&
@@ -177,6 +178,11 @@ export function isTrainingAttempt(value: unknown, admission: TrackAdmissionConte
   } catch {
     return false;
   }
+}
+
+function isGlossaryAssist(value: unknown): boolean {
+  return isRecord(value) && hasOnlyKeys(value, ["termIds", "openedBeforeAnswer"]) && value.openedBeforeAnswer === true &&
+    Array.isArray(value.termIds) && value.termIds.length > 0 && value.termIds.every(isNonEmptyString);
 }
 
 export function isReviewQueueEntry(value: unknown, admission: TrackAdmissionContext): value is ReviewQueueEntry {
@@ -209,21 +215,23 @@ function isValidReviewCycleState(value: Record<string, unknown>): boolean {
         (value.persistent === false && hasManualRequestId && reasons.length === 2 && reasons.includes("manual_mark") && reasons.includes("scheduled_retrieval")) ||
         (value.persistent === false && reasons.length === 1 && reasons[0] === "scheduled_retrieval"));
   }
-  if (!hasPolicy || !hasStage || !hasStatus || value.policyVersion !== "bizq04-v1" || !REVIEW_CYCLE_STAGES.includes(value.stage as (typeof REVIEW_CYCLE_STAGES)[number])) return false;
+  if (!hasPolicy || !hasStage || !hasStatus || value.policyVersion !== REVIEW_CYCLE_POLICY_VERSION || !REVIEW_CYCLE_STAGES.includes(value.stage as (typeof REVIEW_CYCLE_STAGES)[number])) return false;
   const reasonSet = new Set(reasons);
   if (reasonSet.size !== reasons.length) return false;
   const exactly = (...expected: string[]) => reasons.length === expected.length && expected.every((reason) => reasonSet.has(reason));
   const hasManualReason = reasonSet.has("manual_mark");
+  // A look-up cycle walks the repair stages without being a mistake, so it is not persistent.
+  const assisted = value.persistent === false && (exactly("assisted") || exactly("assisted", "manual_mark"));
   if (hasManualRequestId !== hasManualReason) return false;
   if (value.status === "active") {
     if (hasCompletion || !isTimestamp(value.dueAt)) return false;
     switch (value.stage) {
       case "repair24":
-        return value.persistent === true && value.consecutiveAfterDueSuccesses === 0 &&
-          (exactly("incorrect") || exactly("partial") || (hasManualReason && (exactly("incorrect", "manual_mark") || exactly("partial", "manual_mark"))));
+        return value.consecutiveAfterDueSuccesses === 0 && (assisted || (value.persistent === true &&
+          (exactly("incorrect") || exactly("partial") || (hasManualReason && (exactly("incorrect", "manual_mark") || exactly("partial", "manual_mark"))))));
       case "repair7":
-        return value.persistent === true && value.consecutiveAfterDueSuccesses === 1 &&
-          (exactly("incorrect") || exactly("partial") || (hasManualReason && (exactly("incorrect", "manual_mark") || exactly("partial", "manual_mark"))));
+        return value.consecutiveAfterDueSuccesses === 1 && (assisted || (value.persistent === true &&
+          (exactly("incorrect") || exactly("partial") || (hasManualReason && (exactly("incorrect", "manual_mark") || exactly("partial", "manual_mark"))))));
       case "manual_requested":
         return value.persistent === true && value.consecutiveAfterDueSuccesses === 0 && exactly("manual_mark") && hasManualRequestId;
       case "retention7":
