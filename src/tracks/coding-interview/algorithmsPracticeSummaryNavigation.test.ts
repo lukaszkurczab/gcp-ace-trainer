@@ -31,6 +31,8 @@ test("practice summary reloads the immutable result and runner navigation requir
   // UI-23: the result only navigates to the separate answer list; nothing expands inline.
   assert.doesNotMatch(summary, /result\.feedbackItems\.map|showReview|setShowReview|expanded|ALGORITHMS_PRACTICE_REVIEW/);
   assert.doesNotMatch(summary, /PracticeFeedbackBlock|PracticeResponseControls/);
+  // A question asked again after a miss counts once in the "questions to review" headline.
+  assert.match(summary, /toReviewQuestionCount: new Set\(result\.feedbackItems\.filter\(.+\)\.map\(\(item\) => item\.questionId\)\)\.size/);
   assert.match(summary, /review: feedbackAvailable \? \{ onPress: \(filter\) => navigation\.navigate\(ROUTES\.ALGORITHMS_PRACTICE_ANSWER_LIST, \{ sessionId: result\.sessionId, filter \}\)/);
   assert.doesNotMatch(summary, /itemId=\{`\$\{result\.sessionId\}:\$\{item\.occurrenceId\}`\}/);
   assert.doesNotMatch(summary, /missedCount|scoreLine|pointsEarned|points\)/);

@@ -86,6 +86,8 @@ export function AlgorithmsPracticeSummaryScreen({ navigation, route }: Props) {
     rootTestID: runtimeSelectors.summary.root(result.sessionId),
     score: normalizedDetails.score,
     secondaryNote: configurationNote ? { text: configurationNote } : undefined,
+    // Guided practice asks a missed question again, so answers to review outnumber questions to review.
+    toReviewQuestionCount: new Set(result.feedbackItems.filter((item) => item.correctness === "incorrect" || item.correctness === "partial").map((item) => item.questionId)).size,
     totalOccurrences: totalOccurrences,
     unansweredCount: unansweredCount,
   };

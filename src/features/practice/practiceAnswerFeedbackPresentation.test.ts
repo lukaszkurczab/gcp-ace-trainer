@@ -23,6 +23,8 @@ test("practice and review keep correctness and selection in accessibility semant
   assert.match(controlsSource, /accessibilityLabel=\{option\.text\}/u);
   assert.match(controlsSource, /accessibilityState=\{\{ checked: selected, disabled: !editable \}\}/u);
   assert.match(controlsSource, /accessibilityValue=\{correctness \? \{ text: t\(correctness\) \} : undefined\}/u);
+  // Before grading the checked state is the whole story; a "Selected" value would be read on top of "checked".
+  assert.match(controlsSource, /option\.state === "selected" \|\| option\.state === "not_selected" \? undefined : practiceOptionCorrectnessValue\(option\.state\)/u);
   assert.doesNotMatch(controlsSource, /statusLabel/u);
   assert.match(reviewSource, /<PracticeResponseControls control=\{buildCertificationReviewControl\(item\)\} editable=\{false\}/u);
   assert.doesNotMatch(reviewSource, /statusLabel/u);
