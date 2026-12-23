@@ -119,12 +119,15 @@ export function PracticeSessionSurface(props: PracticeSessionSurfaceProps) {
     lastPrimaryActionActivation.current = activation.lastAccepted;
     props.onPrimaryAction();
   };
+  // Before the answer a definition look-up is recorded and announced (G4); afterwards it changes nothing.
+  const glossary = props.question?.glossary;
+  const beforeAnswer = editable && allowsPracticeResponseEditing(props.phase) && glossary?.occurrence !== undefined;
   const presentation = props.question?.presentation ?? DEFAULT_TRACK_QUESTION_PRESENTATION;
   const supportedPresentation = isSupportedTrackQuestionPresentation(presentation);
   const controls = props.question && props.phase !== "preparing" && props.phase !== "completing" ? (
     <>
       <PracticeQuestionCard
-        question={props.question}
+        question={beforeAnswer ? { ...props.question, glossary: { ...glossary, showReviewNotice: true } } : props.question}
         presentation={presentation}
       />
       {supportedPresentation ? <PracticeResponseControls
@@ -176,7 +179,7 @@ export function PracticeSessionSurface(props: PracticeSessionSurfaceProps) {
         </View>
       ) : controls ? <View style={styles.questionAndResponse}>{controls}</View> : null}
       {props.notice && props.phase !== "completing" ? <DurabilityNotice notice={props.notice} /> : null}
-      {visibleFeedback && props.feedbackItem && displayedQuestionId ? <View ref={feedbackAnchor} collapsable={false}><PracticeFeedbackBlock feedback={visibleFeedback} item={props.feedbackItem} itemId={displayedQuestionId} reportSurface={{ modeRoute: "practice_feedback_details", trackNode: props.runtimeIdentity?.roadmapNodeId ?? null }} /></View> : null}
+      {visibleFeedback && props.feedbackItem && displayedQuestionId ? <View ref={feedbackAnchor} collapsable={false}><PracticeFeedbackBlock glossary={glossary} feedback={visibleFeedback} item={props.feedbackItem} itemId={displayedQuestionId} reportSurface={{ modeRoute: "practice_feedback_details", trackNode: props.runtimeIdentity?.roadmapNodeId ?? null }} /></View> : null}
       {props.exit.kind === "leave" ? <ExitModal onAbandon={props.onAbandon} onDismiss={props.onDismissExit} onLeave={props.onConfirmLeave} sessionId={props.runtimeIdentity?.sessionId} trackId={props.runtimeIdentity?.trackId} /> : null}
     </SessionShell>
   );

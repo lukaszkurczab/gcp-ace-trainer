@@ -5,6 +5,7 @@ import type { ResolvedContentRef } from "../../domain/learning/resolvedContentRe
 import type { TrainingSession, ReviewSourceSnapshot } from "../../domain";
 import { createReviewSourceSnapshot } from "../../domain/learning/reviewQueueEntry";
 import { createAttemptId } from "../identity/trainingIdentity";
+import { readGlossaryAssist } from "../glossary/glossaryPeeks";
 import { createTrainingAttempt } from "../../domain/learning/trainingAttempt";
 import { createLegacyReviewUnitProof, reviewEvidenceMatchesAttempt, learningUnitIdentity, learningUnitInCurrentCatalog } from "../../domain/learning/mentalUnitEvidence";
 import { classifyTrainingAttemptMode } from "../../domain/learning/trainingAttemptModes";
@@ -19,7 +20,9 @@ export async function createCanonicalAttempt(input: Readonly<{
   answeredAt: string;
   committedAt: string;
 }>): Promise<TrainingAttempt<unknown>> {
+  const glossaryAssist = readGlossaryAssist(input.session.id, input.occurrenceId);
   return createTrainingAttempt({
+    ...(glossaryAssist ? { glossaryAssist } : {}),
     id: await createAttemptId(input.session.id, input.occurrenceId, input.response),
     sessionId: input.session.id,
     trackId: input.session.trackId,

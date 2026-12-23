@@ -17,6 +17,8 @@ export type TrainingAttempt<TResponse = unknown> = Readonly<{
   answeredAt: string;
   committedAt: string;
   durationMs?: number;
+  /** Present only when a glossary definition was opened before this answer was submitted. */
+  glossaryAssist?: Readonly<{ termIds: readonly string[]; openedBeforeAnswer: true }>;
 }>;
 
 export function createTrainingAttempt<TResponse>(attempt: TrainingAttempt<TResponse>): TrainingAttempt<TResponse> {

@@ -20,15 +20,20 @@ export function createOrUpdateErrorCycle(existing: ReviewQueueEntry | undefined,
     sourceItem: attempt.item, taxonomyOrSkillRefs: attempt.reviewEvidence.taxonomyOrSkillRefs, createdAt: attempt.answeredAt, ...fields };
 }
 
+/** A correct answer after a glossary look-up is weaker evidence: it returns in one day instead of seven. */
 export function createMaintenanceCycle(attempt: TrainingAttempt<unknown>): ReviewQueueEntry {
+  const assisted = attempt.glossaryAssist !== undefined;
   return { id: `review:${attempt.id}`, trackId: attempt.trackId, sourceAttemptId: attempt.id, sourceSessionId: attempt.sessionId,
-    sourceItem: attempt.item, taxonomyOrSkillRefs: attempt.reviewEvidence.taxonomyOrSkillRefs, reasons: ["scheduled_retrieval"],
-    dueAt: addDaysIso(attempt.answeredAt, 7), createdAt: attempt.answeredAt, consecutiveAfterDueSuccesses: 0, persistent: false,
-    policyVersion: REVIEW_CYCLE_POLICY_VERSION, stage: "retention7", status: "active" };
+    sourceItem: attempt.item, taxonomyOrSkillRefs: attempt.reviewEvidence.taxonomyOrSkillRefs, reasons: [assisted ? "assisted" : "scheduled_retrieval"],
+    dueAt: addDaysIso(attempt.answeredAt, assisted ? 1 : 7), createdAt: attempt.answeredAt, consecutiveAfterDueSuccesses: 0, persistent: false,
+    policyVersion: REVIEW_CYCLE_POLICY_VERSION, stage: assisted ? "repair24" : "retention7", status: "active" };
 }
 
 export function transitionQualifiedSuccess(existing: ReviewQueueEntry, attempt: TrainingAttempt<unknown>): ReviewQueueEntry {
   if (!existing.dueAt || Date.parse(attempt.answeredAt) < Date.parse(existing.dueAt)) throw new Error("A review cycle can advance only after its due instant.");
+  // No promotion after a look-up: the same obligation returns in one day. Unstaged legacy records stay unstaged.
+  if (attempt.glossaryAssist) return retainReviewQueueEntryIdentity(existing, { ...existing, dueAt: addDaysIso(attempt.answeredAt, 1),
+    lastReviewedAt: attempt.answeredAt, ...(existing.stage ? { policyVersion: REVIEW_CYCLE_POLICY_VERSION } : {}) });
   let stage: ReviewCycleStage;
   let intervalDays: number;
   let persistent = false;
@@ -40,7 +45,7 @@ export function transitionQualifiedSuccess(existing: ReviewQueueEntry, attempt: 
     else { stage = "retention14"; intervalDays = 14; }
   } else {
     switch (existing.stage) {
-      case "repair24": stage = "repair7"; intervalDays = 7; persistent = true; reasons = existing.reasons.filter((reason) => reason !== "manual_mark"); successes = 1; break;
+      case "repair24": stage = "repair7"; intervalDays = 7; persistent = existing.persistent; reasons = existing.reasons.filter((reason) => reason !== "manual_mark"); successes = 1; break;
       case "repair7": stage = "retention14"; intervalDays = 14; break;
       case "manual_requested": stage = "retention7"; intervalDays = 7; break;
       case "retention7": stage = "retention14"; intervalDays = 14; break;

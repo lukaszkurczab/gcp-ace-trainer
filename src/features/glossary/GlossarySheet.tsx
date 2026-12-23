@@ -14,7 +14,7 @@ import { radius, spacing, typography, type AppColors } from "../../theme";
  * closing returns to the question exactly as it was, because the question screen's state is never touched.
  * Related terms replace the shown term in place.
  */
-export function GlossarySheet({ trackId, initialTermId, terms, onClose, showReviewNotice = false }: Readonly<{ trackId: string; initialTermId: string; terms: readonly GlossaryTerm[]; onClose: () => void; showReviewNotice?: boolean }>) {
+export function GlossarySheet({ trackId, initialTermId, terms, onClose, onTermOpen, showReviewNotice = false }: Readonly<{ trackId: string; initialTermId: string; terms: readonly GlossaryTerm[]; onClose: () => void; onTermOpen?: (termId: string) => void; showReviewNotice?: boolean }>) {
   const { t } = useTranslation("common");
   const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
@@ -36,7 +36,7 @@ export function GlossarySheet({ trackId, initialTermId, terms, onClose, showRevi
                 <Text maxFontSizeMultiplier={2} style={styles.label}>{t("Related terms")}</Text>
                 <View style={styles.relatedRow}>
                   {related.map((entry) => (
-                    <Pressable accessibilityLabel={entry.term} accessibilityRole="button" key={entry.termId} onPress={() => setTermId(entry.termId)} style={styles.relatedChip} testID={`glossary-related-${entry.termId}`}>
+                    <Pressable accessibilityLabel={entry.term} accessibilityRole="button" key={entry.termId} onPress={() => { onTermOpen?.(entry.termId); setTermId(entry.termId); }} style={styles.relatedChip} testID={`glossary-related-${entry.termId}`}>
                       <Text maxFontSizeMultiplier={2} style={styles.relatedText}>{entry.term}</Text>
                     </Pressable>
                   ))}

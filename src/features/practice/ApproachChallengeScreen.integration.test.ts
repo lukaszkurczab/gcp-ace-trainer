@@ -123,6 +123,7 @@ const sharedDetailsDisclosure = loadComponent("../../components/DetailsDisclosur
   "../preferences": preferencesProvider, "../theme": require("../../theme/tokens.ts"), "./Icon": { Icon: host("Icon") },
 }).DetailsDisclosure;
 const sharedFeedback = loadComponent("./PracticeFeedbackBlock.tsx", {
+  "../glossary/GlossaryPrompt": { useGlossaryText: (_glossary: unknown, texts: readonly string[]) => ({ renderText: (index: number) => (inlineCode as any).withInlineCode(texts[index] ?? ""), extras: null }) },
   "../../components/inlineCode": inlineCode,
   "./FeedbackImage": { FeedbackImage: host("FeedbackImage") },
   react: React, "react-native": native, "react-i18next": { useTranslation: () => ({ t: interpolation }) },

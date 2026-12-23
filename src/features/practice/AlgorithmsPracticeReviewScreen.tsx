@@ -137,7 +137,7 @@ export function AlgorithmsPracticeReviewScreen({ navigation, route }: Props) {
         onComplexityValuePress={noop}
         onOrderingMove={noop}
       />
-      <PracticeFeedbackBlock feedback={{ details: item.details, messages: item.messages, reason: item.reason, result: item.correctness, sources: item.sources }} item={item.item} itemId={questionId} reportSurface={{ modeRoute: "answer_review", trackNode: null }} />
+      <PracticeFeedbackBlock feedback={{ details: item.details, messages: item.messages, reason: item.reason, result: item.correctness, sources: item.sources }} item={item.item} glossary={buildReviewGlossaryInput({ trackId: item.item.trackId, termIds: item.glossaryTermIds })} itemId={questionId} reportSurface={{ modeRoute: "answer_review", trackNode: null }} />
     </SessionShell>
   );
 }

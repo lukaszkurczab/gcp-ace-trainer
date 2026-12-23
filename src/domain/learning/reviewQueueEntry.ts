@@ -5,7 +5,7 @@ import { resolvedContentRefsEqual } from "./resolvedContentRef";
 
 export const REVIEW_REASONS = [
   "incorrect", "partial", "hint_used", "wrong_pattern", "wrong_strategy", "complexity_error",
-  "repeated_mistake", "scheduled_retrieval", "weak_taxonomy_area", "manual_mark",
+  "repeated_mistake", "scheduled_retrieval", "weak_taxonomy_area", "manual_mark", "assisted",
 ] as const;
 
 export type ReviewReason = (typeof REVIEW_REASONS)[number];
