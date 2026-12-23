@@ -5,12 +5,12 @@ import { AppState } from "react-native";
 
 import {
   abandonAlgorithmsSession, enterAlgorithmsSimulationForeground, finalizeAlgorithmsSimulation,
-  getAlgorithmsSimulationScreenProjection, leaveAlgorithmsSimulationForeground,
-  navigateAlgorithmsSimulationTo, recoverAlgorithmsSimulationOperation, recoverAlgorithmsSimulationSaveAndContinue, resumeAlgorithmsSimulationEditingAfterSaveFailure, resumeAlgorithmsSimulationEditingAfterStaleConflict, retryAlgorithmsSimulationSave, saveAlgorithmsSimulationResponse, saveAlgorithmsSimulationResponseAndContinue, saveAlgorithmsSimulationResponseAndNavigate, startAlgorithmsSession,
+  getAlgorithmsSimulationScreenProjection, leaveAlgorithmsSimulationForeground, openAlgorithmsSimulation,
+  navigateAlgorithmsSimulationTo, recoverAlgorithmsSimulationOperation, recoverAlgorithmsSimulationSaveAndContinue, resumeAlgorithmsSimulationEditingAfterSaveFailure, resumeAlgorithmsSimulationEditingAfterStaleConflict, retryAlgorithmsSimulationSave, saveAlgorithmsSimulationResponse, saveAlgorithmsSimulationResponseAndContinue, saveAlgorithmsSimulationResponseAndNavigate,
   subscribeAlgorithmsSimulationProjectionRefresh, toggleAlgorithmsSimulationFlag, type AlgorithmsSimulationProjection,
   reconcileAlgorithmsSimulationSave, type AlgorithmsSimulationScreenProjection,
 } from "../../application/coding-interview";
-import { subscribeTrainingOperationProjection, type SimulationDurableOperationState } from "../../application/trainingLifecycle";
+import { subscribeTrainingOperationProjection, TrainingApplicationFailure, type SimulationDurableOperationState } from "../../application/trainingLifecycle";
 import { ROUTES } from "../../constants";
 import type { RootStackParamList } from "../../navigation";
 import { simulationPrimaryAction, simulationTimer, type SimulationAction, type SimulationOperationPresentation, type SimulationQuestionProjection, type SimulationResponseChange, type SimulationSurfaceProjection } from "./simulationProjection";
@@ -21,6 +21,7 @@ import { toggleDimensionSelection } from "../practice/practiceSessionPresentatio
 type Props = NativeStackScreenProps<RootStackParamList, typeof ROUTES.ALGORITHMS_INTERVIEW_SIMULATION>;
 type SimulationResponse = Parameters<typeof saveAlgorithmsSimulationResponse>[0]["response"];
 type Overlay = "none" | "finish" | "pause_end";
+const UNAVAILABLE_MESSAGE = "This session or its saved content is unavailable. Your saved answers have not been changed.";
 
 /** This route owns only selection and confirmation overlays. Durable state comes from the application projection. */
 export function AlgorithmsInterviewSimulationScreen({ navigation, route }: Props) {
@@ -28,6 +29,7 @@ export function AlgorithmsInterviewSimulationScreen({ navigation, route }: Props
   const [localDraft, setLocalDraft] = useState<LocalResponseDraft<SimulationResponse> | null>(null);
   const [overlay, setOverlay] = useState<Overlay>("none");
   const [pendingNavigationIndex, setPendingNavigationIndex] = useState<number | null>(null);
+  const [refusal, setRefusal] = useState<Readonly<{ otherSessionOpen: boolean; startError: unknown }>>({ otherSessionOpen: false, startError: null });
   const load = useCallback(async () => setScreen(await getAlgorithmsSimulationScreenProjection()), []);
 
   useFocusEffect(useCallback(() => {
@@ -58,11 +60,9 @@ export function AlgorithmsInterviewSimulationScreen({ navigation, route }: Props
   }, [currentOccurrenceId, localDraft?.occurrenceId, projectedResponse, screen]);
 
   async function start() {
-    try {
-      await startAlgorithmsSession({ modeId: "coding-interview-simulation", requestedLength: 40, scope: { simulationProfileId: route.params.profileId }, source: "algorithmsInterviewSimulation" });
-      await enterAlgorithmsSimulationForeground();
-    } catch { /* The projection maps canonical application failures. */ }
-    await load();
+    const opened = await openAlgorithmsSimulation(route.params.profileId);
+    setRefusal(opened);
+    setScreen(opened.screen);
   }
   async function save() {
     if (screen?.kind !== "ready" || !currentOccurrenceId || !localResponse) return;
@@ -125,7 +125,7 @@ export function AlgorithmsInterviewSimulationScreen({ navigation, route }: Props
 
   const surface = useMemo<SimulationSurfaceProjection>(() => {
     if (!screen) return { state: "preparing", title: "Preparing Interview Simulation", notice: { tone: "neutral", message: "Loading canonical session state…" } };
-    if (screen.kind === "unavailable") return unavailableSurface(screen.operation, () => navigation.goBack());
+    if (screen.kind === "unavailable") return unavailableSurface(screen.operation, refusal, () => navigation.goBack(), () => navigation.navigate(ROUTES.HOME));
     const projection = screen.projection;
     const operation = projection.operation;
     const occurrenceId = projection.session.itemOrder[projection.position.current - 1]?.occurrenceId ?? null;
@@ -163,7 +163,7 @@ export function AlgorithmsInterviewSimulationScreen({ navigation, route }: Props
     };
   // UI callbacks intentionally refresh with the current application projection.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localDraft, overlay, pendingNavigationIndex, screen]);
+  }, [localDraft, overlay, pendingNavigationIndex, refusal, screen]);
   return <SimulationSessionSurface projection={surface} />;
 }
 
@@ -184,7 +184,7 @@ function operationSurface(projection: AlgorithmsSimulationProjection, operation:
     return operationProjection(projection, "recovering", finalizationRecoveryOperation(), { primary: { id: operation.error.allowedAction === "retry_same_command" ? "simulation-finish" : "simulation-recover", label: "Resume finalization", onPress: retry }, secondary: { id: "close", label: "Close", onPress: callbacks.onClose, variant: "secondary" } });
   }
   const state = operation.kind === "abandoning" ? "abandoning" : operation.kind === "completed" ? "completed" : operation.kind === "timer_recovery_failed" ? "timer_recovery_failed" : operation.kind === "missing_draft" ? "missing_draft" : operation.kind === "version_mismatch" ? "version_mismatch" : "corrupt_state";
-  return { ...base(projection), state, notice: { tone: "error", message: "This simulation state is unavailable." }, actions: { secondary: { id: "close", label: "Close", onPress: callbacks.onClose, variant: "secondary" } } };
+  return { ...base(projection), state, notice: { tone: "error", message: UNAVAILABLE_MESSAGE }, actions: { secondary: { id: "close", label: "Close", onPress: callbacks.onClose, variant: "secondary" } } };
 }
 function operationProjection(projection: AlgorithmsSimulationProjection, state: SimulationSurfaceProjection["state"], operation: SimulationOperationPresentation, actions: NonNullable<SimulationSurfaceProjection["actions"]>): SimulationSurfaceProjection { return { ...base(projection), state, operation, actions, question: question(projection, responseFromProjection(projection)) }; }
 function savingOperation(): SimulationOperationPresentation { return { kind: "saving-response", title: "Saving response", description: "Please wait while your response is saved.", lockMessage: "Editing and navigation are locked until save completes." }; }
@@ -196,7 +196,12 @@ function unavailableSaveOperation(): SimulationOperationPresentation { return { 
 function navigationFailureOperation(recoveryRequired: boolean): SimulationOperationPresentation { return { kind: "response-saved-navigation-failed", title: "Response saved", description: recoveryRequired ? "Your response is safe. Resume the verified navigation." : "Your response is safe. Continue to open the next question.", lockMessage: "Answer editing is locked while navigation completes.", noticeMessage: "Navigation restored. Your saved response is ready to continue." }; }
 function finalizingOperation(): SimulationOperationPresentation { return { kind: "finalizing", title: "Finalizing simulation", description: "Your saved responses are being processed. This may take a moment.", lockMessage: "You can't edit answers or navigate while finalization is in progress." }; }
 function finalizationRecoveryOperation(): SimulationOperationPresentation { return { kind: "finalization-recovery-required", title: "Finalization incomplete", description: "Your session is frozen and saved responses are preserved.", lockMessage: "Resume finalization before any results are shown." }; }
-function unavailableSurface(operation: Extract<SimulationDurableOperationState, { error: unknown }>, close: () => void): SimulationSurfaceProjection { return { state: operation.kind === "missing_draft" ? "missing_draft" : operation.kind === "version_mismatch" ? "version_mismatch" : operation.kind === "timer_recovery_failed" ? "timer_recovery_failed" : "corrupt_state", title: "Interview Simulation unavailable", notice: { tone: "error", message: "Canonical simulation state is unavailable." }, actions: { secondary: { id: "close", label: "Close", onPress: close, variant: "secondary" } } }; }
+function unavailableSurface(operation: Extract<SimulationDurableOperationState, { error: unknown }>, refusal: Readonly<{ otherSessionOpen: boolean; startError: unknown }>, close: () => void, goHome: () => void): SimulationSurfaceProjection {
+  const closeAction: SimulationAction = { id: "close", label: "Close", onPress: close, variant: "secondary" };
+  if (refusal.otherSessionOpen) return { state: "corrupt_state", title: "Another session is active", notice: { tone: "neutral", message: "Finish or resume your active session before starting Coding Mock Interview." }, actions: { primary: { id: "home", label: "Go to Home", onPress: goHome }, secondary: closeAction } };
+  const offline = refusal.startError instanceof TrainingApplicationFailure && refusal.startError.code === "premium_entitlement_unavailable";
+  return { state: operation.kind === "missing_draft" ? "missing_draft" : operation.kind === "version_mismatch" ? "version_mismatch" : operation.kind === "timer_recovery_failed" ? "timer_recovery_failed" : "corrupt_state", title: "Interview Simulation unavailable", notice: { tone: "error", message: offline ? "Reconnect to verify Premium access, then try again." : UNAVAILABLE_MESSAGE }, actions: { secondary: closeAction } };
+}
 function noop() {}
 function confirmationSurface(projection: AlgorithmsSimulationProjection, cancel: () => void, confirm: () => void): SimulationSurfaceProjection { return { ...base(projection), state: "finish_confirmation", question: question(projection, responseFromProjection(projection)), confirmation: { title: "Action required", description: "Review this action before continuing.", secondary: { id: "cancel-confirmation", label: "Keep reviewing", onPress: cancel, variant: "secondary" }, primary: { id: "confirm:finish", label: "Finish simulation", onPress: confirm } } }; }
 function pauseEndConfirmationSurface(projection: AlgorithmsSimulationProjection, keepWorking: () => void, leave: () => void, abandon: () => void): SimulationSurfaceProjection { return { ...base(projection), state: "pause_end_confirmation", question: question(projection, responseFromProjection(projection)), confirmation: { title: "Action required", description: "Review this action before continuing.", dismiss: { id: "keep-working", label: "Keep working", onPress: keepWorking }, primary: { id: "keep-working", label: "Keep working", onPress: keepWorking }, secondary: { id: "leave-and-resume", label: "Leave and resume later", onPress: leave, variant: "secondary" }, destructive: { id: "end-simulation", label: "End simulation", onPress: abandon, variant: "destructive" } } }; }

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { INLINE_CODE_STYLE, splitInlineCode, withInlineCode } from "../../components/inlineCode";
 import { useThemedStyles } from "../../preferences";
 import { spacing, typography, type AppColors } from "../../theme";
 import { GlossarySheet } from "./GlossarySheet";
@@ -17,24 +18,26 @@ export function GlossaryPromptText({ children: text, glossary, style: textStyle 
   const { t } = useTranslation("common");
   const styles = useThemedStyles(createStyles);
   const [openTermId, setOpenTermId] = useState<string | null>(null);
-  const presentation = useMemo(() => glossary ? buildGlossaryPresentation(glossary, [text]) : null, [glossary, text]);
-  if (!glossary || !presentation) return <Text maxFontSizeMultiplier={2} style={textStyle}>{text}</Text>;
+  const parts = useMemo(() => splitInlineCode(text), [text]);
+  const presentation = useMemo(() => glossary ? buildGlossaryPresentation(glossary, parts.map((part) => part.text)) : null, [glossary, parts]);
+  if (!glossary || !presentation) return <Text maxFontSizeMultiplier={2} style={textStyle}>{withInlineCode(text)}</Text>;
   const termById = new Map(presentation.terms.map((term) => [term.termId, term]));
-  const segments = presentation.segmentsByText[0] ?? [{ text }];
   return (
     <View style={styles.wrapper}>
       <Text maxFontSizeMultiplier={2} style={textStyle}>
-        {segments.map((segment, index) => segment.termId ? (
-          <Text
-            accessibilityLabel={t("Explain term: {{term}}", { term: termById.get(segment.termId)?.term ?? segment.text })}
-            accessibilityRole="button"
-            key={`${index}:${segment.termId}`}
-            onPress={() => setOpenTermId(segment.termId ?? null)}
-            style={styles.term}
-            suppressHighlighting
-            testID={`glossary-term-${segment.termId}`}
-          >{segment.text}</Text>
-        ) : segment.text)}
+        {parts.map((part, partIndex) => <Text key={partIndex} style={part.code ? INLINE_CODE_STYLE : undefined}>
+          {(presentation.segmentsByText[partIndex] ?? []).map((segment, index) => segment.termId ? (
+            <Text
+              accessibilityLabel={t("Explain term: {{term}}", { term: termById.get(segment.termId)?.term ?? segment.text })}
+              accessibilityRole="button"
+              key={`${index}:${segment.termId}`}
+              onPress={() => setOpenTermId(segment.termId ?? null)}
+              style={styles.term}
+              suppressHighlighting
+              testID={`glossary-term-${segment.termId}`}
+            >{segment.text}</Text>
+          ) : segment.text)}
+        </Text>)}
       </Text>
       <View style={styles.chipRow}>
         {presentation.underlinedTermIds.map((termId) => {

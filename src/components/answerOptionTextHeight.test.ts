@@ -23,7 +23,7 @@ test("option text applies the observed iOS boundary correction once without grow
     return [values[index], (value: unknown) => { values[index] = value; updates.push(value); }];
   };
   const jsx = (type: unknown, props: Record<string, unknown>, child: unknown) => ({ type, props, child });
-  const renderChild = new Function("useState", "createOneTimeTextMinimumHeight", "jsx", "Text", `${compiled}; return OptionTextLayout;`)(useState, createOneTimeTextMinimumHeight, jsx, "Text") as (props: unknown) => { type: string; props: Record<string, unknown>; child: string };
+  const renderChild = new Function("useState", "createOneTimeTextMinimumHeight", "jsx", "Text", "withInlineCode", `${compiled}; return OptionTextLayout;`)(useState, createOneTimeTextMinimumHeight, jsx, "Text", (value: string) => value) as (props: unknown) => { type: string; props: Record<string, unknown>; child: string };
   const render = () => { hookIndex = 0; return renderChild({ physicalScale: 3, style: "row-text", text: "Full option ending." }); };
   const first = render();
   assert.equal(first.type, "Text");

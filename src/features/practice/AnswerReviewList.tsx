@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-na
 import { useTranslation } from "react-i18next";
 
 import { Badge, EmptyState, ErrorState, Icon, Screen, ScreenHeader, SkeletonShape, useSkeletonGlassMotion } from "../../components";
+import { withInlineCode } from "../../components/inlineCode";
 import type { AnswerReviewFilter } from "../../navigation/types";
 import { useThemedStyles } from "../../preferences";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
@@ -77,7 +78,7 @@ function AnswerReviewListRow({ row }: Readonly<{ row: AnswerReviewRow }>) {
     >
       <Text key={`number:${fontScale}`} maxFontSizeMultiplier={2} style={styles.number}>{row.number}</Text>
       <View style={styles.copy}>
-        <Text key={`title:${fontScale}`} ellipsizeMode="tail" maxFontSizeMultiplier={2} numberOfLines={2} style={styles.title}>{row.title}</Text>
+        <Text key={`title:${fontScale}`} ellipsizeMode="tail" maxFontSizeMultiplier={2} numberOfLines={2} style={styles.title}>{withInlineCode(row.title)}</Text>
         <View style={styles.badges}>
           {row.badges.map((badge) => <Badge key={badge.key} label={badge.label} tone={badgeTone(badge.outcome)} />)}
         </View>

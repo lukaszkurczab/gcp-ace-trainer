@@ -61,11 +61,12 @@ test("actual FeedbackTextLayout applies one measured minimum and its child key r
     if (!(index in hookValues)) hookValues[index] = typeof initial === "function" ? (initial as () => T)() : initial;
     return [hookValues[index] as T, (value) => { hookValues[index] = value; setterCalls.push(value); }];
   };
-  const layoutFactory = new Function("useState", "createOneTimeTextMinimumHeight", "jsx", "Text", `${transpile(layoutFunction)}; return FeedbackTextLayout;`)(
+  const layoutFactory = new Function("useState", "createOneTimeTextMinimumHeight", "jsx", "Text", "withInlineCode", `${transpile(layoutFunction)}; return FeedbackTextLayout;`)(
     useState,
     createOneTimeTextMinimumHeight,
     hostJsx,
     "Text",
+    (value: string) => value,
   ) as (props: { physicalScale: number; style: unknown; text: string }) => { type: string; props: Record<string, unknown> };
 
   const renderLayout = () => {

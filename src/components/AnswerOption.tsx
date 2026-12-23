@@ -5,6 +5,7 @@ import { useThemedStyles } from "../preferences";
 import { radius, spacing, typography } from "../theme";
 import type { AppColors } from "../theme";
 import { Icon } from "./Icon";
+import { withInlineCode } from "./inlineCode";
 import { createOneTimeTextMinimumHeight, textMeasurementKey } from "./textLayoutHeight";
 
 export type AnswerOptionState = "default" | "selected" | "correct" | "partial" | "incorrect" | "omitted_correct" | "not_selected";
@@ -89,7 +90,7 @@ function OptionTextLayout({ physicalScale, style, text }: Readonly<{ physicalSca
       if (nextMinimumHeight !== undefined) setMinimumHeight(nextMinimumHeight);
     }}
     style={minimumHeight === undefined ? style : [style, { minHeight: minimumHeight }]}
-  >{text}</Text>;
+  >{withInlineCode(text)}</Text>;
 }
 
 function stateStyle(state: AnswerOptionState, styles: ReturnType<typeof createStyles>) {

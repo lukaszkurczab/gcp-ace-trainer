@@ -1,6 +1,6 @@
 import { beginStartupSpan } from "../../infrastructure/diagnostics/startupTrace";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, AppState, StyleSheet, Text, View } from "react-native";
 import { usePreventRemove, type NavigationAction } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
@@ -16,7 +16,7 @@ import { loadActiveTrainingSession } from "../../application/learningReadModels"
 import { resumeActiveTrainingSession } from "../../application/trainingLifecycle/applicationLifecycle";
 import { captureProfileReadFence } from "../../application/profileReadFence";
 import { confirmApproachChallengeShortening, type ApproachChallengeSelection } from "../../application/coding-interview/approachChallengeSelection";
-import { advanceApproachChallengeStage, completeApproachChallengeSession, getApproachChallengeDetailedHistory, getApproachChallengeStageProjection, recoverApproachChallengeOperation, retryApproachChallengeStageSubmission, selectCurrentApproachChallengeProblems, startApproachChallengeSession, submitApproachChallengeStage, type ApproachChallengeDetailedHistory, type ApproachChallengeStageProjection } from "../../application/coding-interview";
+import { advanceApproachChallengeStage, completeApproachChallengeSession, enterApproachChallengeForeground, leaveApproachChallengeForeground, getApproachChallengeDetailedHistory, getApproachChallengeStageProjection, recoverApproachChallengeOperation, retryApproachChallengeStageSubmission, selectCurrentApproachChallengeProblems, startApproachChallengeSession, submitApproachChallengeStage, type ApproachChallengeDetailedHistory, type ApproachChallengeStageProjection } from "../../application/coding-interview";
 import { ApproachChallengeFeedback } from "./ApproachChallengeFeedback";
 import { approachChallengeResultProps } from "./ApproachChallengeSummary";
 import { approachChallengeOptionState, readOptions, readSelectedOption, resultTitle } from "./approachChallengePresentation";
@@ -143,6 +143,20 @@ export function ApproachChallengeScreen({ navigation, route }: Props) {
     })();
     return () => { live = false; };
   }, [loadSetup, route.params?.sessionId, t]);
+
+  const activeSessionId = model?.kind === "session" ? model.stage.sessionId : null;
+  useEffect(() => {
+    if (!activeSessionId) return;
+    void enterApproachChallengeForeground().catch(() => undefined);
+    const listener = AppState.addEventListener("change", (appState) => {
+      void (appState === "active" ? enterApproachChallengeForeground() : leaveApproachChallengeForeground("app_background")).catch(() => undefined);
+    });
+    return () => {
+      listener.remove();
+      // Pause, end and finish already stopped the clock before leaving the runner.
+      if (!permitRouteExit.current) void leaveApproachChallengeForeground().catch(() => undefined);
+    };
+  }, [activeSessionId]);
 
   const persistSettings = async (next: Settings) => {
     if (busyRef.current) return;

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { mock } from "node:test";
 
 import { composeTrainingLifecycleUseCases } from "../bootstrap/trainingLifecycleComposition";
 import { contentPackageRuntimeOwner } from "../contentPackageRuntimeOwner";
-import { getAlgorithmsPracticeProjection, getAlgorithmsPracticeResultProjection, getAlgorithmsPracticeReviewProjection, getAlgorithmsSimulationProjection, startAlgorithmsSession, submitAlgorithmsPracticeResponse, toCanonicalPracticeResponse, saveAlgorithmsSimulationResponseAndContinue, finalizeAlgorithmsSimulation, toggleAlgorithmsSimulationFlag } from "./codingInterviewSessionFacade";
+import { getAlgorithmsPracticeProjection, getAlgorithmsPracticeResultProjection, getAlgorithmsPracticeReviewProjection, getAlgorithmsSimulationProjection, startAlgorithmsSession, submitAlgorithmsPracticeResponse, toCanonicalPracticeResponse, saveAlgorithmsSimulationResponseAndContinue, finalizeAlgorithmsSimulation, toggleAlgorithmsSimulationFlag, openAlgorithmsSimulation, leaveAlgorithmsSimulationForeground, leaveAlgorithmsPracticeForeground } from "./codingInterviewSessionFacade";
+import { loadActiveTrainingSession } from "../learningReadModels";
 import { installMemoryStorage } from "../../testing/journalTestSupport";
 import type { ResolvedInteractionItem } from "../contentPackageRuntimeOwner";
 import type { AlgorithmResponse } from "../../tracks/coding-interview/domain";
@@ -151,4 +152,42 @@ test("Coding immediate practice feedback survives durable submit and lifecycle r
   const rebound = await getAlgorithmsPracticeProjection();
   assert.deepEqual(rebound.response, committed.response);
   assert.deepEqual(rebound.feedback, committed.feedback);
+});
+
+test("Coding Mock counts time again after it is left and opened again", async (t) => {
+  installMemoryStorage();
+  await contentPackageRuntimeOwner.verifyBundledPackages();
+  composeTrainingLifecycleUseCases({ premiumSessionAdmission: { authorize: async () => "allowed" as const } });
+  let nowMs = 0;
+  mock.method(performance, "now", () => nowMs);
+  t.after(() => mock.restoreAll());
+
+  assert.equal((await openAlgorithmsSimulation(PROFILE_ID)).screen.kind, "ready");
+  nowMs += 3_000;
+  await leaveAlgorithmsSimulationForeground();
+  nowMs += 60_000;
+  const resumed = await openAlgorithmsSimulation(PROFILE_ID);
+  assert.equal(resumed.screen.kind, "ready");
+  assert.equal(resumed.otherSessionOpen, false);
+  nowMs += 2_000;
+  await leaveAlgorithmsSimulationForeground();
+  assert.equal((await loadActiveTrainingSession())!.activeForegroundMs, 5_000);
+});
+
+test("Coding Mock reports another open session and never times it", async (t) => {
+  installMemoryStorage();
+  await contentPackageRuntimeOwner.verifyBundledPackages();
+  composeTrainingLifecycleUseCases({ premiumSessionAdmission: { authorize: async () => "allowed" as const } });
+  await startAlgorithmsSession({ modeId: "coding-interview-learn-approach", requestedLength: 10, scope: { roadmapNodeId: "complexity_and_constraints" }, source: "integration-test" });
+  let nowMs = 0;
+  mock.method(performance, "now", () => nowMs);
+  t.after(() => mock.restoreAll());
+
+  const opened = await openAlgorithmsSimulation(PROFILE_ID);
+  assert.equal(opened.screen.kind, "unavailable");
+  assert.equal(opened.otherSessionOpen, true);
+  nowMs += 3_000;
+  await assert.rejects(leaveAlgorithmsSimulationForeground());
+  await leaveAlgorithmsPracticeForeground();
+  assert.equal((await loadActiveTrainingSession())!.activeForegroundMs, 0);
 });

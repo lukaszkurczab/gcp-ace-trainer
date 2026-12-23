@@ -53,8 +53,10 @@ const exitService = {
   pauseApproachChallengeSession: async (_id: string, _action?: string, _assertCurrent?: () => void): Promise<any> => { throw Error("unexpected_pause"); },
 };
 let removalGuard: { enabled: boolean; callback: (event: any) => void };
+const appStateListeners = new Set<(state: string) => void>();
 const native = {
   ActivityIndicator: "ActivityIndicator",
+  AppState: { addEventListener: (_event: string, listener: (state: string) => void) => { appStateListeners.add(listener); return { remove: () => appStateListeners.delete(listener) }; } },
   Modal: "Modal",
   ScrollView: "ScrollView",
   Platform: { OS: "ios" },
@@ -108,7 +110,9 @@ const setupControls = loadComponent("./PracticeSetupControls.tsx", {
   react: React, "react-native": native, "../../preferences": preferencesProvider,
   "../../theme": require("../../theme/tokens.ts"),
 });
+const inlineCode = loadComponent("../../components/inlineCode.tsx", { "react-native": native });
 const questionContent = loadComponent("./ApproachChallengeQuestion.tsx", {
+  "../../components/inlineCode": inlineCode,
   react: React, "react-native": native, "react-i18next": { useTranslation: () => ({ t: interpolation }) },
   "../../preferences": preferencesProvider, "../../theme": require("../../theme/tokens.ts"),
   "./approachChallengePrompt": require("./approachChallengePrompt.ts"),
@@ -119,6 +123,7 @@ const sharedDetailsDisclosure = loadComponent("../../components/DetailsDisclosur
   "../preferences": preferencesProvider, "../theme": require("../../theme/tokens.ts"), "./Icon": { Icon: host("Icon") },
 }).DetailsDisclosure;
 const sharedFeedback = loadComponent("./PracticeFeedbackBlock.tsx", {
+  "../../components/inlineCode": inlineCode,
   "./FeedbackImage": { FeedbackImage: host("FeedbackImage") },
   react: React, "react-native": native, "react-i18next": { useTranslation: () => ({ t: interpolation }) },
   "../../components": { ...components, DetailsDisclosure: sharedDetailsDisclosure },
@@ -155,12 +160,14 @@ const historySummary = loadComponent("./ApproachChallengeSummary.tsx", {
   "./approachChallengePresentation": require("./approachChallengePresentation.ts"),
 });
 const actualAnswerOption = loadComponent("../../components/AnswerOption.tsx", {
+  "./inlineCode": inlineCode,
   react: React, "react-native": native, "../preferences": preferencesProvider, "../theme": require("../../theme/tokens.ts"),
   "./textLayoutHeight": require("../../components/textLayoutHeight.ts"), "./Icon": { Icon: host("Icon") },
 });
 const reviewAnswerOption = (props: any) => React.createElement("AnswerOption", props, React.createElement(actualAnswerOption.AnswerOption, props));
 const readOptionsForTest = require("./approachChallengePresentation.ts").readOptions;
 const answerReviewList = loadComponent("./AnswerReviewList.tsx", {
+  "../../components/inlineCode": inlineCode,
   react: React, "react-native": native, "react-i18next": { useTranslation: () => ({ t: interpolation }) },
   "../../components": { ...components, Badge: host("Badge"), SkeletonShape: host("SkeletonShape"), useSkeletonGlassMotion: () => null },
   "../../preferences": preferencesProvider, "../../theme": require("../../theme/tokens.ts"),
@@ -471,6 +478,44 @@ test("production Approach Challenge screen withholds option keys until save and 
     screenFacade.submitApproachChallengeStage = original.submit;
     screenFacade.advanceApproachChallengeStage = original.advance;
     screenFacade.completeApproachChallengeSession = original.complete;
+    storage.closeActiveProfileStorage();
+  }
+});
+
+test("the Approach Challenge runner drives the foreground clock while it is open", async () => {
+  storage.installKeyValueStorageForTests(new storage.MemoryKeyValueStorage());
+  const problem = codingArtifact.approachChallengeProblems[0];
+  const { canonicalInteractionRegistry: registry } = require("../../content/canonical/interactions/registry.ts");
+  const stage = { kind: "ready", sessionId: "clock-session", occurrenceId: "approach-occurrence", problemId: problem.problemId,
+    problemIndex: 1, problemCount: 1, stage: "approach", questionId: problem.approachQuestion.questionId, prompt: problem.approachQuestion.prompt,
+    constraints: [], interaction: { interactionType: problem.approachQuestion.interaction.type, model: registry.present(problem.approachQuestion, null) },
+    accepted: false, result: null, feedback: null, analyzedApproachId: null, methodReveal: null };
+  const calls: string[] = [];
+  const original = { stage: screenFacade.getApproachChallengeStageProjection, enter: screenFacade.enterApproachChallengeForeground, leave: screenFacade.leaveApproachChallengeForeground };
+  screenFacade.getApproachChallengeStageProjection = async () => stage;
+  screenFacade.enterApproachChallengeForeground = async () => { calls.push("enter"); };
+  screenFacade.leaveApproachChallengeForeground = async (reason?: string) => { calls.push(reason ?? "session_exit"); };
+  activeSessionReads.value = { trackId: codingArtifact.trackId, modeId: "coding-interview-approach-challenge", status: "active" };
+  let tree: ReturnType<typeof create> | undefined;
+  try {
+    await act(async () => {
+      tree = create(React.createElement(preferencesProvider.AppPreferencesProvider, null,
+        React.createElement(approachChallengeScreen.ApproachChallengeScreen, { navigation: { navigate() {} }, route: { key: "clock", name: "ApproachChallenge", params: {} } })));
+      for (let index = 0; index < 8; index += 1) await Promise.resolve();
+    });
+    assert.deepEqual(calls, ["enter"]);
+    await act(async () => { for (const emit of appStateListeners) emit("background"); });
+    await act(async () => { for (const emit of appStateListeners) emit("active"); });
+    await act(async () => { tree!.unmount(); });
+    tree = undefined;
+    assert.deepEqual(calls, ["enter", "app_background", "enter", "session_exit"]);
+    assert.equal(appStateListeners.size, 0);
+  } finally {
+    if (tree) await act(async () => tree!.unmount());
+    activeSessionReads.value = null;
+    screenFacade.getApproachChallengeStageProjection = original.stage;
+    screenFacade.enterApproachChallengeForeground = original.enter;
+    screenFacade.leaveApproachChallengeForeground = original.leave;
     storage.closeActiveProfileStorage();
   }
 });
