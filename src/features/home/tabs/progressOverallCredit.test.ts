@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { contentPackageRuntimeOwner } from "../../../application/contentPackageRuntimeOwner";
@@ -98,7 +99,38 @@ test("Progress uses the canonical copy for due reviews and future manual request
   });
   assert.equal(build(review).reviewQueueCopy, "home.review.manualReady");
   assert.deepEqual(build(review).reviewQueueCopyParams, { count: 1 });
-  assert.equal(build({ ...review, reasons: ["scheduled_retrieval"], manualRequestId: undefined, dueAt: "2025-12-31T00:00:00.000Z" }).reviewQueueCopy, "1 due review item.");
+  assert.equal(build({ ...review, reasons: ["scheduled_retrieval"], manualRequestId: undefined, dueAt: "2025-12-31T00:00:00.000Z" }).reviewQueueCopy, "home.review.dueNow");
+  const repeated = build({ ...review, reasons: ["repeated_mistake"], manualRequestId: undefined, dueAt: "2025-12-31T00:00:00.000Z" });
+  assert.equal(repeated.reviewQueueCopy, "home.review.dueHighPriority");
+  assert.deepEqual(repeated.reviewQueueCopyParams, { dueCount: 1, highPriorityCount: 1 });
+});
+
+test("every text the Coding Progress projection hands to t() is a translation key", async () => {
+  await contentPackageRuntimeOwner.verifyBundledPackages();
+  const common = JSON.parse(readFileSync("src/locales/en/common.json", "utf8")) as Record<string, unknown>;
+  const coding = contentPackageRuntimeOwner.getPreparedDiscovery("coding-interview-dsa-problem-solving").track;
+  // No evidence, building evidence, established evidence.
+  for (const count of [0, 1, 20]) {
+    const model = buildProgressTabModel({
+      activeTrackId: "coding-interview-dsa-problem-solving",
+      activityRecords: [],
+      reviewQueueItems: [],
+      trainingAttempts: Array.from({ length: count }, (_, index) => attempt(coding.trackId, coding.contentVersion, coding.artifactSha256, coding.questions[0]!.questionId, index, "correct")),
+      now: "2026-01-01T01:00:00.000Z",
+    }).algorithmsProgress;
+    assert.ok(model);
+    const keys = [
+      model.evidenceSummary.currentFocus.label,
+      model.evidenceSummary.buildingCopy,
+      model.effectivenessTrend.available ? undefined : model.effectivenessTrend.copy,
+      model.diagnostics.title,
+      model.diagnostics.showActionLabel,
+      model.diagnostics.hideActionLabel,
+      ...[...model.diagnostics.outcomeSummary, ...model.diagnostics.roadmapFacts].map((fact) => fact.label),
+    ];
+    for (const key of keys) if (key !== undefined) assert.equal(typeof common[key], "string", `missing common key: ${key}`);
+  }
+  for (const key of ["home.review.dueNow_other", "home.review.dueHighPriority"]) assert.equal(typeof common[key], "string", `missing common key: ${key}`);
 });
 
 test("Progress counts a due item and a separate future manual request while preserving due-first action", async () => {

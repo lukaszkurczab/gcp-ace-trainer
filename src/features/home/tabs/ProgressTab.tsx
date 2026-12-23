@@ -511,7 +511,7 @@ function ActivitySection({ items, locale, onOpenActivity, onOpenActivityItem }: 
 }
 
 function activityCountLabel(item: ProgressTabActivityItem, translate: (value: string) => string): string {
-  if (item.answerCount === item.totalCount) return `${item.totalCount} ${translate(item.totalCount === 1 ? "item" : "items")}`;
+  if (item.answerCount === item.totalCount) return `${item.itemCount} ${translate(item.itemCount === 1 ? "item" : "items")}`;
   if (item.status === "ended-early") return `${item.answerCount} ${translate("of")} ${item.totalCount} ${translate("answered")}`;
   return `${item.answerCount} ${translate("answered")} · ${Math.max(0, item.totalCount - item.answerCount)} ${translate("unanswered")}`;
 }
@@ -573,9 +573,9 @@ function AlgorithmsEvidenceSection({
           <Button labelStyle={styles.linkActionLabel} onPress={() => setShowDiagnostics((current) => !current)} variant="ghost">{t(showDiagnostics ? model.diagnostics.hideActionLabel : model.diagnostics.showActionLabel)}</Button>
         </View>
         {showDiagnostics ? <View style={styles.diagnosticsDetails}>
-          <Text maxFontSizeMultiplier={2} style={styles.diagnosticsText}>{`${t("Attempt outcomes")}: ${formatDiagnosticFacts(model.diagnostics.outcomeSummary)}`}</Text>
+          <Text maxFontSizeMultiplier={2} style={styles.diagnosticsText}>{`${t("Attempt outcomes")}: ${formatDiagnosticFacts(model.diagnostics.outcomeSummary, t)}`}</Text>
           <Text maxFontSizeMultiplier={2} style={styles.diagnosticsText}>{`${t("Detected mistake patterns")}: ${model.diagnostics.mistakePatterns === null ? t("Unavailable") : model.diagnostics.mistakePatterns.length ? model.diagnostics.mistakePatterns.join(" · ") : t("No repeated mistake patterns detected yet.")}`}</Text>
-          <Text maxFontSizeMultiplier={2} style={styles.diagnosticsText}>{`${t("Roadmap state")}: ${formatDiagnosticFacts(model.diagnostics.roadmapFacts)}`}</Text>
+          <Text maxFontSizeMultiplier={2} style={styles.diagnosticsText}>{`${t("Roadmap state")}: ${formatDiagnosticFacts(model.diagnostics.roadmapFacts, t)}`}</Text>
         </View> : null}
       </View>
     </View>
@@ -633,8 +633,8 @@ function PerformanceEvidenceSection({ scores, trackFamily }: Readonly<{ scores: 
   );
 }
 
-function formatDiagnosticFacts(facts: readonly { label: string; value: number | string }[]): string {
-  return facts.map((fact) => `${fact.label}: ${fact.value}`).join(" · ");
+function formatDiagnosticFacts(facts: readonly { label: string; value: number | string }[], t: (key: string) => string): string {
+  return facts.map((fact) => `${t(fact.label)}: ${fact.value}`).join(" · ");
 }
 
 const createStyles = (palette: AppColors) => StyleSheet.create({

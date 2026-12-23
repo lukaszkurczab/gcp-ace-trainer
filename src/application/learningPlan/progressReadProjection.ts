@@ -81,9 +81,7 @@ function buildInstalledPackageProgressTabModel(
     reviewActionEnabled: dueReviewCount + manualReviewCount > 0,
     reviewActionLabel: "Open review queue",
     reviewQueueCount: dueReviewCount + manualReviewCount,
-    reviewQueueCopy: formatCanonicalReviewQueueCopy(dueReviewCount, scopedReviews.filter((entry) => entry.reasons.includes("repeated_mistake")).length, scopedReviews.length, manualReviewCount),
-    ...(dueReviewCount > 0 && manualReviewCount > 0 ? { reviewQueueCopyParams: { dueCount: dueReviewCount, manualCount: manualReviewCount } } : {}),
-    ...(dueReviewCount === 0 && manualReviewCount > 0 ? { reviewQueueCopyParams: { count: manualReviewCount } } : {}),
+    ...formatCanonicalReviewQueueCopy(dueReviewCount, scopedReviews.filter((entry) => entry.reasons.includes("repeated_mistake")).length, scopedReviews.length, manualReviewCount),
   };
 }
 
@@ -146,15 +144,12 @@ function buildCloudProgressTabModel(
     reviewActionEnabled: progress.dueReviewCount + progress.manualReviewCount > 0,
     reviewActionLabel: "Open review queue",
     reviewQueueCount: progress.dueReviewCount + progress.manualReviewCount,
-    reviewQueueCopy: formatCanonicalReviewQueueCopy(
+    ...formatCanonicalReviewQueueCopy(
       progress.dueReviewCount,
       progress.highPriorityReviewCount,
       progress.scheduledReviewCount,
       progress.manualReviewCount,
     ),
-    ...(progress.dueReviewCount > 0 && progress.manualReviewCount > 0 ? { reviewQueueCopyParams: { dueCount: progress.dueReviewCount, manualCount: progress.manualReviewCount } } : {}),
-    ...(progress.dueReviewCount === 0 && progress.manualReviewCount > 0 ? { reviewQueueCopyParams: { count: progress.manualReviewCount } } : {}),
-
   };
 }
 
@@ -163,20 +158,18 @@ function formatCanonicalReviewQueueCopy(
   highPriorityCount: number,
   scheduledCount: number,
   manualCount = 0,
-): string {
+): Pick<ProgressEvidenceModel, "reviewQueueCopy" | "reviewQueueCopyParams"> {
   if (dueCount === 0) {
-    if (manualCount > 0) return "home.review.manualReady";
+    if (manualCount > 0) return { reviewQueueCopy: "home.review.manualReady", reviewQueueCopyParams: { count: manualCount } };
+    // The screen shows this sentence only when something is due or requested, so the next two stay untranslated.
     if (scheduledCount > 0) {
-      return `${scheduledCount} scheduled ${scheduledCount === 1 ? "item is" : "items are"} not due yet.`;
+      return { reviewQueueCopy: `${scheduledCount} scheduled ${scheduledCount === 1 ? "item is" : "items are"} not due yet.` };
     }
 
-    return "No due review items right now.";
+    return { reviewQueueCopy: "No due review items right now." };
   }
 
-  const dueCopy = highPriorityCount > 0
-    ? `${dueCount} due ${dueCount === 1 ? "item" : "items"}, ${highPriorityCount} high priority`
-    : `${dueCount} due review ${dueCount === 1 ? "item" : "items"}`;
-  if (manualCount > 0) return "home.review.dueAndManual";
-  return `${dueCopy}.`;
+  if (manualCount > 0) return { reviewQueueCopy: "home.review.dueAndManual", reviewQueueCopyParams: { dueCount, manualCount } };
+  if (highPriorityCount > 0) return { reviewQueueCopy: "home.review.dueHighPriority", reviewQueueCopyParams: { dueCount, highPriorityCount } };
+  return { reviewQueueCopy: "home.review.dueNow", reviewQueueCopyParams: { count: dueCount } };
 }
-

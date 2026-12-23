@@ -14,7 +14,7 @@ export function createActivityPresentationFixture(size: number): ActivityModel {
   const labels = ["Today", "Yesterday", "This week", "Earlier"] as const;
   const items: ActivityItem[] = Array.from({ length: size }, (_, index) => ({
     id: `perf06-session-${index}`, sessionId: `perf06-session-${index}`,
-    answerCount: index % 10 === 0 ? 6 : 20, totalCount: 20,
+    answerCount: index % 10 === 0 ? 6 : 20, totalCount: 20, itemCount: 20,
     dateLabel: { kind: "calendar", timestamp: new Date(Date.UTC(2026, 9, 13) - index * 3600000).toISOString() },
     duration: "12:34", group: labels[Math.min(3, Math.floor(index / Math.ceil(size / 4)))]!,
     icon: "book-open", interaction: { kind: index % 10 === 0 ? "toggle_unavailable_details" : "toggle_session_details" },

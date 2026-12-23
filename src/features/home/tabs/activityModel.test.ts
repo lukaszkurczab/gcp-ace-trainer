@@ -19,6 +19,7 @@ test("shared ACM rows open exact ACM detail rather than the legacy Coding summar
     assert.deepEqual(item.interaction, { destination: "approach_challenge_detail", kind: "open_result" });
     assert.equal(item.modeTitle, "Approach Challenge");
     assert.equal(item.totalCount, 10, "shared history counts answer occurrences, not paired problems");
+    assert.equal(item.itemCount, 5, "the row names tasks, as the start screen does");
   }
 });
 

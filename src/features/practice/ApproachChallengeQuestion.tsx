@@ -18,7 +18,7 @@ export const ApproachChallengeQuestion = memo(function ApproachChallengeQuestion
       if (part.kind === "paragraph") return <View key={index} style={styles.paragraphs}>{approachPromptParagraphs(part.text).map((text, paragraph) => <Text key={paragraph} selectable style={styles.body}>{withInlineCode(text)}</Text>)}</View>;
       const example = part.kind === "example" && part.label !== "Examples:" ? formatApproachExample(part.text) : null;
       return <View key={index} style={styles.section}>
-        <Text accessibilityRole="header" style={styles.label}>{part.label}</Text>
+        <Text accessibilityRole="header" style={styles.label}>{part.label.replace(/^Examples?/u, word => t(word))}</Text>
         {example ? <>
           <View style={styles.example}>
             <Text selectable style={styles.code}><Text style={styles.codeLabel}>{t("Input")}: </Text>{withInlineCode(example.input)}</Text>
