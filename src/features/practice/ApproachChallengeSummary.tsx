@@ -35,7 +35,7 @@ export function approachChallengeResultProps({ detail, onBack, onReview, t }: Re
     totalOccurrences: summary.totalOccurrences,
     unansweredCount: summary.unansweredCount,
     rootTestID: `acm-summary-${detail.sessionId}`,
-    secondaryNote: { text: t("{{count}} problems · {{status}}", { count: detail.problems.length, status: t(detail.status === "completed" ? "Completed" : "Ended early") }) },
+    secondaryNote: { text: t("{{count}} problems, 2 scored steps each · {{status}}", { count: detail.problems.length, status: t(detail.status === "completed" ? "Completed" : "Ended early") }) },
     review: { onPress: onReview, testID: `acm-summary-review-${detail.sessionId}` },
   };
 }
