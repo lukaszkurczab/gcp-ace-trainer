@@ -13,7 +13,7 @@ const entry = (stage: ReviewQueueEntry["stage"], days: number, extra: Partial<Re
   sourceItem: { trackId, questionId: "q", contentVersion: "v", artifactSha256: "a".repeat(64) },
   reasons: stage?.startsWith("repair") ? ["incorrect"] : ["scheduled_retrieval"], createdAt: ANSWERED, lastReviewedAt: ANSWERED,
   dueAt: new Date(Date.parse(ANSWERED) + days * 86_400_000).toISOString(), consecutiveAfterDueSuccesses: 0,
-  persistent: stage?.startsWith("repair") ?? false, policyVersion: "bizq04-v2", stage, status: "active", ...extra,
+  persistent: stage?.startsWith("repair") ?? false, policyVersion: "bizq04-v1", stage, status: "active", ...extra,
 });
 const gapDays = (value: ReviewQueueEntry) => (Date.parse(value.dueAt!) - Date.parse(ANSWERED)) / 86_400_000;
 

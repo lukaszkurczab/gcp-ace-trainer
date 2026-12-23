@@ -78,7 +78,7 @@ test("a future manual request is available in the real review queue without bein
     createdAt: "2026-10-08T12:00:00.000Z",
     consecutiveAfterDueSuccesses: 0,
     persistent: true,
-    policyVersion: "bizq04-v2",
+    policyVersion: "bizq04-v1",
     stage: "manual_requested",
     status: "active",
   };
@@ -129,7 +129,7 @@ test("unit review uses current B after A disappears and missing U remains visibl
   await contentPackageRuntimeOwner.verifyBundledPackages();
   const {track}=await contentPackageRuntimeOwner.resolveForDiscovery(GOOGLE_CLOUD_ASSOCIATE_CLOUD_ENGINEER_TRACK_ID,"certification");
   const b=track.questions[0]!;
-  const entry:ReviewQueueEntry={id:"unit-review",trackId:track.trackId,sourceItem:{trackId:track.trackId,questionId:"removed-A",contentVersion:"unavailable-old",artifactSha256:"e".repeat(64)},sourceAttemptId:"old-attempt",sourceSessionId:"old-session",taxonomyOrSkillRefs:[{axisId:"node",nodeId:b.nodeId},{axisId:"mental_unit",nodeId:b.mentalUnitId}],reasons:["incorrect"],dueAt:"2026-10-01T00:00:00.000Z",createdAt:"2026-09-30T00:00:00.000Z",consecutiveAfterDueSuccesses:0,persistent:true,status:"active",policyVersion:"bizq04-v2",stage:"repair24"};
+  const entry:ReviewQueueEntry={id:"unit-review",trackId:track.trackId,sourceItem:{trackId:track.trackId,questionId:"removed-A",contentVersion:"unavailable-old",artifactSha256:"e".repeat(64)},sourceAttemptId:"old-attempt",sourceSessionId:"old-session",taxonomyOrSkillRefs:[{axisId:"node",nodeId:b.nodeId},{axisId:"mental_unit",nodeId:b.mentalUnitId}],reasons:["incorrect"],dueAt:"2026-10-01T00:00:00.000Z",createdAt:"2026-09-30T00:00:00.000Z",consecutiveAfterDueSuccesses:0,persistent:true,status:"active",policyVersion:"bizq04-v1",stage:"repair24"};
   const noMaterial={...entry,id:"missing-unit",taxonomyOrSkillRefs:[{axisId:"node",nodeId:b.nodeId},{axisId:"mental_unit",nodeId:"missing-U"}]};
   const noAttribution={...entry,id:"missing-attribution",taxonomyOrSkillRefs:[]};
   const inputs=[entry,noMaterial,noAttribution];const before=structuredClone(inputs);
@@ -168,7 +168,7 @@ function materialEntry(track: Awaited<ReturnType<typeof countedCatalog>>["runtim
     sourceItem: { trackId: track.trackId, questionId: question.questionId, contentVersion: track.contentVersion, artifactSha256: track.artifactSha256 },
     taxonomyOrSkillRefs: [{ axisId: "node", nodeId: question.nodeId }, { axisId: "mental_unit", nodeId: question.mentalUnitId }],
     reasons: ["incorrect"], dueAt: "2026-10-25T12:00:00.000Z", createdAt: "2026-10-24T12:00:00.000Z",
-    consecutiveAfterDueSuccesses: 0, persistent: true, policyVersion: "bizq04-v2", stage: "repair24", status: "active" };
+    consecutiveAfterDueSuccesses: 0, persistent: true, policyVersion: "bizq04-v1", stage: "repair24", status: "active" };
 }
 
 for (const questionCount of [4, 128, 4096]) for (const reviewCount of [1, 4, 64]) {

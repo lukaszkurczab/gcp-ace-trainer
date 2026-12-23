@@ -230,7 +230,7 @@ test("incorrect or partial due answers at every retention stage restart the same
       const prior: ReviewQueueEntry = {
         id: `cycle:${stage}:${outcomeKind}`, trackId: track.trackId, sourceAttemptId: `source:${stage}:${outcomeKind}`, sourceSessionId: "source-session",
         sourceItem, taxonomyOrSkillRefs: [], reasons: ["scheduled_retrieval"], dueAt: STARTED_AT, createdAt: STARTED_AT,
-        consecutiveAfterDueSuccesses: 0, persistent: false, policyVersion: "bizq04-v2", stage, status: "active",
+        consecutiveAfterDueSuccesses: 0, persistent: false, policyVersion: "bizq04-v1", stage, status: "active",
       };
       await addReviewQueueItems([prior], productionTrackAdmissionContext);
       const result = await submit(runtime, {
@@ -265,7 +265,7 @@ test("answers to a future manual request cannot earn early due credit when journ
     const prior: ReviewQueueEntry = {
       id: `manual-late-materialization:${stage}`, trackId: track.trackId, sourceAttemptId: `source:${stage}`, sourceSessionId: "source-session",
       sourceItem, taxonomyOrSkillRefs: [], reasons: ["scheduled_retrieval", "manual_mark"], dueAt, createdAt: STARTED_AT,
-      consecutiveAfterDueSuccesses: 0, persistent: false, policyVersion: "bizq04-v2", stage, status: "active", manualRequestId: `manual:${"f".repeat(64)}`,
+      consecutiveAfterDueSuccesses: 0, persistent: false, policyVersion: "bizq04-v1", stage, status: "active", manualRequestId: `manual:${"f".repeat(64)}`,
     };
     await addReviewQueueItems([prior], productionTrackAdmissionContext);
     const submitted = await submit(runtime, { sessionId: `manual-before-due:${stage}`, at: answerAt, commitAt: journalAt, review: prior, reviewSource: "manual_request" });
@@ -291,7 +291,7 @@ test("real completed and new repair cycles survive account snapshot materializat
   const previous: ReviewQueueEntry = {
     id: "cycle:before-account-materialization", trackId: track.trackId, sourceAttemptId: "attempt:before-account-materialization", sourceSessionId: "session:before-account-materialization",
     sourceItem, taxonomyOrSkillRefs: [], reasons: ["scheduled_retrieval"], dueAt: STARTED_AT, createdAt: STARTED_AT,
-    consecutiveAfterDueSuccesses: 0, persistent: false, policyVersion: "bizq04-v2", stage: "retention28", status: "active",
+    consecutiveAfterDueSuccesses: 0, persistent: false, policyVersion: "bizq04-v1", stage: "retention28", status: "active",
   };
   await addReviewQueueItems([previous], productionTrackAdmissionContext);
   const terminal = await submit(runtime, { sessionId: "account-materialize-terminal", at: STARTED_AT, review: previous });
@@ -391,7 +391,7 @@ test("a completed retention28 transition consumes its manual overlay through the
     consecutiveAfterDueSuccesses: 0,
     persistent: false,
     manualRequestId: `manual:${"8".repeat(64)}`,
-    policyVersion: "bizq04-v2",
+    policyVersion: "bizq04-v1",
     stage: "retention28",
     status: "active",
   };

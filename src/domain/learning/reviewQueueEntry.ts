@@ -10,7 +10,7 @@ export const REVIEW_REASONS = [
 
 export type ReviewReason = (typeof REVIEW_REASONS)[number];
 
-export const REVIEW_CYCLE_POLICY_VERSION = "bizq04-v2" as const;
+export const REVIEW_CYCLE_POLICY_VERSION = "bizq04-v1" as const;
 export const REVIEW_CYCLE_STAGES = ["repair24", "repair7", "manual_requested", "retention7", "retention14", "retention28"] as const;
 export type ReviewCycleStage = (typeof REVIEW_CYCLE_STAGES)[number];
 

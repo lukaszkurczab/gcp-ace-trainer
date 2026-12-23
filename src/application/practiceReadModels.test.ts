@@ -115,7 +115,7 @@ test("Hub exposes a future manual request immediately and prefers due_queue when
     id: "review:manual", trackId: TRACK_ID, sourceAttemptId: "attempt:manual", sourceSessionId: "session:manual", sourceItem,
     taxonomyOrSkillRefs: currentUnitRefs(), reasons: ["scheduled_retrieval", "manual_mark"], manualRequestId: `manual:${"f".repeat(64)}`,
     dueAt: "2099-01-01T00:00:00.000Z", createdAt: "2026-01-01T00:00:00.000Z", consecutiveAfterDueSuccesses: 0,
-    persistent: false, policyVersion: "bizq04-v2", stage: "retention7", status: "active",
+    persistent: false, policyVersion: "bizq04-v1", stage: "retention7", status: "active",
   };
   const ports: PracticeReadPorts = {
     getActiveTrackId: async () => TRACK_ID,

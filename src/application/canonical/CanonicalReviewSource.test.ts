@@ -166,7 +166,7 @@ test("actual lifecycle prepares and consumes one future manual request without c
     reasons: ["scheduled_retrieval", "manual_mark"] as const,
     manualRequestId: `manual:${"e".repeat(64)}`,
     persistent: false,
-    policyVersion: "bizq04-v2",
+    policyVersion: "bizq04-v1",
     stage: "retention7" as const,
     status: "active" as const,
   };

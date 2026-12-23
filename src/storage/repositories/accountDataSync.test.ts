@@ -146,7 +146,7 @@ test("review cycle history and active obligations survive account snapshot mater
     reasons: ["incorrect"],
     persistent: true,
     dueAt: "2026-10-08T12:00:00.000Z",
-    policyVersion: "bizq04-v2",
+    policyVersion: "bizq04-v1",
     stage: "repair24",
     status: "active",
   };
@@ -156,7 +156,7 @@ test("review cycle history and active obligations survive account snapshot mater
     sourceAttemptId: "attempt-sync-completed",
     reasons: ["scheduled_retrieval"],
     persistent: false,
-    policyVersion: "bizq04-v2",
+    policyVersion: "bizq04-v1",
     stage: "retention28",
     status: "completed",
     completedAt: "2026-10-08T12:00:00.000Z",

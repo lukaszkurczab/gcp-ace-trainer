@@ -176,9 +176,9 @@ test("enforces the versioned review-cycle stage tuple without rewriting malforme
   const base = review("review:tuple", "attempt:tuple", "session:tuple", item(CURRENT_SHA256));
   const manualRequestId = `manual:${"d".repeat(64)}`;
   const valid: ReviewQueueEntry[] = [
-    { ...base, reasons: ["incorrect"], persistent: true, consecutiveAfterDueSuccesses: 0, policyVersion: "bizq04-v2", stage: "repair24", status: "active" },
-    { ...base, reasons: ["partial", "manual_mark"], persistent: true, consecutiveAfterDueSuccesses: 1, manualRequestId, policyVersion: "bizq04-v2", stage: "repair7", status: "active" },
-    { ...base, reasons: ["manual_mark"], persistent: true, consecutiveAfterDueSuccesses: 0, manualRequestId, policyVersion: "bizq04-v2", stage: "manual_requested", status: "active" },
+    { ...base, reasons: ["incorrect"], persistent: true, consecutiveAfterDueSuccesses: 0, policyVersion: "bizq04-v1", stage: "repair24", status: "active" },
+    { ...base, reasons: ["partial", "manual_mark"], persistent: true, consecutiveAfterDueSuccesses: 1, manualRequestId, policyVersion: "bizq04-v1", stage: "repair7", status: "active" },
+    { ...base, reasons: ["manual_mark"], persistent: true, consecutiveAfterDueSuccesses: 0, manualRequestId, policyVersion: "bizq04-v1", stage: "manual_requested", status: "active" },
     ...(["retention7", "retention14", "retention28"] as const).map((stage, index) => ({
       ...base,
       id: `review:retention:${stage}`,
@@ -187,7 +187,7 @@ test("enforces the versioned review-cycle stage tuple without rewriting malforme
       ...(index === 0 ? { manualRequestId } : {}),
       persistent: false,
       consecutiveAfterDueSuccesses: 0,
-      policyVersion: "bizq04-v2",
+      policyVersion: "bizq04-v1",
       stage,
       status: "active" as const,
     })),
@@ -203,7 +203,7 @@ test("enforces the versioned review-cycle stage tuple without rewriting malforme
     dueAt: undefined,
     persistent: false,
     consecutiveAfterDueSuccesses: 0,
-    policyVersion: "bizq04-v2",
+    policyVersion: "bizq04-v1",
     stage: "retention28",
     status: "completed",
     completedAt: TIMESTAMP,

@@ -68,7 +68,7 @@ function oldReview(track: CanonicalTrackRuntime, session: TrainingSession, id = 
     ...evidence, sourceItem: { ...evidence.sourceItem, contentVersion: "previous-review-content", artifactSha256: "c".repeat(64) },
     id, trackId: track.trackId, sourceAttemptId: `${id}:attempt`, sourceSessionId: `${id}:session`,
     reasons: ["incorrect"], dueAt: NOW, createdAt: NOW, persistent: true, consecutiveAfterDueSuccesses: 0,
-    policyVersion: "bizq04-v2", stage: "repair24", status: "active",
+    policyVersion: "bizq04-v1", stage: "repair24", status: "active",
   };
 }
 

@@ -47,7 +47,7 @@ function reviews(count: number): ReviewQueueEntry[] {
     reasons: ["incorrect"],
     persistent: true,
     dueAt: "2026-10-08T12:00:00.000Z",
-    policyVersion: "bizq04-v2",
+    policyVersion: "bizq04-v1",
     stage: "repair24",
     status: "active",
   }) as ReviewQueueEntry);

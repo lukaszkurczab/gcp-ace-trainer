@@ -170,7 +170,7 @@ test("canonical dashboard independently counts due and future manual review entr
     id: "review:dashboard-mixed-due",
     reasons: ["scheduled_retrieval"],
     stage: "retention7",
-    policyVersion: "bizq04-v2",
+    policyVersion: "bizq04-v1",
     status: "active",
   };
   const manual: ReviewQueueEntry = {
@@ -178,7 +178,7 @@ test("canonical dashboard independently counts due and future manual review entr
     id: "review:dashboard-mixed-manual",
     reasons: ["scheduled_retrieval", "manual_mark"],
     stage: "retention7",
-    policyVersion: "bizq04-v2",
+    policyVersion: "bizq04-v1",
     manualRequestId: `manual:${"c".repeat(64)}`,
     status: "active",
   };
@@ -435,7 +435,7 @@ test("a standalone manual request starts retention at seven days and an incorrec
     ...reviewFor(item, NOW),
     reasons: ["manual_mark"],
     persistent: true,
-    policyVersion: "bizq04-v2",
+    policyVersion: "bizq04-v1",
     stage: "manual_requested",
     manualRequestId: `manual:${"a".repeat(64)}`,
     status: "active",
@@ -468,7 +468,7 @@ test("due-queue snapshots bind the identity of a manual request overlay", async 
   const item = itemRef(track, question.questionId);
   const manual: ReviewQueueEntry = {
     ...reviewFor(item, NOW), reasons: ["manual_mark"], persistent: true, manualRequestId: `manual:${"b".repeat(64)}`,
-    policyVersion: "bizq04-v2", stage: "manual_requested", status: "active",
+    policyVersion: "bizq04-v1", stage: "manual_requested", status: "active",
   };
   const prepared = await createCanonicalTrainingFamilyRuntime(track).prepare({
     trackId: track.trackId,
@@ -484,7 +484,7 @@ test("due-queue snapshots bind the identity of a manual request overlay", async 
     sourceAttemptId: manual.sourceAttemptId,
     manualRequestId: manual.manualRequestId,
     dueAt: manual.dueAt,
-    policyVersion: "bizq04-v2",
+    policyVersion: "bizq04-v1",
     stage: "manual_requested",
     legacyUnitProof: { sourceItem: manual.sourceItem, nodeId: question.nodeId, mentalUnitId: question.mentalUnitId },
   });
@@ -516,7 +516,7 @@ test("ordinary wrong and partial work preserve an unrelated manual overlay", asy
     persistent: true,
     consecutiveAfterDueSuccesses: 0,
     manualRequestId: `manual:${"e".repeat(64)}`,
-    policyVersion: "bizq04-v2",
+    policyVersion: "bizq04-v1",
     stage: "repair24",
     status: "active",
   };
@@ -541,7 +541,7 @@ test("a wrong answer from the exact due snapshot consumes only its captured manu
     persistent: true,
     consecutiveAfterDueSuccesses: 1,
     manualRequestId: `manual:${"f".repeat(64)}`,
-    policyVersion: "bizq04-v2",
+    policyVersion: "bizq04-v1",
     stage: "repair7",
     status: "active",
   };
@@ -566,7 +566,7 @@ test("qualified due success promotes a manual-overlaid repair without carrying a
     persistent: true,
     consecutiveAfterDueSuccesses: 0,
     manualRequestId: `manual:${"9".repeat(64)}`,
-    policyVersion: "bizq04-v2",
+    policyVersion: "bizq04-v1",
     stage: "repair24",
     status: "active",
   };
@@ -607,7 +607,7 @@ test("future manual request is selectable now and a correct answer consumes only
     reasons: ["scheduled_retrieval", "manual_mark"],
     manualRequestId: `manual:${"c".repeat(64)}`,
     persistent: false,
-    policyVersion: "bizq04-v2",
+    policyVersion: "bizq04-v1",
     stage: "retention7",
     status: "active",
   };
@@ -644,7 +644,7 @@ test("due queue wins after its date and stale off→on manual identity gets no c
   const original: ReviewQueueEntry = {
     ...reviewFor(item, "2026-01-08T00:00:00.000Z"),
     reasons: ["scheduled_retrieval", "manual_mark"], manualRequestId: `manual:${"d".repeat(64)}`,
-    persistent: false, policyVersion: "bizq04-v2", stage: "retention7", status: "active",
+    persistent: false, policyVersion: "bizq04-v1", stage: "retention7", status: "active",
   };
   const preparedManual = await runtime.prepare({ trackId: track.trackId, modeId: mode.modeId, request: { sessionId: "manual-before-due", requestedLength: 1, reviewSource: "manual_request" }, attempts: [], reviews: [original], now: NOW });
   const changedRequest = { ...original, manualRequestId: `manual:${"e".repeat(64)}` };
@@ -713,7 +713,7 @@ test("only declared due-queue modes can advance a scheduled cycle across all fam
     const sourceItem = itemRef(track, question.questionId);
     const existing: ReviewQueueEntry = {
       ...reviewFor(sourceItem, NOW), reasons: ["scheduled_retrieval"], persistent: false,
-      policyVersion: "bizq04-v2", stage: "retention7", status: "active",
+      policyVersion: "bizq04-v1", stage: "retention7", status: "active",
     };
     const prepared = await runtime.prepare({
       trackId, modeId,
@@ -1101,7 +1101,7 @@ test("all canonical families journal a legacy A need through B in the same unit,
       const pinnedTrack = { ...track, questions: [b, ...track.questions.filter(q => q.questionId !== b.questionId)], getPool: (modeId: string) => modeId === mode.modeId ? [b] : track.getPool(modeId), getQuestion: (id: string) => { assert.ok(lookupAllowed, "recovery must not look up or select content"); return track.getQuestion(id); } };
       const preparedCatalog = createTrainingCatalog(pinnedTrack);
       const runtime = canonicalTrainingFamilyResolver.resolve({ ...preparedCatalog, getQuestion: id => { assert.ok(lookupAllowed, "recovery must not resolve catalog content"); return preparedCatalog.getQuestion(id); } }, getTrackRegistration(trackId).familyId, createTrainingInteractionPort(pinnedTrack));
-      const original: ReviewQueueEntry = { ...reviewFor(itemRef(track, a.questionId), NOW), id: `legacy:${trackId}:${kind}`, policyVersion: "bizq04-v2", stage: "retention7", status: "active" };
+      const original: ReviewQueueEntry = { ...reviewFor(itemRef(track, a.questionId), NOW), id: `legacy:${trackId}:${kind}`, policyVersion: "bizq04-v1", stage: "retention7", status: "active" };
       await addReviewQueueItems([original], productionTrackAdmissionContext);
       const prepared = await runtime.prepare({ trackId, modeId: mode.modeId, request: { sessionId: `legacy-session:${trackId}:${kind}`, requestedLength: mode.requestedLengths[0]!, reviewSource: "due_queue" }, attempts: [], reviews: [original], now: NOW });
       const occurrence = prepared.session.itemOrder[0]!;

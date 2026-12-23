@@ -25,7 +25,7 @@ function entry(question: TrainingQuestionSummary, id = "r1"): ReviewQueueEntry {
   return { id, trackId, sourceAttemptId: `a-${id}`, sourceSessionId: "s", sourceItem: ref(question),
     taxonomyOrSkillRefs: [{ axisId: "node", nodeId: question.nodeId }, { axisId: "mental_unit", nodeId: question.mentalUnitId }],
     reasons: ["incorrect"], dueAt: "2026-12-03T10:00:00.000Z", createdAt: "2026-12-02T10:00:00.000Z", consecutiveAfterDueSuccesses: 0,
-    persistent: true, policyVersion: "bizq04-v2", stage: "repair24", status: "active" };
+    persistent: true, policyVersion: "bizq04-v1", stage: "repair24", status: "active" };
 }
 function attempt(question: TrainingQuestionSummary, answeredAt: string, id: string): TrainingAttempt {
   const item = ref(question);

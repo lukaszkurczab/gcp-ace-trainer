@@ -19,7 +19,7 @@ test("Coding Progress resolves each legacy due review once across the full roadm
       sourceItem: Object.freeze({ trackId: track.trackId, contentVersion: track.contentVersion, artifactSha256: track.artifactSha256, questionId: question.questionId }),
       taxonomyOrSkillRefs: Object.freeze([]), reasons: Object.freeze(["repeated_mistake" as const]),
       createdAt: "2026-11-01T00:00:00.000Z", dueAt: "2026-11-02T00:00:00.000Z",
-      consecutiveAfterDueSuccesses: 0, persistent: true, policyVersion: "bizq04-v2" as const,
+      consecutiveAfterDueSuccesses: 0, persistent: true, policyVersion: "bizq04-v1" as const,
       stage: "retention7" as const, status: "active" as const,
     });
   }));

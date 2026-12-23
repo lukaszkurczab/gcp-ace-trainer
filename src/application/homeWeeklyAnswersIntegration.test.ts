@@ -75,7 +75,7 @@ test("Home overview independently reports due and future manual review counts", 
     createdAt: NOW,
     consecutiveAfterDueSuccesses: 0,
     persistent: false,
-    policyVersion: "bizq04-v2",
+    policyVersion: "bizq04-v1",
     stage: "retention7",
     status: "active",
   });

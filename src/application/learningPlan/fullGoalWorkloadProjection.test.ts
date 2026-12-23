@@ -382,7 +382,7 @@ function completion(chapters: ReturnType<typeof chapter>[]): PackageCompletionSt
 }
 function reviewEntry(id: string, questionId: string): ReviewQueueEntry {
   const sourceItem = createResolvedContentRef({ trackId: TRACK, questionId, contentVersion: "v2", artifactSha256: SHA });
-  return { id, trackId: TRACK as never, sourceAttemptId: `attempt-${id}`, sourceSessionId: `session-${id}`, sourceItem, taxonomyOrSkillRefs: [], reasons: ["incorrect"], createdAt: "2026-10-01T00:00:00.000Z", dueAt: "2026-10-05T00:00:00.000Z", consecutiveAfterDueSuccesses: 0, persistent: true, status: "active", policyVersion: "bizq04-v2", stage: "retention7" };
+  return { id, trackId: TRACK as never, sourceAttemptId: `attempt-${id}`, sourceSessionId: `session-${id}`, sourceItem, taxonomyOrSkillRefs: [], reasons: ["incorrect"], createdAt: "2026-10-01T00:00:00.000Z", dueAt: "2026-10-05T00:00:00.000Z", consecutiveAfterDueSuccesses: 0, persistent: true, status: "active", policyVersion: "bizq04-v1", stage: "retention7" };
 }
 
 

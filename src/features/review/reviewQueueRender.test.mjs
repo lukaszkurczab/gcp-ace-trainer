@@ -31,7 +31,7 @@ test('built material flows through the real Review view SectionList without movi
     sourceItem: { trackId: track.trackId, questionId: 'removed-A', contentVersion: 'old', artifactSha256: 'e'.repeat(64) },
     taxonomyOrSkillRefs: [{ axisId: 'node', nodeId: question.nodeId }, { axisId: 'mental_unit', nodeId: question.mentalUnitId }],
     reasons: ['incorrect'], dueAt: '2026-10-24T00:00:00.000Z', createdAt: '2026-10-23T00:00:00.000Z',
-    consecutiveAfterDueSuccesses: 0, persistent: true, policyVersion: 'bizq04-v2', stage: 'repair24', status: 'active',
+    consecutiveAfterDueSuccesses: 0, persistent: true, policyVersion: 'bizq04-v1', stage: 'repair24', status: 'active',
   };
   const queue = await buildTrackReviewQueueViewModel({ trackId: track.trackId, now: '2026-10-25T12:00:00.000Z', reviewQueueItems: [
     entry,
