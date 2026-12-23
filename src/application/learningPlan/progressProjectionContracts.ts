@@ -15,8 +15,10 @@ export type ProgressTabPerformanceScore = {
   correct: number;
   description?: string;
   detail?: string;
+  earned?: number;
   id: string;
   label: string;
+  max?: number;
   percent: number;
   total: number;
 };

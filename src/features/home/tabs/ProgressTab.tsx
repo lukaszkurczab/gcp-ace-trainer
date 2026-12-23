@@ -620,7 +620,7 @@ function trendPointCoordinate(value: number, index: number, count: number): { x:
   return { x, y };
 }
 
-function PerformanceEvidenceSection({ scores, trackFamily }: Readonly<{ scores: readonly { correct: number; description?: string; detail?: string; id: string; label: string; percent: number; total: number }[]; trackFamily: string }>) {
+function PerformanceEvidenceSection({ scores, trackFamily }: Readonly<{ scores: readonly { correct: number; description?: string; detail?: string; earned?: number; max?: number; id: string; label: string; percent: number; total: number }[]; trackFamily: string }>) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation("common");
   const { fontScale } = useWindowDimensions();
@@ -628,7 +628,7 @@ function PerformanceEvidenceSection({ scores, trackFamily }: Readonly<{ scores: 
   return (
     <View style={styles.section}>
       <SectionLabel title={t("Performance evidence")} />
-      {scores.length > 0 ? scores.map((score) => <Card key={score.id} style={styles.evidenceRow}><View style={[styles.evidenceRowHeader, largeTextLayout ? styles.evidenceRowHeaderLargeText : null]}><IconTile name={trackFamily === "certification" ? "cloud" : "route"} tone="info" /><View style={styles.roadmapCopy}><Text maxFontSizeMultiplier={2} style={styles.roadmapTitle}>{t(score.label)}</Text>{score.description ? <Text maxFontSizeMultiplier={2} style={styles.evidenceDetail}>{t(score.description)}</Text> : null}<Text maxFontSizeMultiplier={2} style={styles.evidenceDetail}>{t(score.detail ?? `${score.correct}/${score.total} correct`)}</Text></View><Text maxFontSizeMultiplier={2} style={styles.evidencePercent}>{score.percent}%</Text></View><ProgressBar progress={score.percent / 100} tone="primary" /></Card>) : <Card style={styles.emptyEvidenceCard}><Text maxFontSizeMultiplier={2} style={styles.roadmapTitle}>{t("No evidence yet")}</Text><Text maxFontSizeMultiplier={2} style={styles.evidenceDetail}>{t("Complete a focused session to build track-aware evidence here.")}</Text></Card>}
+      {scores.length > 0 ? scores.map((score) => <Card key={score.id} style={styles.evidenceRow}><View style={[styles.evidenceRowHeader, largeTextLayout ? styles.evidenceRowHeaderLargeText : null]}><IconTile name={trackFamily === "certification" ? "cloud" : "route"} tone="info" /><View style={styles.roadmapCopy}><Text maxFontSizeMultiplier={2} style={styles.roadmapTitle}>{t(score.label)}</Text>{score.description ? <Text maxFontSizeMultiplier={2} style={styles.evidenceDetail}>{t(score.description)}</Text> : null}<Text maxFontSizeMultiplier={2} style={styles.evidenceDetail}>{score.max !== undefined ? t("{{earned}}/{{maximum}} points", { earned: score.earned, maximum: score.max }) : score.detail ? t(score.detail) : `${score.correct}/${score.total} ${t("correct")}`}</Text></View><Text maxFontSizeMultiplier={2} style={styles.evidencePercent}>{score.percent}%</Text></View><ProgressBar progress={score.percent / 100} tone="primary" /></Card>) : <Card style={styles.emptyEvidenceCard}><Text maxFontSizeMultiplier={2} style={styles.roadmapTitle}>{t("No evidence yet")}</Text><Text maxFontSizeMultiplier={2} style={styles.evidenceDetail}>{t("Complete a focused session to build track-aware evidence here.")}</Text></Card>}
     </View>
   );
 }

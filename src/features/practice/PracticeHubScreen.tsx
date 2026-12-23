@@ -441,7 +441,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
           <View style={styles.cardRail} />
           <View style={styles.heroText}>
             <Pressable
-              accessibilityLabel={`${t("Active topic")}: ${topicTitle}. ${topicDetail}. ${t("Change topic")}`}
+              accessibilityLabel={`${t("Active topic")}: ${topicTitle}.${topicDetail ? ` ${topicDetail}${/[.?!…:]$/u.test(topicDetail) ? "" : "."}` : ""} ${t("Change topic")}`}
               accessibilityRole="button"
               hitSlop={{ bottom: 8, top: 8 }}
               onPress={() => navigation.navigate(ROUTES.TOPIC_ROADMAP, { topicId: topic.id, trackId: activeTrack.id })}

@@ -68,9 +68,10 @@ function buildInstalledPackageProgressTabModel(
       const nodeId = score.nodeId;
       return {
         correct: score.correct,
-        detail: `${score.earned}/${score.max} points`,
+        earned: score.earned,
         id: nodeId,
         label: nodeId,
+        max: score.max,
         percent: score.percent,
         total: score.total,
       };
