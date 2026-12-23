@@ -66,7 +66,7 @@ export function AlgorithmsPracticeSummaryScreen({ navigation, route }: Props) {
   const normalizedDetails = coverageIsConsistent ? normalizeSessionResultDetails(result.score, answeredCount) : { points: null, score: null };
   const feedbackAvailable = result.feedbackItems.length > 0;
   const configurationNote = result.completionKind === "abandoned"
-    ? `${result.configuration.actualLength} ${t("items")} · ${t(result.configuration.feedbackTiming === "atSessionEnd" ? "Feedback at session end" : "Feedback after each answer")}`
+    ? `${result.configuration.actualLength} ${t("items", { count: result.configuration.actualLength })} · ${t(result.configuration.feedbackTiming === "atSessionEnd" ? "Feedback at session end" : "Feedback after each answer")}`
     : undefined;
 
   const resultProps: SessionResultOverviewProps = {

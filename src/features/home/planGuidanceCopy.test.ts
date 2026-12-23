@@ -21,6 +21,7 @@ function translators(locale: string) {
 
 function plan(overrides: Record<string, unknown> = {}, primary = "continue_plan"): HomePlanReady {
   return {
+    identity: { trackId: "coding-interview-dsa-problem-solving" },
     guidance: { home: { primary: { kind: primary } } },
     day: { status: "scheduled", slot: { localTime: "18:00" }, slotTimePassed: false },
     dueReviewCount: 0,
@@ -61,6 +62,8 @@ test("UI-10: due reviews and a passed slot time are mentioned only when they exi
   assert.equal(done.detail, "10 questions · Arrays and strings");
   const wholeTrack = homePlanCardCopy({ plan: plan({ identity: { trackId: "coding-interview-dsa-problem-solving" }, session: { areaLabel: "Track", sessionLength: 40 }, day: { status: "completed", slot: null, slotTimePassed: false } }), guidance: noForecast as never, t, tCommon });
   assert.equal(wholeTrack.detail, "40 questions · Coding Interview");
+  // Progress shows the same session in "Your learning rhythm" and must name the track the same way.
+  assert.ok(readFileSync("src/features/home/tabs/ProgressTab.tsx", "utf8").includes("localizeHomePlanArea(model.session.areaLabel, model.trackId, tCommon)"));
 });
 
 test("tight target (11.12.2026): an unreachable or overdue target never blocks Today; today's session leads and the warning is its note", () => {

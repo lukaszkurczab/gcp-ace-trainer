@@ -1,4 +1,5 @@
 import type { TrackId, ProposalOutcome, TargetAssessment } from "../../domain";
+import { getTrackDisplay } from "../../domain/tracks/trackRegistry";
 import { getTrackRoadmapCatalog } from "../practice/trackRoadmapCatalog";
 import type { RootStackParamList } from "../../navigation";
 import type { HomePlanReady } from "../../application/homePlanSnapshotReader";
@@ -6,8 +7,9 @@ import { ROUTES } from "../../constants/routes";
 
 export type Translate = (key: string, options?: Record<string, unknown>) => string;
 
-export function localizeHomePlanArea(plan: HomePlanReady, translate: Translate): string {
-  return translate(plan.session.areaLabel);
+// A session over the whole track is scoped "Track"; alone that word says nothing, so name the track.
+export function localizeHomePlanArea(areaLabel: string, trackId: TrackId, translate: Translate): string {
+  return translate(areaLabel === "Track" ? getTrackDisplay(trackId).shortTitle : areaLabel);
 }
 
 export function buildHomePlanPracticeSetupParams(

@@ -163,6 +163,7 @@
   "Diagnostic Baseline": "Sprawdzenie wiedzy",
   "Knowledge Check": "Sprawdzenie wiedzy",
   "items": "zadań",
+  "items_few": "zadania",
   "Questions": "Pytania",
   "Feedback after each answer": "Informacja zwrotna po każdej odpowiedzi",
   "Feedback at session end": "Informacja zwrotna na końcu sesji",

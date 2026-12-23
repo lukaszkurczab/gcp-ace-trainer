@@ -9,7 +9,7 @@ import i18next from 'i18next';
 
 const require = createRequire(import.meta.url);
 const { runtimeSelectors } = require('../../../testing/runtimeSelectors.ts');
-const { completionCopy } = require('../homePlanUiContract.ts');
+const { completionCopy, localizeHomePlanArea } = require('../homePlanUiContract.ts');
 const { chapterWaitingSummary, collapsedChapterRows, visibleGuidanceFacts } = require('../planGuidanceCopy.ts');
 const { trackChapterRows } = require('./todayNextSteps.ts');
 const source = readFileSync(new URL('./ProgressTab.tsx', import.meta.url), 'utf8');
@@ -29,7 +29,7 @@ export function renderProgressPlanSection(model, { locale = 'en', fontScale = 1,
   }
   void i18n.init({ initAsync: false, lng: locale, fallbackLng: 'en', keySeparator: false, resources, interpolation: { escapeValue: false } });
   const context = {
-    module: { exports: {} }, exports: {}, require, runtimeSelectors, completionCopy, trackChapterRows,
+    module: { exports: {} }, exports: {}, require, runtimeSelectors, completionCopy, localizeHomePlanArea, trackChapterRows,
     chapterWaitingSummary, collapsedChapterRows, visibleGuidanceFacts, useState: () => [showAllChapters, () => {}],
     useThemedStyles: () => ({}), createStyles: () => ({}),
     useTranslation: namespace => ({ t: i18n.getFixedT(locale, namespace) }),

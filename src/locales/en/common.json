@@ -163,6 +163,7 @@
   "Diagnostic Baseline": "Knowledge Check",
   "Knowledge Check": "Knowledge Check",
   "items": "items",
+  "items_few": "items",
   "Questions": "Questions",
   "Feedback after each answer": "Feedback after each answer",
   "Feedback at session end": "Feedback at session end",
