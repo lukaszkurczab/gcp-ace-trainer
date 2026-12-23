@@ -8,7 +8,7 @@ import type { ProgressEvidenceModel } from "../../../application/learningPlan/pr
 import type { ActivitySessionRecord } from "../../../application/activityReadModels";
 import type { GuidanceAction } from "../../../application/learningPlan";
 import type { HomePlanSnapshot } from "../../../application/homePlanSnapshotReader";
-import { completionCopy } from "../homePlanUiContract";
+import { completionCopy, localizeHomePlanArea } from "../homePlanUiContract";
 import { chapterWaitingSummary, collapsedChapterRows, visibleGuidanceFacts, type PlanChapterRow } from "../planGuidanceCopy";
 import { trackChapterRows } from "./todayNextSteps";
 import { currentFocusEvidenceCopy, effectivenessTrendCopy, trackNodeEvidenceCopy } from "./progressEvidenceCopy";
@@ -432,7 +432,7 @@ function ProgressPlanSection({ model, onAction, onRetry }: Readonly<{
           ))}
           <View style={[styles.planFact, styles.planFactLast, largeTextLayout ? styles.planFactLarge : null]} testID={runtimeSelectors.progressPlan.session()}>
             <Text maxFontSizeMultiplier={2} style={styles.planFactLabel}>{t("Your learning rhythm")}</Text>
-            <Text maxFontSizeMultiplier={2} style={[styles.planFactValue, largeTextLayout ? styles.planFactValueLarge : null]}>{`${tCommon(model.session.areaLabel)} · ${t("{{count}} question", { count: model.session.sessionLength })}`}</Text>
+            <Text maxFontSizeMultiplier={2} style={[styles.planFactValue, largeTextLayout ? styles.planFactValueLarge : null]}>{`${localizeHomePlanArea(model.session.areaLabel, model.trackId, tCommon)} · ${t("{{count}} question", { count: model.session.sessionLength })}`}</Text>
           </View>
         </View> : null}
 
@@ -510,8 +510,8 @@ function ActivitySection({ items, locale, onOpenActivity, onOpenActivityItem }: 
   );
 }
 
-function activityCountLabel(item: ProgressTabActivityItem, translate: (value: string) => string): string {
-  if (item.answerCount === item.totalCount) return `${item.itemCount} ${translate(item.itemCount === 1 ? "item" : "items")}`;
+function activityCountLabel(item: ProgressTabActivityItem, translate: (value: string, options?: { count: number }) => string): string {
+  if (item.answerCount === item.totalCount) return `${item.itemCount} ${translate(item.itemCount === 1 ? "item" : "items", { count: item.itemCount })}`;
   if (item.status === "ended-early") return `${item.answerCount} ${translate("of")} ${item.totalCount} ${translate("answered")}`;
   return `${item.answerCount} ${translate("answered")} · ${Math.max(0, item.totalCount - item.answerCount)} ${translate("unanswered")}`;
 }

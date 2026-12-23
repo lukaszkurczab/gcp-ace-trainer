@@ -163,6 +163,7 @@
   "Diagnostic Baseline": "Teadmiste kontroll",
   "Knowledge Check": "Teadmiste kontroll",
   "items": "üksust",
+  "items_few": "üksust",
   "Questions": "Küsimused",
   "Feedback after each answer": "Tagasiside pärast iga vastust",
   "Feedback at session end": "Tagasiside sessiooni lõpus",

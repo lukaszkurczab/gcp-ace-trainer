@@ -12,6 +12,10 @@ test("without Intl.PluralRules (Hermes) counts still take the right Polish and E
     for (const [count, noun] of [[1, "pytanie"], [2, "pytania"], [5, "pytań"], [10, "pytań"], [12, "pytań"], [22, "pytania"], [25, "pytań"]] as const) {
       assert.equal(toReview("pl", count), `${count} ${noun} do powtórki`);
     }
+    // The bare activity counter ("3 zadania") has only a "few" form beside its default.
+    const items = (lng: string, count: number) => i18n.getFixedT(lng, "common")("items", { count });
+    for (const [count, noun] of [[2, "zadania"], [4, "zadania"], [5, "zadań"], [12, "zadań"], [22, "zadania"]] as const) assert.equal(items("pl", count), noun);
+    assert.equal(items("en", 3), "items");
     assert.equal(toReview("en", 1), "1 question to review");
     assert.equal(toReview("en", 2), "2 questions to review");
     assert.notEqual(Intl.PluralRules, native);

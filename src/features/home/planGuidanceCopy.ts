@@ -1,6 +1,5 @@
 import type { TargetDateGuidancePresentation } from "../../application/learningPlan";
 import type { HomePlanReady } from "../../application/homePlanSnapshotReader";
-import { getTrackDisplay } from "../../domain/tracks/trackRegistry";
 import { homePlanDayStatusCopy } from "./homePlanDayStatus";
 import { localizeHomePlanArea } from "./homePlanUiContract";
 
@@ -55,10 +54,7 @@ export function homePlanCardCopy(input: Readonly<{
     ? t("homePlan.purpose.examRehearsal", { count: plan.session.daysToTarget ?? 0 })
     : plan.session.purpose === "interleaved"
       ? t("homePlan.purpose.interleaved")
-      // A session over the whole track is scoped "Track"; alone that word says nothing, so name the track.
-      : plan.session.areaLabel === "Track"
-        ? tCommon(getTrackDisplay(plan.identity.trackId).shortTitle)
-        : localizeHomePlanArea(plan, tCommon);
+      : localizeHomePlanArea(plan.session.areaLabel, plan.identity.trackId, tCommon);
   const detailParts = [
     scheduledToday ? null : t("{{count}} question", { count }),
     area,

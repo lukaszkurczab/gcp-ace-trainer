@@ -163,6 +163,7 @@
   "Diagnostic Baseline": "Verifica delle conoscenze",
   "Knowledge Check": "Verifica delle conoscenze",
   "items": "elementi",
+  "items_few": "elementi",
   "Questions": "Domande",
   "Feedback after each answer": "Spiegazioni dopo ogni risposta",
   "Feedback at session end": "Spiegazioni alla fine della sessione",
