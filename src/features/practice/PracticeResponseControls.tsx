@@ -142,7 +142,7 @@ function ChoiceOption({ editable, index, itemId, onPress, option, role }: Readon
   const correctness = practiceOptionCorrectnessValue(option.state);
 
   return <AnswerOption
-    accessibilityLabel={correctness ? `${option.text}. ${t(correctness)}` : option.text}
+    accessibilityLabel={option.text}
     accessibilityRole={role}
     accessibilityState={{ checked: selected, disabled: !editable }}
     accessibilityValue={correctness ? { text: t(correctness) } : undefined}

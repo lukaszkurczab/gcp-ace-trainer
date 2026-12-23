@@ -282,7 +282,8 @@ test("editing a proposal's local time recomputes its calendar before acceptance"
   assert.equal(created.proposal.nextSessionCalendar.kind, "available");
   if (created.proposal.nextSessionCalendar.kind !== "available") throw new Error("Expected an available next-session calendar.");
   assert.ok(created.proposal.nextSessionCalendar.calendar.availableDays.some((day) => day.localDate === "2026-10-02"));
-  assert.ok(created.proposal.nextSessionCalendar.calendar.availableDays.every((day) => day.selectedSession === null), "the fixed 40-question diagnostic is not silently replaced by a shorter request to fit 60 minutes");
+  assert.ok(created.proposal.nextSessionCalendar.calendar.availableDays.every((day) => (day.selectedSession?.sessionLength ?? 40) === 40), "the fixed 40-question diagnostic is not silently replaced by a shorter request to fit 60 minutes");
+  assert.ok(created.proposal.nextSessionCalendar.calendar.availableDays.some((day) => day.selectedWork?.phase === "diagnosis"), "it resumes over the following study days instead");
   const editedSlots = created.proposal.outcome.slots.map((slot) => ({ ...slot, localTime: "13:00" }));
   assert.equal(f.coordinator.updateSchedule(created.proposal.proposalId, TRACK, editedSlots), true);
   const resolved = await f.coordinator.resolve(created.proposal.proposalId, TRACK);
@@ -291,7 +292,7 @@ test("editing a proposal's local time recomputes its calendar before acceptance"
   assert.equal(resolved.proposal.nextSessionCalendar.kind, "available");
   if (resolved.proposal.nextSessionCalendar.kind === "available") {
     assert.equal(resolved.proposal.nextSessionCalendar.calendar.availableDays.some((day) => day.localDate === "2026-10-02"), false);
-    assert.ok(resolved.proposal.nextSessionCalendar.calendar.availableDays.every((day) => day.selectedSession === null), "rescheduling does not shorten the fixed diagnostic");
+    assert.ok(resolved.proposal.nextSessionCalendar.calendar.availableDays.every((day) => (day.selectedSession?.sessionLength ?? 40) === 40), "rescheduling does not shorten the fixed diagnostic");
   }
 });
 
@@ -600,6 +601,14 @@ test("real GCP proposals schedule one exact diagnostic across short and long 20-
     assert.deepEqual(longerCalendar.calendar.unscheduledWorkDemandIds, []);
     assert.ok(longerCalendar.calendar.availableDays.some((day) => day.selectedWork?.phase === "practice"), "the canonical next practice stage follows the completed forecast diagnostic");
     assert.ok(longer.proposal.fullGoalWorkload.unknownChapterIds.length > 0, "unavailable Premium scopes remain explicit instead of being filled with invented practice requests");
+  }
+  // The next-session calendar resumes the same diagnosis: longer than one 20-minute study day is not "1 session missing".
+  const nextCalendar = longer.proposal.nextSessionCalendar;
+  assert.equal(nextCalendar.kind, "available");
+  if (nextCalendar.kind === "available") {
+    assert.notEqual(nextCalendar.calendar.kind, "shortfall");
+    assert.equal(nextCalendar.calendar.unscheduledSessionCount, 0);
+    assert.equal(nextCalendar.calendar.availableDays.find((day) => day.selectedSession !== null)?.selectedWork?.phase, "diagnosis");
   }
 });
 

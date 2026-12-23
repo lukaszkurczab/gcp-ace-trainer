@@ -19,7 +19,8 @@ test("answer cards show state through the card and letter without a redundant st
 });
 
 test("practice and review keep correctness and selection in accessibility semantics", () => {
-  assert.match(controlsSource, /accessibilityLabel=\{correctness \? `\$\{option\.text\}\. \$\{t\(correctness\)\}` : option\.text\}/u);
+  // The state lives in the value only: with the label repeating it, screen readers read it twice.
+  assert.match(controlsSource, /accessibilityLabel=\{option\.text\}/u);
   assert.match(controlsSource, /accessibilityState=\{\{ checked: selected, disabled: !editable \}\}/u);
   assert.match(controlsSource, /accessibilityValue=\{correctness \? \{ text: t\(correctness\) \} : undefined\}/u);
   assert.doesNotMatch(controlsSource, /statusLabel/u);

@@ -228,7 +228,6 @@ export class LearningPlanProposalCoordinator {
         ...(context.recommendation.executionPolicy.initialDiagnosis ? { diagnosisMode: resolved.track.getMode(context.recommendation.executionPolicy.initialDiagnosis.modeId), diagnosisStatus: context.recommendation.diagnosis } : { diagnosisStatus: context.recommendation.diagnosis }),
         ...(context.recommendation.reviewMode ? { reviewMode: context.recommendation.reviewMode } : {}),
       });
-      const continuationDemands = fullGoalWorkload.sessionDemands.filter((demand) => demand.kind === "continue_existing");
       const nextSessionCalendar = buildNextSessionCalendar({
         goal: context.goalRecord,
         minutesPerStudyDay: context.minutesPerStudyDay,
@@ -237,7 +236,7 @@ export class LearningPlanProposalCoordinator {
         now: requestedAt,
         sessions: (after.sessions ?? []).filter((session) => session.trackId === trackId),
         legalSessions: legalOptionsForNextSession(legalSessions, outcome.nextSession.requestedLength),
-        sessionDemands: continuationDemands,
+        sessionDemands: nextSessionDemands(fullGoalWorkload.sessionDemands, outcome.nextSession),
         sessionLocalTimesByDay: sessionTimesByDay(outcome.slots),
       });
       const continuationReviewIds = new Set(fullGoalWorkload.sessionDemands.flatMap((demand) => demand.kind === "continue_existing" ? demand.reviewEntryIds ?? [] : []));
@@ -415,7 +414,7 @@ export class LearningPlanProposalCoordinator {
     const nextSessionCalendar = buildNextSessionCalendar({ goal: calendarGoal, minutesPerStudyDay: context.minutesPerStudyDay, localToday: context.localToday,
       timezone: context.timezone, now, sessions: stored.calendarInputs.sessions,
       legalSessions: legalOptionsForNextSession(stored.calendarInputs.legalSessions, stored.proposal.outcome.nextSession.requestedLength),
-      sessionDemands: stored.proposal.fullGoalWorkload.sessionDemands.filter((demand) => demand.kind === "continue_existing"), sessionLocalTimesByDay: localTimes });
+      sessionDemands: nextSessionDemands(stored.proposal.fullGoalWorkload.sessionDemands, stored.proposal.outcome.nextSession), sessionLocalTimesByDay: localTimes });
     const fullGoalCalendar = buildFullGoalCalendar({ goal: calendarGoal, minutesPerStudyDay: context.minutesPerStudyDay, localToday: context.localToday,
       timezone: context.timezone, now, sessions: stored.calendarInputs.sessions, legalSessions: stored.calendarInputs.legalSessions,
       sessionLocalTimesByDay: localTimes, dueObligations: stored.calendarInputs.dueObligations, sessionDemands: stored.calendarInputs.sessionDemands });
@@ -584,6 +583,15 @@ function buildNextSessionCalendar(input: Readonly<{
       requiredSessionCount: input.sessionDemands.length > 0 ? 0 : 1,
     }) });
   } catch { return Object.freeze({ kind: "unavailable", reason: "no_legal_session_estimate" }); }
+}
+
+/**
+ * Work the next-session calendar has to place: a started session, or a fresh initial diagnosis. The diagnosis may
+ * continue on the following study days, as the full-goal calendar already plans it; without this a 40-question
+ * diagnosis longer than one study day made every dated plan "not fit".
+ */
+function nextSessionDemands(demands: readonly PlanningSessionDemand[], nextSession: ProposalOutcome["nextSession"]): readonly PlanningSessionDemand[] {
+  return demands.filter((demand) => demand.kind === "continue_existing" || (nextSession.kind === "diagnosis" && demand.phase === "diagnosis" && demand.modeId === nextSession.modeId));
 }
 
 function legalOptionsForNextSession(

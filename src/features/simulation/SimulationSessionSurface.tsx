@@ -42,6 +42,8 @@ export function SimulationSessionSurface({ projection }: SimulationSessionSurfac
   const interactionLocked = projection.state !== "editable";
   const savedResponse = projection.state === "editable" && projection.notice?.message === "Saved";
   const preparing = projection.state === "preparing";
+  // Producers format the position in English ("3 of 40"); the joining word is translated here, where `t` lives.
+  const positionLabel = projection.position?.label.replace(" of ", ` ${t("of")} `);
 
   return (
     <View style={styles.root} testID={runtimeIdentity ? runtimeSelectors.simulation.root(runtimeIdentity.sessionId) : undefined}>
@@ -50,11 +52,11 @@ export function SimulationSessionSurface({ projection }: SimulationSessionSurfac
         layout={projection.confirmation ? "simulationConfirmation" : savedResponse ? "simulationSaved" : "simulation"}
         modeLabel={projection.modeLabel ? t(projection.modeLabel) : undefined}
         onPositionPress={projection.state === "editable" ? () => setNavigatorVisible(true) : undefined}
-        position={projection.position}
-        positionAccessibilityLabel={projection.position ? `Open question navigator, ${projection.position.label}` : undefined}
+        position={positionLabel ? { accessibilityLabel: `${t("Question")} ${positionLabel}`, label: positionLabel } : undefined}
+        positionAccessibilityLabel={positionLabel ? `${t("Open question navigator")}, ${positionLabel}` : undefined}
         positionTestID={runtimeIdentity ? runtimeSelectors.simulation.position(runtimeIdentity.sessionId) : undefined}
         progress={projection.progress}
-        timer={projection.timer}
+        timer={projection.timer ? { ...projection.timer, accessibilityLabel: `${t("Time remaining")} ${projection.timer.label}` } : undefined}
         timerTestID={runtimeIdentity ? runtimeSelectors.simulation.timer(runtimeIdentity.sessionId) : undefined}
       >
         {preparing ? <SimulationLoadingSkeleton /> : (

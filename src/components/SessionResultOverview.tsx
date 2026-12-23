@@ -62,6 +62,8 @@ export type SessionResultOverviewProps = Readonly<{
   }>;
   rootTestID?: string;
   score: SessionResultScore | null;
+  /** Distinct questions behind the missed answers; topic practice asks a missed question again, so answers can outnumber questions. */
+  toReviewQuestionCount?: number;
   secondaryNote?: Readonly<{ testID?: string; text: string }>;
   totalOccurrences: number;
   unansweredCount: number;
@@ -114,6 +116,7 @@ export function SessionResultOverview(props: SessionResultOverviewProps) {
   rootTestID,
   score,
   secondaryNote,
+  toReviewQuestionCount,
   totalOccurrences,
   unansweredCount,
   variant = "practice",
@@ -125,7 +128,7 @@ export function SessionResultOverview(props: SessionResultOverviewProps) {
   const scoreStatus = noAnswers ? "No answers were submitted." : score === null ? "Score unavailable." : null;
   const visibleScore = noAnswers ? null : score;
   const toReviewCount = visibleScore ? visibleScore.incorrectCount + visibleScore.partialCount : 0;
-  const leadHeadline = sessionResultHeadline({ completion, score: visibleScore, totalOccurrences, variant });
+  const leadHeadline = sessionResultHeadline({ completion, score: visibleScore, toReviewQuestionCount, totalOccurrences, variant });
   // "N to review" only when the screen offers the way to review them; otherwise the score leads (UI-23).
   const headline = leadHeadline?.kind === "toReview" && review === undefined && visibleScore !== null
     ? { kind: "score" as const, percent: Math.round(visibleScore.correctCount / totalOccurrences * 100) }
@@ -183,16 +186,17 @@ export function SessionResultOverview(props: SessionResultOverviewProps) {
 }
 
 /** Practice leads with the count to review; a simulation leads with its score; nothing invented without a score. */
-export function sessionResultHeadline({ completion, score, totalOccurrences, variant }: Readonly<{
+export function sessionResultHeadline({ completion, score, toReviewQuestionCount, totalOccurrences, variant }: Readonly<{
   completion: "completed" | "endedEarly";
   score: SessionResultScore | null;
+  toReviewQuestionCount?: number;
   totalOccurrences: number;
   variant: SessionResultVariant;
 }>): SessionResultHeadline | null {
   if (score === null || totalOccurrences <= 0) return null;
   if (variant === "assessment") return { kind: "score", percent: Math.round(score.correctCount / totalOccurrences * 100) };
   const toReview = score.incorrectCount + score.partialCount;
-  if (toReview > 0) return { count: toReview, kind: "toReview" };
+  if (toReview > 0) return { count: toReviewQuestionCount || toReview, kind: "toReview" };
   return completion === "completed" && score.correctCount === totalOccurrences ? { kind: "allCorrect" } : null;
 }
 

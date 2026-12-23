@@ -226,6 +226,12 @@ test("UI-23 D8: one question to review uses the singular form, Polish plural for
   assert.match(renderSessionResultOverview(reviewProps({ score: { correctCount: 7, partialCount: 1, incorrectCount: 2 } }), { locale: "pl" }).text, /3 pytania do powtórki/);
 });
 
+test("RESULT-REVIEW-COUNT: the headline counts distinct questions when a missed question was asked again", () => {
+  const score = { correctCount: 1, partialCount: 0, incorrectCount: 9 };
+  assert.match(renderSessionResultOverview(reviewProps({ score, toReviewQuestionCount: 6 })).text, /6 questions to review/);
+  assert.match(renderSessionResultOverview(reviewProps({ score })).text, /9 questions to review/);
+});
+
 test("UI-23 D8: a full score gets a short acknowledgement and leads back to practice", () => {
   const rendered = renderSessionResultOverview(reviewProps({ score: { correctCount: 10, partialCount: 0, incorrectCount: 0 } }));
   assert.match(rendered.text, /Session complete All correct/);

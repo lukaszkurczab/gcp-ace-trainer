@@ -161,6 +161,7 @@ export function ResultScreen({ navigation, route, readSummary, fixtureNotice, on
     review: certificationPractice || certificationExam ? { onPress: (filter) => navigation.navigate(ROUTES.EXAM_REVIEW, { sessionId: route.params.sessionId, filter }), testID: runtimeSelectors.summary.reviewAnswers(route.params.sessionId) } : undefined,
     rootTestID: runtimeSelectors.summary.root(route.params.sessionId),
     score: normalizedDetails.score,
+    toReviewQuestionCount: summary.certificationPracticeReview?.items ? new Set(summary.certificationPracticeReview.items.filter((item) => item.result !== "correct").map((item) => item.questionId)).size : undefined,
     secondaryNote: certificationExam && summary.certificationExam
           ? { text: session.configurationSnapshot.scoringPolicyId === "patternly-ccarp-complete-item-v1"
             ? `${t("Raw practice score")}: ${summary.certificationExam.overallPointsEarned} / ${summary.certificationExam.maxPoints} (${Math.round(summary.certificationExam.overallPointsEarned / summary.certificationExam.maxPoints * 100)}%). ${t("One point per fully correct item; all other items receive zero. This is not an official scaled score or a prediction of passing.")}`

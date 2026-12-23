@@ -1041,6 +1041,7 @@
   "Not answered": "Nicht beantwortet",
   "Method": "Methode",
   "Choose an approach": "Wähle einen Ansatz",
+  "Pick the approach that meets every requirement at the lowest time and memory cost.": "Wähle den Ansatz, der alle Anforderungen mit dem geringsten Zeit- und Speicheraufwand erfüllt.",
   "Analyze the complexity": "Analysiere die Komplexität",
   "Saving…": "Wird gespeichert…",
   "Continue to complexity": "Weiter zur Komplexität",

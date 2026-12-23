@@ -236,9 +236,17 @@ test("an explicit shared twenty-minute split persists and reprojects each real t
         assert.deepEqual(next.availableDays.map(day => [day.localDate, day.availableMinutes]), [["2026-10-02", budget]]);
         assert.equal(next.totalAvailableMinutes, budget);
         assert.equal(next.kind, "shortfall");
-        assert.deepEqual(next.noFitDays, ["2026-10-02"]);
-        assert.equal(next.availableDays[0]!.reason, "no_legal_session_fits");
-        assert.equal(next.availableDays[0]!.selectedSession, null);
+        if (trackId === TRACK) {
+          // The fixed 40-question diagnosis starts within the budget and resumes on later study days; here there are none.
+          assert.deepEqual(next.noFitDays, []);
+          assert.equal(next.availableDays[0]!.selectedSession?.sessionLength, 40);
+          assert.equal(next.availableDays[0]!.selectedWork?.plannedMinutes, budget);
+          assert.deepEqual(next.unscheduledWorkDemandIds, ["diagnosis:certification-diagnostic-baseline"]);
+        } else {
+          assert.deepEqual(next.noFitDays, ["2026-10-02"]);
+          assert.equal(next.availableDays[0]!.reason, "no_legal_session_fits");
+          assert.equal(next.availableDays[0]!.selectedSession, null);
+        }
 
         assert.equal(proposal.fullGoalCalendar.kind, "available");
         if (proposal.fullGoalCalendar.kind !== "available") throw new Error("The full-goal calendar must retain the allocated capacity.");
