@@ -33,6 +33,7 @@ type ProgressTabProps = {
   onOpenActivityItem: (item: ActivityItem) => void;
   onOpenChapter: (nodeId: string) => void;
   onOpenGoal: () => void;
+  onOpenGoals: () => void;
   onOpenPractice: () => void;
   onPracticeChapter: (nodeId: string) => void;
   onHomePlanAction: (action: GuidanceAction) => void;
@@ -105,6 +106,7 @@ export function ProgressTab({
   onOpenActivityItem,
   onOpenChapter,
   onOpenGoal,
+  onOpenGoals,
   onOpenPractice,
   onPracticeChapter,
   onHomePlanAction,
@@ -141,7 +143,7 @@ export function ProgressTab({
 
       {overview.trend ? <TrendCard trend={overview.trend} /> : null}
 
-      <GoalCard homePlan={homePlan} onAction={onHomePlanAction} onOpenGoal={onOpenGoal} onRetry={onRetryHomePlan} plan={plan} />
+      <GoalCard homePlan={homePlan} onAction={onHomePlanAction} onOpenGoal={onOpenGoal} onOpenGoals={onOpenGoals} onRetry={onRetryHomePlan} plan={plan} />
 
       {activeTrack.familyId === "certification" ? <ReadinessChecklistSection trackId={activeTrack.id} homePlan={homePlan} activityRecords={activityRecords} evidence={evidence} /> : null}
 
@@ -240,10 +242,11 @@ function TrendCard({ trend }: Readonly<{ trend: ProgressTrend }>) {
   );
 }
 
-function GoalCard({ homePlan, onAction, onOpenGoal, onRetry, plan }: Readonly<{
+function GoalCard({ homePlan, onAction, onOpenGoal, onOpenGoals, onRetry, plan }: Readonly<{
   homePlan: HomePlanSnapshot | null;
   onAction: (action: GuidanceAction) => void;
   onOpenGoal: () => void;
+  onOpenGoals: () => void;
   onRetry?: () => void;
   plan: ProgressPlanPresentationModel;
 }>) {
@@ -281,7 +284,7 @@ function GoalCard({ homePlan, onAction, onOpenGoal, onRetry, plan }: Readonly<{
   }
   return (
     <View style={styles.section} testID={runtimeSelectors.progressPlan.root()}>
-      <SectionLabel title={tCommon("Goal")} />
+      <SectionLabel title={tCommon("Goal")} action={{ label: t("goals.all"), onPress: onOpenGoals, testID: runtimeSelectors.progress.allGoals() }} />
       {content}
     </View>
   );

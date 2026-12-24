@@ -4,10 +4,12 @@ import { useTranslation } from "react-i18next";
 import type { HomePlanReady } from "../../../application/homePlanSnapshotReader";
 import { Card, Icon, ListRow, ProgressBar, type IconName } from "../../../components";
 import { SectionLabel } from "../../../components/SectionLabel";
-import type { TrainingSession } from "../../../domain";
+import type { OtherGoalToday } from "../../../application/goalsOverview";
+import { getTrackDisplay, type TrackId, type TrainingSession } from "../../../domain";
 import { useAppPreferences, useThemedStyles } from "../../../preferences";
 import { runtimeSelectors } from "../../../testing/runtimeSelectors";
 import { spacing, type AppColors } from "../../../theme";
+import { getTrackIconName } from "../../../components/trackIcon";
 import { sessionModeTitle } from "../../practice/activeSessionConflict";
 import { buildTodayWeek, currentChapterRow, pausedSessionPosition, trackChapterRows, type TodayWeek } from "./todayNextSteps";
 
@@ -21,13 +23,17 @@ type Props = Readonly<{
   separateReviewCount: number;
   onReviewDue: () => void;
   onOpenProgress: () => void;
+  /** UI-74: goals of other tracks still planned for today. */
+  otherGoalsToday: readonly OtherGoalToday[];
+  onSwitchTrack: (trackId: TrackId) => void;
+  onOpenGoals: () => void;
 }>;
 
 /**
  * What Today offers under its decision card (owner, 12.12.2026: "Today looks empty"): an open session, due
  * reviews, the plan's week and the chapter in progress. Results and history stay on Progress (decision D3).
  */
-export function HomeNextSteps({ homePlan, largeText, onOpenProgress, onResumePaused, onReviewDue, pausedSession, separateReviewCount }: Props) {
+export function HomeNextSteps({ homePlan, largeText, onOpenGoals, onOpenProgress, onResumePaused, onReviewDue, onSwitchTrack, otherGoalsToday, pausedSession, separateReviewCount }: Props) {
   const styles = useThemedStyles(createStyles);
   const { locale } = useAppPreferences();
   const { t } = useTranslation("common");
@@ -38,6 +44,21 @@ export function HomeNextSteps({ homePlan, largeText, onOpenProgress, onResumePau
 
   return (
     <>
+      {otherGoalsToday.map(({ localTime, trackId }) => {
+        const track = getTrackDisplay(trackId);
+        return (
+          <ActionRow
+            key={trackId}
+            action={tPlan("todayNext.switchTrack")}
+            detail={tPlan("todayNext.plannedAt", { time: localTime })}
+            icon={getTrackIconName(trackId)}
+            largeText={largeText}
+            onPress={() => onSwitchTrack(trackId)}
+            testID={runtimeSelectors.home.alsoToday(trackId)}
+            title={tPlan("todayNext.alsoToday", { track: t(track.shortTitle) })}
+          />
+        );
+      })}
       {pausedSession && position && onResumePaused ? (
         <ActionRow
           action={t("Resume")}
@@ -60,7 +81,7 @@ export function HomeNextSteps({ homePlan, largeText, onOpenProgress, onResumePau
           title={tPlan("homePlan.reviewsDue", { count: separateReviewCount })}
         />
       ) : null}
-      {week ? <WeekCard largeText={largeText} week={week} /> : null}
+      {week ? <WeekCard largeText={largeText} onOpenGoals={onOpenGoals} week={week} /> : null}
       {chapter ? (
         <View style={styles.section}>
           <SectionLabel title={tPlan("todayNext.currentChapter")} action={{ label: t("Progress"), onPress: onOpenProgress }} />
@@ -96,7 +117,7 @@ function ActionRow({ action, detail, icon, largeText, onPress, testID, title }: 
   );
 }
 
-function WeekCard({ largeText, week }: Readonly<{ largeText: boolean; week: TodayWeek }>) {
+function WeekCard({ largeText, onOpenGoals, week }: Readonly<{ largeText: boolean; onOpenGoals: () => void; week: TodayWeek }>) {
   const styles = useThemedStyles(createStyles);
   const { colors } = useAppPreferences();
   const { t } = useTranslation("common");
@@ -105,7 +126,7 @@ function WeekCard({ largeText, week }: Readonly<{ largeText: boolean; week: Toda
   const next = week.next && nextDay ? tPlan("todayNext.next", { when: week.next.time ? `${nextDay}, ${week.next.time}` : nextDay }) : null;
   return (
     <View style={styles.section}>
-      <SectionLabel title={t("This week")} />
+      <SectionLabel title={t("This week")} action={{ label: tPlan("goals.all"), onPress: onOpenGoals, testID: runtimeSelectors.home.allGoals() }} />
       <Card style={styles.card} testID={runtimeSelectors.home.planWeek()}>
         <View style={styles.week}>
           {week.days.map((day) => (

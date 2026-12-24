@@ -354,5 +354,16 @@
   "progressOverview.answersOf": "{{answered}} von {{required}} Antworten",
   "progressOverview.needed": "Jetzt {{percent}} % richtig, nötig {{target}} %.",
   "progressOverview.chapter": "Kapitel",
-  "progressOverview.chapterUnavailable": "Dieses Kapitel konnte nicht geöffnet werden. Versuche es erneut."
+  "progressOverview.chapterUnavailable": "Dieses Kapitel konnte nicht geöffnet werden. Versuche es erneut.",
+  "goals.title": "Ziele",
+  "goals.all": "Alle Ziele",
+  "goals.add": "Ziel hinzufügen",
+  "goals.choose": "Lernpfad für das neue Ziel wählen",
+  "goals.state.paused": "Pausiert",
+  "goals.state.completed": "Abgeschlossen",
+  "goals.state.no_plan": "Noch kein Plan",
+  "todayNext.alsoToday": "Heute auch: {{track}}",
+  "todayNext.plannedAt": "Sitzung geplant für {{time}}",
+  "todayNext.switchTrack": "Wechseln",
+  "todayNext.switchFailed": "Der Lernpfad wurde nicht geändert. Versuche es erneut."
 }

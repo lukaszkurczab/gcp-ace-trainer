@@ -10,7 +10,8 @@ import { useTranslation } from "react-i18next";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 
 import { Button, Card, Icon, SkeletonShape, TabScreenName, useSkeletonGlassMotion } from "../../../components";
-import type { TrackDisplay, TrainingSession } from "../../../domain";
+import type { TrackDisplay, TrackId, TrainingSession } from "../../../domain";
+import type { OtherGoalToday } from "../../../application/goalsOverview";
 import type { CodingInterviewDashboard } from "../../../application/coding-interview";
 import type { GuidanceAction } from "../../../application/learningPlan";
 import { presentTargetDateGuidance } from "../../../application/learningPlan";
@@ -51,6 +52,10 @@ type HomeTabProps = {
   onReviewDue: () => void;
   onStartLearning: (topicId: string) => void;
   homePlan: HomePlanSnapshot | null;
+  /** UI-74: goals of other tracks still planned for today; a tap switches the track. */
+  otherGoalsToday: readonly OtherGoalToday[];
+  onSwitchTrack: (trackId: TrackId) => void;
+  onOpenGoals: () => void;
   goalInvitationAudience: "guest" | "account";
   showGoalInvitation: boolean;
   /** T27: what Today shows from the learning history, projected with the shell read. */
@@ -113,12 +118,15 @@ export function HomeTab({
   onChangeTrack,
   onChooseTopic,
   onDismissGoalOnboarding,
+  onOpenGoals,
   onOpenSettings,
   onSetGoal,
   onRecommendationAction,
   onHomePlanAction,
   onRetryHomePlan,
   onReviewDue,
+  onSwitchTrack,
+  otherGoalsToday,
   onStartLearning,
   homePlan,
   goalInvitationAudience,
@@ -429,7 +437,10 @@ export function HomeTab({
         largeText={largeText}
         onOpenProgress={() => onHomePlanAction({ kind: "view_progress", destination: "Progress" })}
         onResumePaused={pausedResume?.enabled ? () => onRecommendationAction(pausedResume.action) : null}
+        onOpenGoals={onOpenGoals}
         onReviewDue={onReviewDue}
+        onSwitchTrack={onSwitchTrack}
+        otherGoalsToday={otherGoalsToday}
         pausedSession={pausedSession}
         separateReviewCount={separateReviewCount}
       />

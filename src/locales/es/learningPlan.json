@@ -354,5 +354,16 @@
   "progressOverview.answersOf": "{{answered}} de {{required}} respuestas",
   "progressOverview.needed": "Ahora {{percent}} % de aciertos, se necesita {{target}} %.",
   "progressOverview.chapter": "Capítulo",
-  "progressOverview.chapterUnavailable": "No se pudo abrir este capítulo. Inténtalo de nuevo."
+  "progressOverview.chapterUnavailable": "No se pudo abrir este capítulo. Inténtalo de nuevo.",
+  "goals.title": "Objetivos",
+  "goals.all": "Todos los objetivos",
+  "goals.add": "Añadir un objetivo",
+  "goals.choose": "Elige una ruta para el nuevo objetivo",
+  "goals.state.paused": "En pausa",
+  "goals.state.completed": "Completado",
+  "goals.state.no_plan": "Aún sin plan",
+  "todayNext.alsoToday": "Hoy también: {{track}}",
+  "todayNext.plannedAt": "Sesión prevista a las {{time}}",
+  "todayNext.switchTrack": "Cambiar",
+  "todayNext.switchFailed": "No se cambió la ruta. Inténtalo de nuevo."
 }

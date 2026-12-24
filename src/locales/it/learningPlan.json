@@ -354,5 +354,16 @@
   "progressOverview.answersOf": "{{answered}} risposte su {{required}}",
   "progressOverview.needed": "Ora {{percent}}% corrette, serve {{target}}%.",
   "progressOverview.chapter": "Capitolo",
-  "progressOverview.chapterUnavailable": "Impossibile aprire questo capitolo. Riprova."
+  "progressOverview.chapterUnavailable": "Impossibile aprire questo capitolo. Riprova.",
+  "goals.title": "Obiettivi",
+  "goals.all": "Tutti gli obiettivi",
+  "goals.add": "Aggiungi un obiettivo",
+  "goals.choose": "Scegli un percorso per il nuovo obiettivo",
+  "goals.state.paused": "In pausa",
+  "goals.state.completed": "Completato",
+  "goals.state.no_plan": "Ancora nessun piano",
+  "todayNext.alsoToday": "Oggi anche: {{track}}",
+  "todayNext.plannedAt": "Sessione prevista alle {{time}}",
+  "todayNext.switchTrack": "Cambia",
+  "todayNext.switchFailed": "Il percorso non è stato cambiato. Riprova."
 }

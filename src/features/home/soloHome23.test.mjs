@@ -56,6 +56,7 @@ function shell(overrides = {}) {
     getReviewQueueItems: async () => ({ ok: true, value: [] }),
     getTrainingAttempts: async () => ({ ok: true, value: [] }), loadActivitySessionRecords: async () => [],
     homePlanSnapshotReader: { read: async () => null }, loadGoal: async () => null, loadGoalOnboardingDismissed: () => true,
+    loadOtherGoalsToday: async () => [], selectActiveTrack: async () => {},
     describeOperationalFailure: (_error, fallback) => fallback,
     ...overrides,
   };
@@ -366,7 +367,7 @@ function snapshotData(overrides = {}) {
     activityRecords: [], algorithmsDashboard: null, algorithmsDashboardError: null,
     homePractice: { kind: 'snapshot' }, capturedAt: '2026-10-15T09:00:00Z',
     progressEvidence: { capturedAt: '2026-10-15T09:00:00Z' }, progressEvidenceError: null,
-    goal: null, goalOnboardingDismissed: true, homePlan: null,
+    goal: null, goalOnboardingDismissed: true, homePlan: null, otherGoalsToday: [],
     activeSession: null, homeHistory: { trackId: 'aws-certified-solutions-architect-associate', now: '2026-10-15T09:00:00Z' }, ...overrides,
   };
 }

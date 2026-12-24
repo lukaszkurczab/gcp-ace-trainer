@@ -354,5 +354,16 @@
   "progressOverview.answersOf": "{{answered}} of {{required}} answers",
   "progressOverview.needed": "{{percent}}% correct now, {{target}}% needed.",
   "progressOverview.chapter": "Chapter",
-  "progressOverview.chapterUnavailable": "This chapter could not be opened. Try again."
+  "progressOverview.chapterUnavailable": "This chapter could not be opened. Try again.",
+  "goals.title": "Goals",
+  "goals.all": "All goals",
+  "goals.add": "Add a goal",
+  "goals.choose": "Choose a track for the new goal",
+  "goals.state.paused": "Paused",
+  "goals.state.completed": "Completed",
+  "goals.state.no_plan": "No plan yet",
+  "todayNext.alsoToday": "Also today: {{track}}",
+  "todayNext.plannedAt": "Session planned for {{time}}",
+  "todayNext.switchTrack": "Switch",
+  "todayNext.switchFailed": "Your track was not changed. Try again."
 }

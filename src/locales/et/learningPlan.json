@@ -354,5 +354,16 @@
   "progressOverview.answersOf": "Vastuseid: {{answered}} / {{required}}",
   "progressOverview.needed": "Praegu {{percent}}% õigeid, vaja {{target}}%.",
   "progressOverview.chapter": "Peatükk",
-  "progressOverview.chapterUnavailable": "Seda peatükki ei saanud avada. Proovi uuesti."
+  "progressOverview.chapterUnavailable": "Seda peatükki ei saanud avada. Proovi uuesti.",
+  "goals.title": "Eesmärgid",
+  "goals.all": "Kõik eesmärgid",
+  "goals.add": "Lisa eesmärk",
+  "goals.choose": "Vali uue eesmärgi jaoks õppesuund",
+  "goals.state.paused": "Peatatud",
+  "goals.state.completed": "Lõpetatud",
+  "goals.state.no_plan": "Plaani veel pole",
+  "todayNext.alsoToday": "Täna ka: {{track}}",
+  "todayNext.plannedAt": "Sessioon on kavas kell {{time}}",
+  "todayNext.switchTrack": "Vaheta",
+  "todayNext.switchFailed": "Õppesuunda ei muudetud. Proovi uuesti."
 }

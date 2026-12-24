@@ -18,6 +18,7 @@ export const ROUTES = {
   ACCOUNT_ENTRY: "AccountEntry",
   BACKEND_DIAGNOSTICS: "BackendDiagnostics",
   SELECT_TRACK: "select_track",
+  GOALS: "Goals",
   GOAL_CADENCE: "GoalCadence",
   LEARNING_PLAN_PROPOSAL: "LearningPlanProposal",
   LEARNING_PLAN_EDITOR: "LearningPlanEditor",
