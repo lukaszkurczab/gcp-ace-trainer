@@ -407,7 +407,7 @@
   "Back to Practice": "Tagasi harjutama",
   "Complete": "Valmis",
   "Required": "Kohustuslik",
-  "Complete all four stages before finishing.": "Täida enne lõpetamist kõik neli etappi.",
+  "The simulation could not be finished. Your saved responses are preserved.": "Simulatsiooni ei õnnestunud lõpetada. Sinu salvestatud vastused säilivad.",
   "Design Interview Simulation is unavailable.": "Disainiintervjuu simulatsioon pole saadaval.",
   "Finish simulation": "Lõpeta simulatsioon",
   "Keep editing": "Jätka muutmist",

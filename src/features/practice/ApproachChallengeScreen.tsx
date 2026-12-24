@@ -413,8 +413,8 @@ export function ApproachChallengeScreen({ navigation, route }: Props) {
         const correct = option.reviewState === "correct" || option.reviewState === "omitted_correct";
         const state = approachChallengeOptionState({ selected, accepted: stage.accepted, reviewState: option.reviewState, resultKind: stage.result?.kind ?? null });
         const resultLabel = selected && stage.result ? t(stage.result.kind === "correct" ? "Correct answer" : "Your answer: {{result}}", { result: t(resultTitle(stage.result.kind)) })
-          : stage.accepted && correct ? t("Correct answer") : option.text;
-        return <AnswerOption key={option.id} letter={String.fromCharCode(65 + index)} text={option.text} resultLabel={stage.accepted && (correct || selected) ? t(correct ? "Correct answer" : resultTitle(stage.result?.kind ?? "incorrect")) : undefined} accessibilityRole="radio" accessibilityState={{ checked: selected }} accessibilityLabel={stage.accepted ? `${option.text}. ${resultLabel}` : option.text} state={state} disabled={stage.accepted || busy || exitBlocked || exitOpen} onPress={() => { if (!busyRef.current && !exitBlocked && !exitOpen) setSelectedOption(option.id); }} testID={`acm6-option-${index}`} />;
+          : stage.accepted && correct ? t("Correct answer") : null;
+        return <AnswerOption key={option.id} letter={String.fromCharCode(65 + index)} text={option.text} resultLabel={stage.accepted && (correct || selected) ? t(correct ? "Correct answer" : resultTitle(stage.result?.kind ?? "incorrect")) : undefined} accessibilityRole="radio" accessibilityState={{ checked: selected }} accessibilityLabel={resultLabel ? `${option.text}. ${resultLabel}` : option.text} state={state} disabled={stage.accepted || busy || exitBlocked || exitOpen} onPress={() => { if (!busyRef.current && !exitBlocked && !exitOpen) setSelectedOption(option.id); }} testID={`acm6-option-${index}`} />;
       })}
       {stage.accepted ? <ApproachChallengeFeedback stage={stage} /> : null}
       {exitOpen ? <ExitModal sessionId={stage.sessionId} trackId={APPROACH_CHALLENGE_TRACK_ID}

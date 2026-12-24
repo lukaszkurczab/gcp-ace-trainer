@@ -407,7 +407,7 @@
   "Back to Practice": "Volver a practicar",
   "Complete": "Completo",
   "Required": "Obligatorio",
-  "Complete all four stages before finishing.": "Completa las cuatro etapas antes de terminar.",
+  "The simulation could not be finished. Your saved responses are preserved.": "No se pudo finalizar la simulación. Tus respuestas guardadas se conservan.",
   "Design Interview Simulation is unavailable.": "La simulación de entrevista de diseño no está disponible.",
   "Finish simulation": "Terminar simulación",
   "Keep editing": "Seguir editando",

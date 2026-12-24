@@ -427,6 +427,9 @@ test("production Approach Challenge screen withholds option keys until save and 
     assert.equal(selectedPartial?.props.resultLabel, "Almost");
     assert.equal(selectedPartial?.props.accessibilityState.checked, true);
     assert.match(String(selectedPartial?.props.accessibilityLabel), /Almost/, "selected partial result is announced in the accessible label");
+    for (const plain of optionNodes().filter((option: TestHostNode) => !option.props.resultLabel)) {
+      assert.equal(plain.props.accessibilityLabel, plain.props.text, "an option without a result is announced once");
+    }
     assert.equal(tree!.root.findAllByType(sharedFeedback.PracticeFeedbackContent).length, 1, "ACM mounts the actual same Reason/Details component as ordinary quiz");
     assert.equal(tree!.root.findAllByType("InfoBlock").some((node: TestHostNode) => ["Correct", "Almost", "Incorrect"].includes(node.props.title)), false);
     assert.ok(renderedText().includes(q1Partial.feedback), "the selected partial option keeps its authored explanation visibly in Reason");
