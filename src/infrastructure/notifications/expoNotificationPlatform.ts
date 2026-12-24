@@ -3,9 +3,11 @@ import { Platform } from "react-native";
 
 import type {
   NotificationPermission,
+  NotificationPlanIdentity,
   NotificationPlatform,
 } from "../../application/notificationPreferences";
-import { GOAL_DAY_IDS, type GoalDay } from "../../domain";
+import { GOAL_DAY_IDS, getTrackDisplay, type GoalDay, type TrackId } from "../../domain";
+import i18n from "../../i18n";
 
 const PRACTICE_REMINDER_CHANNEL_ID = "patternly-practice-reminder";
 const EXPO_WEEKDAY: Readonly<Record<GoalDay, number>> = Object.freeze({
@@ -42,6 +44,12 @@ function toPermission(status: Notifications.NotificationPermissionsStatus): Noti
   return status.canAskAgain ? "undetermined" : "denied";
 }
 
+/** shortcut: a scheduled text keeps the language it was scheduled in until the plan or its reminders change. Reschedule on a language change if that is reported. */
+function reminderText(trackIds: readonly TrackId[]): Readonly<{ body: string; title: string }> {
+  const tracks = trackIds.map((trackId) => i18n.t(getTrackDisplay(trackId).shortTitle, { ns: "common" })).join(", ");
+  return { body: i18n.t("notificationBody", { ns: "notifications", tracks }), title: i18n.t("notificationTitle", { ns: "notifications" }) };
+}
+
 export const expoNotificationPlatform: NotificationPlatform = {
   async cancelReminder(notificationId) {
     await Notifications.cancelScheduledNotificationAsync(notificationId);
@@ -66,24 +74,24 @@ export const expoNotificationPlatform: NotificationPlatform = {
       return data?.source === "practice-reminder" && data.transactionId === transactionId &&
         typeof day === "string" && GOAL_DAY_IDS.includes(day as GoalDay)
         ? [{
-          commandId: typeof data.commandId === "string" ? data.commandId : undefined,
           day: day as GoalDay,
-          identity: typeof data.identity === "object" && data.identity !== null ? data.identity as import("../../storage/repositories/notificationSettingsRepository").NotificationPlanIdentity : undefined,
+          identities: Array.isArray(data.identities) ? data.identities as NotificationPlanIdentity[] : undefined,
+          localTime: typeof data.localTime === "string" ? data.localTime : undefined,
           notificationId: request.identifier,
-          slotId: typeof data.slotId === "string" ? data.slotId : undefined,
         }]
         : [];
     });
   },
 
-  async scheduleWeeklyReminder({ body, commandId, day, identity, slotId, time: { hour, minute }, title, trackId, transactionId }) {
+  async scheduleWeeklyReminder({ day, identities, localTime, trackIds, transactionId }) {
     await ensureAndroidChannel();
+    const hour = Number(localTime.slice(0, 2));
+    const minute = Number(localTime.slice(3, 5));
     return await Notifications.scheduleNotificationAsync({
       content: {
-        body,
-        data: { commandId: commandId ?? identity?.commandId, day, identity, slotId, source: "practice-reminder", trackId, transactionId },
+        ...reminderText(trackIds),
+        data: { day, identities, localTime, source: "practice-reminder", transactionId },
         sound: false,
-        title,
       },
       trigger: {
         channelId: Platform.OS === "android" ? PRACTICE_REMINDER_CHANNEL_ID : undefined,

@@ -208,8 +208,6 @@
   "Retry reminders": "Retry reminders",
   "Reminders are pending": "Reminders are pending",
   "The plan was saved, but reminders are pending. Try again.": "The plan was saved, but reminders are pending. Try again.",
-  "notificationBody": "Choose one focused Patternly practice session.",
-  "notificationTitle": "Time to practise",
   "targetDateGuidance.unavailable.qualityRequirementUnmet": "Attempt minimums are met, but recent accuracy is below the required level. Keep practising; completion timing is not predictable yet.",
   "targetDateGuidance.reason.qualityRequirementUnmet": "Minimum attempts met; results still need work",
   "targetDateGuidance.fact.unavailable.qualityRequirementUnmet": "Further work on results needed",

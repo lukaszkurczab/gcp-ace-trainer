@@ -2,7 +2,7 @@
   "close": "Chiudi",
   "dailyReminder": "Promemoria di pratica",
   "disableReminder": "Disattiva promemoria",
-  "notificationBody": "Scegli una sessione di pratica mirata di Patternly.",
+  "notificationBody": "Scegli una sessione di pratica mirata: {{tracks}}.",
   "notificationTitle": "È ora di esercitarsi",
   "openDeviceSettings": "Apri le impostazioni del dispositivo",
   "permissionDenied": "Le notifiche sono bloccate",
@@ -23,7 +23,6 @@
   "reminderDisableErrorDetail": "Prova a disattivare di nuovo il promemoria.",
   "reminderTimeInvalid": "Inserisci un orario valido nel formato 24 ore, ad esempio 20:00.",
   "reminderTimePlaceholder": "20:00",
-  "reminderNote": "Questo dispositivo segue i giorni preferiti del percorso attuale.",
   "reminderSection": "Promemoria di pratica",
   "settings": "Impostazioni",
   "reminders": "Promemoria",
@@ -54,8 +53,6 @@
   "enableReminder": "Attiva i promemoria del piano",
   "pendingTitle": "Promemoria in sospeso",
   "pendingDetail": "Il piano è salvato. Patternly proverà di nuovo a programmare questi promemoria.",
-  "missingTrackTitle": "Nessun percorso attivo",
-  "missingTrackDetail": "Seleziona un percorso prima di attivare i promemoria del piano.",
   "missingGoalTitle": "Nessun obiettivo attivo",
   "missingGoalDetail": "Imposta un obiettivo attivo prima di attivare i promemoria del piano.",
   "missingPlanTitle": "Nessun piano accettato",
@@ -78,7 +75,7 @@
   "concurrentChangeTitle": "Piano modificato",
   "concurrentChangeDetail": "Il piano è cambiato durante l’aggiornamento dei promemoria. Riprova.",
   "actionSetGoal": "Imposta un obiettivo",
-  "actionChooseTrack": "Scegli un percorso",
   "actionCreatePlan": "Crea piano",
-  "actionOpenGoal": "Apri obiettivo"
+  "actionOpenGoal": "Apri obiettivo",
+  "allGoalsDetail": "Attiva o disattiva i promemoria per tutti i tuoi obiettivi."
 }

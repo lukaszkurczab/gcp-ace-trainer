@@ -2,7 +2,7 @@
   "close": "Zamknij",
   "dailyReminder": "Przypomnienie o ćwiczeniach",
   "disableReminder": "Wyłącz przypomnienie",
-  "notificationBody": "Wybierz jedną skupioną sesję ćwiczeń w Patternly.",
+  "notificationBody": "Wybierz jedną skupioną sesję ćwiczeń: {{tracks}}.",
   "notificationTitle": "Czas na ćwiczenia",
   "openDeviceSettings": "Otwórz ustawienia urządzenia",
   "permissionDenied": "Powiadomienia są zablokowane",
@@ -23,7 +23,6 @@
   "reminderDisableErrorDetail": "Spróbuj ponownie wyłączyć przypomnienie.",
   "reminderTimeInvalid": "Podaj prawidłową godzinę w formacie 24-godzinnym, np. 20:00.",
   "reminderTimePlaceholder": "20:00",
-  "reminderNote": "To urządzenie używa preferowanych dni aktualnej ścieżki.",
   "reminderSection": "Przypomnienie o ćwiczeniach",
   "settings": "Ustawienia",
   "reminders": "Przypomnienia",
@@ -54,8 +53,6 @@
   "enableReminder": "Włącz przypomnienia planu",
   "pendingTitle": "Przypomnienia oczekują",
   "pendingDetail": "Plan jest zapisany. Patternly ponowi planowanie tych przypomnień.",
-  "missingTrackTitle": "Brak aktywnej ścieżki",
-  "missingTrackDetail": "Wybierz ścieżkę przed włączeniem przypomnień planu.",
   "missingGoalTitle": "Brak aktywnego celu",
   "missingGoalDetail": "Ustaw aktywny cel przed włączeniem przypomnień planu.",
   "missingPlanTitle": "Brak zaakceptowanego planu",
@@ -78,7 +75,7 @@
   "concurrentChangeTitle": "Plan się zmienił",
   "concurrentChangeDetail": "Plan zmienił się podczas aktualizacji przypomnień. Spróbuj ponownie.",
   "actionSetGoal": "Ustaw cel",
-  "actionChooseTrack": "Wybierz ścieżkę",
   "actionCreatePlan": "Utwórz plan",
-  "actionOpenGoal": "Otwórz cel"
+  "actionOpenGoal": "Otwórz cel",
+  "allGoalsDetail": "Włącza lub wyłącza przypomnienia dla wszystkich celów."
 }

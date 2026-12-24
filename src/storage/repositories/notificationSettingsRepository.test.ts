@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test, { beforeEach } from "node:test";
 
-import { createLearningPlanSlotId } from "../../domain";
 import { MemoryKeyValueStorage, installKeyValueStorageForTests } from "../../infrastructure/storage/mmkvClient";
 import { STORAGE_KEYS } from "../keys";
 import { writeCanonicalJson } from "./canonicalRecordCodec";
@@ -19,6 +18,7 @@ import {
 } from "./notificationSettingsRepository";
 
 const TRACK_ID = "coding-interview-dsa-problem-solving" as const;
+const OTHER_TRACK_ID = "google-cloud-associate-cloud-engineer" as const;
 const ARTIFACT_SHA256 = "a".repeat(64);
 
 function identity(overrides: Partial<NotificationPlanIdentity> = {}): NotificationPlanIdentity {
@@ -40,8 +40,8 @@ function settings(overrides: Partial<DeviceReminderSettings> = {}): DeviceRemind
   return {
     schemaVersion: DEVICE_REMINDER_SETTINGS_VERSION,
     enabled: true,
-    identity: identity(),
-    schedules: [{ slotId: createLearningPlanSlotId("slot:mon"), day: "mon", localTime: "18:00", notificationId: "native-mon" }],
+    identities: [identity()],
+    schedules: [{ day: "mon", localTime: "18:00", trackIds: [TRACK_ID], notificationId: "native-mon" }],
     legacyNotificationIds: [],
     pending: null,
     ...overrides,
@@ -60,22 +60,22 @@ test("true absence stays null and does not create reminder records", () => {
   assert.equal(storage.operations.some((entry) => entry.kind === "write" || entry.kind === "remove"), false);
 });
 
-test("stores and reads the complete plan identity, slot identity, and envelope revision", () => {
+test("stores and reads the complete plan identity, slots, and envelope revision", () => {
   const saved = saveDeviceReminderSettings(settings(), null);
   const read = getDeviceReminderSettingsSnapshot();
 
   assert.equal(saved.revision, 1);
   assert.equal(read?.revision, 1);
-  assert.deepEqual(read?.settings.identity, identity());
+  assert.deepEqual(read?.settings.identities, [identity()]);
   assert.deepEqual(read?.settings.schedules, settings().schedules);
   assert.equal(Object.isFrozen(read?.settings), true);
-  assert.equal(Object.isFrozen(read?.settings.identity), true);
+  assert.equal(Object.isFrozen(read?.settings.identities), true);
   assert.equal(Object.isFrozen(read?.settings.schedules), true);
 });
 
 test("current settings updates retain canonical revisions and reject stale compare-and-set", () => {
   const first = saveDeviceReminderSettings(settings(), null);
-  const nextSettings = settings({ schedules: [{ slotId: createLearningPlanSlotId("slot:tue"), day: "tue", localTime: "19:00", notificationId: "native-tue" }] });
+  const nextSettings = settings({ schedules: [{ day: "tue", localTime: "19:00", trackIds: [TRACK_ID], notificationId: "native-tue" }] });
   const second = saveDeviceReminderSettings(nextSettings, first.revision);
 
   assert.equal(first.revision, 1);
@@ -117,8 +117,8 @@ test("old journals are unsupported and remain byte-for-byte untouched by reads, 
   assert.throws(() => readReminderPreferencesForExport(), UnsupportedStoredRecordError);
   assert.throws(() => saveDeviceReminderJournal({
     schemaVersion: DEVICE_REMINDER_JOURNAL_VERSION,
-    transactionId: "new-journal", commandId: "new-command", expectedIdentity: null,
-    enabled: false, slots: [], created: [], remainingOldIds: [],
+    transactionId: "new-journal", identities: [identity()],
+    slots: [{ day: "mon", localTime: "18:00", trackIds: [TRACK_ID] }], created: [], remainingOldIds: [],
   }), UnsupportedStoredRecordError);
   assert.throws(() => clearDeviceReminderJournal(), UnsupportedStoredRecordError);
   assert.deepEqual(storage.snapshot(), before);
@@ -150,24 +150,25 @@ test("the canonical journal guard accepts only the current typed journal shape",
   assert.equal(isCanonicalNotificationSettingsJournal({ ...legacy, unexpected: true }), false);
 });
 
-test("rejects duplicate days or slot IDs in a canonical settings record", () => {
-  const duplicateDay = settings({
-    schedules: [
-      { slotId: createLearningPlanSlotId("slot:one"), day: "mon", localTime: "18:00", notificationId: "native-one" },
-      { slotId: createLearningPlanSlotId("slot:two"), day: "mon", localTime: "19:00", notificationId: "native-two" },
-    ],
-  });
-  const duplicateSlotId = settings({
-    schedules: [
-      { slotId: createLearningPlanSlotId("slot:one"), day: "mon", localTime: "18:00", notificationId: "native-one" },
-      { slotId: createLearningPlanSlotId("slot:one"), day: "tue", localTime: "19:00", notificationId: "native-two" },
-    ],
-  });
+test("two goals may practise on one day, but one day and time is always one notification", () => {
+  const identities = [identity(), identity({ trackId: OTHER_TRACK_ID, planId: "plan:other", commandId: "learning-plan:command:other" })];
+  const early = { day: "mon", localTime: "18:00", trackIds: [TRACK_ID, OTHER_TRACK_ID], notificationId: "native-one" } as const;
+  const late = { day: "mon", localTime: "19:00", trackIds: [OTHER_TRACK_ID], notificationId: "native-two" } as const;
 
-  assert.equal(isCanonicalDeviceReminderSettings(duplicateDay), false);
-  assert.equal(isCanonicalDeviceReminderSettings(duplicateSlotId), false);
-  assert.throws(() => saveDeviceReminderSettings(duplicateDay), /INVALID_DEVICE_REMINDER_SETTINGS/);
-  assert.throws(() => saveDeviceReminderSettings(duplicateSlotId), /INVALID_DEVICE_REMINDER_SETTINGS/);
+  assert.equal(isCanonicalDeviceReminderSettings(settings({ identities, schedules: [early, late] })), true);
+
+  const duplicateTime = settings({ identities, schedules: [early, { ...late, localTime: "18:00" }] });
+  const duplicateTrack = settings({ identities: [identity(), identity()] });
+  const slotWithoutPlan = settings({ schedules: [late] });
+  for (const invalid of [duplicateTime, duplicateTrack, slotWithoutPlan]) {
+    assert.equal(isCanonicalDeviceReminderSettings(invalid), false);
+    assert.throws(() => saveDeviceReminderSettings(invalid), /INVALID_DEVICE_REMINDER_SETTINGS/);
+  }
+});
+
+test("a disabled record keeps no plans or notifications", () => {
+  assert.equal(isCanonicalDeviceReminderSettings(settings({ enabled: false })), false);
+  assert.equal(isCanonicalDeviceReminderSettings(settings({ enabled: false, identities: [], schedules: [] })), true);
 });
 
 test("rejects identity without commandId, contentVersion, or a valid artifact SHA", () => {
@@ -178,7 +179,7 @@ test("rejects identity without commandId, contentVersion, or a valid artifact SH
     { artifactSha256: "A".repeat(64) },
     { artifactSha256: "a".repeat(63) },
   ] as const) {
-    const candidate = settings({ identity: identity(invalid) });
+    const candidate = settings({ identities: [identity(invalid)] });
     assert.equal(isCanonicalDeviceReminderSettings(candidate), false);
   }
 });

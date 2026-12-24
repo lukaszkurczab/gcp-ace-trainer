@@ -37,14 +37,14 @@ test("proposal lifetime discards only after route removal and preserves async co
 });
 
 test("proposal accepts through the plan/reminder runtime and preserves pending saves", () => {
-  assert.match(screen, /runtime\.accept\(proposalId, trackId, notification\)/);
-  assert.match(runtime, /accept: \(proposalId, trackId, copy\) => acceptPlanWithReminders\(proposalId, trackId, copy\)/);
+  assert.match(screen, /runtime\.accept\(proposalId, trackId\)/);
+  assert.match(runtime, /accept: \(proposalId, trackId\) => acceptPlanWithReminders\(proposalId, trackId\)/);
   assert.doesNotMatch(screen, /learningPlanEditorCoordinator\.acceptProposal/);
   assert.match(screen, /plan_saved_reminders_synced/);
   assert.match(screen, /plan_saved_reminders_pending/);
   assert.match(screen, /runtimeSelectors\.learningPlan\.retryReminders\(\)/);
-  assert.match(screen, /runtime\.retryReminders\(notification\)/);
-  assert.match(runtime, /retryReminders: \(copy\) => retryPlanReminders\(copy\)/);
+  assert.match(screen, /runtime\.retryReminders\(\)/);
+  assert.match(runtime, /retryReminders: \(\) => retryPlanReminders\(\)/);
   assert.match(screen, /setState\(\{ kind: "stale" \}\)/);
 });
 
@@ -138,7 +138,7 @@ test("shortfall and saved-plan actions retain their existing semantics", () => {
   assert.match(screen, /testID=\{runtimeSelectors\.learningPlan\.persisted\(\)\}/);
   assert.match(screen, /loading=\{updating\} onPress=\{\(\) => \{ void acceptProposal\(\); \}\}/);
   assert.match(screen, /runtime\.create\(trackId\)/);
-  assert.match(screen, /setUpdating\(true\);[\s\S]*?runtime\.accept\(proposalId, trackId, notification\)/);
+  assert.match(screen, /setUpdating\(true\);[\s\S]*?runtime\.accept\(proposalId, trackId\)/);
   assert.match(screen, /backAction=\{\{ destinationLabel: backDestinationLabel, onPress: goBack \}\}/);
 });
 
@@ -163,7 +163,7 @@ test("goal and time remain staged until the accepted plan; reminders reconcile a
   assert.doesNotMatch(goal, /proposalFailureDiagnostic|goal-proposal-diagnostic|observeDevelopmentFailure/);
   const acceptance = runtime.indexOf("acceptPlanWithReminders");
   assert.ok(acceptance >= 0);
-  assert.match(runtime, /acceptPlanWithReminders\(proposalId, trackId, copy\)/);
+  assert.match(runtime, /acceptPlanWithReminders\(proposalId, trackId\)/);
 });
 
 test("target guidance retry performs a real canonical snapshot reload", () => {

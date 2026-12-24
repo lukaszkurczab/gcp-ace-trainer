@@ -21,10 +21,7 @@ test("track selection retains the local choice and offers the same command again
   assert.doesNotMatch(source, /describeOperationalFailure/);
 });
 
-test("track selection waits for clean reminder reconciliation before completing", () => {
-  assert.match(source, /await saveActiveTrackId\(track\.id\);[\s\S]*?reminderResult = await reconcileDeviceReminder\(reminderCopy\)/);
-  assert.match(source, /if \(reminderNeedsAttention\(reminderResult\)\) \{[\s\S]*?setSaveError\(tNotifications\(key\)\);[\s\S]*?return;[\s\S]*?setActiveTrackId\(track\.id\);/);
-  assert.match(source, /catch \{[\s\S]*?setReminderErrorKind\("scheduler_failure"\);[\s\S]*?setSaveError\(tNotifications\("schedulerFailureDetail"\)\);[\s\S]*?return;/);
-  assert.match(source, /setActiveTrackId\(track\.id\);\s*if \(onTrackSelected\) onTrackSelected\(track\.id\);\s*else navigation\.navigate\(ROUTES\.HOME, \{ initialTab: "home" \}\);/);
-  assert.doesNotMatch(source, /completeTrackSelection/);
+test("UI-74 track selection saves the track and leaves the reminders of every goal alone", () => {
+  assert.match(source, /await saveActiveTrackId\(track\.id\);\s*setActiveTrackId\(track\.id\);\s*if \(onTrackSelected\) onTrackSelected\(track\.id\);\s*else navigation\.navigate\(ROUTES\.HOME, \{ initialTab: "home" \}\);/);
+  assert.doesNotMatch(source, /reconcileDeviceReminder|reminderErrorKind|completeTrackSelection/);
 });

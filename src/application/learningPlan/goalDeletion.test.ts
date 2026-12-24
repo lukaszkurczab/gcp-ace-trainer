@@ -26,7 +26,6 @@ import { productionLearningDataAdmissionContext } from "../tracks/trackAdmission
 import { defaultGoalDeletionDependencies, deleteGoal, GoalDeletionBlockedError, type GoalDeletionDependencies } from "./goalDeletion";
 
 const TRACK_ID = "coding-interview-dsa-problem-solving" as const;
-const OTHER_TRACK_ID = "frontend-system-design-interview" as const;
 const ACCOUNT_ID = "55555555-5555-4555-8555-555555555555";
 const INSTALLATION_ID = "66666666-6666-4666-8666-666666666666";
 const policy = requireGoalPolicy(TRACK_ID);
@@ -85,7 +84,7 @@ test("deleting a goal removes the goal, plan and reminders and brings the Today 
   await seedGoalAndPlan();
   await saveActiveTrackId(TRACK_ID);
   dismissGoalOnboarding(TRACK_ID);
-  saveDeviceReminderSettings({ schemaVersion: 1, enabled: true, identity: null, schedules: [], legacyNotificationIds: ["native-reminder"], pending: null }, null);
+  saveDeviceReminderSettings({ schemaVersion: 2, enabled: true, identities: [], schedules: [], legacyNotificationIds: ["native-reminder"], pending: null }, null);
   const platform = fakePlatform();
   const { calls, dependencies } = spies(platform);
 
@@ -95,8 +94,7 @@ test("deleting a goal removes the goal, plan and reminders and brings the Today 
   assert.equal(await getGoalSnapshot(TRACK_ID, policy), null);
   assert.equal(getLearningPlanSnapshot(TRACK_ID, policy), null);
   assert.deepEqual(platform.cancelled, ["native-reminder"]);
-  assert.equal(getDeviceReminderSettings()?.enabled, false);
-  assert.deepEqual(getDeviceReminderSettings()?.schedules, []);
+  assert.deepEqual(getDeviceReminderSettings(), { schemaVersion: 2, enabled: true, identities: [], schedules: [], legacyNotificationIds: [], pending: null });
   assert.deepEqual(calls, { markPending: 1, sync: 1 });
   // Today shows "Set a goal" when the active track has no goal and the invitation is not dismissed.
   assert.equal(isGoalOnboardingDismissed(TRACK_ID), false);
@@ -115,7 +113,7 @@ test("deleting a goal keeps learning history and every other record byte for byt
   writeCanonicalJson(STORAGE_KEYS.archivalHistory("session-0"), { pin: "content" });
   const before = storage.snapshot();
 
-  const { dependencies } = spies(fakePlatform(), { readActiveTrackId: async () => OTHER_TRACK_ID });
+  const { dependencies } = spies(fakePlatform());
   await deleteGoal(TRACK_ID, dependencies);
 
   const after = storage.snapshot();
@@ -124,24 +122,10 @@ test("deleting a goal keeps learning history and every other record byte for byt
   for (const [key, raw] of before) if (after.has(key)) assert.equal(after.get(key), raw, `${key} must stay unchanged`);
 });
 
-test("another track's reminders are not touched", async () => {
-  await seedGoalAndPlan();
-  let disabled = 0;
-  const { dependencies } = spies(fakePlatform(), {
-    readActiveTrackId: async () => OTHER_TRACK_ID,
-    readReminderTrackId: () => null,
-    disableReminders: async () => { disabled += 1; return { kind: "disabled", status: "disabled" }; },
-  });
-  const result = await deleteGoal(TRACK_ID, dependencies);
-  assert.equal(result.reminders, "not_affected");
-  assert.equal(disabled, 0);
-});
-
 test("a reminder cancellation failure still deletes the goal and reports reminders as pending", async () => {
   await seedGoalAndPlan();
   const { dependencies } = spies(fakePlatform(), {
-    readActiveTrackId: async () => TRACK_ID,
-    disableReminders: async () => { throw new Error("scheduler down"); },
+    reconcileReminders: async () => { throw new Error("scheduler down"); },
   });
   const result = await deleteGoal(TRACK_ID, dependencies);
   assert.equal(result.reminders, "pending");

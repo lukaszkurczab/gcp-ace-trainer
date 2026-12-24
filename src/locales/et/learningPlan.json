@@ -208,8 +208,6 @@
   "Retry reminders": "Proovi meeldetuletusi uuesti",
   "Reminders are pending": "Meeldetuletused on ootel",
   "The plan was saved, but reminders are pending. Try again.": "Plaan salvestati, kuid meeldetuletused on ootel. Proovi uuesti.",
-  "notificationBody": "Vali üks keskendunud Patternly treeningusessioon.",
-  "notificationTitle": "Aeg harjutada",
   "targetDateGuidance.unavailable.qualityRequirementUnmet": "Katsete miinimumid on täidetud, kuid hiljutine täpsus jääb nõutud tasemest allapoole. Jätka harjutamist; lõpetamise aega ei saa veel ennustada.",
   "targetDateGuidance.reason.qualityRequirementUnmet": "Minimaalne katsete arv on saavutatud; tulemused vajavad veel tööd",
   "targetDateGuidance.fact.unavailable.qualityRequirementUnmet": "Tulemused vajavad veel tööd",

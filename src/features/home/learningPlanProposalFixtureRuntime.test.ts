@@ -36,7 +36,7 @@ test("named proposal fixture cases produce domain-generated screen states with t
 test("fixture actions report one in-memory call and never report storage success", async () => {
   for (const [scenario, expected] of [["ready3-no-target", "storage_error"], ["quality-unmet-target", "storage_error"], ["quality-unmet-open-ended", "storage_error"], ["accept-validation", "validation_error"], ["accept-stale", "stale"]] as const) {
     const runtime = createSmokeRuntime(scenario);
-    const result = await runtime.accept(proposalId, trackId, { body: "local", title: "local" });
+    const result = await runtime.accept(proposalId, trackId);
     assert.equal(result.kind, expected);
     assert.equal(runtime.getFixtureInvocationCounts?.().accept, 1);
     assert.notEqual(result.kind, "plan_saved_reminders_synced");
@@ -49,7 +49,7 @@ test("fixture actions report one in-memory call and never report storage success
   }
   const invalidIdentityRuntime = createSmokeRuntime("ready3-no-target");
   assert.equal((await invalidIdentityRuntime.resolve("invented-id", trackId)).kind, "stale");
-  assert.equal((await invalidIdentityRuntime.accept("invented-id", trackId, { body: "local", title: "local" })).kind, "stale");
+  assert.equal((await invalidIdentityRuntime.accept("invented-id", trackId)).kind, "stale");
   assert.equal((await invalidIdentityRuntime.startProposalEdit("invented-id", trackId)).kind, "stale");
   invalidIdentityRuntime.discardProposal(proposalId);
   invalidIdentityRuntime.discardEditor("fixture-editor");

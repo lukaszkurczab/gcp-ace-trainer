@@ -1,13 +1,11 @@
 import type { TrackId } from "../../domain";
 import { getAccountSyncState, markAccountDataPending } from "../../storage/repositories/accountDataRepository";
-import { getActiveTrackId } from "../../storage/repositories/activeTrackRepository";
 import { deleteGoalPlanPair, type GoalPlanDeletionOutcome } from "../../storage/repositories/goalPlanDeletionRepository";
 import { restoreGoalOnboarding } from "../../storage/repositories/goalOnboardingPreferenceRepository";
-import { getDeviceReminderSettings } from "../../storage/repositories/notificationSettingsRepository";
 import { requestAccountSync } from "../account/accountSyncSchedule";
 import { recoverPendingMutation } from "../learningMutations/recoverPendingMutation";
 import { withLocalLearningWriteOperation } from "../learningMutations/localLearningWriteOperation";
-import { disableLearningPlanReminders, type LearningPlanReminderResult, type NotificationPlatform, type PracticeReminderCopy } from "../notificationPreferences";
+import { reconcileLearningPlanReminders, type LearningPlanReminderResult, type NotificationPlatform } from "../notificationPreferences";
 import { productionLearningDataAdmissionContext } from "../tracks/trackAdmissionContext";
 
 export class GoalDeletionBlockedError extends Error {
@@ -16,8 +14,8 @@ export class GoalDeletionBlockedError extends Error {
 
 export type GoalDeletionResult = Readonly<{
   goal: GoalPlanDeletionOutcome;
-  /** `cleared`: device reminders for this track are off and their notifications cancelled. */
-  reminders: "cleared" | "not_affected" | "pending";
+  /** `cleared`: no notification is scheduled for this goal any more; reminders of other goals stay. */
+  reminders: "cleared" | "pending";
 }>;
 
 export type GoalDeletionDependencies = Readonly<{
@@ -29,12 +27,10 @@ export type GoalDeletionDependencies = Readonly<{
   restoreGoalOnboarding: (trackId: TrackId) => void;
   markAccountDataPending: () => Promise<void>;
   requestAccountSync: () => void;
-  readActiveTrackId: () => Promise<TrackId | null>;
-  readReminderTrackId: () => TrackId | null;
-  disableReminders: () => Promise<LearningPlanReminderResult>;
+  reconcileReminders: () => Promise<LearningPlanReminderResult>;
 }>;
 
-export function defaultGoalDeletionDependencies(platform: NotificationPlatform, copy?: PracticeReminderCopy): GoalDeletionDependencies {
+export function defaultGoalDeletionDependencies(platform: NotificationPlatform): GoalDeletionDependencies {
   return {
     withLearningWrite: withLocalLearningWriteOperation,
     recoverPendingMutation,
@@ -46,9 +42,7 @@ export function defaultGoalDeletionDependencies(platform: NotificationPlatform, 
     restoreGoalOnboarding,
     markAccountDataPending: () => markAccountDataPending(productionLearningDataAdmissionContext),
     requestAccountSync: () => requestAccountSync("local_change"),
-    readActiveTrackId: getActiveTrackId,
-    readReminderTrackId: () => getDeviceReminderSettings()?.identity?.trackId ?? null,
-    disableReminders: () => disableLearningPlanReminders(platform, copy),
+    reconcileReminders: () => reconcileLearningPlanReminders(platform),
   };
 }
 
@@ -69,20 +63,12 @@ export async function deleteGoal(trackId: TrackId, dependencies: GoalDeletionDep
     return outcome;
   });
   dependencies.requestAccountSync();
-  return Object.freeze({ goal, reminders: await clearTrackReminders(trackId, dependencies) });
+  return Object.freeze({ goal, reminders: await clearTrackReminders(dependencies) });
 }
 
-async function clearTrackReminders(trackId: TrackId, dependencies: GoalDeletionDependencies): Promise<GoalDeletionResult["reminders"]> {
-  // Device reminders follow the active track's accepted plan only.
-  let affected: boolean;
+async function clearTrackReminders(dependencies: GoalDeletionDependencies): Promise<GoalDeletionResult["reminders"]> {
   try {
-    affected = dependencies.readReminderTrackId() === trackId || await dependencies.readActiveTrackId() === trackId;
-  } catch {
-    affected = true;
-  }
-  if (!affected) return "not_affected";
-  try {
-    return (await dependencies.disableReminders()).kind === "disabled" ? "cleared" : "pending";
+    return (await dependencies.reconcileReminders()).status === "pending" ? "pending" : "cleared";
   } catch {
     return "pending";
   }

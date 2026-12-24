@@ -2,7 +2,7 @@
   "close": "Close",
   "dailyReminder": "Practice reminder",
   "disableReminder": "Turn off reminder",
-  "notificationBody": "Choose one focused Patternly practice session.",
+  "notificationBody": "Choose one focused practice session: {{tracks}}.",
   "notificationTitle": "Time to practise",
   "openDeviceSettings": "Open device settings",
   "permissionDenied": "Notifications are blocked",
@@ -23,7 +23,6 @@
   "reminderDisableErrorDetail": "Try turning off the reminder again.",
   "reminderTimeInvalid": "Use a valid 24-hour time, for example 20:00.",
   "reminderTimePlaceholder": "20:00",
-  "reminderNote": "This device follows the preferred days of the current track.",
   "reminderSection": "Practice reminder",
   "settings": "Settings",
   "reminders": "Reminders",
@@ -54,8 +53,6 @@
   "enableReminder": "Enable plan reminders",
   "pendingTitle": "Reminders are pending",
   "pendingDetail": "Your plan is saved. Patternly will try to schedule these reminders again.",
-  "missingTrackTitle": "No active track",
-  "missingTrackDetail": "Select a track before enabling plan reminders.",
   "missingGoalTitle": "No active goal",
   "missingGoalDetail": "Set an active goal before enabling plan reminders.",
   "missingPlanTitle": "No accepted plan",
@@ -78,7 +75,7 @@
   "concurrentChangeTitle": "Plan changed",
   "concurrentChangeDetail": "The plan changed while reminders were being updated. Try again.",
   "actionSetGoal": "Set a goal",
-  "actionChooseTrack": "Choose a track",
   "actionCreatePlan": "Create plan",
-  "actionOpenGoal": "Open goal"
+  "actionOpenGoal": "Open goal",
+  "allGoalsDetail": "Turns reminders on or off for all your goals."
 }

@@ -2,7 +2,7 @@
   "close": "Cerrar",
   "dailyReminder": "Recordatorio de práctica",
   "disableReminder": "Desactivar recordatorio",
-  "notificationBody": "Elige una sesión de práctica de Patternly y concéntrate en ella.",
+  "notificationBody": "Elige una sesión de práctica y concéntrate en ella: {{tracks}}.",
   "notificationTitle": "Es hora de practicar",
   "openDeviceSettings": "Abrir los ajustes del dispositivo",
   "permissionDenied": "Las notificaciones están bloqueadas",
@@ -23,7 +23,6 @@
   "reminderDisableErrorDetail": "Intenta desactivar el recordatorio de nuevo.",
   "reminderTimeInvalid": "Usa una hora válida en formato de 24 horas, por ejemplo, 20:00.",
   "reminderTimePlaceholder": "20:00",
-  "reminderNote": "Este dispositivo sigue los días preferidos de la ruta actual.",
   "reminderSection": "Recordatorio de práctica",
   "settings": "Ajustes",
   "reminders": "Recordatorios",
@@ -54,8 +53,6 @@
   "enableReminder": "Activar recordatorios del plan",
   "pendingTitle": "Recordatorios pendientes",
   "pendingDetail": "Tu plan está guardado. Patternly volverá a intentar programar estos recordatorios.",
-  "missingTrackTitle": "No hay ninguna ruta activa",
-  "missingTrackDetail": "Selecciona una ruta antes de activar los recordatorios del plan.",
   "missingGoalTitle": "No hay ningún objetivo activo",
   "missingGoalDetail": "Define un objetivo activo antes de activar los recordatorios del plan.",
   "missingPlanTitle": "No hay ningún plan aceptado",
@@ -78,7 +75,7 @@
   "concurrentChangeTitle": "El plan ha cambiado",
   "concurrentChangeDetail": "El plan cambió mientras se actualizaban los recordatorios. Inténtalo de nuevo.",
   "actionSetGoal": "Definir objetivo",
-  "actionChooseTrack": "Elige una ruta",
   "actionCreatePlan": "Crear plan",
-  "actionOpenGoal": "Abrir objetivo"
+  "actionOpenGoal": "Abrir objetivo",
+  "allGoalsDetail": "Activa o desactiva los recordatorios de todos tus objetivos."
 }

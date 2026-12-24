@@ -208,8 +208,6 @@
   "Retry reminders": "Riprova i promemoria",
   "Reminders are pending": "Promemoria in sospeso",
   "The plan was saved, but reminders are pending. Try again.": "Il piano è stato salvato, ma i promemoria sono in sospeso. Riprova.",
-  "notificationBody": "Scegli una sessione di pratica mirata di Patternly.",
-  "notificationTitle": "È ora di esercitarsi",
   "targetDateGuidance.unavailable.qualityRequirementUnmet": "I minimi di tentativi sono raggiunti, ma l’accuratezza recente è inferiore al livello richiesto. Continua a esercitarti; non è ancora possibile prevedere quando completerai il percorso.",
   "targetDateGuidance.reason.qualityRequirementUnmet": "Minimo di tentativi raggiunto; i risultati richiedono ancora lavoro",
   "targetDateGuidance.fact.unavailable.qualityRequirementUnmet": "È necessario continuare a migliorare i risultati",

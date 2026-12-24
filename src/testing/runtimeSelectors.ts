@@ -260,7 +260,7 @@ export const runtimeSelectors = Object.freeze({
   notifications: Object.freeze({
     root: () => selector("notifications", "root"),
     state: (state: NotificationSettingsSelectorState) => selector("notifications", "state", notificationStateSegment(state)),
-    planSchedule: () => selector("notifications", "plan-schedule"),
+    planSchedule: (trackId: TrackId) => selector("notifications", "plan-schedule", trackId),
     slot: (slotId: LearningPlanSlotId) => selector("notifications", "slot", slotId),
     permission: (permission: NotificationPermissionSelector) => selector("notifications", "permission", permission),
     error: (reason: LearningPlanReminderFailure) => selector("notifications", "error", notificationStateSegment(reason)),
@@ -364,7 +364,7 @@ function learningPlanStateSegment(state: LearningPlanPrimaryState): string {
 
 function notificationStateSegment(state: NotificationSettingsSelectorState | LearningPlanReminderFailure): string {
   if (state === "loading" || state === "synced" || state === "disabled") return state;
-  if (state === "missing_track" || state === "missing_goal" || state === "missing_plan" || state === "identity_mismatch" || state === "goal_paused" || state === "plan_paused" || state === "plan_completed" || state === "no_slots" || state === "timezone_mismatch" || state === "permission_denied" || state === "scheduler_failure" || state === "concurrent_change") return state.replaceAll("_", "-");
+  if (state === "missing_goal" || state === "missing_plan" || state === "identity_mismatch" || state === "goal_paused" || state === "plan_paused" || state === "plan_completed" || state === "no_slots" || state === "timezone_mismatch" || state === "permission_denied" || state === "scheduler_failure" || state === "concurrent_change") return state.replaceAll("_", "-");
   throw new Error("Unknown notification settings state.");
 }
 

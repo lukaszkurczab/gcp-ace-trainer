@@ -125,8 +125,7 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
   const { t } = useTranslation("common");
   const { t: tLearningPlan } = useTranslation("learningPlan");
   const { t: tNotifications } = useTranslation("notifications");
-  const reminderCopy = useMemo(() => ({ body: tNotifications("notificationBody"), title: tNotifications("notificationTitle") }), [tNotifications]);
-  const notificationSettings = useNotificationSettings(reminderCopy);
+  const notificationSettings = useNotificationSettings();
   const [trackId, setTrackId] = useState<TrackId | null>(null);
   const [goal, setGoal] = useState<GoalRecord | null>(null);
   const [acceptedPlan, setAcceptedPlan] = useState(false);
@@ -290,16 +289,11 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
   const track = useMemo(() => trackId ? getTrackDisplay(trackId) : null, [trackId]);
   const editing = draft !== null;
   const reminderRow = getGoalReminderRowPresentation({
+    ...notificationSettings,
     acceptedPlan,
-    busy: notificationSettings.busy,
-    error: notificationSettings.error,
+    goal: notificationSettings.goals.find((entry) => entry.trackId === trackId) ?? null,
     goalPaused: goal?.status === "paused",
-    loading: notificationSettings.loading,
-    matchesTrack: notificationSettings.trackId === trackId,
-    pending: notificationSettings.pending,
-    permission: notificationSettings.permission,
-    planReady: notificationSettings.planReady,
-    status: notificationSettings.status,
+    manyGoals: notificationSettings.goals.length > 1,
   });
   const current = draft ?? goal;
   const goalPolicy = track ? getGoalPolicy(track.id) : null;
@@ -349,7 +343,7 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
       return false;
     }
     setReminderErrorKind(result.kind);
-    const key = result.kind === "goal_paused" ? "goalPausedDetail" : result.kind === "concurrent_change" ? "concurrentChangeDetail" : "schedulerFailureDetail";
+    const key = result.kind === "concurrent_change" ? "concurrentChangeDetail" : "schedulerFailureDetail";
     setSaveError(tNotifications(key));
     return true;
   }
@@ -479,7 +473,7 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
       const pair = await persistGoalPlanStatus(goal.trackId);
       setGoal(pair.goal.record);
       try {
-        const reminderResult = await reconcileDeviceReminder(reminderCopy);
+        const reminderResult = await reconcileDeviceReminder();
         applyReminderResult(reminderResult);
         await notificationSettings.refresh();
       } catch {
@@ -500,7 +494,7 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
     setSaveError(null);
     setReminderErrorKind(null);
     try {
-      await deleteGoalOnDevice(trackId, reminderCopy);
+      await deleteGoalOnDevice(trackId);
       if (!lifetime.isCurrent()) return;
       setGoalSheet(null);
       leaveScreen();
@@ -823,31 +817,27 @@ function ActiveGoalSummary({ canPause, goal, locale, minutesPerStudyDay, onEdit,
           </>
         ) : null}
         {/* Goal edit path (11.12.2026): reminders are switched here with the same operations as Settings → Reminders. */}
-        {reminderRow.visible ? (
-          <>
-            <View style={styles.summaryDivider} />
-            <View style={styles.summaryRow}>
-              <View style={styles.summarySwitchRow}>
-                <Text maxFontSizeMultiplier={2} style={[styles.summaryValue, styles.summarySwitchLabel]}>{t("Reminders")}</Text>
-                <Switch
-                  accessibilityHint={reminderRow.captionKey ? tNotifications(reminderRow.captionKey) : undefined}
-                  accessibilityLabel={t("Reminders")}
-                  disabled={!reminderRow.enabled}
-                  onValueChange={onToggleReminders}
-                  testID={runtimeSelectors.goalSummary.reminders()}
-                  trackColor={{ false: palette.border, true: palette.primary }}
-                  value={reminderRow.value}
-                />
-              </View>
-              {reminderRow.captionKey ? <Text maxFontSizeMultiplier={2} style={styles.summaryCaption} testID={runtimeSelectors.goalSummary.remindersCaption()}>{tNotifications(reminderRow.captionKey)}</Text> : null}
-              {reminderRow.showSettingsLink ? (
-                <Pressable accessibilityRole="button" onPress={onOpenReminders} style={({ pressed }) => [styles.summaryInlineLink, pressed ? styles.menuRowPressed : null]} testID={runtimeSelectors.goalSummary.reminderSettings()}>
-                  <Text maxFontSizeMultiplier={2} style={styles.inlineLinkLabel}>{t("Reminder settings")}</Text>
-                </Pressable>
-              ) : null}
-            </View>
-          </>
-        ) : null}
+        <View style={styles.summaryDivider} />
+        <View style={styles.summaryRow}>
+          <View style={styles.summarySwitchRow}>
+            <Text maxFontSizeMultiplier={2} style={[styles.summaryValue, styles.summarySwitchLabel]}>{t("Reminders")}</Text>
+            <Switch
+              accessibilityHint={reminderRow.captionKey ? tNotifications(reminderRow.captionKey) : undefined}
+              accessibilityLabel={t("Reminders")}
+              disabled={!reminderRow.enabled}
+              onValueChange={onToggleReminders}
+              testID={runtimeSelectors.goalSummary.reminders()}
+              trackColor={{ false: palette.border, true: palette.primary }}
+              value={reminderRow.value}
+            />
+          </View>
+          {reminderRow.captionKey ? <Text maxFontSizeMultiplier={2} style={styles.summaryCaption} testID={runtimeSelectors.goalSummary.remindersCaption()}>{tNotifications(reminderRow.captionKey)}</Text> : null}
+          {reminderRow.showSettingsLink ? (
+            <Pressable accessibilityRole="button" onPress={onOpenReminders} style={({ pressed }) => [styles.summaryInlineLink, pressed ? styles.menuRowPressed : null]} testID={runtimeSelectors.goalSummary.reminderSettings()}>
+              <Text maxFontSizeMultiplier={2} style={styles.inlineLinkLabel}>{t("Reminder settings")}</Text>
+            </Pressable>
+          ) : null}
+        </View>
         {canPause ? (
           <>
             <View style={styles.summaryDivider} />

@@ -2,7 +2,7 @@ import { getTrackIconName } from "../../components/trackIcon";
 import { useFocusEffect } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 
 import { Button, Icon, Screen } from "../../components";
@@ -20,9 +20,8 @@ import { captureProfileReadFence } from "../../application/profileReadFence";
 import { usePatternlyAccount } from "../../application/account/AccountSessionProvider";
 import { spacing, typography } from "../../theme";
 import type { AppColors } from "../../theme";
-import { reconcileDeviceReminder, reminderNeedsAttention, useAppPreferences, useThemedStyles } from "../../preferences";
+import { useAppPreferences, useThemedStyles } from "../../preferences";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
-import type { LearningPlanReminderFailure } from "../../application/notificationPreferences";
 
 type SelectTrackScreenProps = {
   navigation: NativeStackNavigationProp<RootStackParamList>;
@@ -36,8 +35,6 @@ export function SelectTrackScreen({ navigation, onboarding = false, onTrackSelec
   const { fontScale } = useWindowDimensions();
   const { colors: palette } = useAppPreferences();
   const { t } = useTranslation("common");
-  const { t: tNotifications } = useTranslation("notifications");
-  const reminderCopy = useMemo(() => ({ body: tNotifications("notificationBody"), title: tNotifications("notificationTitle") }), [tNotifications]);
   const largeText = fontScale >= 1.3;
   const account = usePatternlyAccount();
   const lastSuccessfulSyncAt = account.state.kind === "authenticated" ? account.state.accountData.lastSuccessfulSyncAt : null;
@@ -58,7 +55,6 @@ export function SelectTrackScreen({ navigation, onboarding = false, onTrackSelec
   const [loadRevision, setLoadRevision] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [reminderErrorKind, setReminderErrorKind] = useState<LearningPlanReminderFailure | null>(null);
   const commitLock = useRef(false);
   const screenFocused = useRef(false);
   const selectionEdited = useRef(false);
@@ -96,27 +92,8 @@ export function SelectTrackScreen({ navigation, onboarding = false, onTrackSelec
     setIsSaving(true);
     commitLock.current = true;
     setSaveError(null);
-    setReminderErrorKind(null);
     try {
       await saveActiveTrackId(track.id);
-      let reminderResult: Awaited<ReturnType<typeof reconcileDeviceReminder>>;
-      try {
-        reminderResult = await reconcileDeviceReminder(reminderCopy);
-      } catch {
-        if (screenFocused.current) {
-          setReminderErrorKind("scheduler_failure");
-          setSaveError(tNotifications("schedulerFailureDetail"));
-        }
-        return;
-      }
-      if (reminderNeedsAttention(reminderResult)) {
-        if (screenFocused.current) {
-          setReminderErrorKind(reminderResult.kind);
-          const key = reminderResult.kind === "goal_paused" ? "goalPausedDetail" : reminderResult.kind === "concurrent_change" ? "concurrentChangeDetail" : "schedulerFailureDetail";
-          setSaveError(tNotifications(key));
-        }
-        return;
-      }
       setActiveTrackId(track.id);
       if (onTrackSelected) onTrackSelected(track.id);
       else navigation.navigate(ROUTES.HOME, { initialTab: "home" });
@@ -136,7 +113,7 @@ export function SelectTrackScreen({ navigation, onboarding = false, onTrackSelec
         edges={["top", "bottom"]}
         footer={showFooter ? (
           <View style={[styles.footerContent, largeText ? styles.actionsLargeText : null]}>
-            {saveError ? <View testID="patternly:home:select-track:save-error"><Text accessibilityLiveRegion="polite" accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.saveError} testID={reminderErrorKind ? runtimeSelectors.notifications.error(reminderErrorKind) : undefined}>{t(saveError)}</Text></View> : null}
+            {saveError ? <View testID="patternly:home:select-track:save-error"><Text accessibilityLiveRegion="polite" accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.saveError}>{t(saveError)}</Text></View> : null}
             <Button
               disabled={!loaded || isSaving || selectedTrackId === null || (!onboarding && selectedTrackId === activeTrackId)}
               loading={isSaving}
@@ -183,7 +160,6 @@ export function SelectTrackScreen({ navigation, onboarding = false, onTrackSelec
                     selectionEdited.current = true;
                     setSelectedTrackId(track.id);
                     setSaveError(null);
-                    setReminderErrorKind(null);
                   }}
                   selected={track.id === selectedTrackId}
                   track={track}

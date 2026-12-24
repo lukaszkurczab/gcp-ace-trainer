@@ -46,7 +46,6 @@ export function LearningPlanProposalScreen({ navigation, route, runtime = produc
   const [updating, setUpdating] = useState(false);
   const [acceptedPlan, setAcceptedPlan] = useState<LearningPlanSnapshot | null>(null);
   const [actionError, setActionError] = useState<ProposalActionError | null>(null);
-  const notification = { body: t("notificationBody", { ns: "notifications" }), title: t("notificationTitle", { ns: "notifications" }) };
   const track = getTrackDisplay(trackId);
 
   useEffect(() => () => lifetime.remove(() => runtime.discardProposal(proposalId)), [lifetime, proposalId, runtime]);
@@ -131,7 +130,7 @@ export function LearningPlanProposalScreen({ navigation, route, runtime = produc
     setActionError(null);
     const finish = lifetime.beginAction();
     try {
-      const result = await runtime.accept(proposalId, trackId, notification);
+      const result = await runtime.accept(proposalId, trackId);
       if (!lifetime.isCurrent()) return;
       if (result.kind === "plan_saved_reminders_synced" || result.kind === "plan_saved_reminders_cleared") {
         // Goal edit path (11.12.2026): an accepted plan returns to the goal summary, which shows the saved goal,
@@ -160,7 +159,7 @@ export function LearningPlanProposalScreen({ navigation, route, runtime = produc
   async function retryReminders(): Promise<void> {
     setUpdating(true);
     try {
-      const result = await runtime.retryReminders(notification);
+      const result = await runtime.retryReminders();
       if (lifetime.isCurrent()) setActionError(result.kind === "synced" || result.kind === "disabled" ? null : "accept-reminders-pending");
     } catch {
       if (lifetime.isCurrent()) setActionError("accept-reminders-pending");

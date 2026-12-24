@@ -2,7 +2,7 @@
   "close": "Fermer",
   "dailyReminder": "Rappel d’entraînement",
   "disableReminder": "Désactiver le rappel",
-  "notificationBody": "Choisissez une session d’entraînement ciblée dans Patternly.",
+  "notificationBody": "Choisissez une session d’entraînement ciblée : {{tracks}}.",
   "notificationTitle": "C’est l’heure de s’entraîner",
   "openDeviceSettings": "Ouvrir les réglages de l’appareil",
   "permissionDenied": "Les notifications sont bloquées",
@@ -23,7 +23,6 @@
   "reminderDisableErrorDetail": "Réessayez de désactiver le rappel.",
   "reminderTimeInvalid": "Saisissez une heure valide au format 24 heures, par exemple 20:00.",
   "reminderTimePlaceholder": "20:00",
-  "reminderNote": "Cet appareil suit les jours préférés du parcours actuel.",
   "reminderSection": "Rappel d’entraînement",
   "settings": "Réglages",
   "reminders": "Rappels",
@@ -54,8 +53,6 @@
   "enableReminder": "Activer les rappels du plan",
   "pendingTitle": "Rappels en attente",
   "pendingDetail": "Votre plan est enregistré. Patternly réessaiera de programmer ces rappels.",
-  "missingTrackTitle": "Aucun parcours actif",
-  "missingTrackDetail": "Sélectionnez un parcours avant d’activer les rappels du plan.",
   "missingGoalTitle": "Aucun objectif actif",
   "missingGoalDetail": "Définissez un objectif actif avant d’activer les rappels du plan.",
   "missingPlanTitle": "Aucun plan accepté",
@@ -78,7 +75,7 @@
   "concurrentChangeTitle": "Le plan a changé",
   "concurrentChangeDetail": "Le plan a changé pendant la mise à jour des rappels. Réessayez.",
   "actionSetGoal": "Définir un objectif",
-  "actionChooseTrack": "Choisir un parcours",
   "actionCreatePlan": "Créer un plan",
-  "actionOpenGoal": "Ouvrir l’objectif"
+  "actionOpenGoal": "Ouvrir l’objectif",
+  "allGoalsDetail": "Active ou désactive les rappels pour tous vos objectifs."
 }

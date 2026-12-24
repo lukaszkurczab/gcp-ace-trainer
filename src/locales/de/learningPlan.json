@@ -208,8 +208,6 @@
   "Retry reminders": "Erinnerungen erneut versuchen",
   "Reminders are pending": "Erinnerungen ausstehend",
   "The plan was saved, but reminders are pending. Try again.": "Der Plan wurde gespeichert, aber die Erinnerungen stehen noch aus. Versuche es erneut.",
-  "notificationBody": "Wähle eine konzentrierte Patternly-Übungseinheit.",
-  "notificationTitle": "Zeit zum Üben",
   "targetDateGuidance.unavailable.qualityRequirementUnmet": "Die Mindestzahl an Versuchen ist erreicht, aber die aktuelle Trefferquote liegt unter dem erforderlichen Wert. Übe weiter; der Abschlusszeitpunkt lässt sich noch nicht vorhersagen.",
   "targetDateGuidance.reason.qualityRequirementUnmet": "Mindestanzahl erreicht; Ergebnisse müssen weiter verbessert werden",
   "targetDateGuidance.fact.unavailable.qualityRequirementUnmet": "Weitere Arbeit an den Ergebnissen nötig",

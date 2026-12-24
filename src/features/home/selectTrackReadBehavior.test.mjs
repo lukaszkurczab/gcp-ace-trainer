@@ -19,7 +19,6 @@ function screen({ snapshot = ood, read = async () => snapshot, onboarding = fals
     readActiveTrackId: () => { if (initialError) throw Error('corrupt'); return snapshot; },
     getActiveTrackId: read, getTrackDisplays, CODING_INTERVIEW_TRACK_ID,
     saveActiveTrackId: async id => { saved.push(id); },
-    reconcileDeviceReminder: async () => ({ kind: 'disabled', status: 'disabled' }), reminderNeedsAttention: () => false,
     View: 'View', Screen: 'Screen', Text: 'Text', Icon: 'Icon', Button: 'Button', TrackChoiceCard: 'TrackChoiceCard',
     colorWithOpacity: () => '', goBackOrHome() {}, ROUTES: { HOME: 'home' },
     runtimeSelectors: { home: { selectTrackContinue: () => 'continue' } },

@@ -5,29 +5,19 @@ import {
   enableLearningPlanReminders,
   disableLearningPlanReminders,
   reconcileLearningPlanReminders,
-  retryLearningPlanReminders,
+  readReminderGoals,
   type LearningPlanReminderFailure,
   type LearningPlanReminderResult,
   type NotificationPermission,
-  type PracticeReminderCopy,
+  type ReminderGoal,
 } from "../application/notificationPreferences";
 import { expoNotificationPlatform } from "../infrastructure/notifications/expoNotificationPlatform";
-import { getActiveTrackId, getLearningPlanSnapshot } from "../storage/repositories";
-import { requireGoalPolicy } from "../domain/tracks/trackGoalPolicies";
-import type { DeviceReminderSlot } from "../storage/repositories/notificationSettingsRepository";
-import type { TrackId } from "../domain";
 import { createNotificationSettingsRequestGuard, type NotificationSettingsRequestGuard } from "./notificationSettingsState";
 
 export type NotificationSettingsOperation = "disable" | "enable" | "load" | "retry";
 export type NotificationSettingsStatus = "loading" | "synced" | "disabled" | LearningPlanReminderFailure;
 export type NotificationSettingsError = LearningPlanReminderFailure;
 type NotificationSettingsBusyOperation = Exclude<NotificationSettingsOperation, "load">;
-
-type AcceptedPlanSlots = Readonly<{
-  planReady: boolean;
-  trackId: TrackId | null;
-  slots: readonly DeviceReminderSlot[];
-}>;
 
 export type NotificationSettingsState = Readonly<{
   busy: boolean;
@@ -36,68 +26,24 @@ export type NotificationSettingsState = Readonly<{
   error: NotificationSettingsError | null;
   loading: boolean;
   pending: boolean;
+  /** At least one goal has an accepted plan that can be scheduled. */
   planReady: boolean;
   permission: NotificationPermission | null;
-  planSlots: readonly DeviceReminderSlot[];
+  /** Every goal on this device with its plan slots, or the reason it has no reminders. */
+  goals: readonly ReminderGoal[];
   refresh: () => Promise<void>;
   retryReminders: () => Promise<LearningPlanReminderResult | null>;
   status: NotificationSettingsStatus;
-  trackId: TrackId | null;
   enableReminders: () => Promise<LearningPlanReminderResult | null>;
   disableReminders: () => Promise<LearningPlanReminderResult | null>;
 }>;
 
-const EMPTY_PLAN: AcceptedPlanSlots = Object.freeze({ planReady: false, trackId: null, slots: Object.freeze([]) });
-
-async function readAcceptedPlanSlots(): Promise<AcceptedPlanSlots> {
-  const trackId = await getActiveTrackId();
-  if (!trackId) return EMPTY_PLAN;
-  const snapshot = getLearningPlanSnapshot(trackId, requireGoalPolicy(trackId));
-  if (!snapshot || snapshot.plan.status !== "accepted") return Object.freeze({ planReady: false, trackId, slots: Object.freeze([]) });
-  const slots = Object.freeze(snapshot.plan.slots.map((slot) => Object.freeze({ slotId: slot.slotId, day: slot.day, localTime: slot.localTime })));
-  return Object.freeze({
-    planReady: slots.length > 0,
-    trackId,
-    slots,
-  });
-}
-
-function errorFromResult(result: LearningPlanReminderResult): NotificationSettingsError | null {
-  return result.kind === "synced" || result.kind === "disabled" ? null : result.kind;
-}
-
-function applyResult(result: LearningPlanReminderResult, plan: AcceptedPlanSlots, permission: NotificationPermission): Readonly<{
-  error: NotificationSettingsError | null;
-  pending: boolean;
-  permission: NotificationPermission;
-  planReady: boolean;
-  planSlots: readonly DeviceReminderSlot[];
-  status: NotificationSettingsStatus;
-  trackId: TrackId | null;
-}> {
-  const pending = result.status === "pending";
-  const fallbackSlots = result.kind === "synced"
-    ? Object.freeze(result.schedules.map(({ slotId, day, localTime }) => Object.freeze({ slotId, day, localTime })))
-    : Object.freeze([]);
-  return Object.freeze({
-    error: errorFromResult(result),
-    pending,
-    permission,
-    planReady: plan.planReady,
-    planSlots: plan.slots.length > 0 ? plan.slots : fallbackSlots,
-    status: result.kind,
-    trackId: plan.trackId,
-  });
-}
-
-export function useNotificationSettings(copy: PracticeReminderCopy): NotificationSettingsState {
+export function useNotificationSettings(): NotificationSettingsState {
   const [status, setStatus] = useState<NotificationSettingsStatus>("loading");
   const [error, setError] = useState<NotificationSettingsError | null>(null);
-  const [planSlots, setPlanSlots] = useState<readonly DeviceReminderSlot[]>(EMPTY_PLAN.slots);
-  const [trackId, setTrackId] = useState<TrackId | null>(null);
+  const [goals, setGoals] = useState<readonly ReminderGoal[]>([]);
   const [permission, setPermission] = useState<NotificationPermission | null>(null);
   const [pending, setPending] = useState(false);
-  const [planReady, setPlanReady] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [busyOperation, setBusyOperation] = useState<NotificationSettingsBusyOperation | null>(null);
@@ -111,16 +57,13 @@ export function useNotificationSettings(copy: PracticeReminderCopy): Notificatio
     return () => { mountedRef.current = false; };
   }, []);
 
-  const commitResult = useCallback((result: LearningPlanReminderResult, plan: AcceptedPlanSlots, currentPermission: NotificationPermission) => {
-    const next = applyResult(result, plan, currentPermission);
+  const commitResult = useCallback((result: LearningPlanReminderResult, nextGoals: readonly ReminderGoal[], currentPermission: NotificationPermission) => {
     if (!mountedRef.current) return;
-    setStatus(next.status);
-    setError(next.error);
-    setPlanSlots(next.planSlots);
-    setTrackId(next.trackId);
-    setPermission(next.permission);
-    setPlanReady(next.planReady);
-    setPending(next.pending);
+    setStatus(result.kind);
+    setError(result.kind === "synced" || result.kind === "disabled" ? null : result.kind);
+    setGoals(nextGoals);
+    setPermission(currentPermission);
+    setPending(result.status === "pending");
   }, []);
 
   const refresh = useCallback(async () => {
@@ -128,24 +71,23 @@ export function useNotificationSettings(copy: PracticeReminderCopy): Notificatio
     if (token.startedWhileBusy) return;
     if (mountedRef.current) setLoading(true);
     try {
-      const [result, currentPermission, plan] = await Promise.all([
-        reconcileLearningPlanReminders(expoNotificationPlatform, copy),
+      const [result, currentPermission, nextGoals] = await Promise.all([
+        reconcileLearningPlanReminders(expoNotificationPlatform),
         expoNotificationPlatform.getPermission().catch(() => "undetermined" as const),
-        readAcceptedPlanSlots(),
+        readReminderGoals(),
       ]);
       if (!guard.canCommitRead(token)) return;
-      commitResult(result, plan, currentPermission);
+      commitResult(result, nextGoals, currentPermission);
     } catch {
       if (mountedRef.current && guard.canCommitRead(token)) {
         setStatus("scheduler_failure");
         setError("scheduler_failure");
         setPending(true);
-        setPlanReady(false);
       }
     } finally {
       if (mountedRef.current && guard.canCommitRead(token)) setLoading(false);
     }
-  }, [commitResult, copy.body, copy.title, guard]);
+  }, [commitResult, guard]);
 
   useEffect(() => {
     void refresh();
@@ -171,18 +113,17 @@ export function useNotificationSettings(copy: PracticeReminderCopy): Notificatio
     }
     try {
       const result = await action();
-      const [currentPermission, plan] = await Promise.all([
+      const [currentPermission, nextGoals] = await Promise.all([
         expoNotificationPlatform.getPermission().catch(() => "undetermined" as const),
-        readAcceptedPlanSlots(),
+        readReminderGoals(),
       ]);
-      if (mountedRef.current) commitResult(result, plan, currentPermission);
+      if (mountedRef.current) commitResult(result, nextGoals, currentPermission);
       return result;
     } catch {
       if (mountedRef.current) {
         setStatus("scheduler_failure");
         setError("scheduler_failure");
         setPending(true);
-        setPlanReady(false);
       }
       return null;
     } finally {
@@ -194,9 +135,9 @@ export function useNotificationSettings(copy: PracticeReminderCopy): Notificatio
     }
   }, [commitResult, guard]);
 
-  const enableReminders = useCallback(() => runMutation("enable", () => enableLearningPlanReminders(expoNotificationPlatform, copy)), [copy, runMutation]);
-  const disableReminders = useCallback(() => runMutation("disable", () => disableLearningPlanReminders(expoNotificationPlatform, copy)), [copy, runMutation]);
-  const retryReminders = useCallback(() => runMutation("retry", () => retryLearningPlanReminders(expoNotificationPlatform, copy)), [copy, runMutation]);
+  const enableReminders = useCallback(() => runMutation("enable", () => enableLearningPlanReminders(expoNotificationPlatform)), [runMutation]);
+  const disableReminders = useCallback(() => runMutation("disable", () => disableLearningPlanReminders(expoNotificationPlatform)), [runMutation]);
+  const retryReminders = useCallback(() => runMutation("retry", () => enableLearningPlanReminders(expoNotificationPlatform)), [runMutation]);
 
   return {
     busy,
@@ -205,14 +146,13 @@ export function useNotificationSettings(copy: PracticeReminderCopy): Notificatio
     disableReminders,
     enableReminders,
     error,
+    goals,
     loading,
     pending,
-    planReady,
+    planReady: goals.some((goal) => goal.failure === null),
     permission,
-    planSlots,
     refresh,
     retryReminders,
     status,
-    trackId,
   };
 }
