@@ -358,12 +358,12 @@
   "goals.title": "Eesmärgid",
   "goals.all": "Kõik eesmärgid",
   "goals.add": "Lisa eesmärk",
-  "goals.choose": "Vali uue eesmärgi jaoks õppesuund",
+  "goals.choose": "Vali uue eesmärgi jaoks õpitee",
   "goals.state.paused": "Peatatud",
   "goals.state.completed": "Lõpetatud",
   "goals.state.no_plan": "Plaani veel pole",
   "todayNext.alsoToday": "Täna ka: {{track}}",
   "todayNext.plannedAt": "Sessioon on kavas kell {{time}}",
   "todayNext.switchTrack": "Vaheta",
-  "todayNext.switchFailed": "Õppesuunda ei muudetud. Proovi uuesti."
+  "todayNext.switchFailed": "Õpiteed ei muudetud. Proovi uuesti."
 }
