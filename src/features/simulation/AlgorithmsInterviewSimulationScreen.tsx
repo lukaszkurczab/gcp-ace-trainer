@@ -111,7 +111,11 @@ export function AlgorithmsInterviewSimulationScreen({ navigation, route }: Props
   async function retryExactSave() { try { await retryAlgorithmsSimulationSave(); } catch { /* Lifecycle retains the exact command and its durable state. */ } await load(); }
   async function useResponseAsNewSave() { try { await resumeAlgorithmsSimulationEditingAfterStaleConflict(); } catch { /* A stale command stays blocked until explicit conflict resolution. */ } await load(); }
   async function reconcileSave() { try { await reconcileAlgorithmsSimulationSave(); } catch { /* The application keeps unresolved state until exact bytes are confirmed. */ } await load(); }
-  async function recoverOperation() { try { await recoverAlgorithmsSimulationOperation(); } catch { /* Recovery remains exclusively application-owned. */ } await load(); }
+  // Offered only for an unfinished finalization, so success completes the session and there is nothing left to load.
+  async function recoverOperation() {
+    if (screen?.kind !== "ready") return;
+    try { await recoverAlgorithmsSimulationOperation(); navigation.replace(ROUTES.ALGORITHMS_INTERVIEW_SIMULATION_SUMMARY, { sessionId: screen.projection.session.id }); } catch { await load(); }
+  }
   async function continueAfterNavigationFailure(operation: SimulationDurableOperationState) {
     if (screen?.kind !== "ready") return;
     const occurrenceId = screen.projection.session.itemOrder[screen.projection.position.current - 1]?.occurrenceId;

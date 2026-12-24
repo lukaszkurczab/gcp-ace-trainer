@@ -137,6 +137,15 @@ export function DesignInterviewSimulationScreen({ navigation, route }: RunnerPro
     }
   }
 
+  async function resumeFinalization() {
+    const sessionId = projection!.session.id;
+    try {
+      await recoverDesignInterviewSimulationOperation();
+      // A resumed finalization completes the session, so there is no active projection left to refresh.
+      navigation.replace(ROUTES.DESIGN_INTERVIEW_SIMULATION_RESULT, { sessionId });
+    } catch (cause) { setError(describeOperationalFailure(cause, t("Simulation recovery is unavailable."))); }
+  }
+
   if (error && !projection) return <Screen><ErrorState title={t("Simulation unavailable")} description={error} actionLabel={t("Back to Practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB, { trackId: route.params.trackId })} /></Screen>;
   if (!projection) return <Screen><Text style={styles.title}>{t("Design Interview Simulation")}</Text><Text style={styles.body}>{t("Loading simulation…")}</Text></Screen>;
   const complete = STAGES.every((stage) => (responses[stage] ?? "").trim().length > 0);
@@ -177,7 +186,7 @@ export function DesignInterviewSimulationScreen({ navigation, route }: RunnerPro
     {staleConflict ? <Button onPress={useResponseAsNewSave} variant="secondary">{t("Keep editing")}</Button> : null}
     <Button disabled={!complete || saving || editingLocked || !drain.isSaved(responses)} loading={saving} onPress={() => void finish()} testID={runtimeSelectors.designSimulation.finish(projection.session.id)}>{t("Finish simulation")}</Button>
     {acceptedFinalization
-      ? finalizationCanResume ? <Button onPress={() => void recoverDesignInterviewSimulationOperation().then(refresh).catch((cause) => setError(describeOperationalFailure(cause, t("Simulation recovery is unavailable."))))} variant="secondary">{t("Resume finalization")}</Button> : null
+      ? finalizationCanResume ? <Button onPress={() => void resumeFinalization()} variant="secondary">{t("Resume finalization")}</Button> : null
       : <Button onPress={() => void recoverDesignInterviewSimulationOperation().then(refresh).catch((cause) => setError(describeOperationalFailure(cause, t("Simulation recovery is unavailable."))))} variant="ghost">{t("Refresh saved responses")}</Button>}
   </Screen>;
 }

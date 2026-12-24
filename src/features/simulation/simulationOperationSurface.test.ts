@@ -66,7 +66,10 @@ test("accepted Design finalization locks editing and exposes Resume only for an 
   assert.equal(designScreen.match(/drain\.acceptReconciled\(next\.responsesByStage\);\s+setError\(null\);\s+void drain\.flush\(\)\.catch\(saveFailed\)/g)?.length, 2);
   assert.match(designScreen, /disabled=\{!complete \|\| saving \|\| editingLocked \|\| !drain\.isSaved\(responses\)\}/);
   assert.match(designScreen, /finalizationCanResume = projection\.operation\.kind === "frozen" \|\| \("error" in projection\.operation[\s\S]*?\["recover", "reconcile", "retry_same_command"\]\.includes\(projection\.operation\.error\.allowedAction\)/);
-  assert.match(designScreen, /finalizationCanResume \? <Button onPress=\{\(\) => void recoverDesignInterviewSimulationOperation\(\)/);
+  assert.match(designScreen, /finalizationCanResume \? <Button onPress=\{\(\) => void resumeFinalization\(\)/);
+  // A resumed finalization leaves no active session, so the screen must open the result instead of refreshing.
+  assert.match(designScreen, /await recoverDesignInterviewSimulationOperation\(\);[^}]*navigation\.replace\(ROUTES\.DESIGN_INTERVIEW_SIMULATION_RESULT/);
+  assert.match(screen, /await recoverAlgorithmsSimulationOperation\(\); navigation\.replace\(ROUTES\.ALGORITHMS_INTERVIEW_SIMULATION_SUMMARY/);
   assert.doesNotMatch(designScreen, /acceptedFinalization\s*\?\s*<Button[^>]*>\{t\("Resume finalization"\)\}<\/Button>/);
 });
 
