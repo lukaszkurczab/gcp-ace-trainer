@@ -44,6 +44,7 @@ import { targetDatePickerValue, targetDateToLocalIso } from "./goalTargetDatePic
 import { GoalTargetDateCalendar } from "./GoalTargetDateCalendar";
 import { useRouteLifetime } from "./routeLifetime";
 import { goalScreenPersistedState } from "./goalScreenFreshness";
+import { failureDescription } from "./LearningPlanProposalScreen";
 import { WeekdayChips, WeekdayPicker } from "./WeekdayPicker";
 import {
   clearGoalFormFieldError,
@@ -429,7 +430,9 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
         showFieldErrors({ minutes: GOAL_FORM_FIELD_MESSAGES.minutes });
         return;
       }
-      setSaveError(proposalCreationError(result.kind));
+      setSaveError(result.kind === "active_session_unavailable"
+        ? tLearningPlan(failureDescription(result.kind, result.reason))
+        : proposalCreationError(result.kind));
     } catch (error) {
       if (lifetime.isCurrent()) setSaveError(describeOperationalFailure(error, "The learning plan could not be opened."));
     } finally {
