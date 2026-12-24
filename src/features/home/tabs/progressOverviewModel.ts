@@ -5,7 +5,7 @@ import type { TrackId } from "../../../domain";
 import { humanizeTopicId } from "../../../domain/tracks/trackTopicNames";
 import type { AppLocale } from "../../../preferences";
 import { getTrackRoadmapCatalog } from "../../practice/trackRoadmapCatalog";
-import { visibleGuidanceFacts, type PlanChapterRow } from "../planGuidanceCopy";
+import { COLLAPSED_CHAPTER_COUNT, visibleGuidanceFacts, type PlanChapterRow } from "../planGuidanceCopy";
 import type { ProgressPlanPresentationModel } from "../progressPlanPresentationModel";
 import type { ActivityItem } from "./activityModel";
 import { trackChapterRows } from "./todayNextSteps";
@@ -101,6 +101,15 @@ export function progressFocus(input: Readonly<{ chapters: readonly ProgressChapt
   return { chapter, reason: t(chapter.evidence.responseCount > 0 ? "progressOverview.whyStarted" : "progressOverview.whyNext") };
 }
 
+/** Five neighbours in path order around the chapter the learner is on; one hidden row would cost as much space as the button showing it. */
+export function collapsedChapters(chapters: readonly ProgressChapterView[]): readonly ProgressChapterView[] {
+  if (chapters.length <= COLLAPSED_CHAPTER_COUNT + 1) return chapters;
+  const started = chapters.findIndex((chapter) => !chapter.done && chapter.evidence.responseCount > 0);
+  const current = started >= 0 ? started : chapters.findIndex((chapter) => !chapter.done);
+  const start = Math.min(Math.max(0, current - 1), chapters.length - COLLAPSED_CHAPTER_COUNT);
+  return chapters.slice(start, start + COLLAPSED_CHAPTER_COUNT);
+}
+
 export function passPercent(chapter: ProgressChapterView): number {
   const threshold = chapter.evidence.completion?.qualityThreshold;
   return threshold === undefined ? DEFAULT_PASS_PERCENT : Math.round(threshold * 100);
@@ -147,7 +156,8 @@ export function progressGoal(input: Readonly<{ plan: Exclude<ProgressPlanPresent
       row: { label: t("progressOverview.goal.seeOptions"), action: row.action },
     };
   }
-  return { title: guidance.stateLabel, warning: guidance.tone === "danger" || guidance.tone === "warning", details: [guidance.message], row };
+  const target = targetDate ? visibleGuidanceFacts(guidance).filter((fact) => fact.key === "target").map((fact) => `${fact.label}: ${fact.value}`) : [];
+  return { title: guidance.stateLabel, warning: guidance.tone === "danger" || guidance.tone === "warning", details: [guidance.message, ...target], row };
 }
 
 /** Questions that do not fit into the planned sessions, as sessions of the learner's own length. */

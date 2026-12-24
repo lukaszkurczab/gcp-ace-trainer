@@ -1,7 +1,7 @@
 import type { GoalDay, LearningPlanSlotId, ResolvedContentRef, TrackId } from "../domain";
 import type { AlgorithmFeedbackMode } from "../tracks/coding-interview/domain/algorithmModes";
 import type { TargetDateGuidanceReason, TargetDateGuidanceState } from "../application/learningPlan/targetDateGuidance";
-import type { HomePlanDayStatus, HomePlanUnavailableReason } from "../application/homePlanSnapshotReader";
+import type { HomePlanUnavailableReason } from "../application/homePlanSnapshotReader";
 import type { LearningPlanReminderFailure } from "../application/notificationPreferences";
 export type { TargetDateGuidanceReason, TargetDateGuidanceState } from "../application/learningPlan/targetDateGuidance";
 
@@ -194,6 +194,11 @@ export const runtimeSelectors = Object.freeze({
   progress: Object.freeze({
     root: () => selector("progress", "root"),
     goal: () => selector("progress", "goal"),
+    focus: () => selector("progress", "focus"),
+    focusReason: () => selector("progress", "focus-reason"),
+    focusAction: () => selector("progress", "focus-action"),
+    chapter: () => selector("progress", "chapter"),
+    chapterAction: () => selector("progress", "chapter-action"),
     readiness: () => selector("progress", "readiness"),
     readinessItem: (itemId: string, state: string) => selector("progress", "readiness-item", itemId, state),
     activitySection: () => selector("progress", "activity-section"),
@@ -202,12 +207,7 @@ export const runtimeSelectors = Object.freeze({
   }),
   progressPlan: Object.freeze({
     root: () => selector("progress-plan", "root"),
-    editSchedule: () => selector("progress-plan", "edit-schedule"),
-    completion: (state: ProgressPlanCompletionState) => selector("progress-plan", "completion", progressPlanCompletionStateSegment(state)),
     chapterList: () => selector("progress-plan", "chapter-list"),
-    day: (status: HomePlanDayStatus) => selector("progress-plan", "day", progressPlanDayStatusSegment(status)),
-    session: () => selector("progress-plan", "session"),
-    activeSession: () => selector("progress-plan", "active-session"),
     unavailable: (reason: HomePlanUnavailableReason) => selector("progress-plan", "unavailable", homePlanUnavailableReasonSegment(reason)),
   }),
   targetDateGuidance: Object.freeze({
@@ -340,7 +340,6 @@ export type NotificationPermissionSelector = "checking" | "undetermined" | "gran
 export type NotificationSettingsSelectorState = "loading" | "synced" | "disabled" | LearningPlanReminderFailure;
 export type TargetDateGuidanceSurface = "home" | "progress";
 export type TargetDateGuidanceFactKind = "required-pace" | "actual-pace" | "forecast" | "target";
-export type ProgressPlanCompletionState = "unknown" | "in_progress" | "completed";
 
 const LEARNING_PLAN_PRIMARY_STATES: ReadonlySet<LearningPlanPrimaryState> = new Set([
   "loading", "stale", "no_goal", "goal_paused", "budget_required", "package_error", "package_unavailable", "active_session_unavailable", "generator_error",
@@ -435,16 +434,6 @@ function guidanceReasonSegment(value: TargetDateGuidanceReason): string {
 
 function guidanceFactSegment(value: TargetDateGuidanceFactKind): string {
   if (value !== "required-pace" && value !== "actual-pace" && value !== "forecast" && value !== "target") throw new Error("Unknown target date guidance fact.");
-  return value;
-}
-
-function progressPlanCompletionStateSegment(value: ProgressPlanCompletionState): string {
-  if (value !== "unknown" && value !== "in_progress" && value !== "completed") throw new Error("Unknown Progress plan completion state.");
-  return value.replaceAll("_", "-");
-}
-
-function progressPlanDayStatusSegment(value: HomePlanDayStatus): string {
-  if (value !== "scheduled" && value !== "completed" && value !== "skipped" && value !== "rest") throw new Error("Unknown Progress plan day status.");
   return value;
 }
 

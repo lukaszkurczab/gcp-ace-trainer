@@ -262,15 +262,6 @@ test("every authored title and description has exact EN and PL locale entries", 
   }
 });
 
-test("Progress renders authored meaning in Current focus and Performance evidence", () => {
-  const source = readFileSync("src/features/home/tabs/ProgressTab.tsx", "utf8");
-  assert.match(source, /const focusDescription = focus \? undefined : model\.performanceScores\[0\]\?\.description/);
-  assert.match(source, /focusDescription \? <Text[\s\S]*?t\(focusDescription\)/);
-  assert.match(source, /score\.description \? <Text[\s\S]*?t\(score\.description\)/);
-  assert.match(source, /largeTextLayout \? styles\.evidenceRowHeaderLargeText : null/);
-  assert.match(source, /evidenceRowHeaderLargeText: \{ alignItems: "stretch", flexDirection: "column" \}/);
-});
-
 test("Claude Progress with zero attempts stays empty without inventing a score", async () => {
   await contentPackageRuntimeOwner.verifyBundledPackages();
   const model = buildProgressTabModel({

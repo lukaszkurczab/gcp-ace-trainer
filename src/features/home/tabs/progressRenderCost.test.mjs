@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import vm from 'node:vm';
 import test from 'node:test';
 import ts from 'typescript';
+import { loadProgressTab, progressTranslator } from './progressScreenTestHarness.mjs';
 
 const require = createRequire(import.meta.url);
 const React = require('react');
@@ -16,6 +17,9 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const coding = 'coding-interview-dsa-problem-solving';
 const cloud = 'google-cloud-associate-cloud-engineer';
 const now = '2026-10-25T12:00:00.000Z';
+const show = locale => progressTranslator(locale, 'learningPlan')('planOutlook.showAllChapters', { count: evidence().overview.chapters.length });
+const hide = locale => progressTranslator(locale, 'learningPlan')('planOutlook.showFewerChapters');
+const handlers = Object.fromEntries(['onChangeTrack', 'onOpenActivity', 'onOpenActivityItem', 'onOpenChapter', 'onOpenGoal', 'onOpenPractice', 'onPracticeChapter', 'onHomePlanAction', 'onRetryHomePlan'].map(name => [name, () => {}]));
 
 // Real React mounts the complete production module. Only native/UI ports are
 // replaced; presentation, activity sorting and weekly serialization stay real.
@@ -38,22 +42,10 @@ function loadProgress() {
       return actual.projectWeeklySessionActivity(records, context);
     } };
   });
-  const hosts = names => Object.fromEntries(names.split(' ').map(name => [name, name]));
-  const ui = load('src/features/home/tabs/ProgressTab.tsx', (name, req) => {
-    if (name === './progressTabModel') return { ...model, presentProgressEvidence(...args) {
-      counts.present++; lastModel = model.presentProgressEvidence(...args); return lastModel;
-    } };
-    if (name === 'react-native') return { ...hosts('View Text Pressable'), StyleSheet: { create: value => value }, useWindowDimensions: () => ({ fontScale: 1 }) };
-    if (name === 'react-native-svg') return { default: 'Svg', ...hosts('Circle Polyline') };
-    if (name === '../../../components') return { ...hosts('Button Card EmptyState ErrorState Icon IconTile InfoBlock ProgressBar SectionLabel SkeletonShape TabScreenName'), useSkeletonGlassMotion: () => ({}) };
-    if (name === '../../../preferences') return { useThemedStyles: () => ({ activityChevron: {} }), useAppPreferences: () => ({ colors: {}, locale }) };
-    if (name === 'react-i18next') return { useTranslation: () => ({ t: value => value }) };
-    if (name === '../../../theme') return {};
-    // Readiness checklist (owner decision 04.12.2026) has its own model tests; this file measures Progress projections.
-    if (name === './ReadinessChecklistSection') return { ReadinessChecklistSection: () => null };
-    return req(name);
-  });
-  return { Progress: ui.ProgressTab, counts, model: () => lastModel, locale: value => { locale = value; } };
+  const Progress = loadProgressTab({ locale: () => locale, ports: { './progressTabModel': { ...model, presentProgressEvidence(...args) {
+    counts.present++; lastModel = model.presentProgressEvidence(...args); return lastModel;
+  } } } });
+  return { Progress, counts, model: () => lastModel, locale: value => { locale = value; } };
 }
 
 function records(count, trackId = coding) {
@@ -83,20 +75,20 @@ async function mounted(port, props) {
     async update(next) { current = { ...current, ...next }; await act(async () => tree.update(React.createElement(port.Progress, current))); },
     async toggle(label) {
       const button = tree.root.findAllByType('Button').find(node => node.props.children === label);
-      assert.ok(button, `diagnostics toggle ${label} exists`);
+      assert.ok(button, `chapter list toggle ${label} exists`);
       await act(async () => button.props.onPress());
     },
     async unmount() { await act(async () => tree.unmount()); },
   };
 }
 
-for (const count of [0, 1, 12, 13, 2000]) test(`diagnostics toggles twice with N=${count} do not repeat full Progress or weekly projections`, async t => {
+for (const count of [0, 1, 12, 13, 2000]) test(`chapter list toggles twice with N=${count} do not repeat full Progress or weekly projections`, async t => {
   await contentPackageRuntimeOwner.verifyBundledPackages();
   const port = loadProgress(), history = records(count), before = JSON.stringify(history);
-  const ui = await mounted(port, { activeTrack: getTrackDisplay(coding), evidence: evidence(), activityRecords: history, onChangeTrack() {} });
+  const ui = await mounted(port, { activeTrack: getTrackDisplay(coding), evidence: evidence(), activityRecords: history, ...handlers });
   const projected = port.model(), baseline = { ...port.counts };
-  await ui.toggle(projected.algorithmsProgress.diagnostics.showActionLabel);
-  await ui.toggle(projected.algorithmsProgress.diagnostics.hideActionLabel);
+  await ui.toggle(show('en'));
+  await ui.toggle(hide('en'));
   const delta = Object.fromEntries(Object.keys(baseline).map(key => [key, port.counts[key] - baseline[key]]));
   t.diagnostic(JSON.stringify({ count, mount: baseline, toggles: delta }));
   assert.deepEqual(delta, { present: 0, weekly: 0, weeklyRecords: 0 });
@@ -113,13 +105,12 @@ test('parent updates remain fresh across history, evidence, profile, track, time
   try {
     process.env.TZ = 'UTC';
     const port = loadProgress();
-    const ui = await mounted(port, { activeTrack: getTrackDisplay(coding), evidence: evidence(), activityRecords: records(1), onChangeTrack() {} });
-    const labels = port.model().algorithmsProgress.diagnostics;
-    await ui.toggle(labels.showActionLabel);
+    const ui = await mounted(port, { activeTrack: getTrackDisplay(coding), evidence: evidence(), activityRecords: records(1), ...handlers });
+    await ui.toggle(show('en'));
     let previous = port.counts.present;
     const update = async props => { await ui.update(props); assert.equal(port.counts.present, ++previous); };
     await update({ activityRecords: records(13) });
-    assert.ok(ui.tree.root.findAllByType('Button').some(node => node.props.children === labels.hideActionLabel), 'same mounted section retains disclosure');
+    assert.ok(ui.tree.root.findAllByType('Button').some(node => node.props.children === hide('en')), 'same mounted section retains disclosure');
     await update({ evidence: evidence(coding, '2026-11-02T12:00:00.000Z') });
     assert.equal(port.model().weeklyActivity.completedSessionCount, 0, 'new capture enters another week');
     assert.equal(port.model().capturedAt, '2026-11-02T12:00:00.000Z');
@@ -137,7 +128,7 @@ test('parent updates remain fresh across history, evidence, profile, track, time
     assert.equal(port.counts.present, previous);
     assert.equal(ui.tree.root.findAllByType('ErrorState').length, 1);
     await update({ activeTrack: getTrackDisplay(coding), evidence: evidence(), activityRecords: records(1) });
-    assert.ok(ui.tree.root.findAllByType('Button').some(node => node.props.children === labels.showActionLabel), 'unmount clears ephemeral disclosure');
+    assert.ok(ui.tree.root.findAllByType('Button').some(node => node.props.children === show('pl')), 'unmount clears ephemeral disclosure');
     await ui.update({ evidenceError: 'unavailable' });
     assert.equal(port.counts.present, previous);
     await update({ evidenceError: null });

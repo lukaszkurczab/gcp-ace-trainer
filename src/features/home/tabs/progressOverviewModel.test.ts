@@ -7,7 +7,7 @@ import i18next, { type Resource } from "i18next";
 import type { ProgressChapterEvidence, ProgressOverview } from "../../../application/learningPlan/progressOverviewProjection";
 import type { TrackId } from "../../../domain";
 import { getTrackRoadmapCatalog } from "../../practice/trackRoadmapCatalog";
-import { passPercent, progressActivitySummary, progressChapters, progressFocus, progressGoal, progressTopics } from "./progressOverviewModel";
+import { collapsedChapters, passPercent, progressActivitySummary, progressChapters, progressFocus, progressGoal, progressTopics } from "./progressOverviewModel";
 
 const trackId = "coding-interview-dsa-problem-solving" as TrackId;
 const nodes = getTrackRoadmapCatalog(trackId);
@@ -75,6 +75,24 @@ test("unreadable completion still lists the chapters with their results", () => 
   assert.equal(chapters.length, 2);
   assert.deepEqual([chapters[0]!.summary, chapters[0]!.count, chapters[0]!.progress], ["50% correct · 12 answers", null, null]);
   assert.equal(focus?.chapter.nodeId, nodes[0]!.id);
+});
+
+test("the short list keeps five neighbours around the current chapter and never hides a single row", () => {
+  const ids = (seeds: readonly Seed[]) => collapsedChapters(screen(seeds).chapters).map((chapter) => nodes.findIndex((node) => node.id === chapter.nodeId));
+  const done: Seed = { answers: 40, percent: 90, reason: "complete", quality: 0.9 };
+  assert.deepEqual(ids([{}, {}, {}, {}, {}, {}, {}, {}]), [0, 1, 2, 3, 4]);
+  assert.deepEqual(ids([done, done, done, { answers: 4, percent: 50 }, {}, {}, {}, {}]), [2, 3, 4, 5, 6]);
+  assert.deepEqual(ids([done, done, done, done, done, done, done, {}]), [3, 4, 5, 6, 7]);
+  assert.deepEqual(ids([done, done, done, done, done, done, done, done]), [0, 1, 2, 3, 4]);
+  assert.equal(ids([{}, {}, {}, {}, {}, {}]).length, 6);
+});
+
+test("a chapter row and its practice button lead to that chapter", () => {
+  const home = readFileSync("src/features/home/HomeScreen.tsx", "utf8");
+  const chapter = readFileSync("src/features/home/ProgressChapterScreen.tsx", "utf8");
+  assert.match(home, /onOpenChapter=\{\(nodeId\) => navigation\.navigate\(ROUTES\.PROGRESS_CHAPTER, \{ nodeId, trackId: activeTrack\.id \}\)\}/);
+  assert.match(home, /onPracticeChapter=\{\(topicId\) => navigation\.navigate\(ROUTES\.PRACTICE_HUB, \{ topicId, trackId: activeTrack\.id \}\)\}/);
+  assert.match(chapter, /navigation\.navigate\(ROUTES\.PRACTICE_HUB, \{ topicId: nodeId, trackId \}\)/);
 });
 
 test("topics appear only when their ids are readable names", () => {

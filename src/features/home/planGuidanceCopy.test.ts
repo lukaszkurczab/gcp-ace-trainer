@@ -62,8 +62,6 @@ test("UI-10: due reviews and a passed slot time are mentioned only when they exi
   assert.equal(done.detail, "10 questions · Arrays and strings");
   const wholeTrack = homePlanCardCopy({ plan: plan({ identity: { trackId: "coding-interview-dsa-problem-solving" }, session: { areaLabel: "Track", sessionLength: 40 }, day: { status: "completed", slot: null, slotTimePassed: false } }), guidance: noForecast as never, t, tCommon });
   assert.equal(wholeTrack.detail, "40 questions · Coding Interview");
-  // Progress shows the same session in "Your learning rhythm" and must name the track the same way.
-  assert.ok(readFileSync("src/features/home/tabs/ProgressTab.tsx", "utf8").includes("localizeHomePlanArea(model.session.areaLabel, model.trackId, tCommon)"));
 });
 
 test("tight target (11.12.2026): an unreachable or overdue target never blocks Today; today's session leads and the warning is its note", () => {
@@ -92,7 +90,7 @@ test("UI-10/UI-11: one shared no-forecast rule drives Today and Progress", () =>
   // Open-ended goal: pace and forecast all read "Flexible pace", so only the target stays.
   assert.deepEqual(visibleGuidanceFacts({ ...noForecast, state: "open_ended", facts } as never).map((fact) => fact.key), ["target"]);
   const home = readFileSync("src/features/home/tabs/HomeTab.tsx", "utf8");
-  const progress = readFileSync("src/features/home/tabs/ProgressTab.tsx", "utf8");
+  const progress = readFileSync("src/features/home/tabs/progressOverviewModel.ts", "utf8");
   assert.match(home, /from "\.\.\/planGuidanceCopy"/);
   assert.match(progress, /from "\.\.\/planGuidanceCopy"/);
   assert.doesNotMatch(home, /homePlan\.todayDetail|\.filter\(Boolean\)\.join\(" "\)/);

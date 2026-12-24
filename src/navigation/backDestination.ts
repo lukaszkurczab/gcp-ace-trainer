@@ -12,6 +12,7 @@ export type BackDestinationRoute = Readonly<{
 
 const fixedDestinations: Readonly<Record<string, BackDestinationTranslation>> = {
   [ROUTES.ACTIVITY]: { namespace: "common", key: "Activity" },
+  [ROUTES.PROGRESS_CHAPTER]: { namespace: "learningPlan", key: "progressOverview.chapter" },
   [ROUTES.APPEARANCE_SETTINGS]: { namespace: "common", key: "Appearance" },
   [ROUTES.LANGUAGE_SETTINGS]: { namespace: "common", key: "Language" },
   [ROUTES.LEGAL_INFORMATION]: { namespace: "common", key: "Legal information" },

@@ -52,7 +52,7 @@ test("progress, simulation, and simulation summary selectors use canonical ident
   const summary = source("src/features/simulation/AlgorithmsInterviewSimulationResultScreen.tsx");
   const review = summary.slice(summary.indexOf("export function AlgorithmsInterviewSimulationReviewScreen"));
 
-  assert.match(progress, /testID=\{runtimeSelectors\.progress\.node\(node\.id\)\}/);
+  assert.match(progress, /testID=\{runtimeSelectors\.progress\.node\(chapter\.nodeId\)\}/);
   assert.match(simulation, /runtimeSelectors\.simulation\.root\(runtimeIdentity\.sessionId\)/);
   assert.match(simulation, /runtimeSelectors\.simulation\.question\(itemId\)/);
   assert.match(simulation, /runtimeSelectors\.simulation\.option\(itemId, optionId\)/);
@@ -61,31 +61,6 @@ test("progress, simulation, and simulation summary selectors use canonical ident
   assert.match(summary, /runtimeSelectors\.summary\.root\(result\.sessionId\)/);
   assert.match(review, /runtimeSelectors\.practiceReview\.root\(result\.sessionId, item\.occurrenceId\)/);
   assert.match(progress, /root:\s*\{\s*gap:\s*28\s*\}/);
-  assert.match(progress, /<View style=\{\[styles\.weekSection,[\s\S]*?<SectionLabel title=\{t\("This week"\)\} \/>/);
-  assert.match(progress, /weekSection:\s*\{\s*gap:\s*10\s*\}/);
-  assert.match(progress, /!model\.hasData \? \([\s\S]*?t\(model\.emptyState\.title\)[\s\S]*?t\(model\.emptyState\.description\)[\s\S]*?Open Practice/);
-  assert.doesNotMatch(progress, /emptyProgressScreenTitle/);
-  assert.match(progress, /emptyWeekSection:\s*\{\s*gap:\s*8\s*\}/);
-  assert.match(progress, /emptyWeekCard:\s*\{[\s\S]*?gap:\s*4[\s\S]*?paddingHorizontal:\s*14[\s\S]*?paddingVertical:\s*12/);
-  assert.doesNotMatch(progress, /styles\.miniBar|progressRatio/);
-  assert.match(progress, /emptyProgressState:\s*\{[\s\S]*?paddingBottom:\s*40[\s\S]*?paddingTop:\s*40/);
-  assert.match(progress, /emptyProgressIcon:\s*\{[\s\S]*?borderRadius:\s*20/);
   // UI-31: the empty state uses the standard Button and a real icon, not custom action styles or a Unicode glyph.
   assert.doesNotMatch(progress, /emptyProgressAction|emptyProgressGlyph|⫶/);
-  assert.match(progress, /trackSelector:\s*\{[\s\S]*?backgroundColor:\s*palette\.surfaceInput/);
-  assert.match(progress, /weekTitle:\s*\{[\s\S]*?fontSize:\s*14[\s\S]*?fontWeight:\s*"500"/);
-  assert.match(progress, /focusTitle:\s*\{[\s\S]*?fontSize:\s*16[\s\S]*?fontWeight:\s*"600"/);
-  assert.match(progress, /focusStatus:\s*\{[\s\S]*?fontSize:\s*12[\s\S]*?fontWeight:\s*"500"[\s\S]*?lineHeight:\s*18/);
-  assert.match(progress, /focusEvidenceDetail:\s*\{\s*color:\s*palette\.primary/);
-  assert.match(progress, /attentionActionLabel:\s*\{\s*color:\s*palette\.primary[\s\S]*?fontSize:\s*13/);
-  assert.match(progress, /focus \? \([\s\S]*?focus\.statusLabel[\s\S]*?focus\.practicedLabel[\s\S]*?\) : hasFocusEvidence/);
-  assert.match(progress, /<Button labelStyle=\{styles\.focusActionLabel\}[\s\S]*?variant="ghost">/);
-  assert.match(progress, /activityLink:\s*\{[\s\S]*?fontSize:\s*13[\s\S]*?fontWeight:\s*"600"[\s\S]*?lineHeight:\s*18/);
-  assert.match(progress, /activityRow:\s*\{[\s\S]*?gap:\s*10[\s\S]*?paddingVertical:\s*spacing\.md/);
-  assert.match(progress, /activityTitle:\s*\{[\s\S]*?fontSize:\s*14[\s\S]*?lineHeight:\s*18/);
-  assert.match(progress, /attentionDetail:\s*\{[\s\S]*?fontSize:\s*13[\s\S]*?fontWeight:\s*"400"/);
-  assert.match(progress, /attentionCard:[\s\S]*?borderWidth:\s*0[\s\S]*?borderRadius:\s*14/);
-  assert.match(progress, /attentionTitleRow:\s*\{[\s\S]*?gap:\s*6/);
-  assert.match(progress, /attentionDot:\s*\{[\s\S]*?height:\s*6[\s\S]*?width:\s*6/);
-  assert.match(progress, /const focusActionLabel = model\.algorithmsProgress \? "Open Practice"/);
 });

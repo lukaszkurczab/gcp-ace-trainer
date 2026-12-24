@@ -22,6 +22,7 @@ export type PracticeSetupRouteDraft = Partial<Pick<PracticeSessionRouteParams,
 export type RootStackParamList = {
   [ROUTES.HOME]: { initialTab?: Exclude<ShellTab, "practice"> } | undefined;
   [ROUTES.ACTIVITY]: undefined;
+  [ROUTES.PROGRESS_CHAPTER]: { nodeId: string; trackId: TrackId };
   [ROUTES.APPEARANCE_SETTINGS]: undefined;
   [ROUTES.LANGUAGE_SETTINGS]: undefined;
   [ROUTES.LEGAL_INFORMATION]: undefined;

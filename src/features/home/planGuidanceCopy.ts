@@ -179,20 +179,6 @@ function chapterStatusCopy(chapter: CompletionChapter, state: PlanChapterState, 
   return { blocker: null, note: null, progress: null };
 }
 
-/**
- * One short line under "X of Y chapters complete": how many unfinished chapters already have all their answers and
- * wait on accuracy or on correct answers, so a full answer count never reads as a finished chapter. Null when none do.
- */
-export function chapterWaitingSummary(rows: readonly Pick<PlanChapterRow, "state">[], t: Translate): string | null {
-  const accuracy = rows.filter((row) => row.state === "accuracy" || row.state === "accuracy_unmeasured").length;
-  const coverage = rows.filter((row) => row.state === "coverage").length;
-  const parts = [
-    accuracy > 0 ? t("planOutlook.waiting.accuracy", { count: accuracy }) : null,
-    coverage > 0 ? t("planOutlook.waiting.coverage", { count: coverage }) : null,
-  ].filter((part): part is string => part !== null);
-  return parts.length === 0 ? null : parts.join(" · ");
-}
-
 /** Collapsed chapter list: the first chapters still to finish, in learning order. */
 export const COLLAPSED_CHAPTER_COUNT = 5;
 /**

@@ -7,7 +7,7 @@ const source = (path: string) => readFileSync(path, "utf8");
 const TABS = [
   ["src/features/home/tabs/HomeTab.tsx", 't("Today")'],
   ["src/features/practice/PracticeHubScreen.tsx", 't("Practice")'],
-  ["src/features/home/tabs/ProgressTab.tsx", 't("Progress")'],
+  ["src/features/home/tabs/ProgressTab.tsx", 'tCommon("Progress")'],
   ["src/features/home/tabs/SettingsTab.tsx", "text.appSettings"],
 ] as const;
 

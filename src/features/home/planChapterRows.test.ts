@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import i18next, { type Resource } from "i18next";
 
-import { chapterWaitingSummary, planChapterRows, type PlanChapterRow } from "./planGuidanceCopy";
+import { planChapterRows, type PlanChapterRow } from "./planGuidanceCopy";
 
 const LOCALES = ["en", "pl", "de", "es", "fr", "it", "et"] as const;
 
@@ -80,13 +80,6 @@ test("a completed chapter is marked done with a full bar", () => {
   assert.equal(done.progress, 1);
 });
 
-test("the summary hint counts chapters waiting on accuracy and on correct answers, and is absent otherwise", () => {
-  const { t } = translators("en");
-  assert.equal(chapterWaitingSummary([{ state: "building" }, { state: "complete" }], t), null);
-  assert.equal(chapterWaitingSummary([{ state: "accuracy" }, { state: "building" }], t), "1 waiting on accuracy");
-  assert.equal(chapterWaitingSummary([{ state: "accuracy" }, { state: "accuracy_unmeasured" }, { state: "coverage" }], t), "2 waiting on accuracy · 1 waiting on correct answers");
-});
-
 test("every locale has the chapter status and summary copy, with numbers filled in", () => {
   const states: Overrides[] = [
     { ...full, reason: "quality_unmet", quality: 0.6 },
@@ -105,17 +98,7 @@ test("every locale has the chapter status and summary copy, with numbers filled 
       assert.match(`${result.blocker} ${result.note}`, /\d/u, `${locale}: the row carries its numbers`);
     }
     assert.match(row(states[0]!, locale).blocker!, /60.*80/u, locale);
-    for (const count of [1, 2, 5, 22]) {
-      const summary = chapterWaitingSummary([...Array(count).fill({ state: "accuracy" }), { state: "coverage" }], t);
-      assert.ok(summary?.includes(String(count)) && !/\{\{|planOutlook\./u.test(summary), `${locale}: ${summary}`);
-    }
     assert.ok(t("planOutlook.chapter.done").length > 0 && t("planOutlook.chapter.done") !== "planOutlook.chapter.done", locale);
   }
 });
 
-test("Progress renders the blocker instead of a bare answer count once the answers are in", () => {
-  const source = readFileSync("src/features/home/tabs/ProgressTab.tsx", "utf8");
-  assert.match(source, /row\.state === "building" \? <Text[^>]*>\{`\$\{row\.answered\}\/\$\{row\.required\}`\}/u);
-  assert.match(source, /row\.blocker \? <Text/u);
-  assert.match(source, /chapterWaitingSummary\(chapterRows, t\)/u);
-});

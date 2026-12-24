@@ -67,7 +67,7 @@ test("every known route destination maps to a present localized title in every a
     assert.ok(destination, `missing back destination for route ${route.name}`);
     for (const locale of locales) {
       const translations = JSON.parse(readFileSync(`src/locales/${locale}/${destination.namespace}.json`, "utf8")) as Record<string, unknown>;
-      const value: unknown = destination.key.split(".").reduce<unknown>((entry, key) => entry !== null && typeof entry === "object" ? (entry as Record<string, unknown>)[key] : undefined, translations);
+      const value: unknown = translations[destination.key] ?? destination.key.split(".").reduce<unknown>((entry, key) => entry !== null && typeof entry === "object" ? (entry as Record<string, unknown>)[key] : undefined, translations);
       assert.equal(typeof value, "string", `${locale}/${destination.namespace} missing ${destination.key} for ${route.name}`);
       assert.ok((value as string).trim(), `${locale}/${destination.namespace} has empty ${destination.key} for ${route.name}`);
     }

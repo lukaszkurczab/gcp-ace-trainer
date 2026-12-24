@@ -81,7 +81,6 @@ import { recommendationTopicId, type HomeRecommendationAction } from "./tabs/hom
 import { dueReviewModeId } from "./tabs/todayNextSteps";
 import { projectHomeHistorySummary, type HomeHistorySummary } from "./tabs/homeHistorySummary";
 import { ProgressLoadingSkeleton, ProgressTab } from "./tabs/ProgressTab";
-import type { ProgressAction } from "./tabs/progressTabModel";
 import { SettingsLoadingSkeleton, SettingsTab } from "./tabs/SettingsTab";
 import { getSettingsAccountPresentation } from "./tabs/settingsAccountPresentation";
 import type { ShellTab } from "./types";
@@ -563,15 +562,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const activeTrack = getTrackDisplay(activeTrackId);
   const selectedTrackId: TrackId = activeTrackId;
 
-  function handleProgressAction(action: ProgressAction) {
-    if (action.kind === "practiceSession") {
-      navigation.navigate(ROUTES.PRACTICE_SESSION, action.params);
-      return;
-    }
-
-    navigation.navigate(ROUTES.MISTAKES_REVIEW);
-  }
-
   function handleHomeTabChange(tab: HomeShellTab) {
     initialRouteTabRef.current = null;
     setActiveTab(tab);
@@ -890,15 +880,15 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             activityRecords={data.activityRecords}
             evidence={data.progressEvidence}
             evidenceError={data.progressEvidenceError}
-            goal={data.goal}
             onChangeTrack={() => navigation.navigate(ROUTES.SELECT_TRACK)}
+            onOpenChapter={(nodeId) => navigation.navigate(ROUTES.PROGRESS_CHAPTER, { nodeId, trackId: activeTrack.id })}
+            onPracticeChapter={(topicId) => navigation.navigate(ROUTES.PRACTICE_HUB, { topicId, trackId: activeTrack.id })}
             onOpenActivity={() => navigation.navigate(ROUTES.ACTIVITY)}
             onOpenActivityItem={(item) => item.interaction.kind === "open_result" ? navigateToActivityResult(navigation, item) : navigation.navigate(ROUTES.ACTIVITY)}
             onOpenPractice={() => navigation.navigate(ROUTES.PRACTICE_HUB)}
             onOpenGoal={() => navigation.navigate(ROUTES.GOAL_CADENCE, { returnTo: "progress", trackId: activeTrack.id })}
             onHomePlanAction={(action) => { void handleHomePlanAction(action, data.homePlan!, "progress"); }}
             onRetryHomePlan={() => setShellReload((reload) => reload + 1)}
-            onProgressAction={handleProgressAction}
             homePlan={data.homePlan}
           />
           </ShellTabErrorBoundary>
