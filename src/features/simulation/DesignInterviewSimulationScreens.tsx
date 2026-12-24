@@ -30,6 +30,14 @@ export function DesignInterviewSimulationScreen({ navigation, route }: RunnerPro
   const [responses, setResponses] = useState<Partial<Record<DesignSimulationStage, string>>>({});
   const [error, setError] = useState<string | null>(null);
   const [, setDrainRevision] = useState(0);
+  const stageViews = useRef<Partial<Record<DesignSimulationStage, View | null>>>({});
+  const focusedStage = useRef<View | null>(null);
+  const [stageFocusKey, setStageFocusKey] = useState(0);
+  // Scroll the whole stage above the keyboard; the keyboard inset alone reveals only the first line of the field.
+  const revealStage = (stageId: DesignSimulationStage) => {
+    focusedStage.current = stageViews.current[stageId] ?? null;
+    setStageFocusKey((key) => key + 1);
+  };
   const refresh = useCallback(async () => {
     try {
       const next = await getDesignInterviewSimulationProjection();
@@ -160,7 +168,7 @@ export function DesignInterviewSimulationScreen({ navigation, route }: RunnerPro
     ["recover", "reconcile", "retry_same_command"].includes(projection.operation.error.allowedAction));
   const visibleError = uncertainSave && error === t("Your response could not be saved.") ? null : error;
   const editingLocked = uncertainSave || staleConflict || drain.isBlocked() || acceptedFinalization;
-  return <Screen scroll edges={["top", "bottom"]} header={
+  return <Screen automaticallyAdjustKeyboardInsets scroll scrollFocus={stageFocusKey ? { key: String(stageFocusKey), target: focusedStage } : undefined} edges={["top", "bottom"]} header={
     <View style={styles.header}><Button disabled={acceptedFinalization} onPress={() => navigation.navigate(ROUTES.PRACTICE_HUB, { trackId: route.params.trackId })} variant="ghost">{t("Leave")}</Button><Text style={styles.timer}>{formatRemaining(projection.remainingMs)}</Text></View>
   }>
     <Text style={styles.title} testID={runtimeSelectors.designSimulation.root(projection.session.id)}>{projection.profile.familyConfig.title}</Text>
@@ -172,9 +180,9 @@ export function DesignInterviewSimulationScreen({ navigation, route }: RunnerPro
     </View> : null}
     {STAGES.map((stageId) => {
       const stage = projection.profile.familyConfig.stages.find((candidate) => candidate.stageId === stageId)!;
-      return <View key={stageId} style={styles.stage}>
+      return <View key={stageId} ref={(view) => { stageViews.current[stageId] = view; }} style={styles.stage}>
         <Text style={styles.stageTitle}>{stage.title}</Text>
-        <TextInput accessibilityLabel={stage.title} editable={!editingLocked} multiline onChangeText={(value) => change(stageId, value)} onEndEditing={() => void drain.flush().catch(saveFailed)} placeholder={t("Your response")} placeholderTextColor={styles.placeholder.color as string} style={styles.input} testID={runtimeSelectors.designSimulation.stageResponse(projection.session.id, stageId)} textAlignVertical="top" value={responses[stageId] ?? ""} />
+        <TextInput accessibilityLabel={stage.title} editable={!editingLocked} multiline onChangeText={(value) => change(stageId, value)} onEndEditing={() => void drain.flush().catch(saveFailed)} onFocus={() => revealStage(stageId)} placeholder={t("Your response")} placeholderTextColor={styles.placeholder.color as string} style={styles.input} testID={runtimeSelectors.designSimulation.stageResponse(projection.session.id, stageId)} textAlignVertical="top" value={responses[stageId] ?? ""} />
         <Text style={styles.completeness}>{(responses[stageId] ?? "").trim() ? t("Complete") : t("Required")}</Text>
       </View>;
     })}
