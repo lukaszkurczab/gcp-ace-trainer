@@ -44,6 +44,7 @@
     "narrativePlaceholder": "Lisa üksikasju, kui need aitavad taotlust käsitleda. Ära lisa paroole ega koode.",
     "transactionIdLabel": "Tehingu ID (valikuline)",
     "transactionIdPlaceholder": "Lisa võimaluse korral App Store’i tehingu ID.",
+    "transactionIdPlaceholder_android": "Lisa võimaluse korral Google Play tellimuse number.",
     "submit": "Saada",
     "created": "Sinu taotlus on kätte saadud.",
     "narrativeRequired": "Enne taotluse saatmist lisa lühike kirjeldus.",
@@ -137,6 +138,11 @@
           "paragraphs": [
             "Kohaliku õpiajaloo lähtestamine eemaldab sellest seadmest toetatud õpikirjed. See ei kustuta kontot ega selle pilvekoopiat; sisselogitud konto puhul taastab tavaline sünkroonimine pärast lähtestamist toetatud ajaloo.",
             "Konto kustutamine on eraldi rakendusesisene toiming, mis eemaldab konto ja sünkroonitud õpiandmed. See ei tühista iseenesest App Store’i tellimust.",
+            "Piiratud pseudonüümitud kustutamiskaitsed ja minimaalne tõend kustutamise lõpetamise kohta võivad säilida nende määratud säilitustähtaja jooksul. Rakenduse privaatsusteates on kirjas täpne ulatus, tähtajad, õiguslikud alused, varukoopiate piirangud ja õigused. Kumbki toiming ei tähenda operatsioonisüsteemi koopiate ega välkmälu jääkide turvalist kohtuekspertiisitasemel kustutamist."
+          ],
+          "paragraphs_android": [
+            "Kohaliku õpiajaloo lähtestamine eemaldab sellest seadmest toetatud õpikirjed. See ei kustuta kontot ega selle pilvekoopiat; sisselogitud konto puhul taastab tavaline sünkroonimine pärast lähtestamist toetatud ajaloo.",
+            "Konto kustutamine on eraldi rakendusesisene toiming, mis eemaldab konto ja sünkroonitud õpiandmed. See ei tühista iseenesest Google Play tellimust.",
             "Piiratud pseudonüümitud kustutamiskaitsed ja minimaalne tõend kustutamise lõpetamise kohta võivad säilida nende määratud säilitustähtaja jooksul. Rakenduse privaatsusteates on kirjas täpne ulatus, tähtajad, õiguslikud alused, varukoopiate piirangud ja õigused. Kumbki toiming ei tähenda operatsioonisüsteemi koopiate ega välkmälu jääkide turvalist kohtuekspertiisitasemel kustutamist."
           ]
         }

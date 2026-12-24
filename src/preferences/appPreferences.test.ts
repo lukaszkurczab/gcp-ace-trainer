@@ -113,6 +113,28 @@ test("nested legal and data translations resolve and interpolate in English and 
   }
 });
 
+test("Android names Google Play instead of the App Store, iOS copy is untouched and nothing else differs", () => {
+  const storeName = /App[ -]Store(?:’i)?|Apple/u;
+  for (const lng of ["en", "pl", "de", "fr", "es", "it", "et"]) {
+    for (const [ns, key] of [["settings", "premiumPaymentDetail"], ["settings", "premiumCancellationDetail"], ["settings", "premiumRenewalSummary"], ["settings", "premiumLoading"], ["legal", "legalRequests.transactionIdPlaceholder"]] as const) {
+      const android = i18n.t(key, { lng, ns, context: "android" });
+      assert.match(android, /Google[ -]Play/u, `${lng} ${key}`);
+      assert.doesNotMatch(android, storeName, `${lng} ${key}`);
+      assert.equal(i18n.t(key, { lng, ns, context: "ios" }), i18n.t(key, { lng, ns }));
+      assert.doesNotMatch(i18n.t(key, { lng, ns, context: "ios" }), /Google/u, `${lng} ${key}`);
+    }
+    const sections = i18n.t("sections", { lng, ns: "legal", returnObjects: true }) as { topics: { paragraphs: string[]; paragraphs_android?: string[] }[] }[];
+    const topics = sections.flatMap((section) => section.topics);
+    const differing = topics.flatMap((topic) => topic.paragraphs.flatMap((paragraph, index) => {
+      const android = (topic.paragraphs_android ?? topic.paragraphs)[index];
+      return android === paragraph ? [] : [android];
+    }));
+    assert.equal(differing.length, 1, lng);
+    assert.match(differing[0] ?? "", /Google[ -]Play/u, lng);
+    assert.ok(topics.every((topic) => (topic.paragraphs_android ?? topic.paragraphs).every((paragraph) => !storeName.test(paragraph))), lng);
+  }
+});
+
 test("Legal information distinguishes device storage, account sync, local reset, account deletion, and retained deletion evidence", () => {
   for (const legal of [enLegal, plLegal]) {
     const topics = legal.sections.flatMap((section) => section.topics);

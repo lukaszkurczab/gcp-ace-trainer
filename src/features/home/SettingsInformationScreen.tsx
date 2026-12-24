@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
 
 import { Icon, IconTile, InfoBlock, ListRow, Screen, ScreenHeader, SettingsBottomSheet, SettingsGroup, type IconName } from "../../components";
 import { useAppPreferences, useThemedStyles } from "../../preferences";
@@ -9,6 +9,8 @@ export type InformationTopic = Readonly<{
   detailTitle: string;
   icon: IconName;
   paragraphs: readonly string[];
+  /** Full replacement on Android, where the text names Google Play instead of the App Store. */
+  paragraphs_android?: readonly string[];
   summary: string;
   title: string;
 }>;
@@ -71,7 +73,7 @@ export function SettingsInformationScreen({ closeLabel, infoBody, infoTitle, scr
         visible={activeTopic !== null}
       >
         <View style={styles.detail}>
-          {activeTopic?.paragraphs.map((paragraph) => <Text key={paragraph} maxFontSizeMultiplier={2} style={styles.paragraph}>{paragraph}</Text>)}
+          {(Platform.OS === "android" && activeTopic?.paragraphs_android || activeTopic?.paragraphs)?.map((paragraph) => <Text key={paragraph} maxFontSizeMultiplier={2} style={styles.paragraph}>{paragraph}</Text>)}
         </View>
       </SettingsBottomSheet>
     </Screen>

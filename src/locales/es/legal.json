@@ -44,6 +44,7 @@
     "narrativePlaceholder": "Añade detalles si nos ayudan a gestionar la solicitud. No incluyas contraseñas ni códigos.",
     "transactionIdLabel": "ID de transacción (opcional)",
     "transactionIdPlaceholder": "Añade el ID de transacción del App Store si lo tienes.",
+    "transactionIdPlaceholder_android": "Añade el número de pedido de Google Play si lo tienes.",
     "submit": "Enviar",
     "created": "Hemos recibido tu solicitud.",
     "narrativeRequired": "Añade una breve descripción antes de enviar esta solicitud.",
@@ -137,6 +138,11 @@
           "paragraphs": [
             "Restablecer el historial de aprendizaje local elimina de este dispositivo los registros de aprendizaje compatibles. No elimina la cuenta ni su copia en la nube; si has iniciado sesión, la sincronización habitual restaura el historial compatible después del restablecimiento.",
             "Eliminar la cuenta es una acción independiente dentro de la aplicación que elimina la cuenta y los datos de aprendizaje sincronizados. Por sí sola, no cancela una suscripción del App Store.",
+            "Durante los periodos de conservación definidos pueden mantenerse medidas limitadas basadas en datos seudonimizados para proteger la eliminación y pruebas mínimas de que la eliminación se completó. La Política de privacidad local especifica el alcance, los periodos, las bases jurídicas, los límites de las copias de seguridad y tus derechos. Ninguna de estas acciones constituye un borrado forense seguro de las copias del sistema operativo ni de los restos en la memoria flash."
+          ],
+          "paragraphs_android": [
+            "Restablecer el historial de aprendizaje local elimina de este dispositivo los registros de aprendizaje compatibles. No elimina la cuenta ni su copia en la nube; si has iniciado sesión, la sincronización habitual restaura el historial compatible después del restablecimiento.",
+            "Eliminar la cuenta es una acción independiente dentro de la aplicación que elimina la cuenta y los datos de aprendizaje sincronizados. Por sí sola, no cancela una suscripción de Google Play.",
             "Durante los periodos de conservación definidos pueden mantenerse medidas limitadas basadas en datos seudonimizados para proteger la eliminación y pruebas mínimas de que la eliminación se completó. La Política de privacidad local especifica el alcance, los periodos, las bases jurídicas, los límites de las copias de seguridad y tus derechos. Ninguna de estas acciones constituye un borrado forense seguro de las copias del sistema operativo ni de los restos en la memoria flash."
           ]
         }

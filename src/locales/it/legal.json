@@ -44,6 +44,7 @@
     "narrativePlaceholder": "Aggiungi dettagli se possono aiutarci a gestire la richiesta. Non inserire password o codici.",
     "transactionIdLabel": "ID transazione (facoltativo)",
     "transactionIdPlaceholder": "Aggiungi l’ID della transazione dell’App Store, se disponibile.",
+    "transactionIdPlaceholder_android": "Aggiungi il numero d’ordine di Google Play, se disponibile.",
     "submit": "Invia",
     "created": "La richiesta è stata ricevuta.",
     "narrativeRequired": "Aggiungi una breve descrizione prima di inviare questa richiesta.",
@@ -137,6 +138,11 @@
           "paragraphs": [
             "Il ripristino della cronologia di apprendimento locale rimuove da questo dispositivo i record di apprendimento supportati. Non elimina l’account né la relativa copia nel cloud; per un account connesso, la sincronizzazione normale ripristina la cronologia supportata dopo il ripristino.",
             "L’eliminazione dell’account è un’azione distinta nell’app che rimuove l’account e i dati di apprendimento sincronizzati. Da sola, non annulla un abbonamento dell’App Store.",
+            "Misure di protezione limitate e pseudonimizzate contro il ripristino e prove minime del completamento dell’eliminazione possono essere conservate per i periodi definiti. L’Informativa sulla privacy locale specifica l’ambito, i periodi, le basi giuridiche, i limiti dei backup e i diritti. Nessuna delle due azioni equivale alla cancellazione forense sicura delle copie del sistema operativo o dei residui nella memoria flash."
+          ],
+          "paragraphs_android": [
+            "Il ripristino della cronologia di apprendimento locale rimuove da questo dispositivo i record di apprendimento supportati. Non elimina l’account né la relativa copia nel cloud; per un account connesso, la sincronizzazione normale ripristina la cronologia supportata dopo il ripristino.",
+            "L’eliminazione dell’account è un’azione distinta nell’app che rimuove l’account e i dati di apprendimento sincronizzati. Da sola, non annulla un abbonamento di Google Play.",
             "Misure di protezione limitate e pseudonimizzate contro il ripristino e prove minime del completamento dell’eliminazione possono essere conservate per i periodi definiti. L’Informativa sulla privacy locale specifica l’ambito, i periodi, le basi giuridiche, i limiti dei backup e i diritti. Nessuna delle due azioni equivale alla cancellazione forense sicura delle copie del sistema operativo o dei residui nella memoria flash."
           ]
         }

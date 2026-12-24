@@ -44,6 +44,7 @@
     "narrativePlaceholder": "Ajoutez des précisions si elles peuvent nous aider à traiter la demande. Ne communiquez ni mot de passe ni code.",
     "transactionIdLabel": "Identifiant de transaction (facultatif)",
     "transactionIdPlaceholder": "Ajoutez l’identifiant de transaction de l’App Store, si vous l’avez.",
+    "transactionIdPlaceholder_android": "Ajoutez le numéro de commande Google Play, si vous l’avez.",
     "submit": "Envoyer",
     "created": "Nous avons reçu votre demande.",
     "narrativeRequired": "Ajoutez une brève description avant d’envoyer cette demande.",
@@ -121,6 +122,11 @@
           "paragraphs": [
             "La réinitialisation de l’historique d’apprentissage local supprime de cet appareil les données d’apprentissage prises en charge. Elle ne supprime ni le compte ni sa copie dans le cloud ; pour un compte connecté, la synchronisation habituelle restaure l’historique pris en charge après la réinitialisation.",
             "La suppression du compte est une action distincte dans l’application qui supprime le compte et les données d’apprentissage synchronisées. Elle ne résilie pas à elle seule un abonnement à l’App Store.",
+            "Des mesures de protection limitées contre la réidentification des données supprimées et une preuve minimale de la réalisation de la suppression peuvent être conservées pendant les durées définies. La Politique de confidentialité locale précise le périmètre, les durées, les bases juridiques, les limites liées aux sauvegardes et vos droits. Aucune de ces actions ne constitue un effacement forensique sécurisé des copies du système d’exploitation ou des résidus de mémoire flash."
+          ],
+          "paragraphs_android": [
+            "La réinitialisation de l’historique d’apprentissage local supprime de cet appareil les données d’apprentissage prises en charge. Elle ne supprime ni le compte ni sa copie dans le cloud ; pour un compte connecté, la synchronisation habituelle restaure l’historique pris en charge après la réinitialisation.",
+            "La suppression du compte est une action distincte dans l’application qui supprime le compte et les données d’apprentissage synchronisées. Elle ne résilie pas à elle seule un abonnement Google Play.",
             "Des mesures de protection limitées contre la réidentification des données supprimées et une preuve minimale de la réalisation de la suppression peuvent être conservées pendant les durées définies. La Politique de confidentialité locale précise le périmètre, les durées, les bases juridiques, les limites liées aux sauvegardes et vos droits. Aucune de ces actions ne constitue un effacement forensique sécurisé des copies du système d’exploitation ou des résidus de mémoire flash."
           ]
         }
