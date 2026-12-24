@@ -1,4 +1,5 @@
 import type { TrackId } from "../../domain";
+import type { ProgressOverview } from "./progressOverviewProjection";
 import type { CanonicalPracticeModeId } from "../practice/practiceModeContract";
 export type ProgressPracticeRequest = Readonly<{ mode: CanonicalPracticeModeId; reviewSource?: "due_queue" | "manual_request"; source: "modeShortcut"; topicId: string; trackId: TrackId }>;
 type MetricTone = "neutral" | "primary" | "success" | "warning" | "danger" | "info";
@@ -127,6 +128,7 @@ export type AlgorithmsProgressScreenModel = {
 };
 
 export type ProgressEvidenceModel = {
+  overview: ProgressOverview;
   identity: Readonly<{ trackId: string; contentVersion: string; artifactSha256: string }>;
   capturedAt: string;
   hasRecordedActivity: boolean;
