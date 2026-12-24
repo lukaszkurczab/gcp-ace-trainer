@@ -15,7 +15,8 @@ export type ProgressTopicEvidence = ProgressAnswerEvidence & Readonly<{ mentalUn
 export type ProgressChapterEvidence = ProgressAnswerEvidence & Readonly<{
   nodeId: string;
   windowCount: number;
-  completion: ChapterCompletionStatus;
+  /** Null while old answers without a known question leave the completion rule undecided. */
+  completion: ChapterCompletionStatus | null;
   topics: readonly ProgressTopicEvidence[];
 }>;
 export type ProgressTrend = Readonly<{ responseCount: number; points: readonly Readonly<{ percent: number; endedAt: string }>[] }>;
@@ -24,7 +25,7 @@ export type ProgressOverview = Readonly<{
   chapters: readonly ProgressChapterEvidence[];
   /** Null until there are enough scored answers to compare periods. */
   trend: ProgressTrend | null;
-  /** Correct answers of each session, for the recent activity list. */
+  /** Correct answers of each session of this track (older content versions included), for the recent activity list. */
   correctBySession: Readonly<Record<string, number>>;
 }>;
 
@@ -41,17 +42,20 @@ export function projectProgressOverview(track: TrainingCatalog, evidence: Learni
     append(byNode, unit.nodeId, attempt);
     append(byTopic, unit.mentalUnitId, attempt);
   }
-  const statuses = evidence.completion.kind === "unknown" ? [] : evidence.completion.chapters;
-  const chapters = statuses.map(completion => {
-    const attempts = byNode.get(completion.nodeId) ?? [];
+  // The topic inventory comes from the questions: older completion rules do not list their topics.
+  const topicsByNode = new Map<string, Set<string>>();
+  for (const { nodeId, mentalUnitId } of track.questions) topicsByNode.set(nodeId, (topicsByNode.get(nodeId) ?? new Set()).add(mentalUnitId));
+  const statuses = new Map(evidence.completion.kind === "unknown" ? [] : evidence.completion.chapters.map(chapter => [chapter.nodeId, chapter]));
+  const chapters = (track.completionRule?.chapters ?? []).map(({ nodeId }) => {
+    const attempts = byNode.get(nodeId) ?? [];
     const window = attempts.slice(-CHAPTER_WINDOW);
     return {
-      nodeId: completion.nodeId,
+      nodeId,
       responseCount: attempts.length,
       windowCount: window.length,
       percent: percentCorrect(window),
-      completion,
-      topics: completion.coverage.map(({ mentalUnitId }) => {
+      completion: statuses.get(nodeId) ?? null,
+      topics: [...topicsByNode.get(nodeId) ?? []].map(mentalUnitId => {
         const answers = byTopic.get(mentalUnitId) ?? [];
         return { mentalUnitId, responseCount: answers.length, percent: percentCorrect(answers) };
       }),
@@ -59,6 +63,7 @@ export function projectProgressOverview(track: TrainingCatalog, evidence: Learni
   });
   const correctBySession: Record<string, number> = {};
   for (const attempt of allAttempts) {
+    if (attempt.trackId !== track.trackId) continue;
     correctBySession[attempt.sessionId] = (correctBySession[attempt.sessionId] ?? 0) + (attempt.result.kind === "correct" ? 1 : 0);
   }
   return Object.freeze({ completion: evidence.completion, chapters, trend: buildTrend(scored.slice(-TREND_WINDOW)), correctBySession });

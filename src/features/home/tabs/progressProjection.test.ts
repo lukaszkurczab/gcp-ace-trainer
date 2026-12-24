@@ -48,8 +48,42 @@ test("Progress excludes foreign/stale evidence and rejects an absent exact quest
     const staleHash = { ...good, id: "stale-hash", item: oldHashItem, reviewEvidence: { ...good.reviewEvidence, sourceItem: oldHashItem } };
     const absentItem = { ...good.item, questionId: "not-in-this-package" };
     const absent = { ...good, id: "absent-question", item: absentItem, reviewEvidence: { ...good.reviewEvidence, sourceItem: absentItem } };
-    assert.deepEqual(build(track, [staleHash, foreign, staleVersion, good]), build(track, [good]));
+    const { overview: mixedOverview, ...mixed } = build(track, [staleHash, foreign, staleVersion, good]);
+    const { overview: goodOverview, ...onlyGood } = build(track, [good]);
+    assert.deepEqual(mixed, onlyGood);
+    // Unattributable old answers make chapter completion unknown, but the finished session keeps its own score.
+    assert.equal(mixedOverview.completion.kind, "unknown");
+    assert.deepEqual(mixedOverview.chapters, goodOverview.chapters.map((chapter) => ({ ...chapter, completion: null })));
+    assert.equal(mixedOverview.trend, goodOverview.trend);
+    assert.deepEqual(mixedOverview.correctBySession, { "projection-session": 3 });
+    assert.equal(goodOverview.chapters.reduce((sum, chapter) => sum + chapter.responseCount, 0), 1);
     assert.throws(() => build(track, [absent, good]), /absent from its verified package/);
+  }
+});
+
+test("the overview gives every path chapter, topic and dated trend facts", async () => {
+  await contentPackageRuntimeOwner.verifyBundledPackages();
+  for (const trackId of ["coding-interview-dsa-problem-solving", "frontend-system-design-interview"] as const) {
+    const track = contentPackageRuntimeOwner.getPreparedDiscovery(trackId).track;
+    const question = track.questions[0]!;
+    // 25 wrong answers followed by 15 correct ones, one a day; the chapter window holds the last 20.
+    const history = Array.from({ length: 40 }, (_, index) => {
+      const day = new Date(Date.UTC(2025, 11, 1 + index)).toISOString();
+      return { ...attempt(track, question.questionId, index, index < 25 ? "incorrect" : "correct"), answeredAt: day, committedAt: day, sessionId: index < 30 ? "first" : "second" };
+    });
+    const { overview } = build(track, history);
+    const chapter = overview.chapters.find((entry) => entry.nodeId === question.nodeId)!;
+    assert.deepEqual([chapter.responseCount, chapter.windowCount, chapter.percent], [40, 20, 75]);
+    assert.deepEqual(chapter.topics.filter((topic) => topic.responseCount > 0), [{ mentalUnitId: question.mentalUnitId, responseCount: 40, percent: 38 }]);
+    assert.ok(chapter.topics.some((topic) => topic.responseCount === 0 && topic.percent === null));
+    assert.deepEqual(overview.trend, { responseCount: 40, points: [
+      { percent: 0, endedAt: "2025-12-10T00:00:00.000Z" },
+      { percent: 0, endedAt: "2025-12-20T00:00:00.000Z" },
+      { percent: 50, endedAt: "2025-12-30T00:00:00.000Z" },
+      { percent: 100, endedAt: "2026-01-09T00:00:00.000Z" },
+    ] });
+    assert.deepEqual(overview.correctBySession, { first: 5, second: 10 });
+    assert.equal(build(track, history.slice(0, 19)).overview.trend, null);
   }
 });
 
