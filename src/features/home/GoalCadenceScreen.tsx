@@ -143,10 +143,17 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
   const [readRevision, setReadRevision] = useState(0);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<GoalFormFieldErrors>({});
-  const [errorFocus, setErrorFocus] = useState<Readonly<{ field: GoalFormField; key: string }> | null>(null);
+  const [errorFocus, setErrorFocus] = useState<Readonly<{ field: GoalFormField | "save"; key: string }> | null>(null);
   const errorAttempt = useRef(0);
   const minutesFieldRef = useRef<View>(null);
   const daysFieldRef = useRef<View>(null);
+  const saveErrorRef = useRef<View>(null);
+  // A failed action reports below the form, where the sticky footer can hide it: bring the message into view.
+  useEffect(() => {
+    if (!saveError) return;
+    errorAttempt.current += 1;
+    setErrorFocus({ field: "save", key: `${errorAttempt.current}:save` });
+  }, [saveError]);
   const [reminderErrorKind, setReminderErrorKind] = useState<LearningPlanReminderFailure | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -565,7 +572,7 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
             testID={runtimeSelectors.goalSummary.menu()}
           />
         )}
-        scrollFocus={errorFocus ? { key: errorFocus.key, target: errorFocus.field === "minutes" ? minutesFieldRef : daysFieldRef } : undefined}
+        scrollFocus={errorFocus ? { key: errorFocus.key, target: errorFocus.field === "save" ? saveErrorRef : errorFocus.field === "minutes" ? minutesFieldRef : daysFieldRef } : undefined}
         style={styles.screenContent}
       >
         {/* UI-15, UI-75: a short title and the track name once, as its subtitle, both in the summary and in the form. */}
@@ -614,7 +621,7 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
             t={t}
           />
         )}
-        {saveError ? <Text accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.error} testID={reminderErrorKind ? runtimeSelectors.notifications.error(reminderErrorKind) : undefined}>{t(saveError)}</Text> : null}
+        {saveError ? <View collapsable={false} ref={saveErrorRef}><Text accessibilityRole="alert" maxFontSizeMultiplier={2} style={styles.error} testID={reminderErrorKind ? runtimeSelectors.notifications.error(reminderErrorKind) : undefined}>{t(saveError)}</Text></View> : null}
         <GoalOptionsSheet
           deleting={deleting}
           onClose={() => { if (!deleting) setGoalSheet(null); }}
