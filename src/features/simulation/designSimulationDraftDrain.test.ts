@@ -81,8 +81,8 @@ test("an uncertain write cannot be retried or replaced until exact reconciliatio
 
   drain.acceptReconciled({ requirements: "submitted response" });
   assert.equal(drain.isBlocked(), false);
-  assert.equal(drain.hasDirty(), false);
-  assert.equal(drain.isSaved({ requirements: "submitted response" }), true);
+  assert.deepEqual(drain.getDirtyValues(), { requirements: "new response" }, "the blocked edit was not written, but it is not lost either");
+  assert.equal(drain.isSaved({ requirements: "submitted response" }), false);
 });
 
 test("reconciliation preserves edits made while the attempted draft write was in flight", async () => {
@@ -110,6 +110,24 @@ test("reconciliation preserves edits made while the attempted draft write was in
   assert.deepEqual(writes, [[requirements, "attempted"]]);
   const screen = readFileSync("src/features/simulation/DesignInterviewSimulationScreens.tsx", "utf8");
   assert.match(screen, /setResponses\(\{ \.\.\.next\.responsesByStage, \.\.\.drain\.getDirtyValues\(\) \}\)/);
+});
+
+test("an edit that lands after the write failed survives reconciliation and is saved next", async () => {
+  const writes: string[] = [];
+  const drain = new DesignSimulationDraftDrain(async (_stage, value) => {
+    writes.push(value);
+    if (writes.length === 1) throw new Error("acknowledgement missing");
+  }, async () => undefined, () => undefined, 60_000);
+  const first = drain.request(requirements, "attempted");
+  await assert.rejects(drain.flush(), /acknowledgement missing/u);
+  await assert.rejects(first, /acknowledgement missing/u);
+
+  await assert.rejects(drain.request(requirements, "attempted and more"), /must be resolved/u);
+  drain.acceptReconciled({ requirements: "attempted" });
+  assert.deepEqual(drain.getDirtyValues(), { requirements: "attempted and more" });
+  await drain.flush();
+  assert.deepEqual(writes, ["attempted", "attempted and more"]);
+  assert.equal(drain.isSaved({ requirements: "attempted and more" }), true);
 });
 
 test("flush waits for the latest in-flight edit before resolving", async () => {

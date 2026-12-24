@@ -1478,9 +1478,10 @@ function practiceStateForMutationFailure(error: unknown): PracticeDurableOperati
 function simulationStateForMutationFailure(error: unknown): SimulationDurableOperationState {
   const failure = mutationCommitFailureFrom(error);
   if (!failure) return simulationRecovery("finalization_journal_failed");
+  // The accepted draft is already durable here, so a proven-absent journal can always be rebuilt from it.
   if (failure.phase === "journal_write") return failure.durableState === "unknown" && failure.commandProof?.attempt !== undefined
     ? simulation("finalization_journal_failed", operationError("simulation_finalization", "unknown", "reconcile"))
-    : simulation("finalization_journal_failed", operationError("simulation_finalization", failure.durableState, "none"));
+    : simulationRecovery("finalization_journal_failed");
   if (failure.phase === "materialization") return simulationRecovery("materialization_failed");
   return simulationRecovery("verification_failed");
 }

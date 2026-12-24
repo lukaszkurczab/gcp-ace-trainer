@@ -26,9 +26,10 @@ export class DesignSimulationDraftDrain {
   }
 
   request(stage: DesignSimulationStage, value: string): Promise<void> {
-    if (this.blocked) return Promise.reject(new Error("The previous draft write must be resolved before editing."));
+    // Keystrokes already on their way when the write failed must survive its resolution.
     this.dirty.set(stage, value);
     this.emit();
+    if (this.blocked) return Promise.reject(new Error("The previous draft write must be resolved before editing."));
     if (this.running) return this.running;
     if (this.scheduled) return this.scheduled.promise;
     let resolve!: () => void;
