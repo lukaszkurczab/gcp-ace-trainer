@@ -124,7 +124,7 @@ export function DesignInterviewSimulationScreen({ navigation, route }: RunnerPro
       navigation.replace(ROUTES.DESIGN_INTERVIEW_SIMULATION_RESULT, { sessionId: projection!.session.id });
     } catch (cause) {
       if (cause instanceof DesignInterviewSimulationExpiredError) navigation.replace(ROUTES.DESIGN_INTERVIEW_SIMULATION_RESULT, { sessionId: cause.sessionId });
-      else setError(describeOperationalFailure(cause, t("Complete all four stages before finishing.")));
+      else setError(describeOperationalFailure(cause, t("The simulation could not be finished. Your saved responses are preserved.")));
       await refresh().catch(() => undefined);
     }
   }
