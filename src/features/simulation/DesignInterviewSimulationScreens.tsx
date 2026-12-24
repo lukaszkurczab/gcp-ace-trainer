@@ -30,6 +30,14 @@ export function DesignInterviewSimulationScreen({ navigation, route }: RunnerPro
   const [responses, setResponses] = useState<Partial<Record<DesignSimulationStage, string>>>({});
   const [error, setError] = useState<string | null>(null);
   const [, setDrainRevision] = useState(0);
+  const stageViews = useRef<Partial<Record<DesignSimulationStage, View | null>>>({});
+  const focusedStage = useRef<View | null>(null);
+  const [stageFocusKey, setStageFocusKey] = useState(0);
+  // Scroll the whole stage above the keyboard; the keyboard inset alone reveals only the first line of the field.
+  const revealStage = (stageId: DesignSimulationStage) => {
+    focusedStage.current = stageViews.current[stageId] ?? null;
+    setStageFocusKey((key) => key + 1);
+  };
   const refresh = useCallback(async () => {
     try {
       const next = await getDesignInterviewSimulationProjection();
@@ -85,10 +93,16 @@ export function DesignInterviewSimulationScreen({ navigation, route }: RunnerPro
     return () => { subscription.remove(); void drain.flush().catch(() => undefined); };
   }, [drain, refresh, t]);
 
+  // Refresh first: until the real outcome is on screen, "could not be saved" may be false.
+  async function saveFailed(cause: unknown) {
+    const message = describeOperationalFailure(cause, t("Your response could not be saved."));
+    await refresh().catch(() => undefined);
+    setError(message);
+  }
   function change(stageId: DesignSimulationStage, value: string) {
     setResponses((current) => ({ ...current, [stageId]: value }));
     setError(null);
-    void drain.request(stageId, value).catch((cause) => setError(describeOperationalFailure(cause, t("Your response could not be saved."))));
+    void drain.request(stageId, value).catch(saveFailed);
   }
   function retrySave() {
     if (projection?.operation.kind !== "save_failed" || projection.operation.error.allowedAction !== "retry_same_command") return;
@@ -99,6 +113,7 @@ export function DesignInterviewSimulationScreen({ navigation, route }: RunnerPro
       setResponses({ ...next.responsesByStage, ...drain.getDirtyValues() });
       drain.acceptReconciled(next.responsesByStage);
       setError(null);
+      void drain.flush().catch(saveFailed);
     }).catch((cause) => setError(describeOperationalFailure(cause, t("Your response could not be saved."))));
   }
   function useResponseAsNewSave() {
@@ -115,6 +130,7 @@ export function DesignInterviewSimulationScreen({ navigation, route }: RunnerPro
       setResponses({ ...next.responsesByStage, ...drain.getDirtyValues() });
       drain.acceptReconciled(next.responsesByStage);
       setError(null);
+      void drain.flush().catch(saveFailed);
     } catch (cause) { setError(describeOperationalFailure(cause, t("The exact saved response could not be confirmed."))); }
   }
   async function finish() {
@@ -129,6 +145,15 @@ export function DesignInterviewSimulationScreen({ navigation, route }: RunnerPro
     }
   }
 
+  async function resumeFinalization() {
+    const sessionId = projection!.session.id;
+    try {
+      await recoverDesignInterviewSimulationOperation();
+      // A resumed finalization completes the session, so there is no active projection left to refresh.
+      navigation.replace(ROUTES.DESIGN_INTERVIEW_SIMULATION_RESULT, { sessionId });
+    } catch (cause) { setError(describeOperationalFailure(cause, t("Simulation recovery is unavailable."))); }
+  }
+
   if (error && !projection) return <Screen><ErrorState title={t("Simulation unavailable")} description={error} actionLabel={t("Back to Practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB, { trackId: route.params.trackId })} /></Screen>;
   if (!projection) return <Screen><Text style={styles.title}>{t("Design Interview Simulation")}</Text><Text style={styles.body}>{t("Loading simulation…")}</Text></Screen>;
   const complete = STAGES.every((stage) => (responses[stage] ?? "").trim().length > 0);
@@ -141,8 +166,9 @@ export function DesignInterviewSimulationScreen({ navigation, route }: RunnerPro
   const finalizationCanResume = projection.operation.kind === "frozen" || ("error" in projection.operation &&
     projection.operation.error.operation === "simulation_finalization" &&
     ["recover", "reconcile", "retry_same_command"].includes(projection.operation.error.allowedAction));
+  const visibleError = uncertainSave && error === t("Your response could not be saved.") ? null : error;
   const editingLocked = uncertainSave || staleConflict || drain.isBlocked() || acceptedFinalization;
-  return <Screen scroll edges={["top", "bottom"]} header={
+  return <Screen automaticallyAdjustKeyboardInsets scroll scrollFocus={stageFocusKey ? { key: String(stageFocusKey), target: focusedStage } : undefined} edges={["top", "bottom"]} header={
     <View style={styles.header}><Button disabled={acceptedFinalization} onPress={() => navigation.navigate(ROUTES.PRACTICE_HUB, { trackId: route.params.trackId })} variant="ghost">{t("Leave")}</Button><Text style={styles.timer}>{formatRemaining(projection.remainingMs)}</Text></View>
   }>
     <Text style={styles.title} testID={runtimeSelectors.designSimulation.root(projection.session.id)}>{projection.profile.familyConfig.title}</Text>
@@ -154,21 +180,21 @@ export function DesignInterviewSimulationScreen({ navigation, route }: RunnerPro
     </View> : null}
     {STAGES.map((stageId) => {
       const stage = projection.profile.familyConfig.stages.find((candidate) => candidate.stageId === stageId)!;
-      return <View key={stageId} style={styles.stage}>
+      return <View key={stageId} ref={(view) => { stageViews.current[stageId] = view; }} style={styles.stage}>
         <Text style={styles.stageTitle}>{stage.title}</Text>
-        <TextInput accessibilityLabel={stage.title} editable={!editingLocked} multiline onChangeText={(value) => change(stageId, value)} onEndEditing={() => void drain.flush().catch((cause) => setError(describeOperationalFailure(cause, t("Your response could not be saved."))))} placeholder={t("Your response")} placeholderTextColor={styles.placeholder.color as string} style={styles.input} testID={runtimeSelectors.designSimulation.stageResponse(projection.session.id, stageId)} textAlignVertical="top" value={responses[stageId] ?? ""} />
+        <TextInput accessibilityLabel={stage.title} editable={!editingLocked} multiline onChangeText={(value) => change(stageId, value)} onEndEditing={() => void drain.flush().catch(saveFailed)} onFocus={() => revealStage(stageId)} placeholder={t("Your response")} placeholderTextColor={styles.placeholder.color as string} style={styles.input} testID={runtimeSelectors.designSimulation.stageResponse(projection.session.id, stageId)} textAlignVertical="top" value={responses[stageId] ?? ""} />
         <Text style={styles.completeness}>{(responses[stageId] ?? "").trim() ? t("Complete") : t("Required")}</Text>
       </View>;
     })}
     <Text accessibilityLiveRegion="polite" style={styles.body} testID={runtimeSelectors.designSimulation.saveStatus(projection.session.id, saving ? "saving" : uncertainSave ? "pending" : drain.isSaved(responses) ? "saved" : "pending")}>{saving ? t("Saving…") : uncertainSave ? t("The saved response could not be confirmed.") : drain.isSaved(responses) ? t("Saved") : t("Unsaved changes")}</Text>
-    {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+    {visibleError ? <Text accessibilityRole="alert" style={styles.error}>{visibleError}</Text> : null}
     {staleConflict ? <Text accessibilityRole="alert" style={styles.error}>{t("The saved response changed.")} {t("Your answer is still here. Review it before saving it as a new response.")}</Text> : null}
     {uncertainSave ? <Button onPress={() => void reconcileSave()} testID={runtimeSelectors.designSimulation.retrySave(projection.session.id)} variant="secondary">{t("Check saved response")}</Button> : null}
     {retryableSave ? <Button onPress={retrySave} testID={runtimeSelectors.designSimulation.retrySave(projection.session.id)} variant="secondary">{t("Retry save")}</Button> : null}
     {staleConflict ? <Button onPress={useResponseAsNewSave} variant="secondary">{t("Keep editing")}</Button> : null}
     <Button disabled={!complete || saving || editingLocked || !drain.isSaved(responses)} loading={saving} onPress={() => void finish()} testID={runtimeSelectors.designSimulation.finish(projection.session.id)}>{t("Finish simulation")}</Button>
     {acceptedFinalization
-      ? finalizationCanResume ? <Button onPress={() => void recoverDesignInterviewSimulationOperation().then(refresh).catch((cause) => setError(describeOperationalFailure(cause, t("Simulation recovery is unavailable."))))} variant="secondary">{t("Resume finalization")}</Button> : null
+      ? finalizationCanResume ? <Button onPress={() => void resumeFinalization()} variant="secondary">{t("Resume finalization")}</Button> : null
       : <Button onPress={() => void recoverDesignInterviewSimulationOperation().then(refresh).catch((cause) => setError(describeOperationalFailure(cause, t("Simulation recovery is unavailable."))))} variant="ghost">{t("Refresh saved responses")}</Button>}
   </Screen>;
 }
