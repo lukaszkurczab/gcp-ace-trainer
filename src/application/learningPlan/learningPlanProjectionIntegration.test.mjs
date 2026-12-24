@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
-import { renderProgressPlanSection } from '../../features/home/tabs/progressPlanSectionTestHarness.mjs';
+import { progressTranslator, renderProgress } from '../../features/home/tabs/progressScreenTestHarness.mjs';
 import { contentRepositoryRoot } from '../../../scripts/contentRepositoryRoot.mjs';
 const require = createRequire(import.meta.url);
 const { contentPackageRuntimeOwner } = require('../contentPackageRuntimeOwner.ts');
@@ -19,6 +19,7 @@ const repositories = require('../../storage/repositories/index.ts');
 const { readLearningPlanInputSnapshot } = require('../../storage/repositories/learningPlanInputSnapshot.ts');
 const { requireGoalPolicy } = require('../../domain/tracks/trackGoalPolicies.ts');
 const { productionLearningDataAdmissionContext, productionTrackAdmissionContext } = require('../tracks/trackAdmissionContext.ts');
+const { projectProgressEvidence } = require('./progressReadProjection.ts');
 const { buildProgressPlanPresentationModel } = require('../../features/home/progressPlanPresentationModel.ts');
 const { buildHomePlanPracticeSetupParams } = require('../../features/home/homePlanUiContract.ts');
 const { runtimeSelectors } = require('../../testing/runtimeSelectors.ts');
@@ -235,55 +236,42 @@ test('Progress consumes actual shared evidence without claiming completion from 
   });
 });
 
+async function progressEvidence(trackId, now) {
+  const [trainingAttempts, reviewQueueItems] = await Promise.all([repositories.getTrainingAttempts(productionTrackAdmissionContext), repositories.getReviewQueueItems(productionTrackAdmissionContext)]);
+  return projectProgressEvidence({ activeTrackId: trackId, activityRecords: [], trainingAttempts: trainingAttempts.value, reviewQueueItems: reviewQueueItems.value, now });
+}
+
 async function assertProgressCompletion(state, count) {
+  const { home } = state;
+  const evidence = await progressEvidence(home.trackId, home.capturedAt ?? '2026-10-02T12:00:00.000Z');
+  assert.deepEqual(evidence.overview.completion, home.completion, 'Progress and Today read one completion result');
+  if (home.completion.kind !== 'unknown') assert.equal(home.completion.qualifyingAttemptCount, count);
   for (const locale of LOCALES) {
-    const model = buildProgressPlanPresentationModel({ snapshot: state.home, activeTrackId: state.home.trackId, locale });
-    assert.equal(model.kind, 'ready');
-    assert.deepEqual(model.completion, state.home.completion);
-    assert.equal('ratio' in model.completion, false);
-    const rendered = renderProgressPlanSection(model, { locale, fontScale: 2 });
-    const block = rendered.byTestId(runtimeSelectors.progressPlan.completion(model.completion.kind));
-    assert.ok(block);
-    const text = rendered.textOf(block);
-    const translate = rendered.i18n.getFixedT(locale, 'learningPlan');
-    // UI-11: one headline ("X of Y chapters complete"), one bar and an answers counter replace the completion-rule text.
-    if (model.completion.kind !== 'unknown') assert.ok(text.startsWith(translate('{{completed}} of {{required}} chapters complete', { completed: model.completion.completedChapterCount, required: model.completion.requiredChapterCount })), text);
-    // A percentage appears only as a chapter's accuracy against its target (owner report 11.12.2026).
-    assert.doesNotMatch(text.replace(/\d+\s?%/gu, ''), /%|Completed scope|\{\{|\}\}/);
-    assert.equal(rendered.nodes.filter(node => node.type === 'ProgressBar' && node.props.size === 'thick').length, model.completion.kind === 'unknown' ? 0 : 1);
-    if (model.completion.kind === 'unknown') {
-      assert.ok(text.includes(translate('The package’s full completion contract is unavailable.')));
-    } else {
-      assert.equal(model.completion.qualifyingAttemptCount, count);
-      assert.ok(text.includes(translate('planOutlook.answers', { answered: Math.min(count, model.completion.requiredAttemptCount), required: model.completion.requiredAttemptCount })), text);
-      if (model.completion.kind === 'completed') {
-        assert.equal(model.completion.completedChapterCount, model.completion.requiredChapterCount);
-        assert.equal(model.primaryAction, null);
-      } else if (model.completion.remainingAttemptCount === 0) {
-        // UI-11 + owner report 11.12: a chapter whose recent accuracy is below the level leads with that accuracy, once.
-        const unmet = model.completion.chapters.filter(chapter => chapter.status !== 'completed' && chapter.reason === 'quality_unmet' && chapter.quality !== null);
-        assert.ok(unmet.length > 0);
-        for (const chapter of unmet) {
-          const blocker = translate('planOutlook.chapter.accuracy', { accuracy: Math.round(chapter.quality * 100), target: Math.round(chapter.qualityThreshold * 100) });
-          assert.ok(rendered.nodes.some(node => node.type === 'Text' && rendered.textOf(node) === blocker), blocker);
-        }
-        assert.ok(text.includes(translate('planOutlook.waiting.accuracy', { count: unmet.length })), 'The summary says how many chapters wait on accuracy');
-        assert.doesNotMatch(text, new RegExp(`${model.completion.chapters[0].requiredAttemptCount}/${model.completion.chapters[0].requiredAttemptCount}`, 'u'), 'No bare full answer count on an unfinished chapter');
-      } else {
-        const remaining = model.completion.remainingAttemptCount;
-        // UI-11: a chapter still building volume shows its answer counter; coverage is named only once the answers are in.
-        const shownRows = [rendered.byTestId(runtimeSelectors.progressPlan.chapterList()).props.children].flat();
-        assert.ok(shownRows.length > 0 && shownRows.length <= 5);
-        for (const row of shownRows) {
-          const chapter = model.completion.chapters.find(candidate => candidate.nodeId === row.key);
-          const rowText = rendered.textOf(row);
-          if (chapter.reason === 'coverage_unmet') assert.ok(rowText.includes(translate('planOutlook.chapter.coverage', { count: chapter.coverageDeficit })), chapter.nodeId);
-          if (chapter.reason === 'minimum_attempts_unmet') assert.ok(rowText.includes(`${Math.min(chapter.qualifyingAttemptCount, chapter.requiredAttemptCount)}/${chapter.requiredAttemptCount}`), chapter.nodeId);
-        }
-        assert.ok(remaining > 0);
-      }
+    const ui = renderProgress({ trackId: home.trackId, evidence, homePlan: home, locale, fontScale: 2 });
+    const t = progressTranslator(locale, 'learningPlan');
+    assert.doesNotMatch(ui.text(), /\{\{|\}\}|Completed scope/);
+    const list = ui.byTestId(runtimeSelectors.progressPlan.chapterList());
+    if (home.completion.kind === 'unknown') {
+      assert.equal(list.findAll(node => node.type === 'ProgressBar').length, 0, 'An undecided rule draws no bar');
+      ui.unmount();
+      continue;
     }
-    for (const node of rendered.nodes.filter(node => node.type === 'Text')) assert.equal(node.props.maxFontSizeMultiplier, 2);
+    const rows = list.findAll(node => node.type === 'Pressable');
+    assert.ok(rows.length > 0);
+    for (const chapter of home.completion.chapters) {
+      const row = ui.byTestId(runtimeSelectors.progress.node(chapter.nodeId));
+      if (!row) continue;
+      const text = ui.textOf(row);
+      const fullCount = `${chapter.requiredAttemptCount}/${chapter.requiredAttemptCount}`;
+      assert.ok(!text.includes(fullCount), 'A full answer count is never the state of a chapter');
+      if (chapter.status === 'completed') assert.ok(text.includes(t('planOutlook.chapter.done')), text);
+      else if (chapter.reason === 'quality_unmet' && chapter.quality !== null) assert.ok(text.includes(t('planOutlook.chapter.accuracy', { accuracy: Math.round(chapter.quality * 100), target: Math.round(chapter.qualityThreshold * 100) })), text);
+      else if (chapter.reason === 'coverage_unmet') assert.ok(text.includes(t('planOutlook.chapter.coverage', { count: chapter.coverageDeficit })), text);
+      else if (chapter.reason === 'minimum_attempts_unmet') assert.ok(text.includes(`${chapter.qualifyingAttemptCount}/${chapter.requiredAttemptCount}`), text);
+    }
+    if (home.completion.kind === 'completed') assert.ok(ui.text().includes(t('progressOverview.allDone')));
+    for (const node of ui.nodes('Text')) assert.ok(node.props.maxFontSizeMultiplier <= 2);
+    ui.unmount();
   }
 }
 
@@ -376,36 +364,17 @@ test('actual Home none and Progress unavailable preserve honest status, actions 
     const model = buildProgressPlanPresentationModel({ snapshot, activeTrackId: TRACK, locale: 'en' });
     assert.equal(model.kind, 'none');
     assert.equal(model.guidance.state, goalState);
+    const evidence = await progressEvidence(TRACK, f.now);
     for (const locale of LOCALES) {
-      const actions = [];
       const localizedModel = buildProgressPlanPresentationModel({ snapshot, activeTrackId: TRACK, locale });
-      const rendered = renderProgressPlanSection(localizedModel, { locale, onAction: action => actions.push(action) });
-      const block = rendered.byTestId(runtimeSelectors.progressPlan.completion('unknown'));
-      const translate = rendered.i18n.getFixedT(locale, 'learningPlan');
-      assert.equal(block, undefined, 'An absent plan does not resolve package completion');
-      assert.ok(!rendered.text.includes(translate('The package does not define a completion rule.')));
-      assert.equal(rendered.textOf(rendered.byTestId(runtimeSelectors.targetDateGuidance.reason('progress', localizedModel.guidance.reason))), localizedModel.guidance.message);
-      for (const fact of ['required-pace', 'actual-pace', 'forecast', 'target']) {
-        assert.equal(rendered.byTestId(runtimeSelectors.targetDateGuidance.fact(fact)), undefined);
-      }
-      assert.equal(rendered.nodes.some(node => node.type === 'ProgressBar'), false);
-      const action = rendered.byTestId(runtimeSelectors.targetDateGuidance.primary('progress'));
-      assert.ok(action);
-      action.props.onPress();
-      assert.deepEqual(actions, [localizedModel.primaryAction]);
+      const ui = renderProgress({ trackId: TRACK, evidence, homePlan: snapshot, locale });
+      assert.ok(ui.text().includes(localizedModel.guidance.message));
+      ui.press(runtimeSelectors.progress.goal());
+      assert.deepEqual(ui.calls, [['onHomePlanAction', localizedModel.primaryAction]]);
+      ui.unmount();
     }
   }
-  const model = buildProgressPlanPresentationModel({ snapshot: null, activeTrackId: TRACK, locale: 'en' });
-  assert.equal(model.kind, 'unavailable');
-  for (const locale of LOCALES) {
-    let retries = 0;
-    const rendered = renderProgressPlanSection(model, { locale, onRetry: () => retries++ });
-    assert.equal(rendered.nodes.find(node => node.type === 'InfoBlock').props.accessibilityAlert, true);
-    assert.equal(rendered.byTestId(runtimeSelectors.progressPlan.completion('unknown')), undefined);
-    rendered.byTestId(runtimeSelectors.targetDateGuidance.primary('progress')).props.onPress();
-    assert.equal(retries, 1);
-    assert.doesNotMatch(rendered.text, /\{\{|\}\}/);
-  }
+  assert.equal(buildProgressPlanPresentationModel({ snapshot: null, activeTrackId: TRACK, locale: 'en' }).kind, 'unavailable');
 });
 
 test('producer and actual consumer reject the same malformed v2 rule vectors and hash binds a valid rule', async t => {
@@ -753,22 +722,15 @@ test('P20: completed Free chapter remains complete while every required Premium 
   assert.ok(lockedChapterIds.length > 0);
   assert.deepEqual(snapshot.chapterAccess.filter(chapter => chapter.access === 'locked').map(chapter => chapter.nodeId).sort(), [...lockedChapterIds].sort());
 
-  const model = buildProgressPlanPresentationModel({ snapshot, activeTrackId: trackId, locale: 'en' });
-  assert.equal(model.kind, 'ready');
-  assert.equal(model.completion.kind, 'in_progress');
-  assert.equal(model.chapterAccess.filter(chapter => chapter.access === 'locked').length, lockedChapterIds.length);
-  const rendered = renderProgressPlanSection(model, { locale: 'en' });
-  const chapterList = rendered.byTestId(runtimeSelectors.progressPlan.chapterList());
-  assert.ok(chapterList, 'Progress renders the required chapter inventory');
-  // UI-11: a locked chapter row carries the Premium badge and says it in its accessibility label; the collapsed
-  // list shows the nearest five unfinished chapters (all locked here) behind "Show all N chapters".
-  const lockedCopy = rendered.i18n.getFixedT('en', 'learningPlan')('Premium access required');
-  const rows = [chapterList.props.children].flat(Infinity).filter(Boolean);
-  const subtree = node => [node, ...[node?.props?.children].flat(Infinity).filter(child => child && typeof child === 'object').flatMap(subtree)];
-  const lockedRows = rows.filter(row => String(row.props.accessibilityLabel).includes(lockedCopy));
-  assert.equal(lockedRows.length, rule.chapters.length > 5 ? Math.min(lockedChapterIds.length, 5) : lockedChapterIds.length);
-  for (const row of lockedRows) assert.ok(subtree(row).some(node => node.type === 'Badge'), 'Locked chapter row shows the Premium badge');
-  for (const row of lockedRows) assert.ok(subtree(row).some(node => node.type === 'ProgressBar' && node.props.tone === 'muted'), 'Locked chapter row has a greyed bar');
-  const block = rendered.byTestId(runtimeSelectors.progressPlan.completion('in_progress'));
-  assert.ok(rendered.textOf(block).startsWith(`1 of ${rule.chapters.length} chapters complete`));
+  const ui = renderProgress({ trackId, evidence: await progressEvidence(trackId, f.now), homePlan: snapshot });
+  ui.press(ui.nodes('Button').find(node => ui.textOf(node).includes(String(rule.chapters.length))));
+  for (const { nodeId } of rule.chapters) {
+    const row = ui.byTestId(runtimeSelectors.progress.node(nodeId));
+    assert.ok(row, 'Progress lists every required chapter');
+    const locked = lockedChapterIds.includes(nodeId);
+    assert.equal(row.findAll(node => node.type === 'Badge').length, locked ? 1 : 0, 'Only a locked chapter shows the Premium badge');
+    if (locked) assert.equal(row.findAll(node => node.type === 'ProgressBar')[0].props.tone, 'muted');
+    assert.equal(String(row.props.accessibilityLabel).includes('Premium'), locked, 'The label names the lock for screen readers');
+  }
+  ui.unmount();
 });

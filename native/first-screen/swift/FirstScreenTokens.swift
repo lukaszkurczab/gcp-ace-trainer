@@ -98,8 +98,6 @@ public struct FirstScreenPalette: Equatable {
   public let providerBrandedBorder: FirstScreenRGBA
   public let providerBrandedLabel: FirstScreenRGBA
   public let providerBrandedSurface: FirstScreenRGBA
-  public let progressChartLine: FirstScreenRGBA
-  public let progressChartPoint: FirstScreenRGBA
   public let progressLoadingTrack: FirstScreenRGBA
 }
 
@@ -201,8 +199,6 @@ public enum FirstScreenTokens {
     providerBrandedBorder: FirstScreenRGBA(r: 116, g: 119, b: 117, a: 1),
     providerBrandedLabel: FirstScreenRGBA(r: 31, g: 31, b: 31, a: 1),
     providerBrandedSurface: FirstScreenRGBA(r: 255, g: 255, b: 255, a: 1),
-    progressChartLine: FirstScreenRGBA(r: 30, g: 41, b: 59, a: 1),
-    progressChartPoint: FirstScreenRGBA(r: 21, g: 128, b: 61, a: 1),
     progressLoadingTrack: FirstScreenRGBA(r: 211, g: 217, b: 226, a: 1)
   )
   public static let dark = FirstScreenPalette(
@@ -296,8 +292,6 @@ public enum FirstScreenTokens {
     providerBrandedBorder: FirstScreenRGBA(r: 51, g: 65, b: 85, a: 1),
     providerBrandedLabel: FirstScreenRGBA(r: 241, g: 245, b: 249, a: 1),
     providerBrandedSurface: FirstScreenRGBA(r: 14, g: 27, b: 49, a: 1),
-    progressChartLine: FirstScreenRGBA(r: 170, g: 182, b: 200, a: 1),
-    progressChartPoint: FirstScreenRGBA(r: 52, g: 181, b: 100, a: 1),
     progressLoadingTrack: FirstScreenRGBA(r: 58, g: 72, b: 96, a: 1)
   )
   public enum Spacing {

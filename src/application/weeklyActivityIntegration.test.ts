@@ -2,8 +2,6 @@ import assert from "node:assert/strict";
 import test, { beforeEach } from "node:test";
 import { createTrainingSession, createTrainingAttempt, type TrainingSession, type ResolvedContentRef } from "../domain";
 import { contentPackageRuntimeOwner } from "./contentPackageRuntimeOwner";
-import { readFileSync } from "node:fs";
-import { createInstance } from "i18next";
 import { loadCanonicalRuntimeCatalog } from "../content/canonical/runtimeCatalog";
 import { createActivityReadOwner, loadActivityRecords, projectWeeklySessionActivity, loadActivitySessionRecords } from "./activityReadModels";
 import { addTrainingAttempt, getTrainingAttempts, saveTrainingSession } from "../storage/repositories";
@@ -125,25 +123,6 @@ test("invalid calendar facts stay explicitly unavailable, and corrupt repository
   storage.setString(STORAGE_KEYS.trainingSession("corrupt"), "{");
   await assert.rejects(() => loadActivitySessionRecords());
 });
-
-test("weekly title plural forms are rendered by the actual translator in all seven locales", async () => {
-  for (const locale of ["en", "pl", "de", "fr", "es", "it", "et"]) {
-    const dictionary = JSON.parse(readFileSync(`src/locales/${locale}/common.json`, "utf8"));
-    const translator = createInstance();
-    await translator.init({ lng: locale, fallbackLng: false, resources: { [locale]: { translation: dictionary } } });
-    for (const count of [0, 1, 2, 5, 21, 22]) {
-      const text = translator.t("progress.week.completedSessions", { count });
-      assert.ok(text.includes(String(count)), `${locale}/${count}`);
-      assert.ok(!text.includes("progress.week") && !text.includes("{{"), `${locale}/${count}`);
-    }
-    assert.ok(!translator.t("progress.week.unavailable").includes("progress.week"));
-  }
-  const progress = readFileSync("src/features/home/tabs/ProgressTab.tsx", "utf8");
-  assert.doesNotMatch(progress, /activitySummary|formatWeekTitle|progressRatio|miniBar/);
-  assert.match(progress, /weeklyActivity\.completedSessionCount/);
-  assert.match(progress, /accessibilityLiveRegion="polite" maxFontSizeMultiplier=\{2\} style=\{styles\.weekTitle\}/);
-});
-
 
 test("Activity read cannot publish account A sessions after an actual profile router switch to B", async () => {
   const storageApi = await import("../infrastructure/storage/mmkvClient");

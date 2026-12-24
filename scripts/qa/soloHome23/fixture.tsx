@@ -38,7 +38,7 @@ function App() {
           onChangeTrack={noop} onChooseTopic={noop} onDismissGoalOnboarding={async () => unavailable()} onOpenSettings={() => setPanel('Settings')}
           onSetGoal={noop} onRecommendationAction={noop} onHomePlanAction={noop} onRetryHomePlan={noop} onReviewDue={noop} onStartLearning={noop} />
           : panel === 'Progress' ? <ProgressTab activeTrack={activeTrack} activityRecords={[]} evidence={projectProgressEvidence({ activeTrackId: activeTrack.id, trainingAttempts: [], reviewQueueItems: [], now: "2026-10-15T12:00:00.000Z" })}
-            onChangeTrack={noop} onOpenActivity={noop} onOpenPractice={noop} onOpenGoal={noop} />
+            onChangeTrack={noop} onHomePlanAction={noop} onOpenActivity={noop} onOpenActivityItem={noop} onOpenChapter={noop} onOpenPractice={noop} onOpenGoal={noop} onPracticeChapter={noop} />
           : <SettingsTab account={getSettingsAccountPresentation({ kind: 'guest' })} onOpenSecurity={noop} onOpenAppearance={noop} onOpenAccount={noop}
             onOpenBackendDiagnostics={noop} onOpenGoal={noop} onOpenLanguage={noop} onOpenLegalInformation={noop} onOpenNotifications={noop}
             onOpenPremium={noop} onOpenYourData={noop} onSignOut={async () => unavailable()} />}

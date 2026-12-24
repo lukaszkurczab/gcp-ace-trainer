@@ -14,7 +14,7 @@ export function projectCodingProgress(
   track: TrainingCatalog,
   evidence: LearningEvidenceProjection,
   now: string,
-): Omit<ProgressEvidenceModel, "identity" | "capturedAt" | "hasRecordedActivity" | "emptyState"> {
+): Omit<ProgressEvidenceModel, "overview" | "identity" | "capturedAt" | "hasRecordedActivity" | "emptyState"> {
   const packageItems = track.questions;
   const currentAttempts = evidence.attempts.filter((attempt) => classifyTrainingAttemptMode(attempt.trackId, attempt.modeId) === "legacy");
   const algorithmsReviewItems = evidence.reviews;

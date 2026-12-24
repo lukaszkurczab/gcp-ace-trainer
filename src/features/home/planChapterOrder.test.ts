@@ -32,6 +32,6 @@ test("Progress and Today take the path order from the same roadmap catalogue as 
   const shared = readFileSync("src/features/home/tabs/todayNextSteps.ts", "utf8");
   assert.match(shared, /const roadmap = getTrackRoadmapCatalog\(input\.trackId\);/u);
   assert.match(shared, /pathOrder: roadmap\.map\(\(node\) => node\.id\),/u);
-  for (const screen of ["ProgressTab", "HomeNextSteps"]) assert.match(readFileSync(`src/features/home/tabs/${screen}.tsx`, "utf8"), /trackChapterRows\(\{/u);
+  for (const file of ["progressOverviewModel.ts", "HomeNextSteps.tsx"]) assert.match(readFileSync(`src/features/home/tabs/${file}`, "utf8"), /trackChapterRows\(\{/u);
   assert.doesNotMatch(readFileSync("src/features/home/planGuidanceCopy.ts", "utf8"), /localeCompare/u);
 });

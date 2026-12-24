@@ -14,6 +14,7 @@ import { createCertificationExamReviewFixtureRuntime } from "../features/exam/ce
 import { nextCertificationExamReviewFixtureLaunch, parseCertificationExamReviewFixtureUrl, type CertificationExamReviewFixtureLaunch } from "../features/exam/certificationExamReviewFixtureCommand";
 import { HomeScreen } from "../features/home/HomeScreen";
 import { ActivityScreen } from "../features/home/ActivityScreen";
+import { ProgressChapterScreen } from "../features/home/ProgressChapterScreen";
 import { AppearanceSettingsScreen } from "../features/home/AppearanceSettingsScreen";
 import { LanguageSettingsScreen } from "../features/home/LanguageSettingsScreen";
 import { LegalInformationScreen } from "../features/home/LegalInformationScreen";
@@ -265,6 +266,7 @@ export function RootNavigator() {
             component={ActivityScreen}
             options={{ headerShown: false, title: t("Activity") }}
           />
+          <Stack.Screen name={ROUTES.PROGRESS_CHAPTER} component={ProgressChapterScreen} options={{ headerShown: false }} />
           <Stack.Screen name={ROUTES.ACCOUNT_SECURITY} component={AccountSecurityScreen} options={{ headerShown: false }} />
           <Stack.Screen name={ROUTES.ACCOUNT_EMAIL_CHANGE_PENDING} component={AccountEmailChangePendingScreen} options={{ headerShown: false }} />
           <Stack.Screen

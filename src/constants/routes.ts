@@ -1,6 +1,7 @@
 export const ROUTES = {
   HOME: "Home",
   ACTIVITY: "Activity",
+  PROGRESS_CHAPTER: "ProgressChapter",
   APPEARANCE_SETTINGS: "AppearanceSettings",
   LANGUAGE_SETTINGS: "LanguageSettings",
   LEGAL_INFORMATION: "LegalInformation",

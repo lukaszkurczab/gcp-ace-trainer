@@ -83,13 +83,14 @@ test("route coverage has one native or inline shell owner and preserves active-s
     .filter((match) => /headerShown:\s*false/.test(match[2] ?? ""))
     .map((match) => match[1]);
 
-  // 4357860d added APPROACH_CHALLENGE and APPROACH_CHALLENGE_REVIEW; UI-23 added the two answer lists; UI-29 added PRIVACY_REQUEST_OPEN.
-  assert.equal(routeIds.length, 43);
-  assert.equal(new Set(routeIds).size, 42);
+  // 4357860d added APPROACH_CHALLENGE and APPROACH_CHALLENGE_REVIEW; UI-23 added the two answer lists; UI-29 added PRIVACY_REQUEST_OPEN; UI-72 added PROGRESS_CHAPTER.
+  assert.equal(routeIds.length, 44);
+  assert.equal(new Set(routeIds).size, 43);
   assert.deepEqual(headerlessRouteIds, [
     "LANGUAGE_SETTINGS",
     "HOME",
     "ACTIVITY",
+    "PROGRESS_CHAPTER",
     "ACCOUNT_SECURITY",
     "ACCOUNT_EMAIL_CHANGE_PENDING",
     "APPEARANCE_SETTINGS",
@@ -349,13 +350,13 @@ test("Progress follows the current Figma section copy and 200% text contract", (
   const progress = source("src/features/home/tabs/ProgressTab.tsx");
   const textNodes = [...progress.matchAll(/<Text\b[^>]*>/g)].map((match) => match[0]);
 
-  assert.match(progress, /t\("Recent activity"\)/);
-  assert.match(progress, /t\("Across this track"\)/);
-  assert.match(progress, /t\("Effectiveness trend"\)/);
-  assert.match(progress, /Evidence is building/);
+  assert.match(progress, /tCommon\("Recent activity"\)/);
+  assert.match(progress, /t\("progressOverview\.chapters"\)/);
+  assert.match(progress, /tCommon\("Effectiveness trend"\)/);
   assert.match(progress, /<Svg[\s\S]*<Polyline/);
   assert.equal(textNodes.length > 0, true);
-  assert.equal(textNodes.every((node) => node.includes("maxFontSizeMultiplier={2}")), true);
+  // Chart axis labels sit in the plot and stop growing earlier; the caption and the screen reader label carry the values.
+  assert.equal(textNodes.every((node) => node.includes("maxFontSizeMultiplier={2}") || node.includes("styles.chartLabel")), true);
 });
 
 test("Activity rows preserve the variable-height Figma copy at large text", () => {

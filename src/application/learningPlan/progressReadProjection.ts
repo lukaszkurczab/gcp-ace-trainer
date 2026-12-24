@@ -8,6 +8,7 @@ import { buildCloudCertificationProgressViewModel, type CloudCertificationProgre
 import { projectLearningEvidence, type LearningEvidenceProjection } from "./learningEvidenceProjection";
 import { completionAttemptIdentity } from "../../domain/learning/packageCompletionRule";
 import { projectCodingProgress } from "../coding-interview/codingProgressProjection";
+import { projectProgressOverview } from "./progressOverviewProjection";
 import { LearningProjectionUnavailableError } from "../learningProjectionFailure";
 import type { ProgressEvidenceModel, ProgressTabPerformanceScore } from "./progressProjectionContracts";
 export * from "./progressProjectionContracts";
@@ -35,7 +36,8 @@ export function projectProgressEvidence(input: Readonly<{ activeTrackId: TrackId
       description: emptyConfig && hasRecordedActivity ? emptyConfig.recordedActivityDescription : "Complete a Practice session to begin building Progress.",
       reviewAction: emptyConfig?.reviewAction === true && model.reviewAction !== undefined,
     });
-    return Object.freeze({ ...model, performanceScores, emptyState, identity: evidence.identity, capturedAt: evidence.capturedAt, hasRecordedActivity });
+    const overview = projectProgressOverview(track, evidence, input.trainingAttempts);
+    return Object.freeze({ ...model, overview, performanceScores, emptyState, identity: evidence.identity, capturedAt: evidence.capturedAt, hasRecordedActivity });
   } catch (cause) {
     // No repositories, profile transitions or asynchronous reads occur in this pure stage.
     throw new LearningProjectionUnavailableError("progress", cause);
@@ -47,7 +49,7 @@ function buildInstalledPackageProgressTabModel(
   track: TrainingCatalog,
   evidence: LearningEvidenceProjection,
   now: string,
-): Omit<ProgressEvidenceModel, "identity" | "capturedAt" | "hasRecordedActivity" | "emptyState"> {
+): Omit<ProgressEvidenceModel, "overview" | "identity" | "capturedAt" | "hasRecordedActivity" | "emptyState"> {
   const currentAttempts = evidence.activityAttempts;
   const scopedReviews = evidence.reviews;
   const isDue = (entry: ReviewQueueEntry) => entry.dueAt !== undefined && Date.parse(entry.dueAt) <= Date.parse(now);
@@ -117,7 +119,7 @@ function projectGoogleCloudDomainPerformance(track: TrainingCatalog, attempts: r
 function buildCloudProgressTabModel(
   progress: CloudCertificationProgressViewModel,
   performanceScores: ProgressTabPerformanceScore[],
-): Omit<ProgressEvidenceModel, "identity" | "capturedAt" | "hasRecordedActivity" | "emptyState"> {
+): Omit<ProgressEvidenceModel, "overview" | "identity" | "capturedAt" | "hasRecordedActivity" | "emptyState"> {
   return {
     hasData: progress.totalAttempts > 0,
     metrics: [
