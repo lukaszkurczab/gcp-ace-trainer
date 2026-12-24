@@ -37,6 +37,8 @@ import { ROUTES } from "../../constants";
 import type { RootStackParamList } from "../../navigation";
 import { getDesignModeTitle, isDesignInterviewModeId, type DesignInterviewModeId } from "../../tracks/design-interview";
 import type { DesignResponse } from "../../tracks/design-interview";
+import { selectActiveTrack } from "../../application/learningReadModels";
+import { conflictSessionLabel, resumeConflictingSession } from "./activeSessionConflict";
 import { PracticeSessionLoadingSkeleton, PracticeSessionSurface } from "./PracticeSessionSurface";
 import { canonicalResponseToPracticeLocalResponse } from "./canonicalQuestionViewModel";
 import {
@@ -54,7 +56,6 @@ import {
   type PracticeLocalResponseState,
   type PracticeSurfacePhase,
 } from "./practiceSessionPresentation";
-import type { PracticeSessionRouteParams } from "./sessionConfig";
 
 type Props = NativeStackScreenProps<RootStackParamList, typeof ROUTES.PRACTICE_SESSION>;
 type CompletionFailure = Exclude<Awaited<ReturnType<typeof completeDesignInterviewPracticeSession>>, { kind: "verified" }>;
@@ -166,14 +167,13 @@ export function DesignInterviewPracticeScreen({ navigation, route }: Props) {
 
   if (!mode) return <Unavailable navigation={navigation} title="Design Interview practice unavailable" description="This route is not available for Design Interview practice." />;
   if (conflict) {
-    const conflictIsDesign = getDesignMode(conflict.modeId) !== null;
     return <Screen backAction={{ destinationLabel: t("Practice"), onPress: () => navigation.navigate(ROUTES.PRACTICE_HUB) }} edges={["top", "bottom"]}>
 
       <EmptyState
         title={t("Another session is active")}
         description={t("Resume your active session, or return to Practice.")}
-        actionLabel={t(conflictIsDesign ? "Continue active practice" : "Go home")}
-        onActionPress={() => conflictIsDesign ? navigation.replace(ROUTES.PRACTICE_SESSION, { ...route.params, mode: conflict.modeId as PracticeSessionRouteParams["mode"], expectedSessionId: conflict.id }) : navigation.navigate(ROUTES.HOME)}
+        actionLabel={t("Resume {{mode}}", { mode: conflictSessionLabel(conflict, t, route.params.trackId) })}
+        onActionPress={() => { void resumeConflictingSession({ navigation, params: route.params, replace: true, selectTrack: selectActiveTrack, session: conflict }); }}
       />
       <Button onPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} variant="secondary">{t("Back to practice")}</Button>
     </Screen>;

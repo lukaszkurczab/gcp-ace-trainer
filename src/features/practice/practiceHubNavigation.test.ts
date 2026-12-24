@@ -133,7 +133,7 @@ test("all Design Free practice entries route without Premium admission, includin
       let requests = 0;
       const admit = async () => { requests++; if (outcome === "reject") throw Error("must not request Premium for Free practice"); return "denied" as const; };
       const subject = harness(track.id, admit);
-      subject.start(); subject.settings();
+      subject.start(); await settle(); subject.settings();
       for (const mode of ["design-interview-learn-framework", "design-interview-tradeoff-practice", "design-interview-weak-area-review"]) subject.shortcut(mode);
       await settle();
       assert.equal(requests, 0, `${track.id}:${outcome}`);
@@ -145,6 +145,12 @@ test("all Design Free practice entries route without Premium admission, includin
       assert.equal(subject.unavailable(), false);
     }
   }
+});
+
+test("a Design primary Start asks about an unfinished session instead of opening a route that cannot start", async () => {
+  const subject = harness(BACKEND_SYSTEM_DESIGN_INTERVIEW_TRACK_ID, undefined, { id: "s1", trackId: BACKEND_SYSTEM_DESIGN_INTERVIEW_TRACK_ID, modeId: "design-interview-simulation" });
+  subject.start(); await settle();
+  assert.deepEqual(subject.routes, []);
 });
 
 test("Design simulation waits for admission and duplicate presses cannot repeat the pending operation", async () => {

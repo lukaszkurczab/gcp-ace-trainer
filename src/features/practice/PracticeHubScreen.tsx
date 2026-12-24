@@ -298,7 +298,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
           if (target === "setup") {
             navigation.navigate(ROUTES.PRACTICE_SETUP, { mode: resolvedMode, source, topicId: topic.id, trackId: activeTrack.id });
           } else {
-            navigation.navigate(ROUTES.PRACTICE_SESSION, buildPracticeSessionConfig({ mode: resolvedMode, source, topicId: topic.id, trackId: activeTrack.id }));
+            openPracticeSession(buildPracticeSessionConfig({ mode: resolvedMode, source, topicId: topic.id, trackId: activeTrack.id }));
           }
           return;
         }
