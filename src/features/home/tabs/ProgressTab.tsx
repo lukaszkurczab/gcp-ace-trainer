@@ -225,8 +225,8 @@ function TrendCard({ trend }: Readonly<{ trend: ProgressTrend }>) {
           <View style={styles.chart}>
             <Svg height="100%" viewBox={`0 0 ${CHART.width} ${CHART.height}`} width="100%">
               {[100, 50, 0].map((percent) => <Line key={percent} stroke={colors.border} strokeWidth={1} x1={CHART.left} x2={CHART.right} y1={chartY(percent)} y2={chartY(percent)} />)}
-              <Polyline fill="none" points={points.map((point) => `${point.x},${point.y}`).join(" ")} stroke={colors.progress.chartLine} strokeWidth={2} />
-              {points.map((point) => <Circle key={point.x} cx={point.x} cy={point.y} fill={colors.progress.chartPoint} r={3} />)}
+              <Polyline fill="none" points={points.map((point) => `${point.x},${point.y}`).join(" ")} stroke={colors.primary} strokeWidth={2} />
+              {points.map((point) => <Circle key={point.x} cx={point.x} cy={point.y} fill={colors.primary} r={3} />)}
             </Svg>
             {[100, 50, 0].map((percent) => <Text key={percent} maxFontSizeMultiplier={1.4} style={[styles.chartLabel, { top: `${(chartY(percent) / CHART.height) * 100}%` }]}>{`${percent}%`}</Text>)}
           </View>
@@ -358,8 +358,8 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   section: { gap: 10 },
   sectionHeader: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, justifyContent: "space-between" },
   sectionCount: { ...typography.sectionLabel, color: palette.textMuted, fontVariant: ["tabular-nums"] },
-  card: { ...shadows.none, borderColor: "transparent" },
-  listCard: { ...shadows.none, borderColor: "transparent", gap: 0, paddingBottom: spacing.xs, paddingTop: 0 },
+  card: { ...shadows.none, borderColor: palette.border },
+  listCard: { ...shadows.none, borderColor: palette.border, gap: 0, paddingBottom: spacing.xs, paddingTop: 0 },
   listRow: { backgroundColor: "transparent", borderBottomColor: palette.border, borderBottomWidth: StyleSheet.hairlineWidth, borderRadius: 0, paddingHorizontal: 0 },
   linkLabel: { color: palette.primary },
   bodyText: { color: palette.textSecondary, fontSize: 14, lineHeight: 20 },

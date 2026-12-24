@@ -9,7 +9,7 @@ import type { ProgressEvidenceModel } from "../../../application/learningPlan/pr
 import { getProductSimulationModeConfig } from "../../../content/canonical/productModeConfig";
 import type { TrackDisplay } from "../../../domain";
 import { useAppPreferences, useThemedStyles } from "../../../preferences";
-import { radius, spacing, typography, type AppColors } from "../../../theme";
+import { radius, shadows, spacing, typography, type AppColors } from "../../../theme";
 import { runtimeSelectors } from "../../../testing/runtimeSelectors";
 import { buildReadinessChecklist } from "./readinessChecklist";
 
@@ -57,7 +57,7 @@ export function ReadinessChecklistSection({ trackId, homePlan, activityRecords, 
 
 const createStyles = (palette: AppColors) => StyleSheet.create({
   section: { gap: 10 },
-  card: { backgroundColor: palette.surface, borderRadius: radius.xl, gap: spacing.md, padding: spacing.lg },
+  card: { ...shadows.none, backgroundColor: palette.surface, borderRadius: radius.xl, gap: spacing.md, padding: spacing.lg },
   row: { alignItems: "flex-start", flexDirection: "row", gap: spacing.sm, minHeight: 24 },
   openMark: { borderColor: palette.textMuted, borderRadius: 10, borderWidth: 2, height: 20, width: 20 },
   text: { ...typography.body, color: palette.textPrimary, flex: 1 },

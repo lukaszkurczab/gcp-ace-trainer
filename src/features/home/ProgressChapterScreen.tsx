@@ -103,11 +103,11 @@ function ChapterProgress({ chapter, onPractice }: Readonly<{ chapter: ProgressCh
 
 const createStyles = (palette: AppColors) => StyleSheet.create({
   root: { gap: 28 },
-  card: { ...shadows.none, borderColor: "transparent" },
+  card: { ...shadows.none, borderColor: palette.border },
   title: { ...typography.heading, color: palette.textPrimary, fontVariant: ["tabular-nums"] },
   body: { color: palette.textSecondary, fontSize: 14, lineHeight: 20 },
   section: { gap: 10 },
-  list: { ...shadows.none, borderColor: "transparent", gap: 0, paddingVertical: 0 },
+  list: { ...shadows.none, borderColor: palette.border, gap: 0, paddingVertical: 0 },
   row: { backgroundColor: "transparent", borderBottomColor: palette.border, borderBottomWidth: StyleSheet.hairlineWidth, borderRadius: 0, paddingHorizontal: 0, paddingVertical: spacing.md },
   rowLast: { borderBottomWidth: 0 },
 });

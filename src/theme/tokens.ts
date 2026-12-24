@@ -130,8 +130,6 @@ export const colors = {
       brandedSurface: "#FFFFFF",
     },
     progress: {
-      chartLine: "#1E293B",
-      chartPoint: "#15803D",
       loadingTrack: "#D3D9E2",
     },
   },
@@ -249,8 +247,6 @@ export const colors = {
       brandedSurface: "#0E1B31",
     },
     progress: {
-      chartLine: "#AAB6C8",
-      chartPoint: "#34B564",
       loadingTrack: "#3A4860",
     },
   },
