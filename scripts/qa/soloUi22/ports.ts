@@ -26,7 +26,7 @@ export const persistGoalPlanStatus = forbidden;
 export const reconcileDeviceReminder = forbidden;
 export const reminderNeedsAttention = () => false;
 export const learningPlanProposalCoordinator = { create: forbidden };
-export const useNotificationSettings = () => ({ loading: false, trackId, status: 'disabled', refresh: forbidden });
+export const useNotificationSettings = () => ({ loading: false, goals: [], status: 'disabled', refresh: forbidden });
 export const getApplicationCurrentTime = () => '2026-10-15T10:00:00Z';
 export const contentPackageRuntimeOwner = { getPreparedDiscovery: () => ({ track: { trackId } }) };
 export const selectSingleCase = () => fixture.secondary ? { recipe: { caseId: 'smoke', title: 'Smoke case', steps: [1], initialEstimatedSeconds: 60 }, nodeId: 'smoke' } : null;

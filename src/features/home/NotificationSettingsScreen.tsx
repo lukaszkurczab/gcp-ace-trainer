@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Linking, StyleSheet, Text, View } from "react-native";
@@ -9,7 +9,7 @@ import type { RootStackParamList } from "../../navigation";
 import { useAppPreferences, useNotificationSettings, useThemedStyles } from "../../preferences";
 import type { LearningPlanReminderFailure } from "../../application/notificationPreferences";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
-import { getTrackDisplay } from "../../domain";
+import { getTrackDisplay, type TrackId } from "../../domain";
 import { radius, spacing, typography, type AppColors } from "../../theme";
 import { getNotificationSettingsPresentation } from "../../preferences/notificationSettingsPresentation";
 import { WEEKDAY_LABEL_KEYS } from "./WeekdayPicker";
@@ -17,7 +17,6 @@ import { WEEKDAY_LABEL_KEYS } from "./WeekdayPicker";
 type Props = NativeStackScreenProps<RootStackParamList, typeof ROUTES.NOTIFICATION_SETTINGS>;
 
 const ERROR_COPY: Readonly<Record<LearningPlanReminderFailure, Readonly<{ title: string; detail: string }>>> = {
-  missing_track: { title: "missingTrackTitle", detail: "missingTrackDetail" },
   missing_goal: { title: "missingGoalTitle", detail: "missingGoalDetail" },
   missing_plan: { title: "missingPlanTitle", detail: "missingPlanDetail" },
   identity_mismatch: { title: "identityMismatchTitle", detail: "identityMismatchDetail" },
@@ -32,16 +31,14 @@ const ERROR_COPY: Readonly<Record<LearningPlanReminderFailure, Readonly<{ title:
 };
 
 /** UI-28: failures the user fixes outside this screen. Each one gets one action that leads to the fix (no dead end). */
-type FixTarget = "chooseTrack" | "goal";
-const FIX_ACTIONS: Readonly<Partial<Record<LearningPlanReminderFailure, Readonly<{ label: string; target: FixTarget }>>>> = {
-  missing_track: { label: "actionChooseTrack", target: "chooseTrack" },
-  missing_goal: { label: "actionSetGoal", target: "goal" },
-  missing_plan: { label: "actionCreatePlan", target: "goal" },
-  no_slots: { label: "actionOpenGoal", target: "goal" },
-  identity_mismatch: { label: "actionOpenGoal", target: "goal" },
-  goal_paused: { label: "actionOpenGoal", target: "goal" },
-  plan_paused: { label: "actionOpenGoal", target: "goal" },
-  plan_completed: { label: "actionOpenGoal", target: "goal" },
+const FIX_ACTIONS: Readonly<Partial<Record<LearningPlanReminderFailure, string>>> = {
+  missing_goal: "actionSetGoal",
+  missing_plan: "actionCreatePlan",
+  no_slots: "actionOpenGoal",
+  identity_mismatch: "actionOpenGoal",
+  goal_paused: "actionOpenGoal",
+  plan_paused: "actionOpenGoal",
+  plan_completed: "actionOpenGoal",
 };
 
 /** Failures the reminders screen shows as its own pending state (retry / cancel), not as a "fix it elsewhere" state. */
@@ -55,8 +52,7 @@ export function NotificationSettingsScreen({ navigation }: Props) {
   const { t } = useTranslation("notifications");
   const { t: tCommon } = useTranslation("common");
   const context = t("settings");
-  const copy = useMemo(() => ({ body: t("notificationBody"), title: t("notificationTitle") }), [t]);
-  const notifications = useNotificationSettings(copy);
+  const notifications = useNotificationSettings();
   const [openSettingsError, setOpenSettingsError] = useState(false);
 
   const handleBack = useCallback(() => {
@@ -81,16 +77,15 @@ export function NotificationSettingsScreen({ navigation }: Props) {
   }), [navigation, refresh]);
 
   const errorCopy = notifications.error ? ERROR_COPY[notifications.error] : null;
-  const activeTrack = notifications.trackId ? getTrackDisplay(notifications.trackId) : null;
   const canAct = !notifications.loading && !notifications.busy;
   const presentation = getNotificationSettingsPresentation(notifications);
   const denied = notifications.permission === "denied";
   const fixAction = !notifications.loading && notifications.error ? FIX_ACTIONS[notifications.error] ?? null : null;
   const fixState = !notifications.loading && notifications.error !== null && !PENDING_FAILURES.has(notifications.error) && !presentation.showPermission;
-  const openFix = useCallback((target: FixTarget) => {
-    if (target === "chooseTrack") navigation.navigate(ROUTES.SELECT_TRACK);
-    else navigation.navigate(ROUTES.GOAL_CADENCE, { returnTo: "settings", ...(notifications.trackId ? { trackId: notifications.trackId } : {}) });
-  }, [navigation, notifications.trackId]);
+  // The full-screen reason is the first goal's; other blocked goals are fixed from their own card.
+  const openGoal = useCallback((trackId?: TrackId) => {
+    navigation.navigate(ROUTES.GOAL_CADENCE, { returnTo: "settings", ...(trackId ? { trackId } : {}) });
+  }, [navigation]);
 
   const settingsButton = (variant: "primary" | "secondary") => (
     <Button onPress={() => { void openDeviceSettings(); }} style={styles.footerButton} testID={runtimeSelectors.notifications.openSettings()} variant={variant}>{t("openDeviceSettings")}</Button>
@@ -100,7 +95,7 @@ export function NotificationSettingsScreen({ navigation }: Props) {
   let settingsInFooter = false;
   if (!notifications.loading) {
     if (fixState && fixAction) {
-      footer = <Button onPress={() => openFix(fixAction.target)} style={styles.footerButton} testID={runtimeSelectors.notifications.fixAction()}>{t(fixAction.label)}</Button>;
+      footer = <Button onPress={() => openGoal(notifications.goals[0]?.trackId)} style={styles.footerButton} testID={runtimeSelectors.notifications.fixAction()}>{t(fixAction)}</Button>;
     } else if (presentation.showEnable) {
       settingsInFooter = denied;
       footer = denied ? settingsButton("primary") : (
@@ -131,15 +126,20 @@ export function NotificationSettingsScreen({ navigation }: Props) {
           <Text maxFontSizeMultiplier={2} style={styles.sectionLabel}>{t("permissionSection")}</Text>
           <PermissionCard colors={colors} detail={notifications.permission === "granted" ? t("permissionGrantedDetail") : denied ? t("permissionDeniedDetail") : t("permissionCheckingDetail")} openSettingsAction={denied && !settingsInFooter ? settingsButton("secondary") : null} permission={notifications.permission} />
         </> : null}
-        {presentation.showPlanSchedule ? <Card testID={runtimeSelectors.notifications.planSchedule()}>
-          <Text maxFontSizeMultiplier={2} style={styles.cardTitle}>{activeTrack ? t(activeTrack.shortTitle, { ns: "common" }) : t("planSchedule")}</Text>
-          {notifications.planSlots.length > 0 ? notifications.planSlots.map((slot) => (
-            <View key={slot.slotId} style={styles.slotRow} testID={runtimeSelectors.notifications.slot(slot.slotId)}>
-              <Text maxFontSizeMultiplier={2} style={styles.slotDay}>{tCommon(WEEKDAY_LABEL_KEYS[slot.day])}</Text>
-              <Text maxFontSizeMultiplier={2} style={styles.slotTime}>{slot.localTime}</Text>
-            </View>
-          )) : <Text maxFontSizeMultiplier={2} style={styles.body}>{t("planScheduleEmpty")}</Text>}
-        </Card> : null}
+        {presentation.showPlanSchedule ? notifications.goals.map((goal) => (
+          <Card key={goal.trackId} testID={runtimeSelectors.notifications.planSchedule(goal.trackId)}>
+            <Text maxFontSizeMultiplier={2} style={styles.cardTitle}>{tCommon(getTrackDisplay(goal.trackId).shortTitle)}</Text>
+            {goal.failure === null ? goal.slots.map((slot) => (
+              <View key={slot.slotId} style={styles.slotRow} testID={runtimeSelectors.notifications.slot(slot.slotId)}>
+                <Text maxFontSizeMultiplier={2} style={styles.slotDay}>{tCommon(WEEKDAY_LABEL_KEYS[slot.day])}</Text>
+                <Text maxFontSizeMultiplier={2} style={styles.slotTime}>{slot.localTime}</Text>
+              </View>
+            )) : <>
+              <Text maxFontSizeMultiplier={2} style={styles.body}>{t(ERROR_COPY[goal.failure].detail)}</Text>
+              <Button onPress={() => openGoal(goal.trackId)} variant="secondary">{t(FIX_ACTIONS[goal.failure] ?? "actionOpenGoal")}</Button>
+            </>}
+          </Card>
+        )) : null}
         {presentation.showPending ? <InfoBlock body={t("pendingDetail")} title={t("pendingTitle")} testID={runtimeSelectors.notifications.pending()} tone="warning" /> : null}
         {presentation.showRetry ? <Button disabled={!canAct} loading={notifications.busyOperation === "retry"} onPress={() => { void notifications.retryReminders(); }} testID={runtimeSelectors.notifications.retry()} variant="secondary">{t("retry")}</Button> : null}
         {presentation.showCancelRequest ? <Button disabled={!canAct} loading={notifications.busyOperation === "disable"} onPress={() => { void notifications.disableReminders(); }} testID={runtimeSelectors.notifications.cancelRequest()} variant="secondary">{t("cancelReminderRequest")}</Button> : null}

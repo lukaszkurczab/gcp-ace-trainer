@@ -2,7 +2,7 @@
   "close": "Sulge",
   "dailyReminder": "Treeningumeeldetuletus",
   "disableReminder": "Lülita meeldetuletus välja",
-  "notificationBody": "Vali üks keskendunud Patternly treeningusessioon.",
+  "notificationBody": "Vali üks keskendunud treeningusessioon: {{tracks}}.",
   "notificationTitle": "Aeg harjutada",
   "openDeviceSettings": "Ava seadme seaded",
   "permissionDenied": "Teavitused on blokeeritud",
@@ -23,7 +23,6 @@
   "reminderDisableErrorDetail": "Proovi meeldetuletus uuesti välja lülitada.",
   "reminderTimeInvalid": "Sisesta kehtiv 24-tunni vormingus kellaaeg, näiteks 20:00.",
   "reminderTimePlaceholder": "20:00",
-  "reminderNote": "See seade kasutab praeguse õpitee eelistatud päevi.",
   "reminderSection": "Treeningumeeldetuletus",
   "settings": "Seaded",
   "reminders": "Meeldetuletused",
@@ -54,8 +53,6 @@
   "enableReminder": "Luba plaanimeeldetuletused",
   "pendingTitle": "Meeldetuletused on ootel",
   "pendingDetail": "Sinu plaan on salvestatud. Patternly proovib need meeldetuletused uuesti ajastada.",
-  "missingTrackTitle": "Aktiivne õpitee puudub",
-  "missingTrackDetail": "Vali õpitee enne plaanimeeldetuletuste lubamist.",
   "missingGoalTitle": "Aktiivne eesmärk puudub",
   "missingGoalDetail": "Sea aktiivne eesmärk enne plaanimeeldetuletuste lubamist.",
   "missingPlanTitle": "Kinnitatud plaan puudub",
@@ -78,7 +75,7 @@
   "concurrentChangeTitle": "Plaan muutus",
   "concurrentChangeDetail": "Plaan muutus meeldetuletuste uuendamise ajal. Proovi uuesti.",
   "actionSetGoal": "Sea eesmärk",
-  "actionChooseTrack": "Vali õpitee",
   "actionCreatePlan": "Koosta plaan",
-  "actionOpenGoal": "Ava eesmärk"
+  "actionOpenGoal": "Ava eesmärk",
+  "allGoalsDetail": "Lülitab meeldetuletused kõigi eesmärkide jaoks sisse või välja."
 }

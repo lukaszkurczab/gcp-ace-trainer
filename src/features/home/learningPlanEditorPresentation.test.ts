@@ -15,13 +15,13 @@ test("editor route carries only editor identity and never silently loads a plan"
 });
 
 test("editor commits through the runtime wrapper and keeps reminder retry visible", () => {
-  assert.match(screen, /commitPlanWithReminders\(editorId, trackId, notification\)/);
+  assert.match(screen, /commitPlanWithReminders\(editorId, trackId\)/);
   assert.doesNotMatch(screen, /learningPlanEditorCoordinator\.commit\(/);
   assert.match(screen, /plan_saved_reminders_synced/);
   assert.match(screen, /plan_saved_reminders_pending/);
   assert.match(screen, /editorReminderPending\(\)/);
   assert.match(screen, /editorReminderRetry\(\)/);
-  assert.match(screen, /retryPlanReminders\(notification\)/);
+  assert.match(screen, /retryPlanReminders\(\)/);
   // Goal edit path (11.12.2026): a saved schedule returns to where the editor opened; only pending reminders keep the saved view.
   assert.match(screen, /if \(result\.kind === "plan_saved_reminders_synced" \|\| result\.kind === "plan_saved_reminders_cleared"\) \{\s*goBack\(\);\s*return;\s*\}/);
   assert.match(screen, /if \(result\.kind === "plan_saved_reminders_pending"\) \{\s*setSavedPlan\(result\.snapshot\.plan\);\s*setSavedReminderPending\(true\);/);

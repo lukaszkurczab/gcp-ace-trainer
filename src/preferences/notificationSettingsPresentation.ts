@@ -1,4 +1,4 @@
-import type { LearningPlanReminderFailure } from "../application/notificationPreferences";
+import type { LearningPlanReminderFailure, ReminderGoal } from "../application/notificationPreferences";
 import type { NotificationSettingsStatus } from "./useNotificationSettings";
 
 const PENDING_FAILURES = new Set<LearningPlanReminderFailure>([
@@ -47,7 +47,6 @@ export function getNotificationSettingsPresentation(input: Readonly<{
  * a failure the switch cannot fix (permission, pending schedule, plan state) links to the full Reminders screen.
  */
 export type GoalReminderRowPresentation = Readonly<{
-  visible: boolean;
   value: boolean;
   enabled: boolean;
   /** Key in the `notifications` namespace for the line under the switch, or null. */
@@ -71,25 +70,27 @@ export function getGoalReminderRowPresentation(input: Readonly<{
   acceptedPlan: boolean;
   busy: boolean;
   error: LearningPlanReminderFailure | null;
+  /** This goal's reminder readiness; null until it has been read. */
+  goal: Pick<ReminderGoal, "failure"> | null;
   goalPaused: boolean;
   loading: boolean;
-  matchesTrack: boolean;
+  /** The switch covers every goal on the device, so a second goal needs the hint. */
+  manyGoals: boolean;
   pending: boolean;
   permission: "granted" | "denied" | "undetermined" | null;
-  planReady: boolean;
   status: NotificationSettingsStatus;
 }>): GoalReminderRowPresentation {
-  if (!input.acceptedPlan) return Object.freeze({ visible: true, value: false, enabled: false, captionKey: "missingPlanDetail", showSettingsLink: false });
-  if (input.goalPaused) return Object.freeze({ visible: true, value: false, enabled: false, captionKey: "goalPausedDetail", showSettingsLink: false });
-  // Reminders belong to the active track's plan; the reminder state of another track is not this goal's.
-  if (!input.matchesTrack) return Object.freeze({ visible: false, value: false, enabled: false, captionKey: null, showSettingsLink: false });
-  if (input.loading) return Object.freeze({ visible: true, value: input.status === "synced", enabled: false, captionKey: null, showSettingsLink: false });
-  const presentation = getNotificationSettingsPresentation(input);
+  if (!input.acceptedPlan) return Object.freeze({ value: false, enabled: false, captionKey: "missingPlanDetail", showSettingsLink: false });
+  if (input.goalPaused) return Object.freeze({ value: false, enabled: false, captionKey: "goalPausedDetail", showSettingsLink: false });
+  if (input.loading) return Object.freeze({ value: input.status === "synced", enabled: false, captionKey: null, showSettingsLink: false });
+  // What blocks this goal comes first; the pending or synced state then belongs to the other goals.
+  const goalFailure = input.goal?.failure ?? null;
+  if (goalFailure !== null) return Object.freeze({ value: false, enabled: false, captionKey: GOAL_REMINDER_CAPTION[goalFailure] ?? "missingPlanDetail", showSettingsLink: true });
+  const presentation = getNotificationSettingsPresentation({ ...input, planReady: input.goal !== null });
   const failure = input.error ?? (input.status === "synced" || input.status === "disabled" || input.status === "loading" ? null : input.status);
   if (presentation.showPending || failure !== null) {
     const pendingRequest = presentation.showPending;
     return Object.freeze({
-      visible: true,
       value: pendingRequest,
       // A pending request can still be cancelled with the switch; a blocking state is fixed on the Reminders screen.
       enabled: pendingRequest && !input.busy,
@@ -98,7 +99,7 @@ export function getGoalReminderRowPresentation(input: Readonly<{
     });
   }
   if (input.status === "disabled" && input.permission === "denied") {
-    return Object.freeze({ visible: true, value: false, enabled: false, captionKey: "permissionDeniedDetail", showSettingsLink: true });
+    return Object.freeze({ value: false, enabled: false, captionKey: "permissionDeniedDetail", showSettingsLink: true });
   }
-  return Object.freeze({ visible: true, value: input.status === "synced", enabled: !input.busy && (presentation.showEnable || presentation.showDisable), captionKey: null, showSettingsLink: false });
+  return Object.freeze({ value: input.status === "synced", enabled: !input.busy && (presentation.showEnable || presentation.showDisable), captionKey: input.manyGoals ? "allGoalsDetail" : null, showSettingsLink: false });
 }

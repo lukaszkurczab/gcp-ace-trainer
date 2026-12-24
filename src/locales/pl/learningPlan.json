@@ -208,8 +208,6 @@
   "Retry reminders": "Ponów przypomnienia",
   "Reminders are pending": "Przypomnienia oczekują",
   "The plan was saved, but reminders are pending. Try again.": "Plan jest zapisany, ale przypomnienia oczekują. Spróbuj ponownie.",
-  "notificationBody": "Wybierz jedną skupioną sesję ćwiczeń w Patternly.",
-  "notificationTitle": "Czas na ćwiczenia",
   "targetDateGuidance.unavailable.qualityRequirementUnmet": "Minima prób są spełnione, ale ostatnia skuteczność jest poniżej wymaganego poziomu. Ćwicz dalej; nie można jeszcze przewidzieć terminu ukończenia.",
   "targetDateGuidance.reason.qualityRequirementUnmet": "Minimum prób osiągnięte; wyniki wymagają dalszej pracy",
   "targetDateGuidance.fact.unavailable.qualityRequirementUnmet": "Potrzebna dalsza praca nad wynikami",
@@ -356,5 +354,16 @@
   "progressOverview.answersOf": "Odpowiedzi: {{answered}} z {{required}}",
   "progressOverview.needed": "Teraz {{percent}}% poprawnych, potrzeba {{target}}%.",
   "progressOverview.chapter": "Rozdział",
-  "progressOverview.chapterUnavailable": "Nie udało się otworzyć tego rozdziału. Spróbuj ponownie."
+  "progressOverview.chapterUnavailable": "Nie udało się otworzyć tego rozdziału. Spróbuj ponownie.",
+  "goals.title": "Cele",
+  "goals.all": "Wszystkie cele",
+  "goals.add": "Dodaj cel",
+  "goals.choose": "Wybierz ścieżkę dla nowego celu",
+  "goals.state.paused": "Wstrzymany",
+  "goals.state.completed": "Ukończony",
+  "goals.state.no_plan": "Bez planu",
+  "todayNext.alsoToday": "Dziś także: {{track}}",
+  "todayNext.plannedAt": "Sesja zaplanowana na {{time}}",
+  "todayNext.switchTrack": "Przełącz",
+  "todayNext.switchFailed": "Ścieżka nie została zmieniona. Spróbuj ponownie."
 }

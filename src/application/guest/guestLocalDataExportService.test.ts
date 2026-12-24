@@ -212,7 +212,7 @@ test("includes user settings, reminder preferences, and report text without tran
   try {
     const approachChallenge = { mode: "manual" as const, requestedProblemCount: 10 as const, difficulties: ["easy", "medium"] as const, selectedFamilyIds: ["arrays_and_strings"] };
     await saveSettings({ appearance: "dark", language: "pl", approachChallenge });
-    saveDeviceReminderSettings({ schemaVersion: 1, enabled: false, identity: null, schedules: [], legacyNotificationIds: [], pending: null }, null);
+    saveDeviceReminderSettings({ schemaVersion: 2, enabled: false, identities: [], schedules: [], legacyNotificationIds: [], pending: null }, null);
     upsertContentReportOutboxEntry({
       input: {
         clientSubmissionId: "private-transport-id",

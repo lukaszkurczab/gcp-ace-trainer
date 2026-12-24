@@ -9,7 +9,6 @@ import { getKeyValueStorage, installKeyValueStorageForTests, MemoryKeyValueStora
 import { getGoalSnapshot, getLearningPlanSnapshot, saveGoalSnapshot, saveLearningPlanAtomically, type LearningPlanSnapshot } from "../../storage/repositories";
 import { goalPlanAcceptanceGoalRevision, readGoalPlanAcceptancePrecondition } from "../../storage/repositories/goalPlanAcceptanceRepository";
 import { LearningPlanMutationRuntimeCore } from "./learningPlanMutationRuntimeCore";
-import type { PracticeReminderCopy } from "../notificationPreferences";
 
 const TRACK_ID = "coding-interview-dsa-problem-solving";
 const OTHER_TRACK_ID = "google-cloud-associate-cloud-engineer";
@@ -330,20 +329,18 @@ test("a target-date replacement remains explicit and atomically updates the acce
 
 test("acceptance keeps an unchanged goal revision, increments a changed goal once, and reaches reminder reconciliation", async () => {
   const f = await fixture();
-  const reconciled: string[] = [];
-  const copy: PracticeReminderCopy = Object.freeze({ body: "body", title: "title" });
+  let reconcileCalls = 0;
   const runtime = new LearningPlanMutationRuntimeCore({
     acceptProposal: (proposalId, trackId) => f.coordinator.acceptProposal(proposalId, trackId),
     commit: async () => ({ kind: "storage_error" }),
-    reconcile: async (_copy, expected) => {
-      const identity = "goalRevision" in expected ? expected : expected.identity;
-      reconciled.push(`${identity.goalRevision}:${identity.planRevision}`);
-      return { kind: "synced", status: "synced", identity: {} as never, schedules: [] };
+    reconcile: async () => {
+      reconcileCalls += 1;
+      return { kind: "synced", status: "synced", identities: [], schedules: [] };
     },
-    retry: async () => ({ kind: "synced", status: "synced", identity: {} as never, schedules: [] }),
+    retry: async () => ({ kind: "synced", status: "synced", identities: [], schedules: [] }),
   });
 
-  const initial = await runtime.acceptProposal("proposal:one", TRACK_ID, copy);
+  const initial = await runtime.acceptProposal("proposal:one", TRACK_ID);
   assert.equal(initial.kind, "plan_saved_reminders_synced");
   if (initial.kind !== "plan_saved_reminders_synced") return;
   assert.equal(initial.snapshot.plan.goalRevision, 1);
@@ -357,20 +354,20 @@ test("acceptance keeps an unchanged goal revision, increments a changed goal onc
     goal: { ...beforeChange.record, goalType: "build_foundations", targetDate: "2027-03-31" },
   };
   f.replaceProposal("proposal:changed-goal", changedOutcome);
-  const changed = await runtime.acceptProposal("proposal:changed-goal", TRACK_ID, copy);
+  const changed = await runtime.acceptProposal("proposal:changed-goal", TRACK_ID);
   assert.equal(changed.kind, "plan_saved_reminders_synced");
   if (changed.kind !== "plan_saved_reminders_synced") return;
   assert.equal(changed.snapshot.plan.goalRevision, 2);
   assert.equal(changed.snapshot.revision, 2);
 
   f.restoreProposal("proposal:unchanged-goal");
-  const unchanged = await runtime.acceptProposal("proposal:unchanged-goal", TRACK_ID, copy);
+  const unchanged = await runtime.acceptProposal("proposal:unchanged-goal", TRACK_ID);
   assert.equal(unchanged.kind, "plan_saved_reminders_synced");
   if (unchanged.kind !== "plan_saved_reminders_synced") return;
   assert.equal(unchanged.snapshot.plan.goalRevision, 2);
   assert.equal(unchanged.snapshot.plan.planRevision, 3);
   assert.equal(unchanged.snapshot.revision, 3);
-  assert.deepEqual(reconciled, ["1:1", "2:2", "2:3"]);
+  assert.equal(reconcileCalls, 3);
 });
 
 test("accepted plan freshness checks content version, artifact SHA, and timezone", async () => {

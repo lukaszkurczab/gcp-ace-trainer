@@ -147,7 +147,7 @@ test("Home fence preserves onboarding fallback and ignores unrelated reminder se
 
   storage.setFailurePlan(null);
   const unrelatedPreferenceFence = captureHomeShellReadFence(TRACK_ID);
-  saveDeviceReminderSettings({ schemaVersion: 1, enabled: true, identity: null, schedules: [], legacyNotificationIds: [], pending: null }, null);
+  saveDeviceReminderSettings({ schemaVersion: 2, enabled: true, identities: [], schedules: [], legacyNotificationIds: [], pending: null }, null);
   assert.doesNotThrow(unrelatedPreferenceFence);
 });
 

@@ -123,7 +123,7 @@ export async function seedPersist13ResetFixtureState(runId: string, options: Rea
     status: "active",
   }], productionTrackAdmissionContext);
   await saveSettings({ appearance: "dark", language: "en" });
-  saveDeviceReminderSettings({ schemaVersion: 1, enabled: false, identity: null, schedules: [], legacyNotificationIds: [], pending: null });
+  saveDeviceReminderSettings({ schemaVersion: 2, enabled: false, identities: [], schedules: [], legacyNotificationIds: [], pending: null });
   const installation = await getGuestInstallation();
   if (!installation || installation.localDatasetId !== runId || installation.bindingState !== "guest") {
     throw new Error("persist13_fixture_guest_identity_missing");

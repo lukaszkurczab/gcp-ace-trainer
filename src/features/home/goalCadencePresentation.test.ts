@@ -128,14 +128,13 @@ test("UI-15 the goal summary shows the track once, no Active badge and one Remin
   assert.equal(screen.match(/t\(track\.shortTitle\)/g)?.length, 1);
   assert.doesNotMatch(summary, /ReminderDraft|Reminder draft|trackContext/);
   // Goal edit path (11.12.2026): reminders are switched in place with the Settings → Reminders operations.
-  assert.match(summary, /reminderRow\.visible \?/);
   assert.match(summary, /<Switch[\s\S]*?disabled=\{!reminderRow\.enabled\}[\s\S]*?onValueChange=\{onToggleReminders\}[\s\S]*?testID=\{runtimeSelectors\.goalSummary\.reminders\(\)\}[\s\S]*?value=\{reminderRow\.value\}/);
   assert.match(summary, /reminderRow\.showSettingsLink \?[\s\S]*?onPress=\{onOpenReminders\}[\s\S]*?testID=\{runtimeSelectors\.goalSummary\.reminderSettings\(\)\}[\s\S]*?t\("Reminder settings"\)/);
   const toggle = screen.slice(screen.indexOf("async function toggleReminders"), screen.indexOf("function updateDraft"));
   assert.match(toggle, /if \(next\) await notificationSettings\.enableReminders\(\);\s*else await notificationSettings\.disableReminders\(\);/);
   assert.match(screen, /getGoalReminderRowPresentation\(\{/);
   assert.match(screen, /onOpenReminders=\{\(\) => navigation\.navigate\(ROUTES\.NOTIFICATION_SETTINGS, \{ source: "settings" \}\)\}/);
-  assert.match(screen, /useNotificationSettings\(reminderCopy\)/);
+  assert.match(screen, /useNotificationSettings\(\)/);
   assert.match(screen, /await notificationSettings\.refresh\(\)/);
   assert.doesNotMatch(summary, /\bsuccess\b|\bwarning\b/, "goal state is not coloured as a result (D10)");
 });
@@ -334,7 +333,7 @@ test("UI-18 goal deletion sits behind the header menu and asks once before the p
   assert.match(optionsSheet, /<Button disabled=\{deleting\} onPress=\{onClose\} testID=\{runtimeSelectors\.goalSummary\.keep\(\)\}>\{t\("Keep goal"\)\}<\/Button>/);
   assert.match(optionsSheet, /labelStyle=\{styles\.dangerLabel\}[\s\S]*?variant="secondary">\{t\("Delete goal"\)\}/);
   assert.doesNotMatch(optionsSheet, /variant="destructive"/);
-  assert.match(screen, /await deleteGoalOnDevice\(trackId, reminderCopy\);[\s\S]*?leaveScreen\(\);/);
+  assert.match(screen, /await deleteGoalOnDevice\(trackId\);[\s\S]*?leaveScreen\(\);/);
   assert.match(screen, /sheet=\{editing \? null : goalSheet\}/);
 });
 

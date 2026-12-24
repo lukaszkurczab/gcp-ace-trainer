@@ -45,7 +45,9 @@ import {
   persistGoalOnboardingDismissal,
   readActiveTrackId,
   readLearningPlanStorageScope,
+  selectActiveTrack,
 } from "../../application/learningReadModels";
+import { loadOtherGoalsToday, type OtherGoalToday } from "../../application/goalsOverview";
 import {
   homePlanSnapshotReader,
   type HomePlanSnapshot,
@@ -115,6 +117,7 @@ type ShellData = {
   /** T27: what Today shows from the attempts and review queue (Home keeps no raw history). */
   homeHistory: HomeHistorySummary | null;
   homePlan: HomePlanSnapshot | null;
+  otherGoalsToday: readonly OtherGoalToday[];
 };
 
 type HomeShellTab = Exclude<ShellTab, "practice">;
@@ -122,7 +125,7 @@ type HomeShellTab = Exclude<ShellTab, "practice">;
 /** T2.3: the projected part of the shell, reused while the learning store is unchanged. */
 // T27: the active session is a Today input too (its writes drop the revision token), so a reused
 // snapshot commits without reading any learning source.
-type TodayProjectionData = Pick<ShellData, "activityRecords" | "activeSession" | "algorithmsDashboard" | "algorithmsDashboardError" | "homeHistory" | "homePractice" | "capturedAt" | "progressEvidence" | "progressEvidenceError" | "goal" | "goalOnboardingDismissed" | "homePlan">;
+type TodayProjectionData = Pick<ShellData, "activityRecords" | "activeSession" | "algorithmsDashboard" | "algorithmsDashboardError" | "homeHistory" | "homePractice" | "capturedAt" | "progressEvidence" | "progressEvidenceError" | "goal" | "goalOnboardingDismissed" | "homePlan" | "otherGoalsToday">;
 
 // Sign-out, deletion or actor change drops the Today snapshot from the still-open profile store.
 onActorBoundary((store) => invalidateTodaySnapshot(store));
@@ -183,6 +186,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const [hasLoadedActiveTrack, setHasLoadedActiveTrack] = useState(false);
   const [shellReload, setShellReload] = useState(0);
   const sourceRereadsRef = useRef(0);
+  const switchingTrackRef = useRef(false);
   const [shellReadError, setShellReadError] = useState<string | null>(null);
   // T2.5: the read behind the committed `data`, for the native first-screen record.
   const firstScreenSourceRef = useRef<Readonly<{ epoch: number; profileId: string; actor: string; revision: string; capturedAt: string }> | null>(null);
@@ -218,6 +222,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     goalOnboardingDismissed: true,
     homeHistory: null,
     homePlan: null,
+    otherGoalsToday: [],
   });
 
   useEffect(() => {
@@ -317,6 +322,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             // source fences below are re-checked before the result is committed.
             await yieldToEventLoop();
             const goal = savedTrackId ? await loadGoal(savedTrackId) : null;
+            const otherGoalsToday = savedTrackId ? await loadOtherGoalsToday({ activeTrackId: savedTrackId, activityRecords, now: readNow }) : [];
             let goalOnboardingDismissed = true;
             if (savedTrackId) {
               try { goalOnboardingDismissed = loadGoalOnboardingDismissed(savedTrackId); }
@@ -354,11 +360,11 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             const homeHistory = savedTrackId
               ? projectHomeHistorySummary({ trackId: savedTrackId, trainingAttempts: trainingAttemptsResult.value, reviewQueueItems: reviewQueueItemsResult.value, activeSessionId: plannedSessionId, now: readNow })
               : null;
-            projected = { activityRecords, activeSession, algorithmsDashboard, algorithmsDashboardError, homeHistory, homePractice, capturedAt: readNow, progressEvidence, progressEvidenceError, goal, goalOnboardingDismissed, homePlan };
+            projected = { activityRecords, activeSession, algorithmsDashboard, algorithmsDashboardError, homeHistory, homePractice, capturedAt: readNow, progressEvidence, progressEvidenceError, goal, goalOnboardingDismissed, homePlan, otherGoalsToday };
           }
           const {
             activityRecords, activeSession, algorithmsDashboard, algorithmsDashboardError, homeHistory, homePractice,
-            progressEvidence, progressEvidenceError, goal, goalOnboardingDismissed, homePlan,
+            progressEvidence, progressEvidenceError, goal, goalOnboardingDismissed, homePlan, otherGoalsToday,
           } = projected;
           if (isActive) {
             if (SLA_TRACE) markStartup("home_shell:commit");
@@ -380,6 +386,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               goalOnboardingDismissed,
               homeHistory,
               homePlan,
+              otherGoalsToday,
             });
             setHasLoadedActiveTrack(true);
             firstScreenSourceRef.current = snapshotKey
@@ -678,6 +685,20 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     }
   }
 
+  /** UI-74: "Also today" — the learner switches the track; the app never does it by itself. */
+  async function switchTrack(trackId: TrackId): Promise<void> {
+    if (switchingTrackRef.current) return;
+    switchingTrackRef.current = true;
+    try {
+      await selectActiveTrack(trackId);
+      if (lifetime.isCurrent()) setShellReload((reload) => reload + 1);
+    } catch {
+      if (lifetime.isCurrent()) showSheetDialog(t("Track selection unavailable"), tLearningPlan("todayNext.switchFailed"));
+    } finally {
+      switchingTrackRef.current = false;
+    }
+  }
+
   async function handleHomePlanAction(action: GuidanceAction, homePlan: HomePlanSnapshot, returnTo: "home" | "progress" = "home"): Promise<void> {
     if (action.kind === "access_premium") {
       navigation.navigate(ROUTES.PREMIUM_PURCHASE);
@@ -848,6 +869,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                 trackId: activeTrack.id,
               })}
               onOpenSettings={() => handleHomeTabChange("settings")}
+              onOpenGoals={() => navigation.navigate(ROUTES.GOALS)}
+              onSwitchTrack={(trackId) => { void switchTrack(trackId); }}
+              otherGoalsToday={data.otherGoalsToday}
               onSetGoal={() => navigation.navigate(ROUTES.GOAL_CADENCE, { returnTo: "home", trackId: activeTrack.id })}
               onRecommendationAction={(action) => { void handleRecommendationAction(action); }}
               onHomePlanAction={(action) => { void handleHomePlanAction(action, data.homePlan!, "home"); }}
@@ -885,6 +909,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             onPracticeChapter={(topicId) => navigation.navigate(ROUTES.PRACTICE_HUB, { topicId, trackId: activeTrack.id })}
             onOpenActivity={() => navigation.navigate(ROUTES.ACTIVITY)}
             onOpenActivityItem={(item) => item.interaction.kind === "open_result" ? navigateToActivityResult(navigation, item) : navigation.navigate(ROUTES.ACTIVITY)}
+            onOpenGoals={() => navigation.navigate(ROUTES.GOALS)}
             onOpenPractice={() => navigation.navigate(ROUTES.PRACTICE_HUB)}
             onOpenGoal={() => navigation.navigate(ROUTES.GOAL_CADENCE, { returnTo: "progress", trackId: activeTrack.id })}
             onHomePlanAction={(action) => { void handleHomePlanAction(action, data.homePlan!, "progress"); }}

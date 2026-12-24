@@ -86,6 +86,8 @@ export const runtimeSelectors = Object.freeze({
     primaryAction: () => selector("home", "primary-action"),
     activity: () => selector("home", "activity"),
     pausedSession: () => selector("home", "paused-session"),
+    alsoToday: (trackId: TrackId) => selector("home", "also-today", trackId),
+    allGoals: () => selector("home", "all-goals"),
     dueReviews: () => selector("home", "due-reviews"),
     planWeek: () => selector("home", "plan-week"),
     currentChapter: () => selector("home", "current-chapter"),
@@ -191,9 +193,16 @@ export const runtimeSelectors = Object.freeze({
     result: () => selector("practice-review", "result"),
     manualMark: (sessionId: string, occurrenceId: string) => selector("practice-review", "manual-mark", sessionId, occurrenceId),
   }),
+  goals: Object.freeze({
+    root: () => selector("goals", "root"),
+    goal: (trackId: TrackId) => selector("goals", "goal", trackId),
+    add: () => selector("goals", "add"),
+    choose: (trackId: TrackId) => selector("goals", "choose", trackId),
+  }),
   progress: Object.freeze({
     root: () => selector("progress", "root"),
     goal: () => selector("progress", "goal"),
+    allGoals: () => selector("progress", "all-goals"),
     focus: () => selector("progress", "focus"),
     focusReason: () => selector("progress", "focus-reason"),
     focusAction: () => selector("progress", "focus-action"),
@@ -260,7 +269,7 @@ export const runtimeSelectors = Object.freeze({
   notifications: Object.freeze({
     root: () => selector("notifications", "root"),
     state: (state: NotificationSettingsSelectorState) => selector("notifications", "state", notificationStateSegment(state)),
-    planSchedule: () => selector("notifications", "plan-schedule"),
+    planSchedule: (trackId: TrackId) => selector("notifications", "plan-schedule", trackId),
     slot: (slotId: LearningPlanSlotId) => selector("notifications", "slot", slotId),
     permission: (permission: NotificationPermissionSelector) => selector("notifications", "permission", permission),
     error: (reason: LearningPlanReminderFailure) => selector("notifications", "error", notificationStateSegment(reason)),
@@ -364,7 +373,7 @@ function learningPlanStateSegment(state: LearningPlanPrimaryState): string {
 
 function notificationStateSegment(state: NotificationSettingsSelectorState | LearningPlanReminderFailure): string {
   if (state === "loading" || state === "synced" || state === "disabled") return state;
-  if (state === "missing_track" || state === "missing_goal" || state === "missing_plan" || state === "identity_mismatch" || state === "goal_paused" || state === "plan_paused" || state === "plan_completed" || state === "no_slots" || state === "timezone_mismatch" || state === "permission_denied" || state === "scheduler_failure" || state === "concurrent_change") return state.replaceAll("_", "-");
+  if (state === "missing_goal" || state === "missing_plan" || state === "identity_mismatch" || state === "goal_paused" || state === "plan_paused" || state === "plan_completed" || state === "no_slots" || state === "timezone_mismatch" || state === "permission_denied" || state === "scheduler_failure" || state === "concurrent_change") return state.replaceAll("_", "-");
   throw new Error("Unknown notification settings state.");
 }
 

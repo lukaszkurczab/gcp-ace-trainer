@@ -24,6 +24,7 @@ const fixedDestinations: Readonly<Record<string, BackDestinationTranslation>> = 
   [ROUTES.ACCOUNT_EMAIL_CHANGE_PENDING]: { namespace: "settings", key: "emailChangePendingTitle" },
   [ROUTES.BACKEND_DIAGNOSTICS]: { namespace: "settings", key: "backendDiagnostics" },
   [ROUTES.SELECT_TRACK]: { namespace: "common", key: "Choose a track" },
+  [ROUTES.GOALS]: { namespace: "learningPlan", key: "goals.title" },
   [ROUTES.GOAL_CADENCE]: { namespace: "common", key: "Goal" },
   [ROUTES.LEARNING_PLAN_PROPOSAL]: { namespace: "learningPlan", key: "Learning plan" },
   [ROUTES.LEARNING_PLAN_EDITOR]: { namespace: "learningPlan", key: "Learning plan" },

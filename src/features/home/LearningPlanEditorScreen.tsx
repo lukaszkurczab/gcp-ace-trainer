@@ -42,7 +42,6 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
   const [separateTimes, setSeparateTimes] = useState(false);
   const [sharedDraft, setSharedDraft] = useState<string | null>(null);
   const [inlineError, setInlineError] = useState<string | null>(null);
-  const notification = useMemo(() => ({ body: t("notificationBody", { ns: "notifications" }), title: t("notificationTitle", { ns: "notifications" }) }), [t]);
 
   useEffect(() => {
     const session = learningPlanEditorCoordinator.getSession(editorId, trackId);
@@ -124,7 +123,7 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
       }
     }
     setBusy(true);
-    const result = await commitPlanWithReminders(editorId, trackId, notification);
+    const result = await commitPlanWithReminders(editorId, trackId);
     setBusy(false);
     if (result.kind === "staged") {
       navigation.goBack();
@@ -146,7 +145,7 @@ export function LearningPlanEditorScreen({ navigation, route }: Props) {
 
   async function retryReminders(): Promise<void> {
     setBusy(true);
-    const result = await retryPlanReminders(notification);
+    const result = await retryPlanReminders();
     setBusy(false);
     setSavedReminderPending(result.kind !== "synced" && result.kind !== "disabled");
   }

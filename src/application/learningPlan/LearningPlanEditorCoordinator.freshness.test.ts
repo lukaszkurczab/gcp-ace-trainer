@@ -171,13 +171,13 @@ test("replay of a terminal acceptance after a later edit cannot reconcile old re
     reconcile: async () => { reconciles++; return { kind: "disabled", status: "disabled" }; },
     retry: async () => ({ kind: "disabled", status: "disabled" }),
   });
-  const copy = { title: "practice", body: "practice" }; const id = await f.create();
-  assert.equal((await runtime.acceptProposal(id, TRACK, copy)).kind, "plan_saved_reminders_synced");
+  const id = await f.create();
+  assert.equal((await runtime.acceptProposal(id, TRACK)).kind, "plan_saved_reminders_synced");
   const editing = await f.editor.startExistingEdit(TRACK); if (editing.kind !== "ready") throw new Error("No editor");
   assert.equal(f.editor.updateSlotTime(editing.session.editorId, TRACK, "mon", "09:15").kind, "updated");
-  assert.equal((await runtime.commit(editing.session.editorId, TRACK, copy)).kind, "plan_saved_reminders_synced");
+  assert.equal((await runtime.commit(editing.session.editorId, TRACK)).kind, "plan_saved_reminders_synced");
   const before = getLearningPlanSnapshot(TRACK, requireGoalPolicy(TRACK));
-  assert.deepEqual(await runtime.acceptProposal(id, TRACK, copy), { kind: "stale", reason: "plan" });
+  assert.deepEqual(await runtime.acceptProposal(id, TRACK), { kind: "stale", reason: "plan" });
   assert.equal(reconciles, 2); assert.deepEqual(getLearningPlanSnapshot(TRACK, requireGoalPolicy(TRACK)), before);
 });
 
@@ -189,11 +189,11 @@ test("goal changes after an uncertain durable pair cannot acknowledge stale stat
       reconcile: async () => { reconciles++; return { kind: "disabled", status: "disabled" }; },
       retry: async () => ({ kind: "disabled", status: "disabled" }),
     });
-    const copy = { title: "practice", body: "practice" }; const id = await f.create();
-    f.setUncertain(); assert.deepEqual(await runtime.acceptProposal(id, TRACK, copy), { kind: "storage_error" });
+    const id = await f.create();
+    f.setUncertain(); assert.deepEqual(await runtime.acceptProposal(id, TRACK), { kind: "storage_error" });
     const beforePlan = getLearningPlanSnapshot(TRACK, requireGoalPolicy(TRACK)); const beforeGoal = readGoalSnapshot(TRACK, requireGoalPolicy(TRACK))!;
     const nextGoal = await saveGoalSnapshot({ ...beforeGoal.record, weeklySessionTarget: 4 }, beforeGoal.revision, requireGoalPolicy({ ...beforeGoal.record, weeklySessionTarget: 4 }.trackId));
-    assert.deepEqual(await runtime.acceptProposal(id, TRACK, copy), { kind: "stale", reason: "goal" });
+    assert.deepEqual(await runtime.acceptProposal(id, TRACK), { kind: "stale", reason: "goal" });
     assert.equal(reconciles, 0); assert.equal(f.saves(), 1);
     assert.deepEqual(getLearningPlanSnapshot(TRACK, requireGoalPolicy(TRACK)), beforePlan); assert.deepEqual(readGoalSnapshot(TRACK, requireGoalPolicy(TRACK)), nextGoal);
 });

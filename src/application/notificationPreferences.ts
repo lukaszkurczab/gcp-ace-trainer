@@ -1,13 +1,18 @@
-import { createArtifactSha256, type GoalDay, type GoalSnapshot, type LearningPlan, type LearningPlanSnapshot, type ResolvedContentRef, type TrackId } from "../domain";
-import { getActiveTrackId, getGoalSnapshot, getLearningPlanSnapshot } from "../storage/repositories";
+import { createArtifactSha256, getTrackDisplays, type GoalDay, type GoalSnapshot, type LearningPlan, type LearningPlanSnapshot, type ResolvedContentRef, type TrackId } from "../domain";
+import { getGoalSnapshot, getLearningPlanSnapshot } from "../storage/repositories";
 import { requireGoalPolicy } from "../domain/tracks/trackGoalPolicies";
 import { CorruptStoredRecordError, StorageReadError, UnsupportedStoredRecordError } from "../storage/errors";
 import { contentPackageRuntimeOwner, type ResolvedPackageRuntime } from "./contentPackageRuntimeOwner";
 import {
+  DEVICE_REMINDER_JOURNAL_VERSION,
+  DEVICE_REMINDER_SETTINGS_VERSION,
   assertCurrentDeviceReminderRecords,
   clearDeviceReminderJournal,
+  deviceReminderSlotKey,
   getDeviceReminderJournal,
   getDeviceReminderSettingsSnapshot,
+  normalizeDeviceSlots,
+  sameDeviceReminderSlot,
   saveDeviceReminderJournal,
   saveDeviceReminderSettings,
   type DeviceReminderJournal,
@@ -20,27 +25,16 @@ import {
 export type { NotificationPlanIdentity } from "../storage/repositories/notificationSettingsRepository";
 
 export type NotificationPermission = "denied" | "granted" | "undetermined";
-export type DailyReminderTime = Readonly<{ hour: number; minute: number }>;
-export type PracticeReminderCopy = Readonly<{ body: string; title: string }>;
-export type WeeklyReminderRequest = Readonly<{
-  body: string;
-  commandId?: string;
-  day: GoalDay;
-  identity?: NotificationPlanIdentity;
-  localTime?: string;
-  slotId?: string;
-  time: DailyReminderTime;
-  title: string;
-  trackId: TrackId;
+/** The platform adapter writes the notification text, so every caller schedules the same copy. */
+export type WeeklyReminderRequest = Readonly<DeviceReminderSlot & {
+  identities: readonly NotificationPlanIdentity[];
   transactionId: string;
 }>;
 export type ScheduledReminderIdentity = Readonly<{
-  commandId?: string;
   day: GoalDay;
-  identity?: NotificationPlanIdentity;
+  identities?: readonly NotificationPlanIdentity[];
   localTime?: string;
   notificationId: string;
-  slotId?: string;
 }>;
 export type NotificationPlatform = Readonly<{
   cancelReminder: (notificationId: string) => Promise<void>;
@@ -55,48 +49,30 @@ export async function requestNotificationPermission(platform: NotificationPlatfo
 }
 
 // ---------------------------------------------------------------------------
-// ODK034: LearningPlan-owned device reminders
+// ODK034: LearningPlan-owned device reminders. UI-74: they follow the accepted
+// plan of every track with a goal, not only the selected track.
 // ---------------------------------------------------------------------------
 
-export type LearningPlanReminderFailure =
-  | "missing_track"
-  | "missing_goal"
+/** Why one goal has no reminders. It never blocks the reminders of the other goals. */
+export type ReminderGoalFailure =
   | "missing_plan"
   | "identity_mismatch"
   | "goal_paused"
   | "plan_paused"
   | "plan_completed"
   | "no_slots"
-  | "timezone_mismatch"
-  | "permission_denied"
-  | "scheduler_failure"
-  | "concurrent_change";
+  | "timezone_mismatch";
+
+export type LearningPlanReminderFailure =
+  | ReminderGoalFailure
+  | "missing_goal"
+  | DeviceReminderPendingReason;
 
 export type LearningPlanReminderResult =
-  | Readonly<{
-    kind: "synced";
-    status: "synced";
-    identity: NotificationPlanIdentity;
-    schedules: readonly DeviceReminderSchedule[];
-  }>
+  | Readonly<{ kind: "synced"; status: "synced"; schedules: readonly DeviceReminderSchedule[] }>
   | Readonly<{ kind: "disabled"; status: "disabled" }>
-  | Readonly<{
-    kind: LearningPlanReminderFailure;
-    status: "cleared" | "pending";
-    commandId?: string;
-    identity?: NotificationPlanIdentity;
-  }>;
-
-/**
- * Identity captured by a plan mutation.  Retries must use this identity rather
- * than silently switching to whichever track happens to be active later.
- */
-export type LearningPlanReminderExpectation = Readonly<{
-  trackId: TrackId;
-  identity: NotificationPlanIdentity;
-}>;
-
-export type LearningPlanReminderExpectedIdentity = NotificationPlanIdentity | LearningPlanReminderExpectation;
+  | Readonly<{ kind: ReminderGoalFailure | "missing_goal"; status: "cleared" }>
+  | Readonly<{ kind: DeviceReminderPendingReason; status: "pending" }>;
 
 export type LearningPlanReminderPackage = Readonly<{
   trackId: TrackId;
@@ -105,37 +81,26 @@ export type LearningPlanReminderPackage = Readonly<{
 }> | ResolvedPackageRuntime;
 
 export type LearningPlanReminderDependencies = Readonly<{
-  getActiveTrackId(): Awaitable<TrackId | null>;
+  getTrackIds(): readonly TrackId[];
   getDeviceTimezone(): string;
   getGoalSnapshot(trackId: TrackId): Awaitable<GoalSnapshot | null>;
   getLearningPlanSnapshot(trackId: TrackId): Awaitable<LearningPlanSnapshot | null>;
   resolveExactArtifact(input: Pick<ResolvedContentRef, "trackId" | "contentVersion" | "artifactSha256">): Promise<LearningPlanReminderPackage>;
 }>;
 
+export type ReminderPlanSlot = Pick<LearningPlan["slots"][number], "slotId" | "day" | "localTime">;
+/** A track with a goal: its plan slots when it is ready for reminders, otherwise the reason it is not. */
+export type ReminderGoal = Readonly<{ trackId: TrackId } & (
+  | { failure: null; identity: NotificationPlanIdentity; slots: readonly ReminderPlanSlot[] }
+  | { failure: ReminderGoalFailure; identity: null; slots: readonly ReminderPlanSlot[] }
+)>;
+
 type Awaitable<T> = T | Promise<T>;
-type ReminderPackageIdentity = Readonly<{
-  trackId: TrackId;
-  contentVersion: string;
-  artifactSha256: string;
-}>;
-type ReadyReminderSource = Readonly<{
-  goal: GoalSnapshot;
-  identity: NotificationPlanIdentity;
-  planSnapshot: LearningPlanSnapshot;
+type ReminderSource = Readonly<{
+  identities: readonly NotificationPlanIdentity[];
   slots: readonly DeviceReminderSlot[];
-  timezone: string;
 }>;
-
-type ReminderSourceRead = Readonly<
-  | ({ kind: "ready" } & ReadyReminderSource)
-  | { kind: Exclude<LearningPlanReminderFailure, "permission_denied" | "scheduler_failure" | "concurrent_change"> }
-  | { kind: "concurrent_change"; expectedIdentity: NotificationPlanIdentity }
->;
-
-const DEFAULT_REMINDER_COPY: PracticeReminderCopy = Object.freeze({
-  body: "A learning plan session is scheduled.",
-  title: "Scheduled learning session",
-});
+type ReminderSourceRead = Readonly<({ kind: "ready" } & ReminderSource) | { kind: ReminderGoalFailure | "missing_goal" }>;
 
 let learningPlanReminderCoordinatorTail: Promise<void> = Promise.resolve();
 
@@ -145,99 +110,58 @@ function serializeReminderOperation<T>(operation: () => Promise<T>): Promise<T> 
   return run;
 }
 
-function nextLocalTime(value: string): DailyReminderTime | null {
-  const match = /^(?:[01]\d|2[0-3]):([0-5]\d)$/u.exec(value);
-  if (!match) return null;
-  return { hour: Number(value.slice(0, 2)), minute: Number(match[1]) };
-}
-
 function hasExactKeys(value: object, expected: readonly string[]): boolean {
   const keys = Object.keys(value);
   return keys.length === expected.length && keys.every((key) => expected.includes(key));
 }
 
-function sameReminderSlot(left: DeviceReminderSlot, right: DeviceReminderSlot): boolean {
-  return left.slotId === right.slotId && left.day === right.day && left.localTime === right.localTime;
+const IDENTITY_KEYS = ["trackId", "goalRevision", "planId", "planRevision", "storageRevision", "commandId", "timezone", "contentVersion", "artifactSha256"] as const satisfies readonly (keyof NotificationPlanIdentity)[];
+
+/** The right side may come from native notification data, so its shape is not trusted. */
+function sameIdentities(left: readonly NotificationPlanIdentity[], right: readonly NotificationPlanIdentity[] | undefined): boolean {
+  return Array.isArray(right) && left.length === right.length &&
+    left.every((identity, index) => IDENTITY_KEYS.every((key) => identity[key] === right[index]?.[key]));
 }
 
-function sameReminderIdentity(left: NotificationPlanIdentity | null, right: NotificationPlanIdentity | null): boolean {
-  try {
-    return Boolean(left && right && left.trackId === right.trackId && left.goalRevision === right.goalRevision &&
-      left.planId === right.planId && left.planRevision === right.planRevision && left.storageRevision === right.storageRevision &&
-      left.commandId === right.commandId && left.timezone === right.timezone && left.contentVersion === right.contentVersion &&
-      left.artifactSha256 === right.artifactSha256);
-  } catch {
-    return false;
-  }
+function sameSlots(left: readonly DeviceReminderSlot[], right: readonly DeviceReminderSlot[]): boolean {
+  return left.length === right.length && left.every((slot, index) => sameDeviceReminderSlot(slot, right[index]!));
 }
 
-function freezeReminderResult<T extends object>(value: T): Readonly<T> { return Object.freeze(value); }
+function sameSource(left: ReminderSource, right: ReminderSource): boolean {
+  return sameIdentities(left.identities, right.identities) && sameSlots(left.slots, right.slots);
+}
 
 function isReminderRecordReadFailure(error: unknown): boolean {
   return error instanceof CorruptStoredRecordError || error instanceof UnsupportedStoredRecordError || error instanceof StorageReadError;
 }
 
-function sourceFailureResult(kind: Exclude<LearningPlanReminderFailure, "permission_denied" | "scheduler_failure" | "concurrent_change">, identity?: NotificationPlanIdentity): LearningPlanReminderResult {
-  return freezeReminderResult({ kind, status: "cleared" as const, ...(identity ? { identity } : {}) });
+function pendingResult(kind: DeviceReminderPendingReason): LearningPlanReminderResult {
+  return Object.freeze({ kind, status: "pending" as const });
 }
 
-function currentPlanIdentity(
-  planSnapshot: LearningPlanSnapshot,
-  goal: GoalSnapshot,
-  timezone: string,
-  packageContext: ReminderPackageIdentity,
-): NotificationPlanIdentity {
-  return Object.freeze({
-    trackId: planSnapshot.plan.trackId,
-    goalRevision: goal.revision,
-    planId: planSnapshot.plan.planId,
-    planRevision: planSnapshot.plan.planRevision,
-    storageRevision: planSnapshot.revision,
-    commandId: planSnapshot.plan.commandId,
-    timezone,
-    contentVersion: packageContext.contentVersion,
-    artifactSha256: createArtifactSha256(packageContext.artifactSha256),
-  });
-}
-
-function packageIdentity(value: LearningPlanReminderPackage): ReminderPackageIdentity {
-  if ("track" in value) {
-    return Object.freeze({
-      trackId: value.track.trackId,
-      contentVersion: value.track.contentVersion,
-      artifactSha256: createArtifactSha256(value.track.artifactSha256),
-    });
-  }
-  if (!hasExactKeys(value, ["trackId", "contentVersion", "artifactSha256"])) {
+function packageIdentity(value: LearningPlanReminderPackage): Readonly<{ trackId: TrackId; contentVersion: string; artifactSha256: string }> {
+  const source = "track" in value ? value.track : value;
+  if (!("track" in value) && !hasExactKeys(value, ["trackId", "contentVersion", "artifactSha256"])) {
     throw new Error("Resolved reminder package must contain exactly trackId, contentVersion, and artifactSha256.");
   }
-  return Object.freeze({
-    trackId: value.trackId,
-    contentVersion: value.contentVersion,
-    artifactSha256: createArtifactSha256(value.artifactSha256),
-  });
+  return { trackId: source.trackId, contentVersion: source.contentVersion, artifactSha256: createArtifactSha256(source.artifactSha256) };
 }
 
-function slotsFromPlan(plan: LearningPlan): readonly DeviceReminderSlot[] {
-  return Object.freeze(plan.slots.map((slot) => Object.freeze({ slotId: slot.slotId, day: slot.day, localTime: slot.localTime })));
-}
-
-function sameReminderSlots(left: readonly DeviceReminderSlot[], right: readonly DeviceReminderSlot[]): boolean {
-  return left.length === right.length && left.every((slot, index) => {
-    const other = right[index];
-    return other !== undefined && sameReminderSlot(slot, other);
-  });
-}
-
-function sameReadyReminderSource(left: ReadyReminderSource, right: ReadyReminderSource): boolean {
-  return left.planSnapshot.revision === right.planSnapshot.revision &&
-    sameReminderIdentity(left.identity, right.identity) &&
-    sameReminderSlots(left.slots, right.slots);
+/** shortcut: iOS keeps 64 pending notifications; 9 tracks x 7 days is 63. Revisit when a tenth track or a second daily slot is added. */
+function mergeSlots(goals: readonly ReminderGoal[]): readonly DeviceReminderSlot[] {
+  const merged = new Map<string, DeviceReminderSlot>();
+  for (const goal of goals) {
+    for (const { day, localTime } of goal.slots) {
+      const key = deviceReminderSlotKey({ day, localTime });
+      merged.set(key, { day, localTime, trackIds: [...(merged.get(key)?.trackIds ?? []), goal.trackId] });
+    }
+  }
+  return normalizeDeviceSlots([...merged.values()]);
 }
 
 function defaultLearningPlanReminderDependencies(): LearningPlanReminderDependencies {
   return {
-    getActiveTrackId,
+    getTrackIds: () => getTrackDisplays().map((track) => track.id),
     getDeviceTimezone: () => Intl.DateTimeFormat().resolvedOptions().timeZone,
     getGoalSnapshot: (trackId) => getGoalSnapshot(trackId, requireGoalPolicy(trackId)),
     getLearningPlanSnapshot: (trackId) => getLearningPlanSnapshot(trackId, requireGoalPolicy(trackId)),
@@ -245,434 +169,236 @@ function defaultLearningPlanReminderDependencies(): LearningPlanReminderDependen
   };
 }
 
+async function readReminderGoal(trackId: TrackId, dependencies: LearningPlanReminderDependencies): Promise<ReminderGoal | null> {
+  // The async wrappers also turn a synchronous read error into a missing record.
+  const goal = await (async () => dependencies.getGoalSnapshot(trackId))().catch(() => null);
+  if (!goal) return null;
+  const blocked = (failure: ReminderGoalFailure, slots: readonly ReminderPlanSlot[] = []): ReminderGoal => Object.freeze({ trackId, failure, identity: null, slots });
+  if (goal.record.status === "paused") return blocked("goal_paused");
+  const snapshot = await (async () => dependencies.getLearningPlanSnapshot(trackId))().catch(() => null);
+  if (!snapshot) return blocked("missing_plan");
+  const { plan } = snapshot;
+  if (plan.trackId !== trackId || plan.goalRevision !== goal.revision) return blocked("identity_mismatch");
+  const slots = Object.freeze(plan.slots.map(({ slotId, day, localTime }) => Object.freeze({ slotId, day, localTime })));
+  const timezone = dependencies.getDeviceTimezone();
+  if (plan.timezone !== timezone) return blocked("timezone_mismatch", slots);
+  if (plan.status === "paused") return blocked("plan_paused", slots);
+  if (plan.status === "completed") return blocked("plan_completed");
+  if (slots.length === 0) return blocked("no_slots");
+  try {
+    const resolved = packageIdentity(await dependencies.resolveExactArtifact({ trackId, contentVersion: plan.contentVersion, artifactSha256: plan.artifactSha256 }));
+    if (resolved.trackId !== trackId || resolved.contentVersion !== plan.contentVersion || resolved.artifactSha256 !== plan.artifactSha256) return blocked("identity_mismatch");
+  } catch {
+    return blocked("identity_mismatch");
+  }
+  return Object.freeze({
+    trackId,
+    failure: null,
+    identity: Object.freeze({
+      trackId,
+      goalRevision: goal.revision,
+      planId: plan.planId,
+      planRevision: plan.planRevision,
+      storageRevision: snapshot.revision,
+      commandId: plan.commandId,
+      timezone,
+      contentVersion: plan.contentVersion,
+      artifactSha256: plan.artifactSha256,
+    }),
+    slots,
+  });
+}
+
+/** Every track with a goal, in catalog order, with its reminder readiness. */
+export async function readReminderGoals(dependencies: LearningPlanReminderDependencies = defaultLearningPlanReminderDependencies()): Promise<readonly ReminderGoal[]> {
+  const goals = await Promise.all(dependencies.getTrackIds().map((trackId) => readReminderGoal(trackId, dependencies)));
+  return Object.freeze(goals.filter((goal): goal is ReminderGoal => goal !== null));
+}
+
 export class LearningPlanReminderCoordinator {
   constructor(private readonly dependencies: LearningPlanReminderDependencies = defaultLearningPlanReminderDependencies()) {}
 
-  reconcile(platform: NotificationPlatform, copy: PracticeReminderCopy = DEFAULT_REMINDER_COPY, expected?: LearningPlanReminderExpectedIdentity): Promise<LearningPlanReminderResult> {
-    return serializeReminderOperation(() => this.reconcileLatest(platform, copy, normalizeExpectedIdentity(expected)));
-  }
-
-  enable(platform: NotificationPlatform, copy: PracticeReminderCopy = DEFAULT_REMINDER_COPY, expected?: LearningPlanReminderExpectedIdentity): Promise<LearningPlanReminderResult> {
-    return serializeReminderOperation(() => this.enableLatest(platform, copy, normalizeExpectedIdentity(expected)));
-  }
-
-  disable(platform: NotificationPlatform, copy: PracticeReminderCopy = DEFAULT_REMINDER_COPY): Promise<LearningPlanReminderResult> {
+  /** Follows the saved switch and never asks for permission. */
+  reconcile(platform: NotificationPlatform): Promise<LearningPlanReminderResult> {
     return serializeReminderOperation(async () => {
       assertCurrentDeviceReminderRecords();
       const source = await this.readSource();
-      const cancellation = await this.cancelAll(platform);
-      if (!cancellation.ok) {
-        if (source.kind === "ready") await this.persistPending(source, "scheduler_failure");
-        else await this.persistGenericPending("scheduler_failure");
-        return this.pendingResult("scheduler_failure", source.kind === "ready" ? source : undefined);
+      if (source.kind !== "ready") return await this.clearForSource(platform, source.kind);
+      if (!getDeviceReminderSettingsSnapshot()?.settings.enabled) {
+        return await this.cancelAll(platform) ? Object.freeze({ kind: "disabled" as const, status: "disabled" as const }) : pendingResult("scheduler_failure");
       }
-      try {
-        const current = getDeviceReminderSettingsSnapshot();
-        if (current) saveDeviceReminderSettings({ schemaVersion: 1, enabled: false, identity: null, schedules: [], legacyNotificationIds: [], pending: null }, current.revision);
-        return freezeReminderResult({ kind: "disabled" as const, status: "disabled" as const });
-      } catch (error) {
-        if (isReminderRecordReadFailure(error)) throw error;
-        return this.pendingResult("scheduler_failure", source.kind === "ready" ? source : undefined);
-      }
+      const permission = await platform.getPermission().catch(() => "undetermined" as const);
+      return permission === "granted" ? await this.materialize(platform, source) : this.persistPending(source, "permission_denied");
     });
   }
 
-  retry(platform: NotificationPlatform, copy: PracticeReminderCopy = DEFAULT_REMINDER_COPY, expected?: LearningPlanReminderExpectedIdentity): Promise<LearningPlanReminderResult> {
+  /** Turns the switch on, or tries again after a pending result. The only path that asks for permission. */
+  enable(platform: NotificationPlatform): Promise<LearningPlanReminderResult> {
     return serializeReminderOperation(async () => {
       assertCurrentDeviceReminderRecords();
-      let persisted: NotificationPlanIdentity | undefined;
-      if (!expected) {
-        try { persisted = getDeviceReminderSettingsSnapshot()?.settings.pending?.expectedIdentity ?? undefined; } catch (error) {
-          if (isReminderRecordReadFailure(error)) throw error;
-          persisted = undefined;
-        }
-      }
-      return this.enableLatest(platform, copy, normalizeExpectedIdentity(expected ?? persisted));
+      const source = await this.readSource();
+      if (source.kind !== "ready") return await this.clearForSource(platform, source.kind);
+      const permission = await requestNotificationPermission(platform).catch(() => "denied" as const);
+      return permission === "granted" ? await this.materialize(platform, source) : this.persistPending(source, "permission_denied");
     });
   }
 
-  private async enableLatest(platform: NotificationPlatform, copy: PracticeReminderCopy, expected?: NotificationPlanIdentity): Promise<LearningPlanReminderResult> {
-    assertCurrentDeviceReminderRecords();
-    const source = await this.readSource(expected);
-    if (source.kind === "concurrent_change") {
-      await this.persistPendingIdentity(source.expectedIdentity, "concurrent_change");
-      return this.pendingResult("concurrent_change", undefined, source.expectedIdentity);
-    }
-    if (source.kind !== "ready") return await this.clearForSource(platform, source.kind);
-    let permission: NotificationPermission;
-    try { permission = await requestNotificationPermission(platform); } catch {
-      await this.persistPending(source, "permission_denied");
-      return this.pendingResult("permission_denied", source);
-    }
-    if (permission !== "granted") {
-      await this.persistPending(source, "permission_denied");
-      return this.pendingResult("permission_denied", source);
-    }
-    return await this.materialize(platform, copy, source);
+  disable(platform: NotificationPlatform): Promise<LearningPlanReminderResult> {
+    return serializeReminderOperation(async () => {
+      assertCurrentDeviceReminderRecords();
+      return await this.clear(platform, false) ? Object.freeze({ kind: "disabled" as const, status: "disabled" as const }) : pendingResult("scheduler_failure");
+    });
   }
 
-  private async reconcileLatest(platform: NotificationPlatform, copy: PracticeReminderCopy, expected?: NotificationPlanIdentity): Promise<LearningPlanReminderResult> {
-    assertCurrentDeviceReminderRecords();
-    const source = await this.readSource(expected);
-    if (source.kind === "concurrent_change") {
-      await this.persistPendingIdentity(source.expectedIdentity, "concurrent_change");
-      return this.pendingResult("concurrent_change", undefined, source.expectedIdentity);
-    }
-    if (source.kind !== "ready") return await this.clearForSource(platform, source.kind);
-    let settings: ReturnType<typeof getDeviceReminderSettingsSnapshot>;
-    try {
-      settings = getDeviceReminderSettingsSnapshot();
-    } catch (error) {
-      if (isReminderRecordReadFailure(error)) throw error;
-      await this.persistGenericPending("scheduler_failure");
-      return this.pendingResult("scheduler_failure", source);
-    }
-    if (!settings?.settings.enabled) {
-      const cancellation = await this.cancelAll(platform);
-      if (!cancellation.ok) return this.pendingResult("scheduler_failure", source);
-      return freezeReminderResult({ kind: "disabled" as const, status: "disabled" as const });
-    }
-    const permission = await platform.getPermission().catch(() => "undetermined" as const);
-    if (permission !== "granted") {
-      await this.persistPending(source, "permission_denied");
-      return this.pendingResult("permission_denied", source);
-    }
-    return await this.materialize(platform, copy, source);
+  private async readSource(): Promise<ReminderSourceRead> {
+    const goals = await readReminderGoals(this.dependencies);
+    const ready = goals.filter((goal) => goal.failure === null);
+    if (ready.length > 0) return { kind: "ready", identities: Object.freeze(ready.map((goal) => goal.identity)), slots: mergeSlots(ready) };
+    return { kind: goals[0]?.failure ?? "missing_goal" };
   }
 
-  private async readSource(expected?: NotificationPlanIdentity): Promise<ReminderSourceRead> {
-    const trackId = await Promise.resolve(this.dependencies.getActiveTrackId()).catch(() => null);
-    if (!trackId) return { kind: "missing_track" };
-    if (expected && trackId !== expected.trackId) return { kind: "concurrent_change", expectedIdentity: expected };
-    const goal = await Promise.resolve(this.dependencies.getGoalSnapshot(trackId)).catch(() => null);
-    if (!goal) return { kind: "missing_goal" };
-    if (goal.record.status === "paused") return { kind: "goal_paused" };
-    const planSnapshot = await Promise.resolve(this.dependencies.getLearningPlanSnapshot(trackId)).catch(() => null);
-    if (!planSnapshot) return { kind: "missing_plan" };
-    if (planSnapshot.plan.trackId !== trackId || planSnapshot.plan.goalRevision !== goal.revision) return { kind: "identity_mismatch" };
-    if (expected && (
-      expected.planId !== planSnapshot.plan.planId ||
-      expected.planRevision !== planSnapshot.plan.planRevision ||
-      expected.storageRevision !== planSnapshot.revision ||
-      expected.commandId !== planSnapshot.plan.commandId ||
-      expected.goalRevision !== goal.revision ||
-      expected.contentVersion !== planSnapshot.plan.contentVersion ||
-      expected.artifactSha256 !== planSnapshot.plan.artifactSha256 ||
-      expected.timezone !== planSnapshot.plan.timezone
-    )) return { kind: "concurrent_change", expectedIdentity: expected };
-    const timezone = this.dependencies.getDeviceTimezone();
-    if (planSnapshot.plan.timezone !== timezone) return { kind: "timezone_mismatch" };
-    if (planSnapshot.plan.status === "paused") return { kind: "plan_paused" };
-    if (planSnapshot.plan.status === "completed") return { kind: "plan_completed" };
-    if (planSnapshot.plan.slots.length === 0) return { kind: "no_slots" };
-    let packageContext: ReminderPackageIdentity;
+  private async materialize(platform: NotificationPlatform, source: ReminderSource): Promise<LearningPlanReminderResult> {
     try {
-      packageContext = packageIdentity(await this.dependencies.resolveExactArtifact({
-        trackId,
-        contentVersion: planSnapshot.plan.contentVersion,
-        artifactSha256: planSnapshot.plan.artifactSha256,
-      }));
-      if (packageContext.trackId !== trackId || packageContext.contentVersion !== planSnapshot.plan.contentVersion || packageContext.artifactSha256 !== planSnapshot.plan.artifactSha256) return { kind: "identity_mismatch" };
-    } catch {
-      return { kind: "identity_mismatch" };
-    }
-    const ready: ReadyReminderSource = {
-      goal,
-      identity: currentPlanIdentity(planSnapshot, goal, timezone, packageContext),
-      planSnapshot,
-      slots: slotsFromPlan(planSnapshot.plan),
-      timezone,
-    };
-    if (expected && !sameReminderIdentity(ready.identity, expected)) return { kind: "concurrent_change", expectedIdentity: expected };
-    return { kind: "ready", ...ready };
-  }
+      const existing = getDeviceReminderSettingsSnapshot()?.settings;
+      if (!getDeviceReminderJournal() && existing && existing.pending === null && existing.legacyNotificationIds.length === 0 &&
+        sameIdentities(existing.identities, source.identities) && sameSlots(existing.schedules, source.slots)) {
+        return await this.sourceChanged(source) ? this.persistPending(source, "concurrent_change") : Object.freeze({ kind: "synced" as const, status: "synced" as const, schedules: existing.schedules });
+      }
 
-  private async materialize(platform: NotificationPlatform, copy: PracticeReminderCopy, source: ReadyReminderSource): Promise<LearningPlanReminderResult> {
-    let current: ReturnType<typeof getDeviceReminderSettingsSnapshot>;
-    let existing: DeviceReminderSettings | undefined;
-    let pendingJournal: DeviceReminderJournal | null;
-    try {
-      current = getDeviceReminderSettingsSnapshot();
-      existing = current?.settings;
-      pendingJournal = getDeviceReminderJournal();
-    } catch (error) {
-      if (isReminderRecordReadFailure(error)) throw error;
-      await this.persistPending(source, "scheduler_failure");
-      return this.pendingResult("scheduler_failure", source);
-    }
-    if (!pendingJournal && existing && existing.pending === null && sameReminderIdentity(existing.identity, source.identity) && existing.legacyNotificationIds.length === 0 && existing.schedules.length === source.slots.length && existing.schedules.every((entry, index) => sameReminderSlot(entry, source.slots[index]!))) {
-      const postRead = await this.readSource();
-      if (postRead.kind === "ready" && sameReadyReminderSource(postRead, source)) return freezeReminderResult({ kind: "synced" as const, status: "synced" as const, identity: source.identity, schedules: existing.schedules });
-      return await this.persistConcurrentChange(source);
-    }
-
-    let journal: Awaited<ReturnType<typeof this.prepareJournal>>;
-    try {
-      journal = await this.prepareJournal(platform, source, existing);
-    } catch (error) {
-      if (isReminderRecordReadFailure(error)) throw error;
-      await this.persistPending(source, "scheduler_failure");
-      return this.pendingResult("scheduler_failure", source);
-    }
-    if (journal.kind !== "ready") return journal.result;
-    let activeJournal = journal.journal;
-    const existingIds = new Set([...activeJournal.remainingOldIds]);
-    try {
-      const discovered = await platform.listScheduledReminders(activeJournal.transactionId);
-      const discoveredById = new Map(discovered.map((entry) => [entry.notificationId, entry] as const));
+      let journal = await this.prepareJournal(platform, source, existing);
+      const staleIds = new Set(journal.remainingOldIds);
+      const recorded = new Map(journal.created.map((entry) => [entry.notificationId, deviceReminderSlotKey(entry)] as const));
       const createdBySlot = new Map<string, DeviceReminderSchedule>();
-      for (const created of activeJournal.created) {
-        const native = discoveredById.get(created.notificationId);
-        const matchesJournalIdentity = native !== undefined &&
-          native.notificationId === created.notificationId &&
-          native.slotId === created.slotId &&
-          native.day === created.day &&
-          native.commandId === source.identity.commandId &&
-          native.identity !== undefined &&
-          sameReminderIdentity(native.identity, source.identity) &&
-          native.slotId !== undefined;
-        if (matchesJournalIdentity) {
-          createdBySlot.set(created.slotId, Object.freeze({ ...created }));
-        } else if (native) {
-          // A journal entry is not proof that this native notification belongs
-          // to the current plan.  A found but mismatched native entry must be
-          // cancelled and replaced below.
-          existingIds.add(native.notificationId);
-        }
+      // A journal entry is not proof that a native notification belongs to the current plans: its own data must match.
+      const discovered = await platform.listScheduledReminders(journal.transactionId);
+      for (const entry of [...discovered].sort((left, right) => Number(recorded.has(right.notificationId)) - Number(recorded.has(left.notificationId)))) {
+        const slot = source.slots.find((candidate) => candidate.day === entry.day && candidate.localTime === entry.localTime);
+        const key = slot ? deviceReminderSlotKey(slot) : null;
+        if (!slot || key === null || !sameIdentities(source.identities, entry.identities) || createdBySlot.has(key)) staleIds.add(entry.notificationId);
+        else createdBySlot.set(key, Object.freeze({ ...slot, notificationId: entry.notificationId }));
       }
-      const discoveredBySlot = new Map<string, ScheduledReminderIdentity[]>();
-      for (const entry of discovered) {
-        const slotId = entry.slotId;
-        const expectedSlot = slotId ? source.slots.find((slot) => slot.slotId === slotId) : undefined;
-        if (!slotId || !expectedSlot || entry.commandId !== source.identity.commandId || !entry.identity || !sameReminderIdentity(entry.identity, source.identity) || entry.day !== expectedSlot.day || (entry.localTime !== undefined && entry.localTime !== expectedSlot.localTime)) {
-          existingIds.add(entry.notificationId);
-          continue;
-        }
-        if (createdBySlot.get(slotId)?.notificationId === entry.notificationId) continue;
-        discoveredBySlot.set(slotId, [...(discoveredBySlot.get(slotId) ?? []), entry]);
-      }
-      for (const entries of discoveredBySlot.values()) for (const duplicate of entries.slice(1)) existingIds.add(duplicate.notificationId);
       for (const slot of source.slots) {
-        if (createdBySlot.has(slot.slotId)) continue;
-        const recovered = discoveredBySlot.get(slot.slotId)?.[0];
-        if (recovered) {
-          createdBySlot.set(slot.slotId, Object.freeze({ ...slot, notificationId: recovered.notificationId }));
-          continue;
-        }
-        const time = nextLocalTime(slot.localTime);
-        if (!time) return this.pendingResult("scheduler_failure", source);
-        const notificationId = await platform.scheduleWeeklyReminder({
-          body: copy.body,
-          commandId: source.identity.commandId,
-          day: slot.day,
-          identity: source.identity,
-          localTime: slot.localTime,
-          slotId: slot.slotId,
-          time,
-          title: copy.title,
-          trackId: source.identity.trackId,
-          transactionId: activeJournal.transactionId,
-        });
-        const created: DeviceReminderSchedule = Object.freeze({ ...slot, notificationId });
-        createdBySlot.set(slot.slotId, created);
-        activeJournal = Object.freeze({ ...activeJournal, created: Object.freeze([...createdBySlot.values()]) });
-        saveDeviceReminderJournal(activeJournal);
+        const key = deviceReminderSlotKey(slot);
+        if (createdBySlot.has(key)) continue;
+        const notificationId = await platform.scheduleWeeklyReminder({ ...slot, identities: source.identities, transactionId: journal.transactionId });
+        createdBySlot.set(key, Object.freeze({ ...slot, notificationId }));
+        journal = { ...journal, created: [...createdBySlot.values()] };
+        saveDeviceReminderJournal(journal);
       }
-      const schedules = Object.freeze(source.slots.map((slot) => createdBySlot.get(slot.slotId)!));
-      for (const notificationId of [...existingIds]) {
+      const schedules = Object.freeze(source.slots.map((slot) => createdBySlot.get(deviceReminderSlotKey(slot))!));
+      for (const notificationId of staleIds) {
         if (schedules.some((entry) => entry.notificationId === notificationId)) continue;
         await platform.cancelReminder(notificationId);
-        activeJournal = Object.freeze({ ...activeJournal, remainingOldIds: Object.freeze(activeJournal.remainingOldIds.filter((id) => id !== notificationId)) });
-        saveDeviceReminderJournal(activeJournal);
+        journal = { ...journal, remainingOldIds: journal.remainingOldIds.filter((id) => id !== notificationId) };
+        saveDeviceReminderJournal(journal);
       }
-      const postRead = await this.readSource();
-      if (postRead.kind !== "ready" || !sameReadyReminderSource(postRead, source)) return await this.persistConcurrentChange(source);
-      const latest = getDeviceReminderSettingsSnapshot();
-      saveDeviceReminderSettings({ schemaVersion: 1, enabled: true, identity: source.identity, schedules, legacyNotificationIds: [], pending: null }, latest?.revision ?? null);
+      if (await this.sourceChanged(source)) return this.persistPending(source, "concurrent_change");
+      saveDeviceReminderSettings({ schemaVersion: DEVICE_REMINDER_SETTINGS_VERSION, enabled: true, identities: source.identities, schedules, legacyNotificationIds: [], pending: null }, getDeviceReminderSettingsSnapshot()?.revision ?? null);
       clearDeviceReminderJournal();
-      return freezeReminderResult({ kind: "synced" as const, status: "synced" as const, identity: source.identity, schedules });
+      return Object.freeze({ kind: "synced" as const, status: "synced" as const, schedules });
     } catch (error) {
       if (isReminderRecordReadFailure(error)) throw error;
-      await this.persistPending(source, "scheduler_failure");
-      return this.pendingResult("scheduler_failure", source);
+      return this.persistPending(source, "scheduler_failure");
     }
   }
 
-  private async prepareJournal(platform: NotificationPlatform, source: ReadyReminderSource, existing: DeviceReminderSettings | undefined): Promise<Readonly<{ kind: "ready"; journal: DeviceReminderJournal } | { kind: "error"; result: LearningPlanReminderResult }>> {
+  /** A goal or plan saved while notifications were being scheduled must not be reported as synced. */
+  private async sourceChanged(source: ReminderSource): Promise<boolean> {
+    const latest = await this.readSource();
+    return latest.kind !== "ready" || !sameSource(latest, source);
+  }
+
+  private async prepareJournal(platform: NotificationPlatform, source: ReminderSource, existing: DeviceReminderSettings | undefined): Promise<DeviceReminderJournal> {
     const prior = getDeviceReminderJournal();
     if (prior) {
-      const priorIds = [...prior.remainingOldIds, ...prior.created.map((entry) => entry.notificationId)];
-      const priorCreatedMatchesSlots = prior.created.every((entry) => prior.slots.some((slot) => sameReminderSlot(slot, entry)));
-      if (prior.expectedIdentity === null || prior.commandId !== source.identity.commandId || !sameReminderIdentity(prior.expectedIdentity, source.identity) || !sameReminderSlots(prior.slots, source.slots) || !priorCreatedMatchesSlots) {
-        try {
-          for (const id of new Set(priorIds)) await platform.cancelReminder(id);
-          clearDeviceReminderJournal();
-        } catch (error) {
-          if (isReminderRecordReadFailure(error)) throw error;
-          await this.persistPending(source, "scheduler_failure");
-          return { kind: "error", result: this.pendingResult("scheduler_failure", source) };
-        }
-      } else {
-        return { kind: "ready", journal: prior };
-      }
+      if (sameSource(prior, source)) return prior;
+      for (const id of new Set([...prior.remainingOldIds, ...prior.created.map((entry) => entry.notificationId)])) await platform.cancelReminder(id);
+      clearDeviceReminderJournal();
     }
-    const oldIds = [...(existing?.legacyNotificationIds ?? []), ...(existing?.schedules.map((entry) => entry.notificationId) ?? [])];
     const journal: DeviceReminderJournal = {
-      schemaVersion: 1,
-      transactionId: `learning-plan-reminder:${source.identity.commandId}`,
-      commandId: source.identity.commandId,
-      expectedIdentity: source.identity,
-      enabled: true,
+      schemaVersion: DEVICE_REMINDER_JOURNAL_VERSION,
+      transactionId: `learning-plan-reminder:${source.identities.map((identity) => identity.commandId).join("+")}`,
+      identities: source.identities,
       slots: source.slots,
       created: [],
-      remainingOldIds: [...new Set(oldIds)],
+      remainingOldIds: retainedNotificationIds(existing),
     };
-    try { saveDeviceReminderJournal(journal); return { kind: "ready", journal }; } catch (error) {
-      if (isReminderRecordReadFailure(error)) throw error;
-      return { kind: "error", result: this.pendingResult("scheduler_failure", source) };
-    }
+    saveDeviceReminderJournal(journal);
+    return journal;
   }
 
-  private async clearForSource(platform: NotificationPlatform, kind: Exclude<LearningPlanReminderFailure, "permission_denied" | "scheduler_failure" | "concurrent_change">): Promise<LearningPlanReminderResult> {
-    const cancellation = await this.cancelAll(platform);
-    if (!cancellation.ok) {
-      await this.persistGenericPending("scheduler_failure");
-      return this.pendingResult("scheduler_failure");
-    }
+  private async clearForSource(platform: NotificationPlatform, kind: ReminderGoalFailure | "missing_goal"): Promise<LearningPlanReminderResult> {
+    return await this.clear(platform) ? Object.freeze({ kind, status: "cleared" as const }) : pendingResult("scheduler_failure");
+  }
+
+  /** Cancels every notification and empties the record; the switch keeps its value unless one is given. */
+  private async clear(platform: NotificationPlatform, enabled?: boolean): Promise<boolean> {
+    const cancelled = await this.cancelAll(platform);
     try {
       const current = getDeviceReminderSettingsSnapshot();
-      if (current) saveDeviceReminderSettings({ schemaVersion: 1, enabled: current.settings.enabled, identity: null, schedules: [], legacyNotificationIds: [], pending: null }, current.revision);
+      if (!current) return cancelled;
+      saveDeviceReminderSettings(cancelled
+        ? { schemaVersion: DEVICE_REMINDER_SETTINGS_VERSION, enabled: enabled ?? current.settings.enabled, identities: [], schedules: [], legacyNotificationIds: [], pending: null }
+        : { ...current.settings, schedules: [], legacyNotificationIds: retainedNotificationIds(current.settings), pending: { slots: [], reason: "scheduler_failure" } }, current.revision);
+      return cancelled;
     } catch (error) {
       if (isReminderRecordReadFailure(error)) throw error;
-      return this.pendingResult("scheduler_failure");
+      return false;
     }
-    return sourceFailureResult(kind);
   }
 
-  private async cancelAll(platform: NotificationPlatform): Promise<Readonly<{ ok: true }> | Readonly<{ ok: false }>> {
+  private async cancelAll(platform: NotificationPlatform): Promise<boolean> {
     try {
-      const ids = new Set<string>();
-      const current = getDeviceReminderSettingsSnapshot();
-      for (const id of current?.settings.legacyNotificationIds ?? []) ids.add(id);
-      for (const entry of current?.settings.schedules ?? []) ids.add(entry.notificationId);
       const journal = getDeviceReminderJournal();
-      for (const id of journal?.remainingOldIds ?? []) ids.add(id);
-      for (const entry of journal?.created ?? []) ids.add(entry.notificationId);
+      const ids = new Set([
+        ...retainedNotificationIds(getDeviceReminderSettingsSnapshot()?.settings),
+        ...(journal?.remainingOldIds ?? []),
+        ...(journal?.created.map((entry) => entry.notificationId) ?? []),
+      ]);
       for (const id of ids) await platform.cancelReminder(id);
       if (journal) clearDeviceReminderJournal();
-      return { ok: true };
+      return true;
     } catch (error) {
       if (isReminderRecordReadFailure(error)) throw error;
-      return { ok: false };
+      return false;
     }
   }
 
-  private async persistPending(source: ReadyReminderSource, reason: DeviceReminderPendingReason): Promise<void> {
+  private persistPending(source: ReminderSource, reason: DeviceReminderPendingReason): LearningPlanReminderResult {
     try {
       const current = getDeviceReminderSettingsSnapshot();
-      const retainedIds = [...(current?.settings.legacyNotificationIds ?? []), ...(current?.settings.schedules.map((entry) => entry.notificationId) ?? [])];
       saveDeviceReminderSettings({
-        schemaVersion: 1,
+        schemaVersion: DEVICE_REMINDER_SETTINGS_VERSION,
         enabled: true,
-        identity: source.identity,
+        identities: source.identities,
         schedules: [],
-        legacyNotificationIds: [...new Set(retainedIds)],
-        pending: { commandId: source.identity.commandId, expectedIdentity: source.identity, enabled: true, slots: source.slots, reason },
+        legacyNotificationIds: retainedNotificationIds(current?.settings),
+        pending: { slots: source.slots, reason },
       }, current?.revision ?? null);
     } catch (error) {
       if (isReminderRecordReadFailure(error)) throw error;
       // The journal remains the durable source of truth when this write fails.
     }
-  }
-
-  private async persistPendingIdentity(identity: NotificationPlanIdentity, reason: DeviceReminderPendingReason): Promise<void> {
-    try {
-      const current = getDeviceReminderSettingsSnapshot();
-      const retainedIds = [...(current?.settings.legacyNotificationIds ?? []), ...(current?.settings.schedules.map((entry) => entry.notificationId) ?? [])];
-      saveDeviceReminderSettings({
-        schemaVersion: 1,
-        enabled: true,
-        identity,
-        schedules: [],
-        legacyNotificationIds: [...new Set(retainedIds)],
-        pending: { commandId: identity.commandId, expectedIdentity: identity, enabled: true, slots: [], reason },
-      }, current?.revision ?? null);
-    } catch (error) {
-      if (isReminderRecordReadFailure(error)) throw error;
-      // The caller still receives a pending result; a later latest-plan
-      // reconciliation can recover any native IDs left by this uncertainty.
-    }
-  }
-
-  private async persistGenericPending(reason: DeviceReminderPendingReason): Promise<void> {
-    try {
-      const current = getDeviceReminderSettingsSnapshot();
-      if (!current) return;
-      const commandId = current.settings.pending?.commandId ?? "learning-plan-reminder:cleanup";
-      const retainedIds = [...current.settings.legacyNotificationIds, ...current.settings.schedules.map((entry) => entry.notificationId)];
-      saveDeviceReminderSettings({
-        schemaVersion: 1,
-        enabled: current.settings.enabled,
-        identity: current.settings.identity,
-        schedules: [],
-        legacyNotificationIds: [...new Set(retainedIds)],
-        pending: { commandId, expectedIdentity: current.settings.identity, enabled: current.settings.enabled, slots: [], reason },
-      }, current.revision);
-    } catch (error) {
-      if (isReminderRecordReadFailure(error)) throw error;
-      // Leave the journal in place when the settings record itself cannot be updated.
-    }
-  }
-
-  private async persistConcurrentChange(source: ReadyReminderSource): Promise<LearningPlanReminderResult> {
-    await this.persistPending(source, "concurrent_change");
-    return this.pendingResult("concurrent_change", source);
-  }
-
-  private pendingResult(kind: "permission_denied" | "scheduler_failure" | "concurrent_change", source?: ReadyReminderSource, identity?: NotificationPlanIdentity): LearningPlanReminderResult {
-    const expectedIdentity = source?.identity ?? identity;
-    return freezeReminderResult({ kind, status: "pending" as const, ...(expectedIdentity ? { identity: expectedIdentity, commandId: expectedIdentity.commandId } : {}) });
+    return pendingResult(reason);
   }
 }
 
-export const learningPlanReminderCoordinator = new LearningPlanReminderCoordinator();
-
-type ReminderOperationArgument = LearningPlanReminderDependencies | LearningPlanReminderExpectedIdentity;
-
-function isReminderDependencies(value: ReminderOperationArgument | undefined): value is LearningPlanReminderDependencies {
-  return Boolean(value && typeof value === "object" && "getActiveTrackId" in value);
+function retainedNotificationIds(settings: DeviceReminderSettings | undefined): readonly string[] {
+  return [...new Set([...(settings?.legacyNotificationIds ?? []), ...(settings?.schedules.map((entry) => entry.notificationId) ?? [])])];
 }
 
-function normalizeExpectedIdentity(value: LearningPlanReminderExpectedIdentity | undefined): NotificationPlanIdentity | undefined {
-  if (!value) return undefined;
-  if ("identity" in value) return value.trackId === value.identity.trackId ? value.identity : undefined;
-  return value;
+function coordinator(dependencies?: LearningPlanReminderDependencies): LearningPlanReminderCoordinator {
+  return new LearningPlanReminderCoordinator(dependencies);
 }
 
-function operationParts(
-  first?: ReminderOperationArgument,
-  second?: ReminderOperationArgument,
-): Readonly<{ dependencies?: LearningPlanReminderDependencies; expected?: NotificationPlanIdentity }> {
-  const dependencies = isReminderDependencies(first) ? first : isReminderDependencies(second) ? second : undefined;
-  const expectedValue = isReminderDependencies(first) ? second : first;
-  return Object.freeze({ dependencies, expected: normalizeExpectedIdentity(expectedValue as LearningPlanReminderExpectedIdentity | undefined) });
+export function reconcileLearningPlanReminders(platform: NotificationPlatform, dependencies?: LearningPlanReminderDependencies): Promise<LearningPlanReminderResult> {
+  return coordinator(dependencies).reconcile(platform);
 }
 
-export function reconcileLearningPlanReminders(platform: NotificationPlatform, copy: PracticeReminderCopy = DEFAULT_REMINDER_COPY, dependenciesOrExpected?: ReminderOperationArgument, expectedOrDependencies?: ReminderOperationArgument): Promise<LearningPlanReminderResult> {
-  const parts = operationParts(dependenciesOrExpected, expectedOrDependencies);
-  return (parts.dependencies ? new LearningPlanReminderCoordinator(parts.dependencies) : learningPlanReminderCoordinator).reconcile(platform, copy, parts.expected);
+export function enableLearningPlanReminders(platform: NotificationPlatform, dependencies?: LearningPlanReminderDependencies): Promise<LearningPlanReminderResult> {
+  return coordinator(dependencies).enable(platform);
 }
 
-export function enableLearningPlanReminders(platform: NotificationPlatform, copy: PracticeReminderCopy = DEFAULT_REMINDER_COPY, dependenciesOrExpected?: ReminderOperationArgument, expectedOrDependencies?: ReminderOperationArgument): Promise<LearningPlanReminderResult> {
-  const parts = operationParts(dependenciesOrExpected, expectedOrDependencies);
-  return (parts.dependencies ? new LearningPlanReminderCoordinator(parts.dependencies) : learningPlanReminderCoordinator).enable(platform, copy, parts.expected);
-}
-
-export function disableLearningPlanReminders(platform: NotificationPlatform, copy: PracticeReminderCopy = DEFAULT_REMINDER_COPY, dependencies?: LearningPlanReminderDependencies): Promise<LearningPlanReminderResult> {
-  return (dependencies ? new LearningPlanReminderCoordinator(dependencies) : learningPlanReminderCoordinator).disable(platform, copy);
-}
-
-export function retryLearningPlanReminders(platform: NotificationPlatform, copy: PracticeReminderCopy = DEFAULT_REMINDER_COPY, dependenciesOrExpected?: ReminderOperationArgument, expectedOrDependencies?: ReminderOperationArgument): Promise<LearningPlanReminderResult> {
-  const parts = operationParts(dependenciesOrExpected, expectedOrDependencies);
-  return (parts.dependencies ? new LearningPlanReminderCoordinator(parts.dependencies) : learningPlanReminderCoordinator).retry(platform, copy, parts.expected);
+export function disableLearningPlanReminders(platform: NotificationPlatform, dependencies?: LearningPlanReminderDependencies): Promise<LearningPlanReminderResult> {
+  return coordinator(dependencies).disable(platform);
 }

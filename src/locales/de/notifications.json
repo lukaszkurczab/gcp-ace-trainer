@@ -2,7 +2,7 @@
   "close": "Schließen",
   "dailyReminder": "Übungserinnerung",
   "disableReminder": "Erinnerung ausschalten",
-  "notificationBody": "Wähle eine konzentrierte Patternly-Übungseinheit.",
+  "notificationBody": "Wähle eine konzentrierte Übungseinheit: {{tracks}}.",
   "notificationTitle": "Zeit zum Üben",
   "openDeviceSettings": "Geräteeinstellungen öffnen",
   "permissionDenied": "Benachrichtigungen sind gesperrt",
@@ -23,7 +23,6 @@
   "reminderDisableErrorDetail": "Versuche erneut, die Erinnerung auszuschalten.",
   "reminderTimeInvalid": "Gib eine gültige Uhrzeit im 24-Stunden-Format ein, zum Beispiel 20:00.",
   "reminderTimePlaceholder": "20:00",
-  "reminderNote": "Dieses Gerät richtet sich nach den bevorzugten Tagen des aktuellen Lernpfads.",
   "reminderSection": "Übungserinnerung",
   "settings": "Einstellungen",
   "reminders": "Erinnerungen",
@@ -54,8 +53,6 @@
   "enableReminder": "Planerinnerungen aktivieren",
   "pendingTitle": "Erinnerungen ausstehend",
   "pendingDetail": "Dein Plan ist gespeichert. Patternly versucht erneut, diese Erinnerungen einzuplanen.",
-  "missingTrackTitle": "Kein aktiver Lernpfad",
-  "missingTrackDetail": "Wähle einen Lernpfad aus, bevor du Planerinnerungen aktivierst.",
   "missingGoalTitle": "Kein aktives Ziel",
   "missingGoalDetail": "Lege ein aktives Ziel fest, bevor du Planerinnerungen aktivierst.",
   "missingPlanTitle": "Kein bestätigter Plan",
@@ -78,7 +75,7 @@
   "concurrentChangeTitle": "Plan geändert",
   "concurrentChangeDetail": "Der Plan wurde geändert, während die Erinnerungen aktualisiert wurden. Versuche es erneut.",
   "actionSetGoal": "Ziel festlegen",
-  "actionChooseTrack": "Lernpfad auswählen",
   "actionCreatePlan": "Plan erstellen",
-  "actionOpenGoal": "Ziel öffnen"
+  "actionOpenGoal": "Ziel öffnen",
+  "allGoalsDetail": "Schaltet Erinnerungen für alle deine Ziele ein oder aus."
 }

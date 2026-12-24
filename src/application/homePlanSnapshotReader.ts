@@ -675,7 +675,7 @@ function normalizeNow(value: HomePlanReadInput["now"]): string | null {
   return candidate.toISOString();
 }
 
-function localDateForInstant(value: string, timezone: string): string {
+export function localDateForInstant(value: string, timezone: string): string {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(value));
   const year = parts.find((part) => part.type === "year")?.value;
   const month = parts.find((part) => part.type === "month")?.value;

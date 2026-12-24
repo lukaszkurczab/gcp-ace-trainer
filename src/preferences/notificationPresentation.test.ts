@@ -17,8 +17,9 @@ const notificationCopies = Object.fromEntries(locales.map((locale) => [
 ])) as Record<(typeof locales)[number], Record<string, string>>;
 
 test("notification settings renders only the accepted plan slots and follows the stored settings entry", () => {
-  assert.match(screen, /useNotificationSettings\(copy\)/);
-  assert.match(screen, /notifications\.planSlots\.map/);
+  assert.match(screen, /useNotificationSettings\(\)/);
+  assert.match(screen, /notifications\.goals\.map/);
+  assert.match(screen, /goal\.slots\.map/);
   assert.match(screen, /runtimeSelectors\.notifications\.slot\(slot\.slotId\)/);
   assert.match(screen, /planSchedule/);
   assert.match(screen, /<Screen\s+backAction=\{\{ destinationLabel: navigation\.canGoBack\(\) \? undefined : context, onPress: handleBack \}\}/);
@@ -29,7 +30,6 @@ test("notification settings renders only the accepted plan slots and follows the
   assert.doesNotMatch(screen, /source === "goal"|returnToGoal|TextInput|SettingsBottomSheet|separateTimes|commonTime|dayTimes|saveReminder/);
   // UI-28: blocking states lead to the fix instead of a dead end; UI-13: a real settings button.
   assert.match(screen, /navigation\.navigate\(ROUTES\.GOAL_CADENCE, \{ returnTo: "settings"/);
-  assert.match(screen, /navigation\.navigate\(ROUTES\.SELECT_TRACK\)/);
   assert.match(screen, /Linking\.openSettings\(\)/);
   assert.match(screen, /footerVariant="sticky"/);
   assert.doesNotMatch(screen, /dayMon|<Pressable/);
@@ -38,17 +38,14 @@ test("notification settings renders only the accepted plan slots and follows the
   assert.doesNotMatch(hook, /savePracticeReminder|disablePracticeReminder|reconcilePracticeReminder|PracticeReminderDraft/);
 });
 
-test("hook proves readiness only from accepted plan and at least one slot", () => {
-  assert.match(hook, /snapshot\.plan\.status !== "accepted"/);
-  assert.match(hook, /planReady: slots\.length > 0/);
-  assert.match(hook, /planReady: boolean/);
-  assert.match(hook, /setPlanReady\(next\.planReady\)/);
-  assert.match(hook, /const pending = result\.status === "pending"/);
+test("hook proves readiness only from a goal whose plan can be scheduled", () => {
+  assert.match(hook, /planReady: goals\.some\(\(goal\) => goal\.failure === null\)/);
+  assert.match(hook, /setPending\(result\.status === "pending"\)/);
   assert.doesNotMatch(hook, /pending\s*\?\s*true\s*:/);
 });
 
 test("structural failures and absent plans expose no permission or activation controls", () => {
-  for (const reason of ["missing_track", "missing_goal", "missing_plan", "identity_mismatch", "goal_paused", "plan_paused", "plan_completed", "no_slots", "timezone_mismatch"] as const) {
+  for (const reason of ["missing_goal", "missing_plan", "identity_mismatch", "goal_paused", "plan_paused", "plan_completed", "no_slots", "timezone_mismatch"] as const) {
     const presentation = getNotificationSettingsPresentation({ error: reason, loading: false, pending: false, planReady: true, status: reason });
     assert.deepEqual(presentation, {
       showPermission: false,
@@ -127,8 +124,8 @@ test("seven locales have distinct reminder-draft and cancellation copy with no g
 });
 
 test("goal summary reports canonical reminder state and proposal errors announce accessibly", () => {
-  assert.match(goalScreen, /useNotificationSettings\(reminderCopy\)/);
-  assert.match(goalScreen, /getGoalReminderRowPresentation\(\{[\s\S]*?status: notificationSettings\.status,/);
+  assert.match(goalScreen, /useNotificationSettings\(\)/);
+  assert.match(goalScreen, /getGoalReminderRowPresentation\(\{\s*\.\.\.notificationSettings,/);
   assert.match(goalScreen, /value=\{reminderRow\.value\}/);
   assert.doesNotMatch(goalScreen, /activeReminderDetail|disabledReminderDetail|draftPlanReminderDetail/);
   assert.match(proposalScreen, /accessibilityLiveRegion="assertive" accessibilityRole="alert" accessible/);

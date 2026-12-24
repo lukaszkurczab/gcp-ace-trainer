@@ -1,4 +1,4 @@
-import { GOAL_DAY_IDS, createArtifactSha256, createLearningPlanSlotId, isArtifactSha256, isRegisteredTrackId, type GoalDay, type LearningPlanSlotId, type TrackId } from "../../domain";
+import { GOAL_DAY_IDS, createArtifactSha256, isArtifactSha256, isRegisteredTrackId, type GoalDay, type TrackId } from "../../domain";
 import { STORAGE_KEYS } from "../keys";
 import { readCanonicalEnvelope, removeCanonicalValue, writeCanonicalJson } from "./canonicalRecordCodec";
 
@@ -18,9 +18,9 @@ function isGoalDay(value: unknown): value is GoalDay {
   return GOAL_DAY_IDS.includes(value as GoalDay);
 }
 
-/** Current device-local reminder persistence. Older practice/daily shapes are unsupported. */
-export const DEVICE_REMINDER_SETTINGS_VERSION = 1 as const;
-export const DEVICE_REMINDER_JOURNAL_VERSION = 1 as const;
+/** Current device-local reminder persistence. Older shapes, including the single-plan version 1, are unsupported. */
+export const DEVICE_REMINDER_SETTINGS_VERSION = 2 as const;
+export const DEVICE_REMINDER_JOURNAL_VERSION = 2 as const;
 
 export type NotificationPlanIdentity = Readonly<{
   trackId: TrackId;
@@ -34,25 +34,25 @@ export type NotificationPlanIdentity = Readonly<{
   artifactSha256: string;
 }>;
 
+/** One weekly notification of this device. Goals that practise at the same day and time share it. */
 export type DeviceReminderSlot = Readonly<{
-  slotId: LearningPlanSlotId;
   day: GoalDay;
   localTime: string;
+  trackIds: readonly TrackId[];
 }>;
 
 export type DeviceReminderSchedule = Readonly<DeviceReminderSlot & { notificationId: string }>;
 export type DeviceReminderPendingReason = "permission_denied" | "scheduler_failure" | "concurrent_change";
 export type DeviceReminderPending = Readonly<{
-  commandId: string;
-  expectedIdentity: NotificationPlanIdentity | null;
-  enabled: boolean;
   slots: readonly DeviceReminderSlot[];
   reason: DeviceReminderPendingReason;
 }>;
 export type DeviceReminderSettings = Readonly<{
   schemaVersion: typeof DEVICE_REMINDER_SETTINGS_VERSION;
+  /** One switch for the reminders of every goal on this device. */
   enabled: boolean;
-  identity: NotificationPlanIdentity | null;
+  /** Accepted plans whose slots are scheduled, at most one per track. */
+  identities: readonly NotificationPlanIdentity[];
   schedules: readonly DeviceReminderSchedule[];
   /** Native IDs retained for cancellation after an uncertain current-plan cleanup. */
   legacyNotificationIds: readonly string[];
@@ -75,9 +75,7 @@ export type ReminderPreferencesForExport = Readonly<{
 export type DeviceReminderJournal = Readonly<{
   schemaVersion: typeof DEVICE_REMINDER_JOURNAL_VERSION;
   transactionId: string;
-  commandId: string;
-  expectedIdentity: NotificationPlanIdentity | null;
-  enabled: boolean;
+  identities: readonly NotificationPlanIdentity[];
   slots: readonly DeviceReminderSlot[];
   created: readonly DeviceReminderSchedule[];
   remainingOldIds: readonly string[];
@@ -104,81 +102,84 @@ function isNotificationIdentity(value: unknown): value is NotificationPlanIdenti
     isTimezone(value.timezone) && isNonEmptyString(value.contentVersion) && isArtifactSha256(value.artifactSha256);
 }
 
-function isDeviceReminderSlot(value: unknown): value is DeviceReminderSlot {
-  return isRecord(value) && hasExactKeys(value, ["slotId", "day", "localTime"]) && isNonEmptyString(value.slotId) &&
-    isGoalDay(value.day) && isLocalTime(value.localTime);
+export function deviceReminderSlotKey(slot: Pick<DeviceReminderSlot, "day" | "localTime">): string {
+  return `${slot.day} ${slot.localTime}`;
 }
 
-function isDeviceReminderSchedule(value: unknown): value is DeviceReminderSchedule {
-  return isRecord(value) && hasExactKeys(value, ["slotId", "day", "localTime", "notificationId"]) &&
-    isDeviceReminderSlot({ slotId: value.slotId, day: value.day, localTime: value.localTime }) && isNonEmptyString(value.notificationId);
+export function sameDeviceReminderSlot(left: DeviceReminderSlot, right: DeviceReminderSlot): boolean {
+  return deviceReminderSlotKey(left) === deviceReminderSlotKey(right) && left.trackIds.join() === right.trackIds.join();
 }
 
-function isDeviceReminderPending(value: unknown): value is DeviceReminderPending {
-  return isRecord(value) && hasExactKeys(value, ["commandId", "expectedIdentity", "enabled", "slots", "reason"]) &&
-    isNonEmptyString(value.commandId) && (value.expectedIdentity === null || isNotificationIdentity(value.expectedIdentity)) &&
-    typeof value.enabled === "boolean" && Array.isArray(value.slots) && value.slots.every(isDeviceReminderSlot) &&
-    new Set(value.slots.map((entry) => entry.slotId)).size === value.slots.length && new Set(value.slots.map((entry) => entry.day)).size === value.slots.length &&
-    (value.reason === "permission_denied" || value.reason === "scheduler_failure" || value.reason === "concurrent_change");
+function isUnique(values: readonly string[]): boolean {
+  return new Set(values).size === values.length;
+}
+
+function isUniqueStringList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(isNonEmptyString) && isUnique(value);
+}
+
+function isIdentityList(value: unknown): value is NotificationPlanIdentity[] {
+  return Array.isArray(value) && value.every(isNotificationIdentity) && isUnique(value.map((entry) => entry.trackId));
+}
+
+function isSlotShape(value: Record<string, unknown>): boolean {
+  return isGoalDay(value.day) && isLocalTime(value.localTime) && isUniqueStringList(value.trackIds) &&
+    value.trackIds.length > 0 && value.trackIds.every(isRegisteredTrackId);
+}
+
+/** Slots of the listed plans only, one per day and time. */
+function isSlotList(value: unknown, identities: readonly NotificationPlanIdentity[]): value is DeviceReminderSlot[] {
+  return Array.isArray(value) && value.every((entry) => isRecord(entry) && hasExactKeys(entry, ["day", "localTime", "trackIds"]) && isSlotShape(entry)) &&
+    isSlotSetOf(value as DeviceReminderSlot[], identities);
+}
+
+function isScheduleList(value: unknown, identities: readonly NotificationPlanIdentity[]): value is DeviceReminderSchedule[] {
+  return Array.isArray(value) && value.every((entry) => isRecord(entry) && hasExactKeys(entry, ["day", "localTime", "trackIds", "notificationId"]) && isSlotShape(entry) && isNonEmptyString(entry.notificationId)) &&
+    isSlotSetOf(value as DeviceReminderSchedule[], identities);
+}
+
+function isSlotSetOf(slots: readonly DeviceReminderSlot[], identities: readonly NotificationPlanIdentity[]): boolean {
+  return isUnique(slots.map(deviceReminderSlotKey)) &&
+    slots.every((slot) => slot.trackIds.every((trackId) => identities.some((identity) => identity.trackId === trackId)));
 }
 
 function isDeviceReminderSettings(value: unknown): value is DeviceReminderSettings {
-  if (!isRecord(value) || !hasExactKeys(value, ["schemaVersion", "enabled", "identity", "schedules", "legacyNotificationIds", "pending"]) ||
+  if (!isRecord(value) || !hasExactKeys(value, ["schemaVersion", "enabled", "identities", "schedules", "legacyNotificationIds", "pending"]) ||
     value.schemaVersion !== DEVICE_REMINDER_SETTINGS_VERSION || typeof value.enabled !== "boolean" ||
-    (value.identity !== null && !isNotificationIdentity(value.identity)) || !Array.isArray(value.schedules) ||
-    !value.schedules.every(isDeviceReminderSchedule) || new Set(value.schedules.map((entry) => entry.slotId)).size !== value.schedules.length || new Set(value.schedules.map((entry) => entry.day)).size !== value.schedules.length ||
-    Array.isArray(value.legacyNotificationIds) === false || !value.legacyNotificationIds.every(isNonEmptyString) || new Set(value.legacyNotificationIds).size !== value.legacyNotificationIds.length ||
-    (value.pending !== null && !isDeviceReminderPending(value.pending))) return false;
-  if (value.schedules.length > 0 && value.identity === null) return false;
-  if (!value.enabled && (value.identity !== null || value.schedules.length > 0)) return false;
-  if (value.pending !== null) {
-    if (value.pending.expectedIdentity === null && value.pending.slots.length > 0) return false;
-    if (value.pending.expectedIdentity !== null && value.pending.commandId !== value.pending.expectedIdentity.commandId) return false;
-  }
-  return true;
+    !isIdentityList(value.identities) || !isScheduleList(value.schedules, value.identities) || !isUniqueStringList(value.legacyNotificationIds)) return false;
+  if (!value.enabled && (value.identities.length > 0 || value.schedules.length > 0)) return false;
+  const pending = value.pending;
+  return pending === null || (isRecord(pending) && hasExactKeys(pending, ["slots", "reason"]) && isSlotList(pending.slots, value.identities) &&
+    (pending.reason === "permission_denied" || pending.reason === "scheduler_failure" || pending.reason === "concurrent_change"));
 }
 
 function isDeviceReminderJournal(value: unknown): value is DeviceReminderJournal {
-  if (!isRecord(value) || !hasExactKeys(value, ["schemaVersion", "transactionId", "commandId", "expectedIdentity", "enabled", "slots", "created", "remainingOldIds"]) ||
-    value.schemaVersion !== DEVICE_REMINDER_JOURNAL_VERSION || !isNonEmptyString(value.transactionId) || !isNonEmptyString(value.commandId) ||
-    (value.expectedIdentity !== null && !isNotificationIdentity(value.expectedIdentity)) || typeof value.enabled !== "boolean" ||
-    !Array.isArray(value.slots) || !value.slots.every(isDeviceReminderSlot) || new Set(value.slots.map((entry) => entry.slotId)).size !== value.slots.length || new Set(value.slots.map((entry) => entry.day)).size !== value.slots.length ||
-    !Array.isArray(value.created) || !value.created.every(isDeviceReminderSchedule) ||
-    new Set(value.created.map((entry) => entry.slotId)).size !== value.created.length || new Set(value.created.map((entry) => entry.day)).size !== value.created.length ||
-    !Array.isArray(value.remainingOldIds) || !value.remainingOldIds.every(isNonEmptyString) || new Set(value.remainingOldIds).size !== value.remainingOldIds.length) return false;
-  if (value.expectedIdentity === null) return !value.enabled && value.slots.length === 0 && value.created.length === 0;
-  const slots = value.slots as DeviceReminderSlot[];
-  const created = value.created as DeviceReminderSchedule[];
-  return value.enabled && value.commandId === value.expectedIdentity.commandId && value.slots.length > 0 &&
-    created.every((entry) => slots.some((slot) => slot.slotId === entry.slotId && slot.day === entry.day && slot.localTime === entry.localTime));
+  if (!isRecord(value) || !hasExactKeys(value, ["schemaVersion", "transactionId", "identities", "slots", "created", "remainingOldIds"]) ||
+    value.schemaVersion !== DEVICE_REMINDER_JOURNAL_VERSION || !isNonEmptyString(value.transactionId) ||
+    !isIdentityList(value.identities) || !isSlotList(value.slots, value.identities) || value.slots.length === 0 ||
+    !isScheduleList(value.created, value.identities) || !isUniqueStringList(value.remainingOldIds)) return false;
+  const slots = value.slots;
+  return value.created.every((entry) => slots.some((slot) => sameDeviceReminderSlot(slot, entry)));
 }
 
-function normalizeIdentity(value: NotificationPlanIdentity): NotificationPlanIdentity {
-  return Object.freeze({ ...value, artifactSha256: createArtifactSha256(value.artifactSha256) });
+function normalizeIdentities(values: readonly NotificationPlanIdentity[]): readonly NotificationPlanIdentity[] {
+  return Object.freeze(values.map((value) => Object.freeze({ ...value, artifactSha256: createArtifactSha256(value.artifactSha256) })));
 }
 
-function normalizeDeviceSlot(value: DeviceReminderSlot): DeviceReminderSlot {
-  return Object.freeze({ slotId: createLearningPlanSlotId(value.slotId), day: value.day, localTime: value.localTime });
-}
-
-function normalizeDeviceSlots<T extends DeviceReminderSlot>(values: readonly T[]): readonly T[] {
-  return Object.freeze([...values].sort((left, right) => dayIndex(left.day) - dayIndex(right.day)));
+export function normalizeDeviceSlots<T extends DeviceReminderSlot>(values: readonly T[]): readonly T[] {
+  return Object.freeze(values
+    .map((value) => Object.freeze({ ...value, trackIds: Object.freeze([...value.trackIds]) }))
+    .sort((left, right) => dayIndex(left.day) - dayIndex(right.day) || left.localTime.localeCompare(right.localTime)));
 }
 
 function normalizeDeviceSettings(value: DeviceReminderSettings): DeviceReminderSettings {
   return Object.freeze({
     schemaVersion: DEVICE_REMINDER_SETTINGS_VERSION,
     enabled: value.enabled,
-    identity: value.identity ? normalizeIdentity(value.identity) : null,
-    schedules: Object.freeze(normalizeDeviceSlots(value.schedules).map((entry) => Object.freeze({ ...normalizeDeviceSlot(entry), notificationId: entry.notificationId }))),
-    legacyNotificationIds: Object.freeze([...new Set(value.legacyNotificationIds)]),
-    pending: value.pending ? Object.freeze({
-      commandId: value.pending.commandId,
-      expectedIdentity: value.pending.expectedIdentity ? normalizeIdentity(value.pending.expectedIdentity) : null,
-      enabled: value.pending.enabled,
-      slots: Object.freeze(normalizeDeviceSlots(value.pending.slots).map(normalizeDeviceSlot)),
-      reason: value.pending.reason,
-    }) : null,
+    identities: normalizeIdentities(value.identities),
+    schedules: normalizeDeviceSlots(value.schedules),
+    legacyNotificationIds: Object.freeze([...value.legacyNotificationIds]),
+    pending: value.pending ? Object.freeze({ slots: normalizeDeviceSlots(value.pending.slots), reason: value.pending.reason }) : null,
   });
 }
 
@@ -186,12 +187,10 @@ function normalizeDeviceJournal(value: DeviceReminderJournal): DeviceReminderJou
   return Object.freeze({
     schemaVersion: DEVICE_REMINDER_JOURNAL_VERSION,
     transactionId: value.transactionId,
-    commandId: value.commandId,
-    expectedIdentity: value.expectedIdentity ? normalizeIdentity(value.expectedIdentity) : null,
-    enabled: value.enabled,
-    slots: Object.freeze(normalizeDeviceSlots(value.slots).map(normalizeDeviceSlot)),
-    created: Object.freeze(normalizeDeviceSlots(value.created).map((entry) => Object.freeze({ ...normalizeDeviceSlot(entry), notificationId: entry.notificationId }))),
-    remainingOldIds: Object.freeze([...new Set(value.remainingOldIds)]),
+    identities: normalizeIdentities(value.identities),
+    slots: normalizeDeviceSlots(value.slots),
+    created: normalizeDeviceSlots(value.created),
+    remainingOldIds: Object.freeze([...value.remainingOldIds]),
   });
 }
 
@@ -216,7 +215,7 @@ export function readReminderPreferencesForExport(): ReminderPreferencesForExport
     enabled: stored.enabled,
     schedules: Object.freeze(normalizeDeviceSlots(stored.schedules).map((entry) => Object.freeze({ day: entry.day, localTime: entry.localTime }))),
     pending: stored.pending ? Object.freeze({
-      enabled: stored.pending.enabled,
+      enabled: stored.enabled,
       slots: Object.freeze(normalizeDeviceSlots(stored.pending.slots).map((entry) => Object.freeze({ day: entry.day, localTime: entry.localTime }))),
       reason: stored.pending.reason,
     }) : null,

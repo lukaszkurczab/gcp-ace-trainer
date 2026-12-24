@@ -36,9 +36,9 @@ function App() {
         {panel === 'Home' ? <HomeTab activeTrack={activeTrack} activeSession={null} pausedSession={null} homePractice={{ kind: "none" }} algorithmsDashboard={null} dashboardError={null}
           homePlan={null} history={projectHomeHistorySummary({ trackId: activeTrack.id, trainingAttempts: [], reviewQueueItems: [], now: "2026-10-15T12:00:00.000Z" })} showGoalInvitation={false} goalInvitationAudience="guest"
           onChangeTrack={noop} onChooseTopic={noop} onDismissGoalOnboarding={async () => unavailable()} onOpenSettings={() => setPanel('Settings')}
-          onSetGoal={noop} onRecommendationAction={noop} onHomePlanAction={noop} onRetryHomePlan={noop} onReviewDue={noop} onStartLearning={noop} />
+          onSetGoal={noop} onRecommendationAction={noop} onHomePlanAction={noop} onRetryHomePlan={noop} onReviewDue={noop} onStartLearning={noop} otherGoalsToday={[]} onSwitchTrack={noop} onOpenGoals={noop} />
           : panel === 'Progress' ? <ProgressTab activeTrack={activeTrack} activityRecords={[]} evidence={projectProgressEvidence({ activeTrackId: activeTrack.id, trainingAttempts: [], reviewQueueItems: [], now: "2026-10-15T12:00:00.000Z" })}
-            onChangeTrack={noop} onHomePlanAction={noop} onOpenActivity={noop} onOpenActivityItem={noop} onOpenChapter={noop} onOpenPractice={noop} onOpenGoal={noop} onPracticeChapter={noop} />
+            onChangeTrack={noop} onHomePlanAction={noop} onOpenActivity={noop} onOpenActivityItem={noop} onOpenChapter={noop} onOpenPractice={noop} onOpenGoal={noop} onOpenGoals={noop} onPracticeChapter={noop} />
           : <SettingsTab account={getSettingsAccountPresentation({ kind: 'guest' })} onOpenSecurity={noop} onOpenAppearance={noop} onOpenAccount={noop}
             onOpenBackendDiagnostics={noop} onOpenGoal={noop} onOpenLanguage={noop} onOpenLegalInformation={noop} onOpenNotifications={noop}
             onOpenPremium={noop} onOpenYourData={noop} onSignOut={async () => unavailable()} />}

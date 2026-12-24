@@ -208,8 +208,6 @@
   "Retry reminders": "Reintentar recordatorios",
   "Reminders are pending": "Recordatorios pendientes",
   "The plan was saved, but reminders are pending. Try again.": "El plan se ha guardado, pero los recordatorios están pendientes. Inténtalo de nuevo.",
-  "notificationBody": "Elige una sesión de práctica de Patternly y concéntrate en ella.",
-  "notificationTitle": "Es hora de practicar",
   "targetDateGuidance.unavailable.qualityRequirementUnmet": "Se han alcanzado los mínimos de intentos, pero la precisión reciente está por debajo del nivel requerido. Sigue practicando; aún no se puede prever cuándo completarás la ruta.",
   "targetDateGuidance.reason.qualityRequirementUnmet": "Mínimo de intentos alcanzado; los resultados aún necesitan trabajo",
   "targetDateGuidance.fact.unavailable.qualityRequirementUnmet": "Es necesario seguir mejorando los resultados",
@@ -356,5 +354,16 @@
   "progressOverview.answersOf": "{{answered}} de {{required}} respuestas",
   "progressOverview.needed": "Ahora {{percent}} % de aciertos, se necesita {{target}} %.",
   "progressOverview.chapter": "Capítulo",
-  "progressOverview.chapterUnavailable": "No se pudo abrir este capítulo. Inténtalo de nuevo."
+  "progressOverview.chapterUnavailable": "No se pudo abrir este capítulo. Inténtalo de nuevo.",
+  "goals.title": "Objetivos",
+  "goals.all": "Todos los objetivos",
+  "goals.add": "Añadir un objetivo",
+  "goals.choose": "Elige una ruta para el nuevo objetivo",
+  "goals.state.paused": "En pausa",
+  "goals.state.completed": "Completado",
+  "goals.state.no_plan": "Aún sin plan",
+  "todayNext.alsoToday": "Hoy también: {{track}}",
+  "todayNext.plannedAt": "Sesión prevista a las {{time}}",
+  "todayNext.switchTrack": "Cambiar",
+  "todayNext.switchFailed": "No se cambió la ruta. Inténtalo de nuevo."
 }

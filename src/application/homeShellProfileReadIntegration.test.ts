@@ -8,6 +8,7 @@ import { composeTrainingLifecycleUseCases } from "./bootstrap/trainingLifecycleC
 import { projectHomePractice } from "./homePracticeProjection";
 import { projectProgressEvidence } from "./learningPlan/progressReadProjection";
 import { isLocalLearningProjectionFailure, requireHomePlanReadIntegrity } from "./learningProjectionFailure";
+import { loadOtherGoalsToday } from "./goalsOverview";
 import * as reads from "./learningReadModels";
 import { loadActivitySessionRecords } from "./activityReadModels";
 import { captureProfileReadFence } from "./profileReadFence";
@@ -58,7 +59,7 @@ async function runHome(
     loadActivitySessionRecords, homePlanSnapshotReader, captureProfileReadFence, captureHomeShellReadFence, projectProgressEvidence, projectHomePractice, isLocalLearningProjectionFailure, requireHomePlanReadIntegrity,
     readActiveTrackId, readLearningPlanStorageScope,
     loadGoal: async (trackId: string) => { const result = await reads.loadGoal(trackId); await changeAfterGoal(); return result; },
-    loadGoalOnboardingDismissed: reads.loadGoalOnboardingDismissed,
+    loadGoalOnboardingDismissed: reads.loadGoalOnboardingDismissed, loadOtherGoalsToday,
     loadCodingInterviewDashboard: async (input: Parameters<typeof reads.loadCodingInterviewDashboard>[0]) => {
       try { return await reads.loadCodingInterviewDashboard(input); }
       finally { await changeAfterDashboard(); }

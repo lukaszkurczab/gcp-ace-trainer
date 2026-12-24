@@ -83,14 +83,15 @@ test("route coverage has one native or inline shell owner and preserves active-s
     .filter((match) => /headerShown:\s*false/.test(match[2] ?? ""))
     .map((match) => match[1]);
 
-  // 4357860d added APPROACH_CHALLENGE and APPROACH_CHALLENGE_REVIEW; UI-23 added the two answer lists; UI-29 added PRIVACY_REQUEST_OPEN; UI-72 added PROGRESS_CHAPTER.
-  assert.equal(routeIds.length, 44);
-  assert.equal(new Set(routeIds).size, 43);
+  // 4357860d added APPROACH_CHALLENGE and APPROACH_CHALLENGE_REVIEW; UI-23 added the two answer lists; UI-29 added PRIVACY_REQUEST_OPEN; UI-72 added PROGRESS_CHAPTER; UI-74 added GOALS.
+  assert.equal(routeIds.length, 45);
+  assert.equal(new Set(routeIds).size, 44);
   assert.deepEqual(headerlessRouteIds, [
     "LANGUAGE_SETTINGS",
     "HOME",
     "ACTIVITY",
     "PROGRESS_CHAPTER",
+    "GOALS",
     "ACCOUNT_SECURITY",
     "ACCOUNT_EMAIL_CHANGE_PENDING",
     "APPEARANCE_SETTINGS",

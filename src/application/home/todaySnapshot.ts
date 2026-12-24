@@ -52,7 +52,8 @@ export const TODAY_SNAPSHOT_KEY = TODAY_SNAPSHOT_STORE_KEY;
 // T27 (2): data carries the active session and the Home history summary.
 // 3: the "due" Home practice carries its due-review count.
 // 4: the ready plan carries the practised dates of the last seven days.
-const SNAPSHOT_SCHEMA = 4;
+// 5: goals of other tracks planned for today.
+const SNAPSHOT_SCHEMA = 5;
 /** A reused projection older than this is recomputed in the background. */
 export const TODAY_SNAPSHOT_FRESH_MS = 60_000;
 /*
