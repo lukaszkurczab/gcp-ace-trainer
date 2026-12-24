@@ -487,6 +487,37 @@ test("an unknown D acceptance retains its receipt across same-process projection
   assert.equal((await getTrainingSessions(productionTrackAdmissionContext)).value.find((candidate) => candidate.id === projection.session.id)?.status, "completed");
 });
 
+test("a rejected finalization journal after accepted D stays resumable in the same process and yields one result", async () => {
+  const storage = new MemoryKeyValueStorage();
+  installKeyValueStorageForTests(storage);
+  setActiveProfileLeaseForTests(PROFILE_A);
+  initializeStorageMetadata();
+  await provisionGuestInstallation();
+  const profileId = await designProfileId();
+  const lifecycle = composeDesignLifecycle("finalization-journal-rejected");
+  await contentPackageRuntimeOwner.resolveForDiscovery(DESIGN_TRACK_ID, "design_interview");
+  const projection = await openDesignInterviewSimulation({ trackId: DESIGN_TRACK_ID, profileId });
+  await saveDesignInterviewSimulationStage("requirements", "Keep this response through a rejected journal.");
+  const originalGetString = storage.getString.bind(storage);
+  let journalReadsAfterAcceptance = 0;
+  storage.getString = (key) => {
+    if (key === STORAGE_KEYS.ACTIVE_JOURNAL && originalGetString(STORAGE_KEYS.ACTIVE_TRAINING_SESSION_DRAFT)?.includes("accepted_simulation_finalization") && (journalReadsAfterAcceptance += 1) === 1) throw new Error("injected journal read failure before its write");
+    return originalGetString(key);
+  };
+  await assert.rejects(lifecycle.finalizeSimulation());
+  storage.getString = originalGetString;
+
+  assert.equal(await getActiveMutationJournal(productionLearningDataAdmissionContext), null);
+  const failed = await lifecycle.getSimulationOperationState(projection.session);
+  assert.equal(failed.kind, "finalization_journal_failed");
+  assert.equal("error" in failed ? failed.error.allowedAction : null, "retry_same_command");
+
+  await lifecycle.recoverActiveTrainingOperation();
+  assert.equal((await getTrainingSessions(productionTrackAdmissionContext)).value.filter((candidate) => candidate.id === projection.session.id && candidate.status === "completed").length, 1);
+  const { responsesByStage } = await getDesignInterviewSimulationResult(projection.session.id);
+  assert.equal(responsesByStage.requirements, "Keep this response through a rejected journal.");
+});
+
 test("Design expiry waits for a pre-deadline draft save and finalizes its verified revision", async () => {
   const storage = new MemoryKeyValueStorage();
   installKeyValueStorageForTests(storage);

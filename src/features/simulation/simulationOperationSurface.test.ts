@@ -62,6 +62,8 @@ test("accepted Design finalization locks editing and exposes Resume only for an 
   assert.match(designScreen, /const acceptedFinalization = \[[^\]]+\]\.includes\(projection\.operation\.kind\)/);
   assert.match(designScreen, /const editingLocked = uncertainSave \|\| staleConflict \|\| drain\.isBlocked\(\) \|\| acceptedFinalization/);
   assert.match(designScreen, /editable=\{!editingLocked\}/);
+  assert.match(designScreen, /visibleError = uncertainSave && error === t\("Your response could not be saved\."\) \? null : error/);
+  assert.equal(designScreen.match(/drain\.acceptReconciled\(next\.responsesByStage\);\s+setError\(null\);\s+void drain\.flush\(\)\.catch\(saveFailed\)/g)?.length, 2);
   assert.match(designScreen, /disabled=\{!complete \|\| saving \|\| editingLocked \|\| !drain\.isSaved\(responses\)\}/);
   assert.match(designScreen, /finalizationCanResume = projection\.operation\.kind === "frozen" \|\| \("error" in projection\.operation[\s\S]*?\["recover", "reconcile", "retry_same_command"\]\.includes\(projection\.operation\.error\.allowedAction\)/);
   assert.match(designScreen, /finalizationCanResume \? <Button onPress=\{\(\) => void recoverDesignInterviewSimulationOperation\(\)/);
