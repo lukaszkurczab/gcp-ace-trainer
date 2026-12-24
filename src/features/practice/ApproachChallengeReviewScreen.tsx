@@ -66,7 +66,7 @@ export function ApproachChallengeReviewScreen({ navigation, route }: Props) {
   >
     {problem.stages.map(stage => <View key={stage.occurrenceId} style={styles.stage}>
       <Text maxFontSizeMultiplier={2} style={styles.title}>{t(stage.stage === "approach" ? "Approach" : "Complexity")}</Text>
-      <ApproachChallengeQuestion prompt={stage.prompt} constraints={stage.stage === "approach" ? [] : stage.constraints} />
+      <ApproachChallengeQuestion prompt={stage.prompt} />
       {readOptions(stage.interaction.model).map((option, optionIndex) => {
         const selected = stage.response !== null && option.selected;
         const state = approachChallengeOptionState({ selected, accepted: stage.response !== null, reviewState: option.reviewState, resultKind: stage.result?.kind ?? null });

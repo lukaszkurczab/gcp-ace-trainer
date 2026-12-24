@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { approachPromptConstraints, approachPromptParagraphs, formatApproachExample, parseApproachChallengePrompt } from "./approachChallengePrompt";
+import { approachPromptConstraints, approachPromptParagraphs, formatApproachExample, parseApproachChallengePrompt, type ApproachPrompt } from "./approachChallengePrompt";
 
 test("all 944 current stage prompts retain every authored word and assumption when sectioned", () => {
   const bank = JSON.parse(readFileSync(new URL("../../content/generated/canonical-content/coding-interview-dsa-problem-solving.json", import.meta.url), "utf8"));
@@ -32,19 +32,18 @@ test("real plural examples are independent input/output pairs and the task stays
   assert.equal(formatApproachExample("[OPEN_A, CLOSE_A] returns true. [OPEN_A] returns false."), null, "ambiguous combined cases retain their authored prose");
 });
 
-test("real embedded limits merge with unique assumptions once without conflating decimals or identifiers", () => {
+const limits = (...texts: string[]): ApproachPrompt => ({ title: null, parts: texts.map(text => ({ kind: "constraints", label: "Constraints:", text })) });
+
+test("limits authored in the prompt become bullets once, without conflating decimals or identifiers", () => {
   const prompt = "Readings\n\nReturn the difference. Limits: 2 ≤ n ≤ 200,000; -1 ≤ x ≤ 1. Example: [0,1] → 1.";
-  const values = approachPromptConstraints(parseApproachChallengePrompt(prompt), ["2 ≤ n ≤ 200,000.", "-1 ≤ x ≤ 1.", "Keep the input unchanged.", "x=1.25.", "x=12.5.", "X=1.25."]);
-  assert.equal(values.filter(value => value.startsWith("2 ≤ n")).length, 1);
-  assert.equal(values.filter(value => value.startsWith("-1 ≤ x")).length, 1);
-  assert.ok(values.includes("Keep the input unchanged."));
-  assert.ok(values.includes("x=1.25.") && values.includes("x=12.5.") && values.includes("X=1.25."));
+  assert.deepEqual(approachPromptConstraints(parseApproachChallengePrompt(prompt)), ["2 ≤ n ≤ 200,000", "-1 ≤ x ≤ 1."]);
+  assert.deepEqual(approachPromptConstraints(limits("x=1.25.", "x = 1.25", "x=12.5.", "X=1.25.")), ["x=1.25.", "x=12.5.", "X=1.25."]);
 });
 
 test("a semicolon inside a sentence does not break a constraint into two bullets", () => {
   const sentences = ["Count each addition as constant time; the input array is not auxiliary space.", "Bit tests cost constant time; 32 is fixed, not a size parameter."];
-  assert.deepEqual(approachPromptConstraints({ title: null, parts: [] }, sentences), sentences);
-  assert.deepEqual(approachPromptConstraints({ title: null, parts: [] }, ["length ≥ 1; start+length ≤ n."]), ["length ≥ 1", "start+length ≤ n."]);
+  assert.deepEqual(approachPromptConstraints(limits(...sentences)), sentences);
+  assert.deepEqual(approachPromptConstraints(limits("length ≥ 1; start+length ≤ n.")), ["length ≥ 1", "start+length ≤ n."]);
 });
 
 test("numbered and edge-case examples get separate sections, preserving inline limits", () => {
