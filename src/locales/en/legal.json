@@ -44,6 +44,7 @@
     "narrativePlaceholder": "Add details if they help us handle the request. Do not provide passwords or codes.",
     "transactionIdLabel": "Transaction ID (optional)",
     "transactionIdPlaceholder": "Add the App Store transaction ID if available.",
+    "transactionIdPlaceholder_android": "Add the Google Play order number if available.",
     "submit": "Send",
     "created": "Your request was received.",
     "narrativeRequired": "Add a short description before sending this request.",
@@ -121,6 +122,11 @@
           "paragraphs": [
             "Reset local learning history removes supported learning records from this device. It does not delete an account or its cloud copy; for a signed-in account, normal synchronization restores supported history after the reset.",
             "Delete account is a separate in-app action that removes the account and synchronized learning data. It does not by itself cancel an App Store subscription.",
+            "Limited pseudonymized deletion safeguards and minimal proof that deletion completed can remain for their defined retention periods. The local Privacy Policy gives the exact scope, periods, legal bases, backup limits, and rights. Neither action is forensic secure erasure of operating-system copies or flash-memory remnants."
+          ],
+          "paragraphs_android": [
+            "Reset local learning history removes supported learning records from this device. It does not delete an account or its cloud copy; for a signed-in account, normal synchronization restores supported history after the reset.",
+            "Delete account is a separate in-app action that removes the account and synchronized learning data. It does not by itself cancel a Google Play subscription.",
             "Limited pseudonymized deletion safeguards and minimal proof that deletion completed can remain for their defined retention periods. The local Privacy Policy gives the exact scope, periods, legal bases, backup limits, and rights. Neither action is forensic secure erasure of operating-system copies or flash-memory remnants."
           ]
         }

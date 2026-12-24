@@ -44,6 +44,7 @@
     "narrativePlaceholder": "Dodaj szczegóły, jeśli ułatwiają obsługę zgłoszenia. Nie podawaj haseł ani kodów.",
     "transactionIdLabel": "Identyfikator transakcji (opcjonalnie)",
     "transactionIdPlaceholder": "Dodaj identyfikator transakcji App Store, jeśli go masz.",
+    "transactionIdPlaceholder_android": "Dodaj numer zamówienia Google Play, jeśli go masz.",
     "submit": "Wyślij",
     "created": "Twoje zgłoszenie zostało przyjęte.",
     "narrativeRequired": "Dodaj krótki opis przed wysłaniem tego zgłoszenia.",
@@ -121,6 +122,11 @@
           "paragraphs": [
             "Reset lokalnej historii nauki usuwa obsługiwane rekordy nauki z tego urządzenia. Nie usuwa konta ani jego kopii w chmurze; dla zalogowanego konta zwykła synchronizacja odtwarza obsługiwaną historię po resecie.",
             "Usunięcie konta jest osobnym działaniem w aplikacji, które usuwa konto i zsynchronizowane dane nauki. Samo w sobie nie anuluje subskrypcji App Store.",
+            "Ograniczone pseudonimizowane zabezpieczenia przed odtworzeniem konta i minimalny dowód zakończenia usuwania mogą pozostać przez określone okresy retencji. Lokalna Polityka prywatności podaje dokładny zakres, okresy, podstawy prawne, granice kopii zapasowych i prawa. Żadne z tych działań nie jest forensycznym usunięciem kopii systemowych ani pozostałości w pamięci flash."
+          ],
+          "paragraphs_android": [
+            "Reset lokalnej historii nauki usuwa obsługiwane rekordy nauki z tego urządzenia. Nie usuwa konta ani jego kopii w chmurze; dla zalogowanego konta zwykła synchronizacja odtwarza obsługiwaną historię po resecie.",
+            "Usunięcie konta jest osobnym działaniem w aplikacji, które usuwa konto i zsynchronizowane dane nauki. Samo w sobie nie anuluje subskrypcji Google Play.",
             "Ograniczone pseudonimizowane zabezpieczenia przed odtworzeniem konta i minimalny dowód zakończenia usuwania mogą pozostać przez określone okresy retencji. Lokalna Polityka prywatności podaje dokładny zakres, okresy, podstawy prawne, granice kopii zapasowych i prawa. Żadne z tych działań nie jest forensycznym usunięciem kopii systemowych ani pozostałości w pamięci flash."
           ]
         }

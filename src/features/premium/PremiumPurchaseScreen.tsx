@@ -193,7 +193,7 @@ export function PremiumPurchaseView({ navigation, accountKind, hasCurrentLegalAc
         title={t(isLocalOfflineAccount ? "premiumOfflineAccountRequired" : "premiumAccountRequired")}
         testID="premium-account-required"
       /> : null}
-      {loadBlock === "loading" ? <InfoBlock body={t("premiumLoadingDetail")} title={t("premiumLoading")} testID="premium-loading" /> : null}
+      {loadBlock === "loading" ? <InfoBlock body={t("premiumLoadingDetail")} title={t("premiumLoading", { context: Platform.OS })} testID="premium-loading" /> : null}
       {loadBlock === "unavailable" ? <InfoBlock body={t("premiumUnavailableDetail")} title={t("premiumUnavailable")} testID="premium-unavailable" /> : null}
       {loadBlock === "failure" ? <InfoBlock body={t("premiumLoadFailedDetail")} title={t("premiumLoadFailed")} testID="premium-load-failed" tone="warning" /> : null}
       {statusNotice ? <InfoBlock
@@ -224,12 +224,12 @@ export function PremiumPurchaseView({ navigation, accountKind, hasCurrentLegalAc
         <ListRow expanded={termsVisible} onPress={() => setTermsToggled(!termsVisible)} testID="premium-subscription-terms" title={t("premiumSubscriptionTerms")} trailing={<Icon color={styles.chevron.color as string} name={termsVisible ? "chevron-up" : "chevron-down"} size={20} />} variant="settings" />
         {termsVisible ? (
           <View style={styles.details} testID="premium-details">
-            <Text maxFontSizeMultiplier={2} style={styles.body}>{t("premiumRenewalSummary")}</Text>
-            <Text maxFontSizeMultiplier={2} style={styles.body}>{t("premiumCancellationDetail")}</Text>
+            <Text maxFontSizeMultiplier={2} style={styles.body}>{t("premiumRenewalSummary", { context: Platform.OS })}</Text>
+            <Text maxFontSizeMultiplier={2} style={styles.body}>{t("premiumCancellationDetail", { context: Platform.OS })}</Text>
             <Text maxFontSizeMultiplier={2} style={styles.body}>{t("premiumAgeRequirement")}</Text>
             {isAuthenticated ? <>
               <Detail label={t("premiumSeller")} value={terms.merchantOfRecord[legalLocale]} />
-              <Detail label={t("premiumPayment")} value={t("premiumPaymentDetail")} />
+              <Detail label={t("premiumPayment")} value={t("premiumPaymentDetail", { context: Platform.OS })} />
               <Detail label={t("premiumWithdrawal")} value={t("premiumWithdrawalDetail")} />
             </> : null}
           </View>

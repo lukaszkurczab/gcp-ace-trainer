@@ -44,6 +44,7 @@
     "narrativePlaceholder": "Ergänze Angaben, wenn sie uns bei der Bearbeitung helfen. Gib keine Passwörter oder Codes an.",
     "transactionIdLabel": "Transaktions-ID (optional)",
     "transactionIdPlaceholder": "Gib, falls vorhanden, die App-Store-Transaktions-ID an.",
+    "transactionIdPlaceholder_android": "Gib, falls vorhanden, die Google-Play-Bestellnummer an.",
     "submit": "Senden",
     "created": "Deine Anfrage ist eingegangen.",
     "narrativeRequired": "Beschreibe dein Anliegen kurz, bevor du die Anfrage sendest.",
@@ -137,6 +138,11 @@
           "paragraphs": [
             "Beim Zurücksetzen des lokalen Lernverlaufs werden unterstützte Lerndatensätze von diesem Gerät entfernt. Ein Konto oder seine Cloud-Kopie wird dadurch nicht gelöscht. Bei einem angemeldeten Konto stellt die normale Synchronisierung den unterstützten Verlauf nach dem Zurücksetzen wieder her.",
             "„Konto löschen“ ist eine separate Aktion in der App, durch die das Konto und synchronisierte Lerndaten entfernt werden. Ein App-Store-Abonnement wird dadurch nicht automatisch gekündigt.",
+            "Begrenzte pseudonymisierte Schutzdaten zur Löschung und ein minimaler Nachweis, dass die Löschung abgeschlossen wurde, können während der jeweils festgelegten Aufbewahrungsfristen bestehen bleiben. Die Datenschutzerklärung in der App nennt den genauen Umfang, die Fristen, Rechtsgrundlagen, Grenzen bei Sicherungskopien und deine Rechte. Keine der beiden Aktionen bewirkt eine forensisch sichere Löschung von Betriebssystemkopien oder Resten im Flash-Speicher."
+          ],
+          "paragraphs_android": [
+            "Beim Zurücksetzen des lokalen Lernverlaufs werden unterstützte Lerndatensätze von diesem Gerät entfernt. Ein Konto oder seine Cloud-Kopie wird dadurch nicht gelöscht. Bei einem angemeldeten Konto stellt die normale Synchronisierung den unterstützten Verlauf nach dem Zurücksetzen wieder her.",
+            "„Konto löschen“ ist eine separate Aktion in der App, durch die das Konto und synchronisierte Lerndaten entfernt werden. Ein Google-Play-Abonnement wird dadurch nicht automatisch gekündigt.",
             "Begrenzte pseudonymisierte Schutzdaten zur Löschung und ein minimaler Nachweis, dass die Löschung abgeschlossen wurde, können während der jeweils festgelegten Aufbewahrungsfristen bestehen bleiben. Die Datenschutzerklärung in der App nennt den genauen Umfang, die Fristen, Rechtsgrundlagen, Grenzen bei Sicherungskopien und deine Rechte. Keine der beiden Aktionen bewirkt eine forensisch sichere Löschung von Betriebssystemkopien oder Resten im Flash-Speicher."
           ]
         }
