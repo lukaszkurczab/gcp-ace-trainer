@@ -24,3 +24,10 @@ test("goal screen re-reads persisted goal and plan on refocus and reloads only o
   assert.match(screen, /loadedPersistedState\.current === loaded && goalScreenPersistedState\(savedGoal, savedPlan\) !== loaded\.state\) setReadRevision/);
   assert.match(screen, /loadedPersistedState\.current = \{ trackId: savedTrackId, state: goalScreenPersistedState\(savedGoal, savedPlan\) \}/);
 });
+
+test("an unfinished session on another track is named as the reason, not reported as a retryable failure", () => {
+  const screen = readFileSync("src/features/home/GoalCadenceScreen.tsx", "utf8");
+  assert.match(screen, /result\.kind === "active_session_unavailable"\s+\? tLearningPlan\(failureDescription\(result\.kind, result\.reason\)\)/);
+  assert.match(screen, /errorFocus\.field === "save" \? saveErrorRef/, "the message scrolls out from under the sticky footer");
+  assert.match(screen, /<View collapsable=\{false\} ref=\{saveErrorRef\}><Text accessibilityRole="alert"/);
+});

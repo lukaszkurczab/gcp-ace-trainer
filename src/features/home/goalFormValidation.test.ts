@@ -74,5 +74,5 @@ test("UI-07: the goal form shows field errors under their fields and keeps the b
   assert.match(screen, /fieldInvalid: \{ borderColor: palette\.danger \}/);
   assert.match(screen, /function FieldError\([\s\S]*?accessibilityLabel=\{`\$\{label\}\. \$\{message\}`\}[\s\S]*?accessibilityLiveRegion="polite"[\s\S]*?accessibilityRole="alert"/);
   assert.match(screen, /scrollFocus=\{errorFocus \?/);
-  assert.match(screen, /\{saveError \? <Text accessibilityRole="alert"/, "operation failures keep the bottom message");
+  assert.match(screen, /\{saveError \? <View collapsable=\{false\} ref=\{saveErrorRef\}><Text accessibilityRole="alert"/, "operation failures keep the bottom message");
 });

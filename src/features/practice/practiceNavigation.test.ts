@@ -127,9 +127,9 @@ test("ordinary Free Design routes before Premium admission while simulation reta
   assert.match(designStart, /navigation\.navigate\(ROUTES\.PRACTICE_SETUP/);
   assert.match(designStart, /mode: resolvedMode/);
   assert.match(designStart, /topicId: topic\.id/);
-  assert.match(designStart, /if \(target === "setup"\) \{[\s\S]*?ROUTES\.PRACTICE_SETUP[\s\S]*?\} else \{[\s\S]*?ROUTES\.PRACTICE_SESSION/);
+  assert.match(designStart, /if \(target === "setup"\) \{[\s\S]*?ROUTES\.PRACTICE_SETUP[\s\S]*?\} else \{[\s\S]*?openPracticeSession\(/);
   const freeStart = designStart.slice(designStart.indexOf("if (!requiresPremiumProductMode(resolvedMode))"), designStart.indexOf("if (designAdmissionPendingRef.current)"));
-  assert.match(freeStart, /if \(target === "setup"\)[\s\S]*?ROUTES\.PRACTICE_SETUP[\s\S]*?else[\s\S]*?ROUTES\.PRACTICE_SESSION/);
+  assert.match(freeStart, /if \(target === "setup"\)[\s\S]*?ROUTES\.PRACTICE_SETUP[\s\S]*?else[\s\S]*?openPracticeSession\(/);
   for (const field of ["mode: resolvedMode", "source", "topicId: topic.id", "trackId: activeTrack.id"]) assert.ok(freeStart.includes(field), field);
   assert.match(freeStart, /return;\s*\}/);
   assert.doesNotMatch(freeStart, /authorizePremiumSessionStart/);

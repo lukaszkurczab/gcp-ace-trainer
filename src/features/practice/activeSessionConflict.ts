@@ -8,7 +8,7 @@ import { ALGORITHM_MODE_IDS } from "../../tracks/coding-interview/domain";
 import { CERTIFICATION_MODES, isCertificationPracticeModeId } from "../../tracks/certification";
 import { isDesignInterviewModeId } from "../../tracks/design-interview";
 import { modeLabel } from "../home/tabs/activityPresentation";
-import { buildCertificationPracticeResumeRoute, buildDesignInterviewPracticeResumeRoute, buildPracticeSessionConfig, type PracticeSessionRouteParams } from "./sessionConfig";
+import { buildCertificationPracticeResumeRoute, buildDesignInterviewPracticeResumeRoute, buildDesignInterviewSimulationResumeRoute, buildPracticeSessionConfig, type PracticeSessionRouteParams } from "./sessionConfig";
 
 /** True when starting `requestedModeId` in `requestedTrackId` would collide with another active session. */
 export function isActiveSessionConflict(active: TrainingSession | null | undefined, requestedModeId: string, requestedTrackId: TrackId = CODING_INTERVIEW_TRACK_ID): active is TrainingSession {
@@ -25,6 +25,7 @@ export type ConflictResumeTarget =
   | Readonly<{ kind: "interview_simulation"; profileId: string }>
   | Readonly<{ kind: "interview_simulation_unavailable" }>
   | Readonly<{ kind: "certification_exam"; trackId: TrackId; sessionId: string }>
+  | Readonly<{ kind: "design_simulation"; params: RootStackParamList[typeof ROUTES.DESIGN_INTERVIEW_SIMULATION] }>
   | Readonly<{ kind: "home" }>;
 
 /**
@@ -48,7 +49,9 @@ export function resolveConflictResumeTarget(session: TrainingSession, params: Pr
     const family = getTrackRegistration(session.trackId).familyId;
     if (family === "certification" && isCertificationPracticeModeId(session.modeId)) return { kind: "practice", params: buildCertificationPracticeResumeRoute(session) };
     if (family === "certification" && session.modeId === "certification-exam-simulation") return { kind: "certification_exam", trackId: session.trackId, sessionId: session.id };
-    if (family === "design_interview" && isDesignInterviewModeId(session.modeId) && session.modeId !== "design-interview-simulation") return { kind: "practice", params: buildDesignInterviewPracticeResumeRoute(session) };
+    if (family === "design_interview" && isDesignInterviewModeId(session.modeId)) return session.modeId === "design-interview-simulation"
+      ? { kind: "design_simulation", params: buildDesignInterviewSimulationResumeRoute(session).params }
+      : { kind: "practice", params: buildDesignInterviewPracticeResumeRoute(session) };
   } catch {
     // An exact resume route could not be rebuilt; Today of the session's track offers the resume instead.
   }
@@ -148,10 +151,11 @@ export async function openPracticeSessionOrAskAboutConflict(input: Readonly<{
  * "Resume" for a conflicting session: a session of another track first becomes the active track (so Today and
  * Practice follow it), then its own exact route opens. Without an exact route, Today of that track offers the resume.
  */
-type ResumeRoutes = Pick<RootStackParamList, typeof ROUTES.PRACTICE_SESSION | typeof ROUTES.ALGORITHMS_INTERVIEW_SIMULATION | typeof ROUTES.EXAM>;
+type ResumeRoutes = Pick<RootStackParamList, typeof ROUTES.PRACTICE_SESSION | typeof ROUTES.ALGORITHMS_INTERVIEW_SIMULATION | typeof ROUTES.DESIGN_INTERVIEW_SIMULATION | typeof ROUTES.EXAM>;
 type ResumeRouteCall = {
   (name: typeof ROUTES.PRACTICE_SESSION, params: ResumeRoutes[typeof ROUTES.PRACTICE_SESSION]): void;
   (name: typeof ROUTES.ALGORITHMS_INTERVIEW_SIMULATION, params: ResumeRoutes[typeof ROUTES.ALGORITHMS_INTERVIEW_SIMULATION]): void;
+  (name: typeof ROUTES.DESIGN_INTERVIEW_SIMULATION, params: ResumeRoutes[typeof ROUTES.DESIGN_INTERVIEW_SIMULATION]): void;
   (name: typeof ROUTES.EXAM, params: ResumeRoutes[typeof ROUTES.EXAM]): void;
 };
 /** The routes a conflicting session resumes on, typed like the app stack, so screens pass their own `navigation`. */
@@ -181,6 +185,7 @@ export function navigateToConflictResumeTarget(navigation: ConflictResumeNavigat
   const open = replace && navigation.replace ? navigation.replace : navigation.navigate;
   if (target.kind === "practice") open(ROUTES.PRACTICE_SESSION, target.params);
   else if (target.kind === "interview_simulation") open(ROUTES.ALGORITHMS_INTERVIEW_SIMULATION, { profileId: target.profileId });
+  else if (target.kind === "design_simulation") open(ROUTES.DESIGN_INTERVIEW_SIMULATION, target.params);
   else if (target.kind === "certification_exam") open(ROUTES.EXAM, { trackId: target.trackId, expectedSessionId: target.sessionId });
   else navigation.navigate(ROUTES.HOME);
 }

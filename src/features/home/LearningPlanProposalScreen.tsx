@@ -447,7 +447,7 @@ function fitSuggestionCopy(suggestion: FitSuggestion, locale: AppLocale, t: Tran
 
 function isProposal(state: LearningPlanProposalResult): state is Extract<LearningPlanProposalResult, { proposal: unknown }> { return "proposal" in state; }
 
-function failureDescription(kind: Exclude<LearningPlanProposalResult["kind"], "ready" | "shortened" | "shortfall" | "stale">, activeSessionReason?: "another_track_active" | "active_session_not_indexed" | "active_session_mode_unavailable" | "active_session_length_unavailable"): string {
+export function failureDescription(kind: Exclude<LearningPlanProposalResult["kind"], "ready" | "shortened" | "shortfall" | "stale">, activeSessionReason?: "another_track_active" | "active_session_not_indexed" | "active_session_mode_unavailable" | "active_session_length_unavailable"): string {
   if (kind === "no_goal") return "Set an active goal before creating a plan.";
   if (kind === "goal_paused") return "Resume your goal before creating a plan.";
   if (kind === "budget_required") return "Choose how much time you can spend on this track each study day.";

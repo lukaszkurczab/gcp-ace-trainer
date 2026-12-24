@@ -44,6 +44,18 @@ test("the dialog offers a preferred Resume, a destructive End and start, and Can
   assert.deepEqual(calls, ["resume", "end"]);
 });
 
+test("resume target: an unfinished Design simulation reopens on its own screen with its exact session", async () => {
+  const simulation = { id: "d1", trackId: "backend-system-design-interview", modeId: "design-interview-simulation", status: "active", configurationSnapshot: { kind: "designInterviewSimulation", simulationProfileId: "p1", simulationProfileVersion: "1" } } as unknown as TrainingSession;
+  const calls: unknown[] = [];
+  await resumeConflictingSession({
+    navigation: { navigate: (name: string, params?: unknown) => { calls.push([name, params]); } },
+    params: { mode: "design-interview-learn-framework", trackId: simulation.trackId } as never,
+    selectTrack: async () => { calls.push("select"); },
+    session: simulation,
+  });
+  assert.deepEqual(calls, [[ROUTES.DESIGN_INTERVIEW_SIMULATION, { trackId: simulation.trackId, profileId: "p1", expectedSessionId: "d1" }]]);
+});
+
 test("resume target: same route with the active mode, interview simulation profile, or home", () => {
   const params = { mode: ALGORITHM_MODE_IDS.guidedPractice, trackId: CODING_INTERVIEW_TRACK_ID } as never;
   const practice = resolveConflictResumeTarget(session(ALGORITHM_MODE_IDS.learnApproach), params);
