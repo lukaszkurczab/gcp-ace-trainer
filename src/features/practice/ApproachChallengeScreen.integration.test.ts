@@ -352,7 +352,6 @@ test("production Approach Challenge screen withholds option keys until save and 
       stage,
       questionId: question.questionId,
       prompt: question.prompt,
-      constraints: question.constraints ?? [],
       interaction: { interactionType: question.interaction.type, model: review },
       accepted,
       result: accepted ? { kind: stage === "approach" ? "partial" : "incorrect", earnedPoints: 0, maxPoints: 1 } : null,
@@ -489,7 +488,7 @@ test("the Approach Challenge runner drives the foreground clock while it is open
   const { canonicalInteractionRegistry: registry } = require("../../content/canonical/interactions/registry.ts");
   const stage = { kind: "ready", sessionId: "clock-session", occurrenceId: "approach-occurrence", problemId: problem.problemId,
     problemIndex: 1, problemCount: 1, stage: "approach", questionId: problem.approachQuestion.questionId, prompt: problem.approachQuestion.prompt,
-    constraints: [], interaction: { interactionType: problem.approachQuestion.interaction.type, model: registry.present(problem.approachQuestion, null) },
+    interaction: { interactionType: problem.approachQuestion.interaction.type, model: registry.present(problem.approachQuestion, null) },
     accepted: false, result: null, feedback: null, analyzedApproachId: null, methodReveal: null };
   const calls: string[] = [];
   const original = { stage: screenFacade.getApproachChallengeStageProjection, enter: screenFacade.enterApproachChallengeForeground, leave: screenFacade.leaveApproachChallengeForeground };
@@ -688,7 +687,6 @@ function historyDetail(sessionId: string) {
     occurrenceId,
     questionId: `${occurrenceId}-question`,
     prompt: `Saved history for ${sessionId}`,
-    constraints: [],
     interaction: { interactionType: "choice_single", model: { renderer: { options: [{ id: "saved", text: "Saved answer", selected: true }] } } },
     response: { optionId: "saved" },
     result: null,
@@ -834,7 +832,7 @@ for (const intent of ["end", "pause", "back", "blocked"] as const) {
     const { canonicalInteractionRegistry } = require("../../content/canonical/interactions/registry.ts");
     screenFacade.getApproachChallengeStageProjection = async () => ({
       kind: "ready", sessionId: "confirmed-ui-session", occurrenceId: "unanswered-ui-stage", problemId: "ui-problem", problemIndex: 1, problemCount: 5,
-      stage: "approach", questionId: question.questionId, prompt: question.prompt, constraints: [],
+      stage: "approach", questionId: question.questionId, prompt: question.prompt,
       interaction: { interactionType: question.interaction.type, model: canonicalInteractionRegistry.present(question, null) },
       accepted: false, result: null, feedback: null, analyzedApproachId: null, methodReveal: null,
     });
@@ -943,7 +941,7 @@ test("history shares actual quiz Details for all outcomes and withholds unanswer
         const option = stage === "approach" ? q1 : q2;
         const response = option ? { type: question.interaction.type, optionId: option.optionId } : null;
         const evaluation = response ? registry.evaluate(question, response) : null;
-        return { stage, occurrenceId: `history-${grade}-${stage}`, questionId: question.questionId, prompt: question.prompt, constraints: [],
+        return { stage, occurrenceId: `history-${grade}-${stage}`, questionId: question.questionId, prompt: question.prompt,
           interaction: { interactionType: question.interaction.type, model: response ? registry.presentReview(question, response) : registry.present(question, null) }, response, result: evaluation?.result ?? null,
           feedback: evaluation ? { ...evaluation.feedback, details: stage === "approach" ? {} : evaluation.feedback.details, approachExplanation: stage === "approach" ? {
             reason: question.feedback.reason, options: question.interaction.options.filter((entry: any) => entry.grade === "correct")

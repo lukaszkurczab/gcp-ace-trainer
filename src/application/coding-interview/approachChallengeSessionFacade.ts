@@ -43,7 +43,6 @@ export type ApproachChallengeStageProjection = Readonly<{
   stage: "approach" | "complexity";
   questionId: string;
   prompt: string;
-  constraints: readonly string[];
   interaction: Readonly<{ interactionType: string; model: unknown }>;
   accepted: boolean;
   result: Readonly<{ kind: "correct" | "partial" | "incorrect"; earnedPoints: number; maxPoints: number }> | null;
@@ -56,7 +55,6 @@ export type ApproachChallengeDetailedStage = Readonly<{
   occurrenceId: string;
   questionId: string;
   prompt: string;
-  constraints: readonly string[];
   interaction: Readonly<{ interactionType: string; model: unknown }>;
   response: unknown | null;
   result: Readonly<{ kind: "correct" | "partial" | "incorrect"; earnedPoints: number; maxPoints: number }> | null;
@@ -157,7 +155,7 @@ async function readApproachChallengeStageProjection(): Promise<ApproachChallenge
     const reveal = projectApproachChallengeMethodReveal(problem, attemptSet.some((candidate) => candidate.occurrenceId === stageInfo.entry.approachOccurrenceId));
     return Object.freeze({ kind: "ready", sessionId: session.id, occurrenceId: occurrence.occurrenceId, problemId: stageInfo.entry.problemRef.problemId,
       problemIndex: stageInfo.problemIndex + 1, problemCount: manifest.actualProblemCount, stage: stageInfo.stage, questionId: question.questionId,
-      prompt: question.prompt, constraints: Object.freeze([...(question.constraints ?? [])]),
+      prompt: question.prompt,
       interaction: Object.freeze({ interactionType: question.interaction.type, model: attempt
         ? canonicalInteractionRegistry.presentReview(question, attempt.response, requirePinnedOptionOrder(session, occurrence.occurrenceId))
         : canonicalInteractionRegistry.present(question, null, requirePinnedOptionOrder(session, occurrence.occurrenceId)) }),
@@ -269,11 +267,11 @@ export async function getApproachChallengeDetailedHistory(sessionId: string): Pr
         if (occurrence.item.questionId !== question.questionId) throw new Error("Historical question identity does not match the exact paired problem.");
         const attempt = byOccurrence.get(occurrence.occurrenceId);
         if (!attempt) return Object.freeze({ stage, occurrenceId: occurrence.occurrenceId, questionId: question.questionId, prompt: question.prompt,
-          constraints: Object.freeze([...(question.constraints ?? [])]), interaction: canonicalInteractionRegistry.present(question, null, requirePinnedOptionOrder(session, occurrence.occurrenceId)), response: null, result: null, feedback: null });
+          interaction: canonicalInteractionRegistry.present(question, null, requirePinnedOptionOrder(session, occurrence.occurrenceId)), response: null, result: null, feedback: null });
         const evaluation = canonicalInteractionRegistry.evaluate(question, attempt.response);
         if (!evaluation.complete || !evaluation.result || evaluation.result.kind !== attempt.result.kind || evaluation.result.earnedPoints !== attempt.result.earnedPoints || evaluation.result.maxPoints !== attempt.result.maxPoints) throw new Error("Historical response no longer matches its pinned result.");
         return Object.freeze({ stage, occurrenceId: occurrence.occurrenceId, questionId: question.questionId, prompt: question.prompt,
-          constraints: Object.freeze([...(question.constraints ?? [])]), interaction: Object.freeze({ interactionType: question.interaction.type,
+          interaction: Object.freeze({ interactionType: question.interaction.type,
             model: canonicalInteractionRegistry.presentReview(question, attempt.response, requirePinnedOptionOrder(session, occurrence.occurrenceId)) }),
           response: attempt.response, result: Object.freeze({ kind: attempt.result.kind, earnedPoints: attempt.result.earnedPoints, maxPoints: attempt.result.maxPoints }),
           feedback: evaluation.feedback ? projectStageFeedback(problem, stage, evaluation.feedback) : null });

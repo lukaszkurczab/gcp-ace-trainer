@@ -62,10 +62,10 @@ function splitExampleTask(text: string): Readonly<{ example: string; following: 
     : { example: text.trim(), following: null };
 }
 
-/** One constraints section, preserving unique assumptions from both authored sources. */
-export function approachPromptConstraints(document: ApproachPrompt, constraints: readonly string[]): readonly string[] {
+/** One constraints section from the limits authored in the prompt itself. */
+export function approachPromptConstraints(document: ApproachPrompt): readonly string[] {
   const seen = new Set<string>();
-  return [...document.parts.filter(part => part.kind === "constraints").map(part => part.text), ...constraints]
+  return document.parts.filter(part => part.kind === "constraints").map(part => part.text)
     // ";" separates bullets only before another limit ("… ; -1 ≤ x"); elsewhere it sits inside a sentence.
     .flatMap(text => text.split(/\n+|;\s*(?=[^\s;]+\s*[≤≥<>])/u)).map(text => text.replace(/^\s*•\s*/u, "").trim()).filter(text => {
       const identity = text.replace(/\s+/gu, "").replace(/\.+$/u, "");

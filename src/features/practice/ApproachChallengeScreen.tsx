@@ -33,7 +33,6 @@ import type { PracticeSurfacePhase } from "./practiceSessionPresentation";
 type Props = NativeStackScreenProps<RootStackParamList, typeof ROUTES.APPROACH_CHALLENGE>;
 type Settings = ApproachChallengeSetupSettings;
 type Model = { kind: "setup"; selection: ApproachChallengeSelection } | { kind: "session"; stage: ApproachChallengeStageProjection } | { kind: "detail"; detail: ApproachChallengeDetailedHistory } | { kind: "unavailable"; reason: string };
-const NO_ADDITIONAL_CONSTRAINTS: readonly string[] = Object.freeze([]);
 
 
 /** UI for the complete approach plus complexity exercise. All answers, scoring, pins and resume state stay in the ACM facade. */
@@ -406,7 +405,7 @@ export function ApproachChallengeScreen({ navigation, route }: Props) {
       <Text maxFontSizeMultiplier={2} style={styles.sessionContext}>{t("Problem {{current}} of {{total}} · Step {{step}}/2", { current: stage.problemIndex, total: stage.problemCount, step: stage.stage === "approach" ? 1 : 2 })}</Text>
       {preferencesWarning}
       {stage.stage === "complexity" && stage.methodReveal ? <Card><Text style={styles.label}>{t(stage.methodReveal.title)}</Text><Text style={styles.copy}>{t(stage.methodReveal.description)}</Text></Card> : null}
-      <ApproachChallengeQuestion prompt={stage.prompt} constraints={stage.stage === "approach" ? NO_ADDITIONAL_CONSTRAINTS : stage.constraints} />
+      <ApproachChallengeQuestion prompt={stage.prompt} />
       <Text accessibilityRole="header" style={styles.label}>{t(stage.stage === "approach" ? "Choose an approach" : "Analyze the complexity")}</Text>
       {stage.stage === "approach" ? <Text maxFontSizeMultiplier={2} style={styles.copy}>{t("Pick the approach that meets every requirement at the lowest time and memory cost.")}</Text> : null}
       {options.map((option, index) => {

@@ -7,11 +7,11 @@ import { spacing, type AppColors } from "../../theme";
 import { approachPromptConstraints, approachPromptParagraphs, formatApproachExample, parseApproachChallengePrompt } from "./approachChallengePrompt";
 import { QuestionBlock } from "./QuestionBlock";
 
-export const ApproachChallengeQuestion = memo(function ApproachChallengeQuestion({ prompt, constraints }: Readonly<{ prompt: string; constraints: readonly string[] }>) {
+export const ApproachChallengeQuestion = memo(function ApproachChallengeQuestion({ prompt }: Readonly<{ prompt: string }>) {
   const styles = useThemedStyles(createStyles);
   const { t } = useTranslation("common");
   const document = useMemo(() => parseApproachChallengePrompt(prompt), [prompt]);
-  const uniqueConstraints = useMemo(() => approachPromptConstraints(document, constraints), [document, constraints]);
+  const uniqueConstraints = useMemo(() => approachPromptConstraints(document), [document]);
   return <QuestionBlock><View style={styles.document}>
     {document.title ? <Text selectable accessibilityRole="header" style={styles.title}>{withInlineCode(document.title)}</Text> : null}
     {document.parts.filter(part => part.kind !== "constraints").map((part, index) => {
