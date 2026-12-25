@@ -10,7 +10,7 @@ import { createResolvedContentRef, resolvedContentRefsEqual, type ResolvedConten
 import { reviewEvidenceMatchesAttempt } from "../../domain/learning/mentalUnitEvidence";
 import { isCanonicalOptionOrder, prepareCanonicalOptionOrder } from "../canonical/canonicalOptionOrder";
 import { prepareCanonicalPlanOccurrences, buildCanonicalSessionPlan, validateCanonicalSessionPlan, applyCanonicalPlanReplacements, CANONICAL_TRAINING_RELEASE } from "../canonical/canonicalSessionPlanMechanics";
-import { assertCanonicalReviewSourceProofs, createCanonicalReviewSourceSnapshot, canonicalQuestionReviewEvidence, createCanonicalAttempt, limitQuestionsToReviewNeeds, reviewNeedForQuestion, sameCurrentReviewUnit, scopeAttemptsToLearningTrack, scopeReviewsToLearningTrack } from "../canonical/canonicalFamilyMechanics";
+import { assertCanonicalReviewSourceProofs, createCanonicalReviewSourceSnapshot, canonicalQuestionReviewEvidence, createCanonicalAttempt, limitQuestionsToReviewNeeds, practicePoolForTopic, reviewNeedForQuestion, sameCurrentReviewUnit, scopeAttemptsToLearningTrack, scopeReviewsToLearningTrack, sessionTopicNodeId } from "../canonical/canonicalFamilyMechanics";
 import { selectPracticeQuestions } from "../canonical/practiceQuestionSelector";
 import { qualifyPackageAttempts } from "../../domain/learning/packageCompletionRule";
 import { selectCertificationExamQuestions } from "./certificationExamSelection";
@@ -64,7 +64,8 @@ export class CertificationTrainingRuntime implements TrainingFamilyRuntime {
     const supportsCaseBlocks = this.catalog.trackId === CASE_TRACK_ID && mode.modeId === "certification-focus-practice" && mode.selection.kind === "node";
     const caseQuestionIds = new Set(indexCaseRecipes(this.catalog.questions).flatMap(c => c.steps.map(step => step.questionId)));
     const eligibleStandalone = (questions: readonly TrainingQuestionSummary[]) => questions.filter(q => !caseQuestionIds.has(q.questionId));
-    const baseSource = mode.selection.kind === "evidence_conditioned" ? this.eligibleEvidence(mode, input.reviews, input.now, reviewSource, input.attempts).filter(q => !caseQuestionIds.has(q.questionId) || (reviewSource === "due_queue" && this.usesDueQueueReview(mode.modeId))) : supportsCaseBlocks ? this.catalog.getPool(mode.modeId) : eligibleStandalone(this.catalog.getPool(mode.modeId));
+    const topicPool = () => request.mentalUnitId === undefined ? practicePoolForTopic(this.catalog, mode, input.request) : this.catalog.getPool(mode.modeId);
+    const baseSource = mode.selection.kind === "evidence_conditioned" ? this.eligibleEvidence(mode, input.reviews, input.now, reviewSource, input.attempts).filter(q => !caseQuestionIds.has(q.questionId) || (reviewSource === "due_queue" && this.usesDueQueueReview(mode.modeId))) : supportsCaseBlocks ? topicPool() : eligibleStandalone(topicPool());
     const selectedNodeId = request.mentalUnitId === undefined ? mode.selection.kind === "node" ? mode.selection.nodeId : undefined
       : this.catalog.completionRule?.ruleVersion === 3 ? requiredUnitNodeId(this.catalog, request.mentalUnitId) : mode.selection.kind === "node" ? mode.selection.nodeId : undefined;
     const v3UnitTarget = request.mentalUnitId !== undefined && isRequiredV3Unit(this.catalog, selectedNodeId, request.mentalUnitId);
@@ -137,7 +138,7 @@ export class CertificationTrainingRuntime implements TrainingFamilyRuntime {
     if (rawUnitId !== undefined && (typeof rawUnitId !== "string" || !rawUnitId.trim())) throw new Error("Certification focused-practice scope is invalid.");
     const mentalUnitId = typeof rawUnitId === "string" ? rawUnitId : undefined;
     if (mentalUnitId !== undefined && (session.modeId !== "certification-focus-practice" || mode.selection.kind !== "node")) throw new Error("Certification focused-practice scope is invalid.");
-    const selectedNodeId = mentalUnitId === undefined ? mode.selection.kind === "node" ? mode.selection.nodeId : undefined
+    const selectedNodeId = mentalUnitId === undefined ? sessionTopicNodeId(this.catalog, mode, session)
       : this.catalog.completionRule?.ruleVersion === 3 ? requiredUnitNodeId(this.catalog, mentalUnitId) : mode.selection.kind === "node" ? mode.selection.nodeId : undefined;
     if (mentalUnitId !== undefined && !selectedNodeId) throw new Error("Certification focused-practice node is unavailable.");
     const scopedMode = mentalUnitId !== undefined && this.catalog.completionRule?.ruleVersion === 3 ? resolveRequiredUnitFocusMode(mode, this.catalog.completionRule, selectedNodeId!, mentalUnitId) : mode;

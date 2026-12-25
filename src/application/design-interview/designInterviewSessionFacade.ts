@@ -22,7 +22,7 @@ import { projectCanonicalSourceEvidence, type CanonicalSourceLink } from "../can
 import { projectDimensionReviewControls } from "../canonical/dimensionReviewControls";
 import type { TrainingQuestionSummary } from "../trainingLifecycle/contracts";
 
-type DesignOpenInput = Readonly<{ modeId: DesignInterviewModeId; requestedLength?: number; source?: string; expectedSessionId?: string; trackId: TrackId }>;
+type DesignOpenInput = Readonly<{ modeId: DesignInterviewModeId; nodeId?: string; requestedLength?: number; source?: string; expectedSessionId?: string; trackId: TrackId }>;
 export type DesignInterviewPracticeProjection = Readonly<{
   session: TrainingSession;
   question: TrainingQuestionSummary;

@@ -342,19 +342,20 @@ export function buildTopicRoadmapNodes(input: {
 
   switch (track.kind) {
     case "certification": {
-      const mode = contentPackageRuntimeOwner.getPreparedDiscovery(input.activeTrackId).track.modes.find((candidate) => candidate.modeId === "certification-focus-practice");
+      const track = contentPackageRuntimeOwner.getPreparedDiscovery(input.activeTrackId).track;
+      const mode = track.modes.find((candidate) => candidate.modeId === "certification-focus-practice");
       const freeNodeId = mode?.selection.kind === "node" ? mode.selection.nodeId : "";
       const attempts = currentAttemptsForCanonicalTrack(input.trainingAttempts, input.activeTrackId);
       return getTrackRoadmapCatalog(input.activeTrackId).map((node) => {
         const isFreeNode = node.id === freeNodeId;
-        const practiced = isFreeNode ? attempts.filter((attempt) => attempt.item.questionId).length : 0;
+        const practiced = attempts.filter((attempt) => track.getQuestion(attempt.item.questionId)?.nodeId === node.id).length;
         const status = isFreeNode ? "current" : "premium" as const;
         return {
           detail: { description: node.description, kind: "authored" as const },
           id: node.id,
           label: isFreeNode ? (practiced > 0 ? "Practiced" : "Current") : "Premium",
           prerequisiteNodeIds: [],
-          progress: isFreeNode ? Math.min(1, practiced / 50) : 0,
+          progress: Math.min(1, practiced / 50),
           status,
           title: node.title,
           tone: getTopicTone(status),
@@ -362,18 +363,20 @@ export function buildTopicRoadmapNodes(input: {
       });
     }
     case "design_interview": {
-      const mode = contentPackageRuntimeOwner.getPreparedDiscovery(input.activeTrackId).track.modes[0];
+      const track = contentPackageRuntimeOwner.getPreparedDiscovery(input.activeTrackId).track;
+      const mode = track.modes[0];
       const freeNodeId = mode?.selection.kind === "node" ? mode.selection.nodeId : "";
-      const practiced = currentAttemptsForCanonicalTrack(input.trainingAttempts, input.activeTrackId).filter((attempt) => attempt.item.questionId).length;
+      const attempts = currentAttemptsForCanonicalTrack(input.trainingAttempts, input.activeTrackId);
       return getTrackRoadmapCatalog(input.activeTrackId).map((node) => {
         const isFreeNode = node.id === freeNodeId;
+        const practiced = attempts.filter((attempt) => track.getQuestion(attempt.item.questionId)?.nodeId === node.id).length;
         const status = isFreeNode ? "current" : "premium" as const;
         return {
           detail: { description: node.description, kind: "authored" as const },
           id: node.id,
           label: isFreeNode ? (practiced > 0 ? "Practiced" : "Current") : "Premium",
           prerequisiteNodeIds: [],
-          progress: isFreeNode ? Math.min(1, practiced / 50) : 0,
+          progress: Math.min(1, practiced / 50),
           status,
           title: node.title,
           tone: getTopicTone(status),
@@ -404,7 +407,7 @@ export function buildTopicRoadmapNodes(input: {
           id: node.id,
           label: isFreeNode ? "Recommended" : "Premium",
           prerequisiteNodeIds: roadmapNode?.prerequisiteNodeIds ?? [],
-          progress: isFreeNode && nodeProgress && nodeProgress.itemCount > 0 ? nodeProgress.uniquePracticedItemCount / nodeProgress.itemCount : 0,
+          progress: nodeProgress && nodeProgress.itemCount > 0 ? nodeProgress.uniquePracticedItemCount / nodeProgress.itemCount : 0,
           ...(roadmapNode ? { section: roadmapNode.kind } : {}),
           status,
           title: node.title,

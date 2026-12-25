@@ -77,12 +77,17 @@ export class ContentPackageRuntimeOwner {
     if (input.nodeId) {
       const offeredNode = this.availableOfferForMode(input.trackId, input.modeId);
       if (offeredNode?.familyId === input.familyId && offeredNode.nodeId === input.nodeId) {
-        const resolved = await this.resolveExactArtifact({ trackId: offeredNode.trackId, contentVersion: offeredNode.contentVersion, artifactSha256: offeredNode.artifactSha256 });
-        resolved.track.getMode(input.modeId);
-        return resolved;
+        try {
+          const resolved = await this.resolveExactArtifact({ trackId: offeredNode.trackId, contentVersion: offeredNode.contentVersion, artifactSha256: offeredNode.artifactSha256 });
+          resolved.track.getMode(input.modeId);
+          return resolved;
+        } catch (error) {
+          // D22: Premium practises from the bundled data; a separate node package is used only when installed.
+          if (!(error instanceof ExactContentArtifactUnavailableError)) throw error;
+        }
       }
       const bundledMode = track.getMode(input.modeId);
-      if (bundledMode.selection.kind !== "node" || bundledMode.selection.nodeId !== input.nodeId) {
+      if (bundledMode.selection.kind !== "node" || !track.getQuestionsForNode(input.nodeId).length) {
         throw new Error(`Product node ${input.trackId}/${input.nodeId} is unavailable for mode ${input.modeId}.`);
       }
     }

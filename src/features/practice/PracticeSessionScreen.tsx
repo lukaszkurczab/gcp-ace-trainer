@@ -597,6 +597,7 @@ async function loadOrStartAlgorithmsPractice(params: PracticeSessionRouteParams,
     await startAlgorithmsSession({
       feedbackMode: params.feedbackMode,
       modeId,
+      nodeId: params.nodeId,
       requestedLength: params.sessionLength as 10 | 20 | 40,
       reviewItemRefs: params.reviewItemRefs,
       reviewSource: params.reviewSource,

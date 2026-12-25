@@ -15,6 +15,7 @@ import { showSheetDialog } from "../../components/SheetDialog";
 import { openPracticeSessionOrAskAboutConflict, resumeConflictingSession } from "./activeSessionConflict";
 import { contentPackageRuntimeOwner } from "../../application/contentPackageRuntimeOwner";
 import { usePatternlyAccount } from "../../application/account/AccountSessionProvider";
+import { usePremiumAccessRevision } from "../../application/premiumAccessRevision";
 import { listAvailablePremiumNodeOffers } from "../../content/application/premiumNodeOfferAccess";
 import { describePremiumNodeOfferFailure } from "../../content/application/premiumNodeOfferPresentation";
 import { radius, spacing, typography } from "../../theme";
@@ -199,6 +200,7 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
   }, [isFocused]);
   const { fontScale } = useWindowDimensions();
   const account = usePatternlyAccount();
+  usePremiumAccessRevision();
   const { ownerMatches, readState, requestKey, retry } = usePracticeReadModel({
     errorFallback: t("We couldn’t load the session settings."),
     includeReviews: practiceSetupNeedsReviewRead(route.params?.mode),
@@ -311,15 +313,15 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
   const routedUnitChapter = route.params?.mentalUnitId && canonicalTrack.completionRule?.ruleVersion === 3
     ? canonicalTrack.completionRule!.chapters.find((chapter) => chapter.units.some((unit) => unit.mentalUnitId === route.params!.mentalUnitId))
     : undefined;
-  const v3UnitRoute = routedUnitChapter?.nodeId === route.params?.topicId;
-  const premiumUnitRoute = v3UnitRoute && route.params?.topicId !== canonicalNodeId;
-  if (route.params?.topicId !== undefined && route.params.topicId !== canonicalNodeId && !v3UnitRoute && !selectedPremiumOffer) {
+  const v3UnitRoute = routedUnitChapter !== undefined && routedUnitChapter.nodeId === route.params?.topicId;
+  const premiumTopicRoute = route.params?.topicId !== undefined && route.params.topicId !== canonicalNodeId && !selectedPremiumOffer;
+  if (premiumTopicRoute && !v3UnitRoute && canonicalTrack.getQuestionsForNode(route.params!.topicId!).length === 0) {
     return renderUnavailable(t("This topic is not included in your free content."), undefined, undefined, true);
   }
-  const premiumAccess = premiumUnitRoute || selectedPremiumOffer ? account.readCurrentPremiumAccess() : "allowed";
-  if ((premiumUnitRoute || selectedPremiumOffer) && premiumAccess !== "allowed") {
+  const premiumAccess = premiumTopicRoute || selectedPremiumOffer ? account.readCurrentPremiumAccess() : "allowed";
+  if (premiumAccess !== "allowed") {
     return renderUnavailable(premiumAccess === "denied"
-      ? t("This required exam topic needs Premium access.")
+      ? v3UnitRoute || selectedPremiumOffer ? t("This required exam topic needs Premium access.") : t("This topic is not included in your free content.")
       : t("Premium access is currently unavailable. Check your account and try again."), undefined, undefined, premiumAccess === "denied");
   }
   const requestedMode = route.params?.mode ?? canonicalTrack.modes[0]?.modeId;
@@ -396,7 +398,7 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
   const selectedFocusTopicId = focusPractice
     ? focusTopicId ?? (v3UnitRoute ? routedUnitChapter!.nodeId : canonicalNodeId)
     : null;
-  const requiredFocusTopicId = focusMentalUnitId && v3UnitRoute ? routedUnitChapter!.nodeId : canonicalNodeId;
+  const requiredFocusTopicId = focusMentalUnitId && v3UnitRoute ? routedUnitChapter!.nodeId : route.params?.topicId ?? canonicalNodeId;
 
   function startSession() {
     const mode = selectedMode;

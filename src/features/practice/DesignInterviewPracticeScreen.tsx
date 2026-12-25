@@ -120,6 +120,7 @@ export function DesignInterviewPracticeScreen({ navigation, route }: Props) {
         const opened = await openDesignInterviewPracticeSession({
           expectedSessionId: route.params.expectedSessionId,
           modeId: mode,
+          nodeId: route.params.nodeId,
           requestedLength: route.params.sessionLength,
           source: route.params.source,
           trackId: route.params.trackId,

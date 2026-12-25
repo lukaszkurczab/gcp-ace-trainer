@@ -46,6 +46,7 @@ import { usePatternlyAccount } from "../../application/account/AccountSessionPro
 import { resolveCertificationExamAccess } from "./certificationExamAccess";
 import { contentPackageRuntimeOwner } from "../../application/contentPackageRuntimeOwner";
 import { getProductSimulationModeConfig } from "../../content/canonical/productModeConfig";
+import { usePremiumAccessRevision } from "../../application/premiumAccessRevision";
 import { requiresPremiumProductMode } from "../../application/trainingLifecycle/premiumProductModePolicy";
 import { isDesignInterviewModeId } from "../../tracks/design-interview";
 
@@ -142,6 +143,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
   const { colors: palette } = useAppPreferences();
   const { t } = useTranslation("common");
   const account = usePatternlyAccount();
+  usePremiumAccessRevision();
   const { fontScale } = useWindowDimensions();
   const largeText = fontScale >= 1.3;
   const examAdmissionPendingRef = useRef(false);
@@ -204,10 +206,13 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
   } catch (error) {
     return renderUnavailable(describeOperationalFailure(error, t("Practice data is unavailable.")));
   }
-  if (route.params?.topicId !== undefined && route.params.topicId !== canonicalNodeId) {
-    const requestedTopicTitle = topicTitleForNode(activeTrack.id, route.params.topicId);
+  const premiumTopicId = route.params?.topicId !== undefined && route.params.topicId !== canonicalNodeId ? route.params.topicId : null;
+  const premiumTopicAccess = premiumTopicId === null ? "allowed"
+    : contentPackageRuntimeOwner.getPreparedDiscovery(activeTrack.id).track.getQuestionsForNode(premiumTopicId).length > 0 ? account.readCurrentPremiumAccess() : "denied";
+  if (premiumTopicId !== null && premiumTopicAccess !== "allowed") {
+    const requestedTopicTitle = topicTitleForNode(activeTrack.id, premiumTopicId);
     return renderUnavailable(
-      t("This topic is not included in your free content."),
+      premiumTopicAccess === "denied" ? t("This topic is not included in your free content.") : t("Premium access is currently unavailable. Check your account and try again."),
       t("Choose another topic"),
       () => navigation.navigate(ROUTES.TOPIC_ROADMAP, { topicId: canonicalNodeId, trackId: activeTrack.id }),
       requestedTopicTitle,
