@@ -7,7 +7,8 @@
       "term": "Adjacency list",
       "aliases": [
         "adjacency list",
-        "adjacency lists"
+        "adjacency lists",
+        "adjacency-list"
       ],
       "definition": "A graph representation that stores, for every node, the list of nodes it has an edge to.",
       "sourceRef": "https://en.wikipedia.org/wiki/Adjacency_list",
@@ -56,6 +57,20 @@
       ]
     },
     {
+      "termId": "asymptotic",
+      "term": "Asymptotic (bound)",
+      "aliases": [
+        "asymptotic",
+        "asymptotic upper bound"
+      ],
+      "definition": "Describes how a cost grows as the input becomes large, ignoring constant factors and smaller terms. An asymptotic upper bound says the cost grows no faster than the given function.",
+      "example": "3n² + 10n grows asymptotically like n².",
+      "sourceRef": "https://en.wikipedia.org/wiki/Asymptotic_analysis",
+      "relatedTermIds": [
+        "big-o"
+      ]
+    },
+    {
       "termId": "auxiliary-space",
       "term": "Auxiliary space",
       "aliases": [
@@ -86,9 +101,10 @@
       "term": "Base case",
       "aliases": [
         "base case",
-        "base cases"
+        "base cases",
+        "base-case"
       ],
-      "definition": "The smallest input of a recursive definition, which is answered directly without making another recursive call.",
+      "definition": "A case in a recursive definition that is answered directly, without another recursive call. It is often the smallest input, such as an empty list, but can also be an early success or failure.",
       "sourceRef": "https://en.wikipedia.org/wiki/Recursion_(computer_science)#Base_case",
       "relatedTermIds": [
         "recurrence-relation",
@@ -127,12 +143,41 @@
       "termId": "binary-search",
       "term": "Binary search",
       "aliases": [
-        "binary search"
+        "binary search",
+        "binary-search"
       ],
       "definition": "A search method that narrows a range by repeatedly examining its middle position and discarding one side of it.",
       "sourceRef": "https://en.wikipedia.org/wiki/Binary_search_algorithm",
       "relatedTermIds": [
         "monotonic-predicate"
+      ]
+    },
+    {
+      "termId": "binary-tree",
+      "term": "Binary tree",
+      "aliases": [
+        "binary tree",
+        "binary trees",
+        "binary-tree"
+      ],
+      "definition": "A tree in which every node has at most two children, called left and right. It does not have to be sorted or balanced.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Binary_tree",
+      "relatedTermIds": [
+        "bst"
+      ]
+    },
+    {
+      "termId": "bit-shift",
+      "term": "Bit shift",
+      "aliases": [
+        "right shift",
+        "left shift",
+        "arithmetic right shift"
+      ],
+      "definition": "Moving all bits of a number left or right by some positions. A logical right shift fills the free places with 0, while an arithmetic right shift copies the sign bit.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Bitwise_operation#Bit_shifts",
+      "relatedTermIds": [
+        "twos-complement"
       ]
     },
     {
@@ -147,6 +192,31 @@
       "sourceRef": "https://en.wikipedia.org/wiki/Mask_(computing)",
       "relatedTermIds": [
         "xor"
+      ]
+    },
+    {
+      "termId": "branching-factor",
+      "term": "Branching factor",
+      "aliases": [
+        "branching factor"
+      ],
+      "definition": "The number of choices, or children, available at each node of a search tree.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Branching_factor",
+      "relatedTermIds": [
+        "backtracking"
+      ]
+    },
+    {
+      "termId": "brute-force",
+      "term": "Brute force",
+      "aliases": [
+        "brute force",
+        "brute-force"
+      ],
+      "definition": "Trying every possible candidate and checking each one. It is simple and correct but often too slow for large inputs.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Brute-force_search",
+      "relatedTermIds": [
+        "pruning"
       ]
     },
     {
@@ -170,7 +240,9 @@
       "term": "Call stack",
       "aliases": [
         "call stack",
-        "recursion stack"
+        "recursion stack",
+        "call-stack",
+        "recursion-stack"
       ],
       "definition": "The area of memory where the program records each active function call, with its local variables and where to return.",
       "sourceRef": "https://en.wikipedia.org/wiki/Call_stack",
@@ -203,6 +275,44 @@
       "sourceRef": "https://en.wikipedia.org/wiki/Comparison_function",
       "relatedTermIds": [
         "stable-sort"
+      ]
+    },
+    {
+      "termId": "connected-component",
+      "term": "Connected component",
+      "aliases": [
+        "connected component",
+        "connected components",
+        "connected-component"
+      ],
+      "definition": "A largest possible group of vertices in an undirected graph in which every vertex can reach every other one.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Component_(graph_theory)",
+      "relatedTermIds": [
+        "undirected-graph"
+      ]
+    },
+    {
+      "termId": "counterexample",
+      "term": "Counterexample",
+      "aliases": [
+        "counterexample",
+        "counterexamples"
+      ],
+      "definition": "One valid input for which a claim or an algorithm fails. A single counterexample is enough to disprove a general claim.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Counterexample"
+    },
+    {
+      "termId": "cycle",
+      "term": "Cycle",
+      "aliases": [
+        "cycle",
+        "cycles",
+        "acyclic"
+      ],
+      "definition": "A path that returns to its starting node without using the same edge twice. A structure without any cycle is called acyclic.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Cycle_(graph_theory)",
+      "relatedTermIds": [
+        "dag"
       ]
     },
     {
@@ -253,12 +363,53 @@
       "term": "Difference array",
       "aliases": [
         "difference array",
-        "difference arrays"
+        "difference arrays",
+        "difference-array"
       ],
-      "definition": "An array that stores the change between each pair of neighbouring items of another array. Adding up its entries from the front rebuilds the original values.",
+      "definition": "An array whose first entry is the first item of another array and whose later entries are the change from the previous item. Adding up its entries from the front rebuilds the values, and a whole range can be changed by editing only its two ends.",
       "sourceRef": "https://en.wikipedia.org/wiki/Prefix_sum",
       "relatedTermIds": [
         "prefix-sum"
+      ]
+    },
+    {
+      "termId": "dijkstras-algorithm",
+      "term": "Dijkstra's algorithm",
+      "aliases": [
+        "Dijkstra's algorithm",
+        "Dijkstra"
+      ],
+      "definition": "An algorithm that finds shortest paths from one start vertex when no edge has a negative cost. It repeatedly finalizes the unfinished vertex with the smallest known distance.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm",
+      "relatedTermIds": [
+        "priority-queue"
+      ]
+    },
+    {
+      "termId": "directed-graph",
+      "term": "Directed graph",
+      "aliases": [
+        "directed graph",
+        "directed graphs"
+      ],
+      "definition": "A graph in which every edge has a direction: an edge from u to v does not imply an edge from v to u.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Directed_graph",
+      "relatedTermIds": [
+        "undirected-graph"
+      ]
+    },
+    {
+      "termId": "divide-and-conquer",
+      "term": "Divide and conquer",
+      "aliases": [
+        "divide-and-conquer",
+        "divide and conquer"
+      ],
+      "definition": "Splitting a problem into smaller independent parts, solving each part and combining the results.",
+      "example": "Merge sort sorts two halves and then merges them.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Divide-and-conquer_algorithm",
+      "relatedTermIds": [
+        "recursion"
       ]
     },
     {
@@ -269,7 +420,7 @@
         "dummy head"
       ],
       "definition": "A placeholder node placed before the first real node of a linked list.",
-      "sourceRef": "https://en.wikipedia.org/wiki/Sentinel_node",
+      "sourceRef": "https://en.wikipedia.org/wiki/Linked_list",
       "relatedTermIds": [
         "sentinel"
       ]
@@ -288,10 +439,25 @@
       ]
     },
     {
+      "termId": "dynamic-array",
+      "term": "Dynamic array",
+      "aliases": [
+        "dynamic array",
+        "dynamic-array"
+      ],
+      "definition": "An array that grows when it runs out of room, by copying its items into a larger block of memory. Python's list and Java's ArrayList work this way.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Dynamic_array",
+      "relatedTermIds": [
+        "amortized-analysis"
+      ]
+    },
+    {
       "termId": "dynamic-programming",
       "term": "Dynamic programming",
       "aliases": [
-        "dynamic programming"
+        "dynamic programming",
+        "DP",
+        "dynamic-programming"
       ],
       "definition": "A method for problems that break into smaller subproblems of the same kind. Each subproblem is solved once, its answer is stored, and later steps reuse it.",
       "sourceRef": "https://en.wikipedia.org/wiki/Dynamic_programming",
@@ -308,10 +474,62 @@
         "exchange argument",
         "exchange arguments"
       ],
-      "definition": "A proof technique that starts from an arbitrary solution and replaces part of it with the choice a rule would make, then compares the two. Repeating this step turns the solution into one that follows the rule.",
+      "definition": "A proof that takes an optimal solution and replaces part of it with the choice a rule would make, showing the result is no worse. Repeating this turns it into the rule's solution, so the rule is also optimal.",
       "sourceRef": "https://en.wikipedia.org/wiki/Greedy_algorithm",
       "relatedTermIds": [
         "greedy-algorithm"
+      ]
+    },
+    {
+      "termId": "exclusive-prefix",
+      "term": "Exclusive prefix",
+      "aliases": [
+        "exclusive prefix",
+        "exclusive-prefix"
+      ],
+      "definition": "A prefix value at position i that covers only the elements before i, not element i itself. Its first entry describes an empty prefix.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Prefix_sum#Inclusive_and_exclusive_scans",
+      "relatedTermIds": [
+        "prefix-sum"
+      ]
+    },
+    {
+      "termId": "expected-time",
+      "term": "Expected time",
+      "aliases": [
+        "expected time",
+        "expected O(1)",
+        "expected O(n)"
+      ],
+      "definition": "The average cost over random choices, such as how a hash function spreads keys. A single unlucky run can cost more than its expected time.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Best,_worst_and_average_case",
+      "relatedTermIds": [
+        "worst-case"
+      ]
+    },
+    {
+      "termId": "first-true-search",
+      "term": "First-true search",
+      "aliases": [
+        "first-true"
+      ],
+      "definition": "Finding the smallest position at which a condition becomes true, when it is false before that position and true from there on.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Binary_search",
+      "relatedTermIds": [
+        "monotonic-predicate",
+        "binary-search"
+      ]
+    },
+    {
+      "termId": "fixed-width-integer",
+      "term": "Fixed-width integer",
+      "aliases": [
+        "fixed-width"
+      ],
+      "definition": "An integer stored in a set number of bits, such as 32 or 64. It can represent only a limited range of values.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Integer_(computer_science)",
+      "relatedTermIds": [
+        "integer-overflow"
       ]
     },
     {
@@ -320,8 +538,9 @@
       "aliases": [
         "Floyd's cycle detection",
         "Floyd cycle detection",
-        "Floyd's algorithm",
-        "tortoise and hare"
+        "tortoise and hare",
+        "Floyd's cycle detector",
+        "slow and fast"
       ],
       "definition": "A method that moves two references through a linked sequence at different speeds to examine whether the sequence loops back on itself.",
       "sourceRef": "https://en.wikipedia.org/wiki/Cycle_detection#Floyd's_tortoise_and_hare",
@@ -337,12 +556,39 @@
         "frequency maps",
         "frequency table",
         "frequency count",
-        "frequency counts"
+        "frequency counts",
+        "frequency-map"
       ],
       "definition": "A map from each distinct value to the number of times it occurs in the input.",
       "sourceRef": "https://en.wikipedia.org/wiki/Frequency_(statistics)",
       "relatedTermIds": [
         "hash-map"
+      ]
+    },
+    {
+      "termId": "frontier",
+      "term": "Frontier",
+      "aliases": [
+        "frontier"
+      ],
+      "definition": "The items or boundary an algorithm is still holding because later steps may use or change them. Examples are vertices waiting in a search queue, unresolved stack entries or the interval currently being merged.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Breadth-first_search",
+      "relatedTermIds": [
+        "bfs"
+      ]
+    },
+    {
+      "termId": "gcd",
+      "term": "Greatest common divisor (GCD)",
+      "aliases": [
+        "gcd",
+        "greatest common divisor"
+      ],
+      "definition": "The largest positive integer that divides two numbers without a remainder.",
+      "example": "The gcd of 12 and 18 is 6.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Greatest_common_divisor",
+      "relatedTermIds": [
+        "modulo"
       ]
     },
     {
@@ -361,13 +607,27 @@
       ]
     },
     {
+      "termId": "half-open-interval",
+      "term": "Half-open interval",
+      "aliases": [
+        "half-open",
+        "half-open interval",
+        "half-open intervals"
+      ],
+      "definition": "A range that includes its start but not its end, written [start, end). Its length is end - start, and two such ranges that only touch do not overlap.",
+      "example": "[2, 5) covers 2, 3 and 4.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Interval_(mathematics)"
+    },
+    {
       "termId": "hash-map",
       "term": "Hash map",
       "aliases": [
         "hash map",
         "hash maps",
         "hash table",
-        "hash tables"
+        "hash tables",
+        "hash-map",
+        "hash-table"
       ],
       "definition": "A structure that stores key-value pairs and uses a hash function to turn a key into a position, so a key can be looked up without scanning all entries.",
       "sourceRef": "https://en.wikipedia.org/wiki/Hash_table",
@@ -381,10 +641,23 @@
       "term": "Hash set",
       "aliases": [
         "hash set",
-        "hash sets"
+        "hash sets",
+        "hash-set"
       ],
       "definition": "A collection of distinct values built on a hash table that is used to ask whether a given value is present.",
       "sourceRef": "https://en.wikipedia.org/wiki/Hash_table",
+      "relatedTermIds": [
+        "hash-map"
+      ]
+    },
+    {
+      "termId": "hashable",
+      "term": "Hashable",
+      "aliases": [
+        "hashable"
+      ],
+      "definition": "Able to be used as a key in a hash map or hash set. Equal values must give the same hash, and the hash must not change while the value is stored.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Hash_function",
       "relatedTermIds": [
         "hash-map"
       ]
@@ -395,7 +668,8 @@
       "aliases": [
         "heap",
         "heaps",
-        "binary heap"
+        "binary heap",
+        "binary-heap"
       ],
       "definition": "A tree-shaped structure, usually stored in an array, in which every parent is ordered relative to its children. The item that comes first in that order sits at the top, but the remaining items are only partly ordered.",
       "sourceRef": "https://en.wikipedia.org/wiki/Heap_(data_structure)",
@@ -421,6 +695,19 @@
       ]
     },
     {
+      "termId": "heapsort",
+      "term": "Heapsort",
+      "aliases": [
+        "heapsort"
+      ],
+      "definition": "A comparison sort that builds a heap from the array and repeatedly moves the root to the sorted part. It takes O(n log n) time in the worst case and sorts in place, but is not stable.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Heapsort",
+      "relatedTermIds": [
+        "heap",
+        "in-place"
+      ]
+    },
+    {
       "termId": "height-balanced",
       "term": "Height-balanced tree",
       "aliases": [
@@ -431,6 +718,19 @@
       "sourceRef": "https://en.wikipedia.org/wiki/Self-balancing_binary_search_tree",
       "relatedTermIds": [
         "bst"
+      ]
+    },
+    {
+      "termId": "immutable",
+      "term": "Immutable",
+      "aliases": [
+        "immutable"
+      ],
+      "definition": "Cannot be changed after it is created. A modified version has to be a new value.",
+      "example": "A Python tuple is immutable, a list is not.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Immutable_object",
+      "relatedTermIds": [
+        "mutation"
       ]
     },
     {
@@ -445,6 +745,15 @@
       "relatedTermIds": [
         "stable-sort"
       ]
+    },
+    {
+      "termId": "inclusion-exclusion",
+      "term": "Inclusion–exclusion",
+      "aliases": [
+        "inclusion-exclusion"
+      ],
+      "definition": "Counting a union by adding the parts and subtracting what was counted twice.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Inclusion%E2%80%93exclusion_principle"
     },
     {
       "termId": "indegree",
@@ -475,6 +784,56 @@
       ]
     },
     {
+      "termId": "integer-overflow",
+      "term": "Integer overflow",
+      "aliases": [
+        "overflow",
+        "overflows"
+      ],
+      "definition": "What happens when a result does not fit in the number of bits available for it. Depending on the language the value wraps around, an error is raised or the behaviour is undefined.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Integer_overflow",
+      "relatedTermIds": [
+        "fixed-width-integer"
+      ]
+    },
+    {
+      "termId": "introsort",
+      "term": "Introsort",
+      "aliases": [
+        "introsort"
+      ],
+      "definition": "A sort that starts as quicksort and switches to heapsort when recursion gets too deep. This keeps the worst case at O(n log n) with O(log n) stack space.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Introsort",
+      "relatedTermIds": [
+        "heapsort"
+      ]
+    },
+    {
+      "termId": "invariant",
+      "term": "Invariant",
+      "aliases": [
+        "invariant",
+        "invariants"
+      ],
+      "definition": "A statement that stays true at every step of an algorithm or for every valid state of a data structure. It is used to argue that the final result is correct.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Invariant_(mathematics)#Invariants_in_computer_science",
+      "relatedTermIds": [
+        "loop-invariant"
+      ]
+    },
+    {
+      "termId": "k-way-merge",
+      "term": "K-way merge",
+      "aliases": [
+        "k-way merge"
+      ],
+      "definition": "Combining k already sorted sequences into one sorted sequence by repeatedly taking the smallest of their current front values.",
+      "sourceRef": "https://en.wikipedia.org/wiki/K-way_merge_algorithm",
+      "relatedTermIds": [
+        "heap"
+      ]
+    },
+    {
       "termId": "kahns-algorithm",
       "term": "Kahn's algorithm",
       "aliases": [
@@ -502,6 +861,21 @@
       ]
     },
     {
+      "termId": "leaf",
+      "term": "Leaf",
+      "aliases": [
+        "leaf",
+        "leaf node",
+        "leaf nodes",
+        "root-to-leaf"
+      ],
+      "definition": "A tree node that has no children. A root-to-leaf path starts at the top node of the tree and ends at a leaf.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Tree_(abstract_data_type)",
+      "relatedTermIds": [
+        "binary-tree"
+      ]
+    },
+    {
       "termId": "level-order-traversal",
       "term": "Level-order traversal",
       "aliases": [
@@ -512,6 +886,20 @@
       "sourceRef": "https://en.wikipedia.org/wiki/Tree_traversal",
       "relatedTermIds": [
         "bfs"
+      ]
+    },
+    {
+      "termId": "linked-list",
+      "term": "Linked list",
+      "aliases": [
+        "linked list",
+        "linked lists",
+        "linked-list"
+      ],
+      "definition": "A sequence of nodes in which each node stores a value and a reference to the next node. In a doubly linked list each node also refers to the previous one.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Linked_list",
+      "relatedTermIds": [
+        "dummy-node"
       ]
     },
     {
@@ -538,7 +926,7 @@
         "max-heaps"
       ],
       "definition": "A heap in which every parent is no smaller than its children, so the largest item is at the root.",
-      "sourceRef": "https://en.wikipedia.org/wiki/Min-max_heap",
+      "sourceRef": "https://en.wikipedia.org/wiki/Binary_heap",
       "relatedTermIds": [
         "heap",
         "min-heap"
@@ -551,7 +939,9 @@
         "memoization",
         "memoized",
         "memoised",
-        "memoize"
+        "memoize",
+        "memo",
+        "memoizes"
       ],
       "definition": "Saving the result of a function for the inputs it has already been called with, so a repeated call returns the saved result instead of computing it again.",
       "sourceRef": "https://en.wikipedia.org/wiki/Memoization",
@@ -570,7 +960,7 @@
         "min-heaps"
       ],
       "definition": "A heap in which every parent is no larger than its children, so the smallest item is at the root.",
-      "sourceRef": "https://en.wikipedia.org/wiki/Min-max_heap",
+      "sourceRef": "https://en.wikipedia.org/wiki/Binary_heap",
       "relatedTermIds": [
         "heap",
         "max-heap"
@@ -585,6 +975,20 @@
       ],
       "definition": "The operation that gives the remainder after dividing one integer by another. Results wrap around once they reach the divisor, and the sign of the result for negative operands depends on the language.",
       "sourceRef": "https://en.wikipedia.org/wiki/Modulo"
+    },
+    {
+      "termId": "monotonic",
+      "term": "Monotonic",
+      "aliases": [
+        "monotonic",
+        "monotone",
+        "monotonically"
+      ],
+      "definition": "Changing in one direction only: never decreasing or never increasing.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Monotonic_function",
+      "relatedTermIds": [
+        "monotonic-predicate"
+      ]
     },
     {
       "termId": "monotonic-deque",
@@ -606,7 +1010,8 @@
       "term": "Monotonic predicate",
       "aliases": [
         "monotonic predicate",
-        "monotone predicate"
+        "monotone predicate",
+        "monotonic-predicate"
       ],
       "definition": "A yes-or-no test over an ordered range whose result changes at most once as you move along the range. It is false up to some point and true from there on, or the other way round.",
       "sourceRef": "https://en.wikipedia.org/wiki/Monotonic_function",
@@ -621,13 +1026,39 @@
       "aliases": [
         "monotonic stack",
         "monotone stack",
-        "monotonic stacks"
+        "monotonic stacks",
+        "monotonic-stack"
       ],
       "definition": "A stack whose entries are kept in sorted order, always non-increasing or always non-decreasing from bottom to top. Before a new entry is pushed, the entries that would break the order are popped.",
       "sourceRef": "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)",
       "example": "A stack of values that only ever gets smaller toward the top, because larger ones on top are removed first.",
       "relatedTermIds": [
         "monotonic-deque"
+      ]
+    },
+    {
+      "termId": "multi-source-bfs",
+      "term": "Multi-source BFS",
+      "aliases": [
+        "multi-source BFS"
+      ],
+      "definition": "A breadth-first search that starts from several vertices at once, all at distance 0. It finds each vertex's distance to its nearest start.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Breadth-first_search",
+      "relatedTermIds": [
+        "bfs"
+      ]
+    },
+    {
+      "termId": "multiset",
+      "term": "Multiset",
+      "aliases": [
+        "multiset",
+        "multisets"
+      ],
+      "definition": "A collection in which order does not matter but the same value may occur several times.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Multiset",
+      "relatedTermIds": [
+        "frequency-map"
       ]
     },
     {
@@ -647,6 +1078,22 @@
       ]
     },
     {
+      "termId": "next-greater-element",
+      "term": "Next greater element",
+      "aliases": [
+        "next greater",
+        "next-greater",
+        "next strictly greater",
+        "next-strictly-greater"
+      ],
+      "definition": "For an array element, the first later element with a larger value. An element may have none.",
+      "example": "In [2, 1, 3] the next greater element of both 2 and 1 is 3.",
+      "sourceRef": "https://en.wikipedia.org/wiki/All_nearest_smaller_values",
+      "relatedTermIds": [
+        "monotonic-stack"
+      ]
+    },
+    {
       "termId": "optimal-substructure",
       "term": "Optimal substructure",
       "aliases": [
@@ -660,11 +1107,25 @@
       ]
     },
     {
+      "termId": "output-space",
+      "term": "Output space",
+      "aliases": [
+        "output space",
+        "output-space"
+      ],
+      "definition": "The memory needed to hold the result an algorithm returns. It is often counted separately from the working memory.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Space_complexity",
+      "relatedTermIds": [
+        "auxiliary-space"
+      ]
+    },
+    {
       "termId": "overlapping-subproblems",
       "term": "Overlapping subproblems",
       "aliases": [
         "overlapping subproblems",
-        "overlapping subproblem"
+        "overlapping subproblem",
+        "overlapping-subproblem"
       ],
       "definition": "A property of a problem where the same smaller problem is needed again and again while solving the larger one.",
       "sourceRef": "https://en.wikipedia.org/wiki/Overlapping_subproblems",
@@ -709,6 +1170,19 @@
       "sourceRef": "https://en.wikipedia.org/wiki/Quicksort"
     },
     {
+      "termId": "point-update",
+      "term": "Point update",
+      "aliases": [
+        "point update",
+        "point updates"
+      ],
+      "definition": "A change to a single element of an array, as opposed to a change applied to a whole range.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Fenwick_tree",
+      "relatedTermIds": [
+        "range-sum-query"
+      ]
+    },
+    {
       "termId": "postorder-traversal",
       "term": "Postorder traversal",
       "aliases": [
@@ -741,9 +1215,12 @@
       "term": "Prefix sum",
       "aliases": [
         "prefix sum",
-        "prefix sums"
+        "prefix sums",
+        "prefix array",
+        "prefix arrays",
+        "prefix-sum"
       ],
-      "definition": "An array in which each entry holds the total of all input items up to that position.",
+      "definition": "The total of the items from the start of a sequence up to some position. A prefix array stores these totals for many positions, so that range sums can be found quickly.",
       "sourceRef": "https://en.wikipedia.org/wiki/Prefix_sum",
       "relatedTermIds": [
         "difference-array"
@@ -765,11 +1242,35 @@
       ]
     },
     {
+      "termId": "preprocessing",
+      "term": "Preprocessing",
+      "aliases": [
+        "preprocessing"
+      ],
+      "definition": "Work done once on the input before answering questions about it, so that each later answer is cheaper.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Data_structure"
+    },
+    {
+      "termId": "prime-number",
+      "term": "Prime number",
+      "aliases": [
+        "prime",
+        "primes",
+        "prime number"
+      ],
+      "definition": "An integer greater than 1 whose only positive divisors are 1 and itself.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Prime_number",
+      "relatedTermIds": [
+        "sieve-of-eratosthenes"
+      ]
+    },
+    {
       "termId": "priority-queue",
       "term": "Priority queue",
       "aliases": [
         "priority queue",
-        "priority queues"
+        "priority queues",
+        "priority-queue"
       ],
       "definition": "An abstract collection from which you always remove the item with the highest priority next, whatever the order in which items were added. A heap is a common way to implement it.",
       "sourceRef": "https://en.wikipedia.org/wiki/Priority_queue",
@@ -792,6 +1293,37 @@
       ]
     },
     {
+      "termId": "queue",
+      "term": "Queue (FIFO)",
+      "aliases": [
+        "queue",
+        "queues",
+        "FIFO"
+      ],
+      "definition": "A collection in which the item added first is removed first (first in, first out).",
+      "sourceRef": "https://en.wikipedia.org/wiki/Queue_(abstract_data_type)",
+      "relatedTermIds": [
+        "stack"
+      ]
+    },
+    {
+      "termId": "range-sum-query",
+      "term": "Range-sum query",
+      "aliases": [
+        "range-sum query",
+        "range-sum queries",
+        "range sum",
+        "range-sum",
+        "range sums",
+        "range sum queries"
+      ],
+      "definition": "A request for the sum of all elements between two positions of an array.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Range_query_(computer_science)",
+      "relatedTermIds": [
+        "prefix-sum"
+      ]
+    },
+    {
       "termId": "recurrence-relation",
       "term": "Recurrence relation",
       "aliases": [
@@ -807,10 +1339,25 @@
       ]
     },
     {
+      "termId": "recursion",
+      "term": "Recursion",
+      "aliases": [
+        "recursion",
+        "recursive"
+      ],
+      "definition": "Solving a problem with a function that calls itself on smaller inputs until it reaches a case it can answer directly.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Recursion_(computer_science)",
+      "relatedTermIds": [
+        "base-case",
+        "call-stack"
+      ]
+    },
+    {
       "termId": "recursion-depth",
       "term": "Recursion depth",
       "aliases": [
-        "recursion depth"
+        "recursion depth",
+        "recursion-depth"
       ],
       "definition": "The number of function calls that are active at the same time on one chain of recursive calls.",
       "sourceRef": "https://en.wikipedia.org/wiki/Recursion_(computer_science)",
@@ -825,10 +1372,25 @@
         "sentinel",
         "sentinels"
       ],
-      "definition": "A special placeholder value or node that is added or returned to mark a boundary or a failure.",
+      "definition": "A special placeholder value or node that cannot be confused with real data. It is used to mark a boundary, a state such as visited, or a failure.",
       "sourceRef": "https://en.wikipedia.org/wiki/Sentinel_value",
       "relatedTermIds": [
         "dummy-node"
+      ]
+    },
+    {
+      "termId": "set-bit",
+      "term": "Set bit",
+      "aliases": [
+        "set bit",
+        "set bits",
+        "set-bit"
+      ],
+      "definition": "A bit whose value is 1.",
+      "example": "The number 5 is 101 in binary and has two set bits.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Hamming_weight",
+      "relatedTermIds": [
+        "bitmask"
       ]
     },
     {
@@ -842,16 +1404,32 @@
       "sourceRef": "https://en.wikipedia.org/wiki/Sieve_of_Eratosthenes"
     },
     {
+      "termId": "sift-down",
+      "term": "Sift-down",
+      "aliases": [
+        "sift-down",
+        "sift down"
+      ],
+      "definition": "Restoring heap order by repeatedly swapping an element with a child that should be above it, until it is in a valid place.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Binary_heap",
+      "relatedTermIds": [
+        "heap"
+      ]
+    },
+    {
       "termId": "sliding-window",
       "term": "Sliding window",
       "aliases": [
         "sliding window",
         "sliding-window",
         "fixed-size window",
-        "variable-size window"
+        "variable-size window",
+        "variable window",
+        "variable-window",
+        "sliding windows"
       ],
       "definition": "A technique that works on a contiguous range of a sequence and moves the two ends of that range forward.",
-      "sourceRef": "https://en.wikipedia.org/wiki/Sliding_window_protocol",
+      "sourceRef": "https://usaco.guide/gold/sliding-window",
       "relatedTermIds": [
         "two-pointers",
         "prefix-sum"
@@ -871,6 +1449,20 @@
       ]
     },
     {
+      "termId": "stable-order",
+      "term": "Stable (order-preserving)",
+      "aliases": [
+        "stable in-place",
+        "stable compaction",
+        "stable filter"
+      ],
+      "definition": "An operation is stable when the items it keeps stay in the same relative order as in the input.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Sorting_algorithm#Stability",
+      "relatedTermIds": [
+        "stable-sort"
+      ]
+    },
+    {
       "termId": "stable-sort",
       "term": "Stable sort",
       "aliases": [
@@ -885,6 +1477,20 @@
       ]
     },
     {
+      "termId": "stack",
+      "term": "Stack (LIFO)",
+      "aliases": [
+        "stack",
+        "stacks",
+        "LIFO"
+      ],
+      "definition": "A collection in which the item added last is removed first (last in, first out).",
+      "sourceRef": "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)",
+      "relatedTermIds": [
+        "queue"
+      ]
+    },
+    {
       "termId": "subarray",
       "term": "Subarray",
       "aliases": [
@@ -893,6 +1499,47 @@
       ],
       "definition": "A contiguous block of items taken from an array, keeping their original order and with no gaps.",
       "sourceRef": "https://en.wikipedia.org/wiki/Subsequence#Substring_vs._subsequence"
+    },
+    {
+      "termId": "subset",
+      "term": "Subset",
+      "aliases": [
+        "subset",
+        "subsets"
+      ],
+      "definition": "A selection of any number of items from a collection, including none or all of them. Order does not matter.",
+      "example": "{a, b} has four subsets: {}, {a}, {b} and {a, b}.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Subset",
+      "relatedTermIds": [
+        "combination"
+      ]
+    },
+    {
+      "termId": "substring",
+      "term": "Substring",
+      "aliases": [
+        "substring",
+        "substrings"
+      ],
+      "definition": "A run of consecutive characters of a string.",
+      "example": "\"tern\" is a substring of \"pattern\".",
+      "sourceRef": "https://en.wikipedia.org/wiki/Substring",
+      "relatedTermIds": [
+        "subarray"
+      ]
+    },
+    {
+      "termId": "subtree",
+      "term": "Subtree",
+      "aliases": [
+        "subtree",
+        "subtrees"
+      ],
+      "definition": "A node of a tree together with all of its descendants.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Tree_(abstract_data_type)",
+      "relatedTermIds": [
+        "binary-tree"
+      ]
     },
     {
       "termId": "tabulation",
@@ -939,15 +1586,28 @@
       ]
     },
     {
+      "termId": "two-dimensional-prefix-sum",
+      "term": "2D prefix sum",
+      "aliases": [
+        "2D prefix"
+      ],
+      "definition": "A table whose cell holds the sum of the rectangle from the top-left corner of a grid to that position. It lets the sum of any rectangle be computed from four cells.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Summed-area_table",
+      "relatedTermIds": [
+        "prefix-sum"
+      ]
+    },
+    {
       "termId": "two-pointers",
       "term": "Two pointers",
       "aliases": [
         "two pointers",
         "two-pointer",
-        "opposite-ends"
+        "opposite-ends",
+        "two-pointers"
       ],
       "definition": "A technique that walks through a sequence with two indexes, either from the two ends toward each other or both from the start at different speeds.",
-      "sourceRef": "https://en.wikipedia.org/wiki/Two-pointer_technique",
+      "sourceRef": "https://usaco.guide/silver/two-pointers",
       "relatedTermIds": [
         "sliding-window"
       ]
@@ -956,12 +1616,63 @@
       "termId": "twos-complement",
       "term": "Two's complement",
       "aliases": [
-        "two's complement"
+        "two's complement",
+        "two's-complement"
       ],
       "definition": "The usual way computers store signed integers in a fixed number of bits. The highest bit is set for negative values.",
       "sourceRef": "https://en.wikipedia.org/wiki/Two%27s_complement",
       "relatedTermIds": [
         "bitmask"
+      ]
+    },
+    {
+      "termId": "undirected-graph",
+      "term": "Undirected graph",
+      "aliases": [
+        "undirected graph",
+        "undirected graphs"
+      ],
+      "definition": "A graph in which edges have no direction, so an edge between u and v can be followed both ways.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Graph_(discrete_mathematics)",
+      "relatedTermIds": [
+        "directed-graph"
+      ]
+    },
+    {
+      "termId": "unsigned-integer",
+      "term": "Unsigned integer",
+      "aliases": [
+        "unsigned"
+      ],
+      "definition": "An integer type that stores only zero and positive values, so every bit contributes to the size of the number.",
+      "example": "8 unsigned bits cover 0 to 255.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Integer_(computer_science)",
+      "relatedTermIds": [
+        "twos-complement"
+      ]
+    },
+    {
+      "termId": "unweighted-graph",
+      "term": "Unweighted graph",
+      "aliases": [
+        "unweighted graph",
+        "unweighted graphs"
+      ],
+      "definition": "A graph whose edges carry no costs, so the length of a path is simply its number of edges.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Graph_(discrete_mathematics)"
+    },
+    {
+      "termId": "worst-case",
+      "term": "Worst case",
+      "aliases": [
+        "worst-case",
+        "worst case"
+      ],
+      "definition": "The input of a given size on which an algorithm uses the most time or memory. A worst-case bound holds for every input of that size.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Best,_worst_and_average_case",
+      "relatedTermIds": [
+        "expected-time",
+        "time-complexity"
       ]
     },
     {
