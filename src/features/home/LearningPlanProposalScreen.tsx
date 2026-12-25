@@ -221,10 +221,12 @@ export function LearningPlanProposalScreen({ navigation, route, runtime = produc
     else navigation.navigate(ROUTES.GOAL_CADENCE, { trackId, returnTo: "progress", edit: true });
   };
   /** UI-76: the same goal form, at the field a suggestion is about; the draft of the form underneath is kept. */
-  const openGoalField = (field: FitSuggestion["field"]) => {
+  const openGoalField = (suggestion: FitSuggestion) => {
     const routes = navigation.getState()?.routes ?? [];
-    if (routes[routes.length - 2]?.name === ROUTES.GOAL_CADENCE) navigation.popTo(ROUTES.GOAL_CADENCE, { field }, { merge: true });
-    else navigation.navigate(ROUTES.GOAL_CADENCE, { trackId, returnTo: "progress", edit: true, field });
+    // The date sheet opens on the suggested day, so the learner does not page through months to reach it.
+    const params = suggestion.field === "date" ? { field: suggestion.field, suggestedDate: suggestion.targetDate } : { field: suggestion.field };
+    if (routes[routes.length - 2]?.name === ROUTES.GOAL_CADENCE) navigation.popTo(ROUTES.GOAL_CADENCE, params, { merge: true });
+    else navigation.navigate(ROUTES.GOAL_CADENCE, { trackId, returnTo: "progress", edit: true, ...params });
   };
   if (state.kind === "shortfall") {
     const capacity = outcome.sessionCapacity;
@@ -391,7 +393,7 @@ function FitAccelerated({ fit, locale, t, tCommon }: Readonly<{ fit: Extract<Pro
  * Does-not-fit warning (UI-06, UI-76): a short title, and under "Show more" the reason in numbers with the changes that
  * are each enough on their own. The general repair, the whole goal form, stays the footer's "Adjust schedule".
  */
-function FitWarning({ advice, disabled, fit, locale, onOpenField, t, tCommon }: Readonly<{ advice: FitAdvice | null; disabled: boolean; fit: Extract<ProposalReviewFit, { kind: "does_not_fit" }>; locale: AppLocale; onOpenField(field: FitSuggestion["field"]): void; t: Translate; tCommon: Translate }>) {
+function FitWarning({ advice, disabled, fit, locale, onOpenField, t, tCommon }: Readonly<{ advice: FitAdvice | null; disabled: boolean; fit: Extract<ProposalReviewFit, { kind: "does_not_fit" }>; locale: AppLocale; onOpenField(suggestion: FitSuggestion): void; t: Translate; tCommon: Translate }>) {
   const styles = useThemedStyles(createStyles);
   const { colors: palette } = useAppPreferences();
   const [expanded, setExpanded] = useState(false);
@@ -414,7 +416,7 @@ function FitWarning({ advice, disabled, fit, locale, onOpenField, t, tCommon }: 
             {suggestions.length > 1 ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("review.fit.anyOneIsEnough")}</Text> : null}
             {suggestions.length === 0 && advice.reason.kind !== "past_target" ? <Text maxFontSizeMultiplier={2} style={styles.body}>{t("review.fit.noSingleChange")}</Text> : null}
             {suggestions.map((suggestion) => (
-              <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} key={suggestion.field} onPress={() => onOpenField(suggestion.field)} style={({ pressed }) => [styles.fitSuggestion, pressed ? styles.pressed : null]} testID={`learning-plan-review-fit-${suggestion.field}`}>
+              <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} key={suggestion.field} onPress={() => onOpenField(suggestion)} style={({ pressed }) => [styles.fitSuggestion, pressed ? styles.pressed : null]} testID={`learning-plan-review-fit-${suggestion.field}`}>
                 <Text maxFontSizeMultiplier={2} style={styles.fitSuggestionLabel}>{fitSuggestionCopy(suggestion, locale, t, tCommon)}</Text>
                 <Icon color={palette.textSecondary} name="chevron-right" size={20} />
               </Pressable>

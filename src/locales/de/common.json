@@ -782,6 +782,8 @@
   "Exam refresh failed.": "Die Prüfung konnte nicht aktualisiert werden.",
   "Finish exam": "Prüfung beenden",
   "Finish with unanswered questions?": "Prüfung mit unbeantworteten Fragen beenden?",
+  "Leave the exam?": "Prüfung verlassen?",
+  "The timer keeps running while you are away. You can come back and continue until time runs out.": "Die Zeit läuft weiter, während du weg bist. Du kannst zurückkommen und weitermachen, bis die Zeit abgelaufen ist.",
   "Preparing exam simulation…": "Prüfungssimulation wird vorbereitet …",
   "Points": "Punkte",
   "Question flag could not be saved.": "Die Markierung der Frage konnte nicht gespeichert werden.",

@@ -41,7 +41,7 @@ export type RootStackParamList = {
   [ROUTES.SELECT_TRACK]: undefined;
   [ROUTES.GOALS]: undefined;
   /** `edit` opens a saved goal straight in its edit form; Back then leaves the screen instead of showing the summary. `field` leads to one field of that form. */
-  [ROUTES.GOAL_CADENCE]: { trackId?: TrackId; returnTo?: GoalCadenceReturnTo; edit?: boolean; field?: "date" | "minutes" | "days" } | undefined;
+  [ROUTES.GOAL_CADENCE]: { trackId?: TrackId; returnTo?: GoalCadenceReturnTo; edit?: boolean; field?: "date" | "minutes" | "days"; suggestedDate?: string } | undefined;
   [ROUTES.LEARNING_PLAN_PROPOSAL]: { proposalId: string; trackId: TrackId };
   [ROUTES.LEARNING_PLAN_EDITOR]: { editorId: string; trackId: TrackId };
   [ROUTES.PRACTICE_HUB]: { topicId?: string; trackId?: TrackId } | undefined;

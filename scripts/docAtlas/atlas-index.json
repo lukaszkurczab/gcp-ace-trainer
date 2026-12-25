@@ -2,7 +2,7 @@
   "schemaVersion": "patternly-atlas-v1",
   "repositories": {
     "patternly": {
-      "head": "25b0bf031ce76d32e20bf2fb8b8cca09629b3c12",
+      "head": "93b4330c81845f9398f52481167c39d2ca6ed77b",
       "files": [
         {
           "path": ".easignore",
@@ -4994,8 +4994,8 @@
         },
         {
           "path": "scripts/docAtlas/catalog.json",
-          "sha256": "aaab39f4d83a70547b83ecf8208c08c12447adc09c431cfb72d8e1881c79d7e9",
-          "bytes": 385008,
+          "sha256": "fbbcc424b1a2b7673967e0749ff7cb57844b653be7c9ca7b84cb9de16a87e51a",
+          "bytes": 386432,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -60699,8 +60699,8 @@
         },
         {
           "path": "src/features/exam/ExamScreen.navigation.test.ts",
-          "sha256": "c6ba8b2bfb6cdbee1d035f37898bcfb48bca279ad9ad1684775b3dd872c107d4",
-          "bytes": 7074,
+          "sha256": "20e77f7217bdb3c3c586bcc315eb596a6d722655c782cfa5a5a7d5fbe20ccb44",
+          "bytes": 7845,
           "symbols": [],
           "imports": [
             {
@@ -60761,179 +60761,186 @@
             "a durable navigator move closes the navigator while a failed projection read exposes retry",
             "exam actions describe navigation and finish confirmation, including unanswered questions",
             "exam keeps finish reachable through the navigator and the final-question action",
-            "exam presentation keeps the track variant without a constraints override"
+            "exam presentation keeps the track variant without a constraints override",
+            "leaving a running exam asks first, and the exam's own exits to the result pass"
           ],
-          "lines": 109
+          "lines": 118
         },
         {
           "path": "src/features/exam/ExamScreen.tsx",
-          "sha256": "cca74b71ec1f0268d8e3cd1376f6cdc5b7034953634b3f988cf837e54814879a",
-          "bytes": 32290,
+          "sha256": "d3f88807c78da48ec03ae4607a19e84b665e0195e926e25123bddeb98b043c3c",
+          "bytes": 33792,
           "symbols": [
             "ExamLoadingSkeleton",
             "ExamScreen"
           ],
           "imports": [
             {
+              "specifier": "@react-navigation/native",
+              "kind": "static",
+              "resolution": "external",
+              "line": 1
+            },
+            {
               "specifier": "@react-navigation/native-stack",
               "kind": "type",
               "resolution": "external",
-              "line": 1
+              "line": 2
             },
             {
               "specifier": "react-i18next",
               "kind": "static",
               "resolution": "external",
-              "line": 2
+              "line": 3
             },
             {
               "specifier": "react",
               "kind": "static",
               "resolution": "external",
-              "line": 3
+              "line": 4
             },
             {
               "specifier": "react-native",
               "kind": "static",
               "resolution": "external",
-              "line": 4
+              "line": 5
             },
             {
               "specifier": "../../application/certification",
               "kind": "static",
               "target": "src/application/certification/index.ts",
-              "line": 6
+              "line": 7
             },
             {
               "specifier": "../../application/operationalDiagnostics",
               "kind": "static",
               "target": "src/application/operationalDiagnostics.ts",
-              "line": 20
+              "line": 21
             },
             {
               "specifier": "../../application/certification/certificationQuestionPresentation",
               "kind": "static",
               "target": "src/application/certification/certificationQuestionPresentation.ts",
-              "line": 21
+              "line": 22
             },
             {
               "specifier": "../../components",
               "kind": "static",
               "target": "src/components/index.ts",
-              "line": 22
+              "line": 23
             },
             {
               "specifier": "../../constants",
               "kind": "static",
               "target": "src/constants/index.ts",
-              "line": 23
+              "line": 24
             },
             {
               "specifier": "../../content/canonical",
               "kind": "type",
               "target": "src/content/canonical/index.ts",
-              "line": 24
+              "line": 25
             },
             {
               "specifier": "./ExamFormatFamiliarization",
               "kind": "static",
               "target": "src/features/exam/ExamFormatFamiliarization.tsx",
-              "line": 25
+              "line": 26
             },
             {
               "specifier": "./ExamIntro",
               "kind": "static",
               "target": "src/features/exam/ExamIntro.tsx",
-              "line": 26
+              "line": 27
             },
             {
               "specifier": "./ExamResponseControls",
               "kind": "static",
               "target": "src/features/exam/ExamResponseControls.tsx",
-              "line": 27
+              "line": 28
             },
             {
               "specifier": "../../navigation",
               "kind": "type",
               "target": "src/navigation/index.ts",
-              "line": 28
+              "line": 29
             },
             {
               "specifier": "../../preferences",
               "kind": "static",
               "target": "src/preferences/index.ts",
-              "line": 29
+              "line": 30
             },
             {
               "specifier": "../../theme",
               "kind": "static",
               "target": "src/theme/index.ts",
-              "line": 30
+              "line": 31
             },
             {
               "specifier": "../../testing/runtimeSelectors",
               "kind": "static",
               "target": "src/testing/runtimeSelectors.ts",
-              "line": 31
+              "line": 32
             },
             {
               "specifier": "../practice/PracticeQuestionCard",
               "kind": "static",
               "target": "src/features/practice/PracticeQuestionCard.tsx",
-              "line": 32
+              "line": 33
             },
             {
               "specifier": "../coding-interview/session/SessionShell",
               "kind": "static",
               "target": "src/features/coding-interview/session/SessionShell.tsx",
-              "line": 33
+              "line": 34
             },
             {
               "specifier": "../simulation/navigator/SimulationQuestionNavigator",
               "kind": "static",
               "target": "src/features/simulation/navigator/SimulationQuestionNavigator.tsx",
-              "line": 34
+              "line": 35
             },
             {
               "specifier": "../simulation/simulationProjection",
               "kind": "type",
               "target": "src/features/simulation/simulationProjection.ts",
-              "line": 35
+              "line": 36
             },
             {
               "specifier": "./examQueuedStep",
               "kind": "static",
               "target": "src/features/exam/examQueuedStep.ts",
-              "line": 36
+              "line": 37
             },
             {
               "specifier": "./examActionLane",
               "kind": "static",
               "target": "src/features/exam/examActionLane.ts",
-              "line": 37
+              "line": 38
             },
             {
               "specifier": "./examNavigationRefresh",
               "kind": "static",
               "target": "src/features/exam/examNavigationRefresh.ts",
-              "line": 38
+              "line": 39
             },
             {
               "specifier": "./examReadOwner",
               "kind": "static",
               "target": "src/features/exam/examReadOwner.ts",
-              "line": 39
+              "line": 40
             },
             {
               "specifier": "./examPendingWrite",
               "kind": "static",
               "target": "src/features/exam/examPendingWrite.ts",
-              "line": 40
+              "line": 41
             }
           ],
           "jsonKeys": [],
           "testNames": [],
-          "lines": 560
+          "lines": 598
         },
         {
           "path": "src/features/exam/ExamStatementReview.tsx",
@@ -62171,8 +62178,8 @@
         },
         {
           "path": "src/features/home/goalCadencePresentation.test.ts",
-          "sha256": "95545c5975fefcec525b9c2cca76a79d4d911d99623a86df7022580afcb42c83",
-          "bytes": 28596,
+          "sha256": "afb4287b59f8b965551c140eaccf5098cb7180c3906ab3fdc324d3196cbf8df2",
+          "bytes": 28621,
           "symbols": [],
           "imports": [
             {
@@ -62223,8 +62230,8 @@
         },
         {
           "path": "src/features/home/GoalCadenceScreen.tsx",
-          "sha256": "b7bc23f783b22210db3ee1c95407c6f1c3ed5748d2ba87dda82493f14cbbf375",
-          "bytes": 51988,
+          "sha256": "c435b2892286ff77aef147a7d5bb1dce16ae26907493ad218da19c550463f277",
+          "bytes": 52274,
           "symbols": [
             "GoalLoadingSkeleton",
             "GoalCadenceScreen"
@@ -62407,7 +62414,7 @@
           ],
           "jsonKeys": [],
           "testNames": [],
-          "lines": 1029
+          "lines": 1033
         },
         {
           "path": "src/features/home/goalContracts.test.ts",
@@ -64241,8 +64248,8 @@
         },
         {
           "path": "src/features/home/learningPlanFitAdvice.test.ts",
-          "sha256": "d7fbe464c95a5e6f95817f13c30141d7108ea4f4cdabec1af19264eb692d2d97",
-          "bytes": 5969,
+          "sha256": "2dd97b1937e42a5fcd0925b6b00926bca38738219b97691100c7ec2f6ba03f42",
+          "bytes": 6298,
           "symbols": [],
           "imports": [
             {
@@ -64287,7 +64294,7 @@
             "no numbers when the rules cannot explain the misfit",
             "the plan review leads each suggestion to its field of the goal form and keeps Accept anyway"
           ],
-          "lines": 105
+          "lines": 107
         },
         {
           "path": "src/features/home/learningPlanFitAdvice.ts",
@@ -64727,8 +64734,8 @@
         },
         {
           "path": "src/features/home/LearningPlanProposalScreen.tsx",
-          "sha256": "f7d9aab9da7703ec877f63562f1b1058cc85c606cddc5ea85e336df2632592b9",
-          "bytes": 36443,
+          "sha256": "6e7839bab6d8abc4a655dd1274252e3ae40423f82e9fd434fa2d580c3794ef31",
+          "bytes": 36683,
           "symbols": [
             "LearningPlanProposalScreen",
             "LearningPlanProposalLoadingSkeleton",
@@ -64876,7 +64883,7 @@
           ],
           "jsonKeys": [],
           "testNames": [],
-          "lines": 542
+          "lines": 544
         },
         {
           "path": "src/features/home/learningPlanScheduleDays.test.ts",
@@ -83176,8 +83183,8 @@
         },
         {
           "path": "src/locales/de/common.json",
-          "sha256": "ddac4b2385783e799e2788a15b51f6eb39050833c680f4731a71e046fe46cc58",
-          "bytes": 95473,
+          "sha256": "d5af0833007a40254eefcb89efcfa33fd33098f3f295e41b167a2cbb696947c2",
+          "bytes": 95738,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -83199,7 +83206,7 @@
             "Stats"
           ],
           "testNames": [],
-          "lines": 1127
+          "lines": 1129
         },
         {
           "path": "src/locales/de/data.json",
@@ -83374,8 +83381,8 @@
         },
         {
           "path": "src/locales/en/common.json",
-          "sha256": "f1a51bb481bad7f1cbdd4bb65204d033262dcfa655691383c1ccc338fd89db78",
-          "bytes": 84862,
+          "sha256": "6149abfe4f50459063ba8dfcb1f48cf724a63ee04fb26c2f9d5047cdf7d771ff",
+          "bytes": 85102,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -83397,7 +83404,7 @@
             "Stats"
           ],
           "testNames": [],
-          "lines": 1127
+          "lines": 1129
         },
         {
           "path": "src/locales/en/data.json",
@@ -83572,8 +83579,8 @@
         },
         {
           "path": "src/locales/es/common.json",
-          "sha256": "7cbfec6ee9a37fdfc97367330b62e28b287ee4de7e1cfc6b6bdd25cd12894276",
-          "bytes": 93139,
+          "sha256": "866e65110d0f7de8ce1a0efe4b46d9a3c8eacb9a1947c633e59a9de720442e08",
+          "bytes": 93389,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -83595,7 +83602,7 @@
             "Stats"
           ],
           "testNames": [],
-          "lines": 1127
+          "lines": 1129
         },
         {
           "path": "src/locales/es/data.json",
@@ -83770,8 +83777,8 @@
         },
         {
           "path": "src/locales/et/common.json",
-          "sha256": "f48dbf6e131805e93622c225308df6e546506ed9caf0bb192ac852d215d84c1f",
-          "bytes": 88901,
+          "sha256": "f9aeb3eeef5ac7a436f61646fe6c4b77031d49b30e1b787bf5ba0a537de9c154",
+          "bytes": 89145,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -83793,7 +83800,7 @@
             "Stats"
           ],
           "testNames": [],
-          "lines": 1127
+          "lines": 1129
         },
         {
           "path": "src/locales/et/data.json",
@@ -83968,8 +83975,8 @@
         },
         {
           "path": "src/locales/fr/common.json",
-          "sha256": "4b2c0735ff07ef650083b5f9ab7cb54d9fd72139f660658807891f1ec7fa5088",
-          "bytes": 97558,
+          "sha256": "d209728378d50a01e3a6d6364a204357aed14a57e3fb700b5ace56cb5b74334c",
+          "bytes": 97824,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -83991,7 +83998,7 @@
             "Stats"
           ],
           "testNames": [],
-          "lines": 1127
+          "lines": 1129
         },
         {
           "path": "src/locales/fr/data.json",
@@ -84166,8 +84173,8 @@
         },
         {
           "path": "src/locales/it/common.json",
-          "sha256": "053322862a13ef878a6dbba2a31ab276c1b4a31f8169c90729e1c35d111294bb",
-          "bytes": 94586,
+          "sha256": "dc491e703b1b8b129b33c2b3e1acfbc60b5f8a3b231358782363300de62edb75",
+          "bytes": 94834,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -84189,7 +84196,7 @@
             "Stats"
           ],
           "testNames": [],
-          "lines": 1127
+          "lines": 1129
         },
         {
           "path": "src/locales/it/data.json",
@@ -84364,8 +84371,8 @@
         },
         {
           "path": "src/locales/pl/common.json",
-          "sha256": "ce0819af1c7adf6bde067329dc3c82d7b3b96abb460ef95724afb8e93384ae73",
-          "bytes": 90775,
+          "sha256": "3799aef4c25106625c1a2b33cffc9b6a0891456b1905a3d8949f44c7b90d1d94",
+          "bytes": 91026,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -84387,7 +84394,7 @@
             "Stats"
           ],
           "testNames": [],
-          "lines": 1127
+          "lines": 1129
         },
         {
           "path": "src/locales/pl/data.json",
@@ -85465,8 +85472,8 @@
         },
         {
           "path": "src/navigation/types.ts",
-          "sha256": "8933aa3f2bd162f462a216605e408aa71601779957a9577a9b9e4be83bc1cb1c",
-          "bytes": 4435,
+          "sha256": "f3f6def0f1add2091e4481fd573871f390c3a0d9dc3fd5b0f622895d3adf7d77",
+          "bytes": 4459,
           "symbols": [
             "AnswerReviewFilter",
             "GoalCadenceReturnTo",
@@ -142550,7 +142557,7 @@
     }
   },
   "noteLayoutVersion": 2,
-  "catalogHash": "aaab39f4d83a70547b83ecf8208c08c12447adc09c431cfb72d8e1881c79d7e9",
+  "catalogHash": "fbbcc424b1a2b7673967e0749ff7cb57844b653be7c9ca7b84cb9de16a87e51a",
   "notes": {
     "Atlas/Struktura/patternly/aplikacja — repozytorium.md": "7ada67ead373ed362fccad61e9e95ebd0a24db480319b270ca83710723d967a5",
     "Atlas/Struktura/patternly/~2E~github/~2E~github — folder aplikacja.md": "32cd65f402258bcb4d38fb22f296803b905c0ea2b22ddcd01808ba4c6ea80873",
@@ -142724,9 +142731,9 @@
     "Atlas/Struktura/patternly/src/features/account/account — folder aplikacja · src › features.md": "fb820d18d0f9410ac72beb1635202615874eb5bcca0b3c211ddd880d0379df7b",
     "Atlas/Struktura/patternly/src/features/coding-interview/coding-interview — folder aplikacja · src › features.md": "55fec102a47decda0e16a91ca73fd8c7df0d648f89ec12a3a00da86f2931d7c5",
     "Atlas/Struktura/patternly/src/features/coding-interview/session/session — folder aplikacja · src › features › coding-interview.md": "fdcd1b3570e9f3f8ebddee9481b76e02782e6fb0b012d5d1c960e5fad4880581",
-    "Atlas/Struktura/patternly/src/features/exam/exam — folder aplikacja · src › features.md": "885f42ba04fd31b68bb15bee16f55a10ef74c5a970c49d7e1444b736c68f00b2",
+    "Atlas/Struktura/patternly/src/features/exam/exam — folder aplikacja · src › features.md": "8fb64333c8d4a81edf7c2ac55bf2fecce61bae4f2706475bcbb129f46a3d831a",
     "Atlas/Struktura/patternly/src/features/glossary/glossary — folder aplikacja · src › features.md": "60e2eca3ff4c2e1bd1717d0c24c42ca7c118665eab7847f600952f7c7a03ed31",
-    "Atlas/Struktura/patternly/src/features/home/home — folder aplikacja · src › features.md": "b37dd808b60aa32fca95f48b795f24861cb95a4fb858550f7c4ac60408b599be",
+    "Atlas/Struktura/patternly/src/features/home/home — folder aplikacja · src › features.md": "3e1545611e8ff40413f41d7f2cc5e29c42dee92b6ed2ef48aee7c8f08e7971b5",
     "Atlas/Struktura/patternly/src/features/home/tabs/tabs — folder aplikacja · src › features › home.md": "fc463122a6065cb7ec845354907355cd22b8dcf957c54187e09b207f14a52ecd",
     "Atlas/Struktura/patternly/src/features/navigation/navigation — folder aplikacja · src › features.md": "5b50b556556834a3c1894b908043565856cf5b4fc560d47519c318ffecd14a76",
     "Atlas/Struktura/patternly/src/features/practice/practice — folder aplikacja · src › features.md": "8a4a26d81287df0891a301e703c34649a8938071066df4a1f45eb28c36d3e3a9",
@@ -142751,13 +142758,13 @@
     "Atlas/Struktura/patternly/src/infrastructure/storage/storage — folder aplikacja · src › infrastructure.md": "3137c3d845b63e26d6f73b66d35583b57d00a3479052b762b22060f9c102f6a1",
     "Atlas/Struktura/patternly/src/legal/legal — folder aplikacja · src.md": "a43c2885d5433e4fb09d02fcf926cdd50c2c3974b1205b2748c1f1b8af46373b",
     "Atlas/Struktura/patternly/src/locales/locales — folder aplikacja · src.md": "75fb965983b0a9837b914b7cbe4a46c0a15388769f45dd0ff20eb2f62f0eb5f9",
-    "Atlas/Struktura/patternly/src/locales/de/de — folder aplikacja · src › locales.md": "8f60b3652c4f256edab5823d81d35b24974fa43381900a1c518f9f758bd6c124",
-    "Atlas/Struktura/patternly/src/locales/en/en — folder aplikacja · src › locales.md": "8a67970757ea4c1a367995ab5d6542f84d3ce34012ec8e18cf38fea7e3db330b",
-    "Atlas/Struktura/patternly/src/locales/es/es — folder aplikacja · src › locales.md": "fd48dcd31aea5d738a56ed9a4d7613125f91379c018082eda4441b5ed72efd9e",
-    "Atlas/Struktura/patternly/src/locales/et/et — folder aplikacja · src › locales.md": "4c6ecd05cbe603023c6aa2e8a258254c7415a08b967254f03cd5b63b3fd36336",
-    "Atlas/Struktura/patternly/src/locales/fr/fr — folder aplikacja · src › locales.md": "b8a30b8203cd6d33323c51c7f5beedace57bf9cbef92806aa68e38128cbced92",
-    "Atlas/Struktura/patternly/src/locales/it/it — folder aplikacja · src › locales.md": "11919662ec0481af6ba500ce1160bf2a9d9cb193c767e363f439b545a854f085",
-    "Atlas/Struktura/patternly/src/locales/pl/pl — folder aplikacja · src › locales.md": "136014697a46eb1b0fcba5a92cc27a32505560608103ad5a2b616b1a95986681",
+    "Atlas/Struktura/patternly/src/locales/de/de — folder aplikacja · src › locales.md": "74f8e90e0bf17ef11b70d022c9e947765cdde56745e0ce36a5672ac448f12522",
+    "Atlas/Struktura/patternly/src/locales/en/en — folder aplikacja · src › locales.md": "ba19c878997c170b75b094714adf7a145e0670af972ca8854dd06584b3fc3373",
+    "Atlas/Struktura/patternly/src/locales/es/es — folder aplikacja · src › locales.md": "f1499d70dda6c837ea8a58b64e3406aee3b87cf43609db1e684c5eac1f818a07",
+    "Atlas/Struktura/patternly/src/locales/et/et — folder aplikacja · src › locales.md": "fabbbbdcf77db1b6190e4b48e2d56568293ef9f707b7185e3b753a4f1c822526",
+    "Atlas/Struktura/patternly/src/locales/fr/fr — folder aplikacja · src › locales.md": "4780ffaed9066dcb09378f9d2b6cc9e9b6a69fe2d08357253c2451fb8cb28f66",
+    "Atlas/Struktura/patternly/src/locales/it/it — folder aplikacja · src › locales.md": "7a1a46b82a7959a3c9490f2b33912824bb873011286c14496f7b03d88d747ada",
+    "Atlas/Struktura/patternly/src/locales/pl/pl — folder aplikacja · src › locales.md": "39a8b204f0732a5291d6e3fdd50917f48682e74b7f266bd0090060ea2995a999",
     "Atlas/Struktura/patternly/src/navigation/navigation — folder aplikacja · src.md": "08be5cf85fa38c6c6e81bb9a1f39b79421c42e7c4821e786708b52066ebe7c09",
     "Atlas/Struktura/patternly/src/preferences/preferences — folder aplikacja · src.md": "37fa424369f4a3715f79bd6a720fa8b416172af1ba9f67f6953ffb326211a0e6",
     "Atlas/Struktura/patternly/src/storage/storage — folder aplikacja · src.md": "ae0ac6a0be4bd6c2c5d0f505d673a95cda41a321bda0e54624604924ffcb7646",
@@ -143858,8 +143865,8 @@
     "Atlas/Struktura/patternly/src/features/exam/_Pliki/examResponseSelection.ts — aplikacja · src › features › exam.md": "d22c6135bda1116b195d1d66d1dc196a17bc4fa5f23fe5502dc81a2e56eaf116",
     "Atlas/Struktura/patternly/src/features/exam/_Pliki/examReviewPresentation.test.ts — aplikacja · src › features › exam.md": "e2f738adc54553f5af504daa91b66eb68481c4f3bf029de24b3ccfebb2569559",
     "Atlas/Struktura/patternly/src/features/exam/_Pliki/ExamReviewScreen.tsx — aplikacja · src › features › exam.md": "d4dced5229b2968dde356a24eff43b820301b3d114fd2c265f77cbd052d532b2",
-    "Atlas/Struktura/patternly/src/features/exam/_Pliki/ExamScreen.navigation.test.ts — aplikacja · src › features › exam.md": "011dd7c65649c1228958ac58f61ebc9e9d42b2332b159a03b450c6572dc38904",
-    "Atlas/Struktura/patternly/src/features/exam/_Pliki/ExamScreen.tsx — aplikacja · src › features › exam.md": "8dc82ebe2e9f65fa1c0e7811434b10b4de19b77cac7ab27e41b3ed872ba66bb6",
+    "Atlas/Struktura/patternly/src/features/exam/_Pliki/ExamScreen.navigation.test.ts — aplikacja · src › features › exam.md": "3f1c87e1f38ca1b19439db7012487aefbff5151048b55ff659d63f868b9427aa",
+    "Atlas/Struktura/patternly/src/features/exam/_Pliki/ExamScreen.tsx — aplikacja · src › features › exam.md": "c39a63bb31cc0281bc92a4b09d2fd38eee8781ed43bf6c074b52fbd9e50a2e1a",
     "Atlas/Struktura/patternly/src/features/exam/_Pliki/ExamStatementReview.tsx — aplikacja · src › features › exam.md": "37ba4b7924d356f4907ef4602c16282e681f3332582ce60772e8d94deee30c83",
     "Atlas/Struktura/patternly/src/features/exam/_Pliki/resultScorePresentation.test.mjs — aplikacja · src › features › exam.md": "661e7d222b2756f6b2aa7ed9677251be47aa811370b399f594da8e1bcd9eafa0",
     "Atlas/Struktura/patternly/src/features/exam/_Pliki/resultScorePresentationTestHarness.mjs — aplikacja · src › features › exam.md": "7c28be5d18561358c83845c03e33322a43174bb83378b7ca6129d6ce78cba2d6",
@@ -143879,8 +143886,8 @@
     "Atlas/Struktura/patternly/src/features/home/_Pliki/AppearanceSettingsScreen.tsx — aplikacja · src › features › home.md": "c01234d6efd1e23a63d4d7044ea2c81d4eef7fd0f2cb34f09102a1ff2ba234c4",
     "Atlas/Struktura/patternly/src/features/home/_Pliki/BackendDiagnosticsScreen.test.ts — aplikacja · src › features › home.md": "af392a14ea9ac2dbdeb691486e560e886765df708f730afc489260a7773fe2e0",
     "Atlas/Struktura/patternly/src/features/home/_Pliki/BackendDiagnosticsScreen.tsx — aplikacja · src › features › home.md": "8b1d2d463ae8dd42fc1bdb627cb2b4feec585dfb740f40121bfc243b75929fdc",
-    "Atlas/Struktura/patternly/src/features/home/_Pliki/goalCadencePresentation.test.ts — aplikacja · src › features › home.md": "14e5a36e766f601554914ee06153d72667f98a55980f656320dd253eda06e23c",
-    "Atlas/Struktura/patternly/src/features/home/_Pliki/GoalCadenceScreen.tsx — aplikacja · src › features › home.md": "aacc3eef89383a40ddfa63f5ba2161c578d50d969666ee7f9e11efde40adca21",
+    "Atlas/Struktura/patternly/src/features/home/_Pliki/goalCadencePresentation.test.ts — aplikacja · src › features › home.md": "f2374e463b18d17f30f917ee65ddcd14bc7ad0bd43f3133b3aab24f414d3869e",
+    "Atlas/Struktura/patternly/src/features/home/_Pliki/GoalCadenceScreen.tsx — aplikacja · src › features › home.md": "91b2a40c2fa2808c398a38db43378a70cbe34916ab1eebc97d923e8adaf6b209",
     "Atlas/Struktura/patternly/src/features/home/_Pliki/goalContracts.test.ts — aplikacja · src › features › home.md": "0ee72df42a4079dbe9ed77b051635effbba69edcc8daf7ccce16ced955c7b898",
     "Atlas/Struktura/patternly/src/features/home/_Pliki/goalFormValidation.test.ts — aplikacja · src › features › home.md": "0e9ce9ba5296073d311ca22d07dadbd661eb1da6d96b3b67be89ef8384e4d27d",
     "Atlas/Struktura/patternly/src/features/home/_Pliki/goalFormValidation.ts — aplikacja · src › features › home.md": "2c7ede85fdaa458a7f1e321324386183121ea0c4cd5490b6ef42b5d82a60b945",
@@ -143913,7 +143920,7 @@
     "Atlas/Struktura/patternly/src/features/home/_Pliki/LearningPlanEditorScreen.tsx — aplikacja · src › features › home.md": "371d02424b08c3a514d1c069267c575f5aa2a2e01261cb2e90f0cd5d3a3f25b8",
     "Atlas/Struktura/patternly/src/features/home/_Pliki/learningPlanEditorTimes.test.ts — aplikacja · src › features › home.md": "26753e4883ad7c48006760a17c69d5b40303b6878cdb8aa19d13b718ef2bc9a1",
     "Atlas/Struktura/patternly/src/features/home/_Pliki/learningPlanEditorTimes.ts — aplikacja · src › features › home.md": "00065b443a93f1144b308b5665d02f61b3114655b76f1c8b70e3426bd74efb14",
-    "Atlas/Struktura/patternly/src/features/home/_Pliki/learningPlanFitAdvice.test.ts — aplikacja · src › features › home.md": "739f0c43a17fc14b0e423a9de36cc9186481dca9d68e03755592785b606d8c7a",
+    "Atlas/Struktura/patternly/src/features/home/_Pliki/learningPlanFitAdvice.test.ts — aplikacja · src › features › home.md": "7936d9d41484ec4af5793483ca3333299951eac31ef73124e41d263ef9dee589",
     "Atlas/Struktura/patternly/src/features/home/_Pliki/learningPlanFitAdvice.ts — aplikacja · src › features › home.md": "5d4abcb38f49f404a702daf9d009525a9def905d58e0d16085762ccd4c25ab72",
     "Atlas/Struktura/patternly/src/features/home/_Pliki/learningPlanProposalFixtureCommand.test.ts — aplikacja · src › features › home.md": "7baf9ae1fe564e6ebae166f2faff780a97764391ac1a002cb65e1ec69f0b7a62",
     "Atlas/Struktura/patternly/src/features/home/_Pliki/learningPlanProposalFixtureCommand.ts — aplikacja · src › features › home.md": "84902e988f863b5cfea87ab5c80ec31522ca510a9315576177fc242d6fb17cd3",
@@ -143925,7 +143932,7 @@
     "Atlas/Struktura/patternly/src/features/home/_Pliki/learningPlanProposalReview.test.ts — aplikacja · src › features › home.md": "20e7aa609c15079a5bc90799e2a815bf2e10c10385346df0e24e3f1233ef357f",
     "Atlas/Struktura/patternly/src/features/home/_Pliki/learningPlanProposalReview.ts — aplikacja · src › features › home.md": "daac9f017aa2ceea3cf8b4f8482f1201d7b2ccc5fca317cd749a0999b73e1043",
     "Atlas/Struktura/patternly/src/features/home/_Pliki/learningPlanProposalRuntime.ts — aplikacja · src › features › home.md": "f671daa3c19567426a89e56ac4a8e000c486d4c044a92c6c8c4b27f2a1791249",
-    "Atlas/Struktura/patternly/src/features/home/_Pliki/LearningPlanProposalScreen.tsx — aplikacja · src › features › home.md": "390b666ccfd484f2a7393dcf44ebd4e253009f8b8d5d970eeddf4b2ceb87925c",
+    "Atlas/Struktura/patternly/src/features/home/_Pliki/LearningPlanProposalScreen.tsx — aplikacja · src › features › home.md": "fa094985b0596720dc2fe85501489bb84fc3b74faee191b6555c795d8a74664c",
     "Atlas/Struktura/patternly/src/features/home/_Pliki/learningPlanScheduleDays.test.ts — aplikacja · src › features › home.md": "a7c4978c3e532ba9f7dc0fc45ef0e9b721885d5102c6ece5aab959d34171e3e6",
     "Atlas/Struktura/patternly/src/features/home/_Pliki/learningPlanScheduleDays.ts — aplikacja · src › features › home.md": "fabd7de03ea88db757e05263e3afd24eb699cd74c9af5db32e25bd4b4f7a87d8",
     "Atlas/Struktura/patternly/src/features/home/_Pliki/LegalInformationScreen.tsx — aplikacja · src › features › home.md": "0ae01436a2059bf5516e00ff1898adba842d555370d880b47a9fb6dce134c638",
@@ -144253,7 +144260,7 @@
     "Atlas/Struktura/patternly/src/legal/_Pliki/termsOfService.ts — aplikacja · src › legal.md": "aef2b6d80e1e06875531560ac6ff35b570fa48329cc63d0b2d44e54db7d85de9",
     "Atlas/Struktura/patternly/src/locales/de/_Pliki/account.json — aplikacja · src › locales › de.md": "a486152b082f8cb104a61400e076d0774131016928d84bcbed052054abba5407",
     "Atlas/Struktura/patternly/src/locales/de/_Pliki/appearance.json — aplikacja · src › locales › de.md": "36434a9e109bf4b576f3ecffe95cd774ba790dc490f1fb3e32b82e1e357a310c",
-    "Atlas/Struktura/patternly/src/locales/de/_Pliki/common.json — aplikacja · src › locales › de.md": "25fcc911fa933deff0914ad108f5ef4032d59f138ecf858aca2c128bac4819cb",
+    "Atlas/Struktura/patternly/src/locales/de/_Pliki/common.json — aplikacja · src › locales › de.md": "a9a2ebd2536f483a4a20a4815a66415718b579e0c9a29c078d6a600ad0863ab7",
     "Atlas/Struktura/patternly/src/locales/de/_Pliki/data.json — aplikacja · src › locales › de.md": "15bc98248999a8f7c3a78588daf86d7f3b94a469027fe8211e3a0ecf371445a6",
     "Atlas/Struktura/patternly/src/locales/de/_Pliki/learningPlan.json — aplikacja · src › locales › de.md": "5383e875fab27c301fc4be8447470ee22ed29e1903d6c2323385092ead856435",
     "Atlas/Struktura/patternly/src/locales/de/_Pliki/legal.json — aplikacja · src › locales › de.md": "c36154bb60ae97df88881cbf6188eb413acd7cbbb5dfacc64ffc67be1b8d27cc",
@@ -144261,7 +144268,7 @@
     "Atlas/Struktura/patternly/src/locales/de/_Pliki/settings.json — aplikacja · src › locales › de.md": "d9c216e552ac0a69ca232439b70dfdfbd3a69c6647ccf93ac0ce0f93b43116fa",
     "Atlas/Struktura/patternly/src/locales/en/_Pliki/account.json — aplikacja · src › locales › en.md": "eb11d96c2ba14ec02e52c765417830520cfb15fa09ff0d0d5e367ce146df0942",
     "Atlas/Struktura/patternly/src/locales/en/_Pliki/appearance.json — aplikacja · src › locales › en.md": "c95e596c8eb71d5ce8116604799c441b272254c154b20a6f00dd05d726ba3a33",
-    "Atlas/Struktura/patternly/src/locales/en/_Pliki/common.json — aplikacja · src › locales › en.md": "e9fc21911482c6982051d7a017f01895a4f6a3be4d859fabf2087e7e0dcf381b",
+    "Atlas/Struktura/patternly/src/locales/en/_Pliki/common.json — aplikacja · src › locales › en.md": "f420a796a47c36ef0af4ab113bd5ec2161e9805e4406d8730ffc6a6c70829ed9",
     "Atlas/Struktura/patternly/src/locales/en/_Pliki/data.json — aplikacja · src › locales › en.md": "8d73838b157a6349cededbed3bdc1a0c227794041a18473951d56c72f57cd714",
     "Atlas/Struktura/patternly/src/locales/en/_Pliki/learningPlan.json — aplikacja · src › locales › en.md": "25b407bf8fe284aec788852d37e74af74329e0ac52e7430033e78f9af710dd61",
     "Atlas/Struktura/patternly/src/locales/en/_Pliki/legal.json — aplikacja · src › locales › en.md": "10eced78953bd435c5122b4e406d25f752f4a86fa4db14899b1c1380f4e91212",
@@ -144269,7 +144276,7 @@
     "Atlas/Struktura/patternly/src/locales/en/_Pliki/settings.json — aplikacja · src › locales › en.md": "e78f8f90b33fc2a89791b96514684d9ddda4ae3151c3be657c8a19ae6c3956e2",
     "Atlas/Struktura/patternly/src/locales/es/_Pliki/account.json — aplikacja · src › locales › es.md": "5dfa4cd60af77e946ca13eec3464dfc45b4f645b8f685b5948befec63ce0caf3",
     "Atlas/Struktura/patternly/src/locales/es/_Pliki/appearance.json — aplikacja · src › locales › es.md": "227ef5be56a7cf2cf49ed4664f53b540c9de59c8712ef50b374aaa35041d6549",
-    "Atlas/Struktura/patternly/src/locales/es/_Pliki/common.json — aplikacja · src › locales › es.md": "c9e1ef5aac4eb7419f73df20e5a84e014aa799db9d4e2036963a1fc0baf885d6",
+    "Atlas/Struktura/patternly/src/locales/es/_Pliki/common.json — aplikacja · src › locales › es.md": "4359b124d1c65ce6cf68a3d469468156dab8a66e23148544b0f04392cc3b52b2",
     "Atlas/Struktura/patternly/src/locales/es/_Pliki/data.json — aplikacja · src › locales › es.md": "e014db8ea30ca69e160a32ad866165f2d9f2c3a5f97946785cf22680d193c831",
     "Atlas/Struktura/patternly/src/locales/es/_Pliki/learningPlan.json — aplikacja · src › locales › es.md": "cc88b18a9ab95d7e2214ccd6d381123f8d077cdfae29127552e531beb5935266",
     "Atlas/Struktura/patternly/src/locales/es/_Pliki/legal.json — aplikacja · src › locales › es.md": "1905db7902be8c2b519c1a15bb38d2ef0612cb383f66434d886312daa73bf026",
@@ -144277,7 +144284,7 @@
     "Atlas/Struktura/patternly/src/locales/es/_Pliki/settings.json — aplikacja · src › locales › es.md": "c52c20f67b595be42c47ad3e0378d38dc6203e0c83e2c3dda46dfb5e83f219c0",
     "Atlas/Struktura/patternly/src/locales/et/_Pliki/account.json — aplikacja · src › locales › et.md": "bd83b9579dee7ae246ac9e420bb8ba7e7c2d75fa6491980ad29e3c1cd3bf84e1",
     "Atlas/Struktura/patternly/src/locales/et/_Pliki/appearance.json — aplikacja · src › locales › et.md": "8e596da963539051712aa36c1a12e3d8964e397cec2fed3615b6e58b69ea629b",
-    "Atlas/Struktura/patternly/src/locales/et/_Pliki/common.json — aplikacja · src › locales › et.md": "4271bb053a825f19c11b046f1f42cddc7bc56b66ae3d70b620c0c2c792804796",
+    "Atlas/Struktura/patternly/src/locales/et/_Pliki/common.json — aplikacja · src › locales › et.md": "8a116110b4cc621b63c587e541e92d671a986b76a0f0e38fdf08f3f02fdd4645",
     "Atlas/Struktura/patternly/src/locales/et/_Pliki/data.json — aplikacja · src › locales › et.md": "5f703d228e77ce53a51258e66c89adb45816b157f071f329779788731d8b47b0",
     "Atlas/Struktura/patternly/src/locales/et/_Pliki/learningPlan.json — aplikacja · src › locales › et.md": "e42c30645c97f684e1637a422bc569dcea7b5a9806e493cdb600ac9c606c3d15",
     "Atlas/Struktura/patternly/src/locales/et/_Pliki/legal.json — aplikacja · src › locales › et.md": "ad25603ab4a0823378105de408e9960a7891923363bb99585c2127be0d0e1bbf",
@@ -144285,7 +144292,7 @@
     "Atlas/Struktura/patternly/src/locales/et/_Pliki/settings.json — aplikacja · src › locales › et.md": "49ccc6912d5005d7948305aec06b2db70cba124e7544281e97b29e069d4cf42e",
     "Atlas/Struktura/patternly/src/locales/fr/_Pliki/account.json — aplikacja · src › locales › fr.md": "c0578197828bdebe591db4409b0fac48e62ed998cd079f9d1056f48345ef81fc",
     "Atlas/Struktura/patternly/src/locales/fr/_Pliki/appearance.json — aplikacja · src › locales › fr.md": "d05e8117046768b951d16bf25f9e8f7ea7122fd1a554e168a06c0cbbc1f47c15",
-    "Atlas/Struktura/patternly/src/locales/fr/_Pliki/common.json — aplikacja · src › locales › fr.md": "e8b711e0eac0cb2668533e9da73d1fc42efa8992760cc826969ab7cd06ee5d3a",
+    "Atlas/Struktura/patternly/src/locales/fr/_Pliki/common.json — aplikacja · src › locales › fr.md": "f9b619b3ea1e22287a127a3951ad279c5b3e468502f52023028c31dbfafd2805",
     "Atlas/Struktura/patternly/src/locales/fr/_Pliki/data.json — aplikacja · src › locales › fr.md": "ac851ae40ab1ebd0071d743cbd3d4d457f361b15bcd90ee90102adf7482c087b",
     "Atlas/Struktura/patternly/src/locales/fr/_Pliki/learningPlan.json — aplikacja · src › locales › fr.md": "f8a3bbb8946b143e4a7def43436e470ac68e6999e3ab620b72eb9f5a8e993d30",
     "Atlas/Struktura/patternly/src/locales/fr/_Pliki/legal.json — aplikacja · src › locales › fr.md": "194bd9285e695da99b3a453af7301509140280f3927962445f818cb4ca247e7f",
@@ -144293,7 +144300,7 @@
     "Atlas/Struktura/patternly/src/locales/fr/_Pliki/settings.json — aplikacja · src › locales › fr.md": "e9c6eec15eb5e3188bdeae8ed5ebaad772f77c7821438d2f9fcaaa1356828fa7",
     "Atlas/Struktura/patternly/src/locales/it/_Pliki/account.json — aplikacja · src › locales › it.md": "c90b93ad7bc475a443c98ad196b979b3e0b1a8a3b0e62b0c2817081eb855eef1",
     "Atlas/Struktura/patternly/src/locales/it/_Pliki/appearance.json — aplikacja · src › locales › it.md": "719d90977b7cb5a040e429da8da1f3cd9bc911434a88b76b573a89b6bf7b4199",
-    "Atlas/Struktura/patternly/src/locales/it/_Pliki/common.json — aplikacja · src › locales › it.md": "cc2038e2841b3b24715b89c142c596909dac53e09a7322047e1c1e76040ff089",
+    "Atlas/Struktura/patternly/src/locales/it/_Pliki/common.json — aplikacja · src › locales › it.md": "1066aead9cfe85673c5775aaa496e687bf760f720cfef2abe8832399a06af2d3",
     "Atlas/Struktura/patternly/src/locales/it/_Pliki/data.json — aplikacja · src › locales › it.md": "44b8100b609ba7851c220fbba7305c4a9eef368075570a3d0da2d3d1f2732cb3",
     "Atlas/Struktura/patternly/src/locales/it/_Pliki/learningPlan.json — aplikacja · src › locales › it.md": "1544edc651e30f3b526741d2c32a39afdf5ea27c58ef1b6add3ee070e47f248e",
     "Atlas/Struktura/patternly/src/locales/it/_Pliki/legal.json — aplikacja · src › locales › it.md": "742f11cb9dec18337057c89539a27bd4942f675e453d057d186dcd193100b710",
@@ -144301,7 +144308,7 @@
     "Atlas/Struktura/patternly/src/locales/it/_Pliki/settings.json — aplikacja · src › locales › it.md": "bef1808a55c3e9a99849814af9fc0810636df62fd72ff098ccd078be5210a5d1",
     "Atlas/Struktura/patternly/src/locales/pl/_Pliki/account.json — aplikacja · src › locales › pl.md": "a39c22e5c55a77094c740d7db9438b9311ba0a7f5c89386dec213935f24e8605",
     "Atlas/Struktura/patternly/src/locales/pl/_Pliki/appearance.json — aplikacja · src › locales › pl.md": "4fbc54eafdbfe4ff4e2cdaa80317ce5a3d0aa0d81dad8702f572928888c4049e",
-    "Atlas/Struktura/patternly/src/locales/pl/_Pliki/common.json — aplikacja · src › locales › pl.md": "998924767d240993db9f76934a5da8b81aa69f71db3fe1ee3a9ddead46b3442b",
+    "Atlas/Struktura/patternly/src/locales/pl/_Pliki/common.json — aplikacja · src › locales › pl.md": "8ba51c99fd7fd1adfc8a4e40e8446b5ffece968d66412344fe02e31c02e37d74",
     "Atlas/Struktura/patternly/src/locales/pl/_Pliki/data.json — aplikacja · src › locales › pl.md": "2c889e519aeb806ab2797267f6dec5701707c45893fa3975b3774fe4f6ddf07e",
     "Atlas/Struktura/patternly/src/locales/pl/_Pliki/learningPlan.json — aplikacja · src › locales › pl.md": "abf4cf6f9aba5b2be9406ef4d90e3e554e66f9ddc29e0f69c5ab9150c44a109f",
     "Atlas/Struktura/patternly/src/locales/pl/_Pliki/legal.json — aplikacja · src › locales › pl.md": "bee0b7598fadbf6687397535584ea18774df3059e31b708d65b5ffe790825327",
@@ -144321,7 +144328,7 @@
     "Atlas/Struktura/patternly/src/navigation/_Pliki/screenErrorBoundaries.tsx — aplikacja · src › navigation.md": "55a0069e9fcf26898edebff4a68a0e3bb8126435ff9d3fc75dd0ff64eb407b4e",
     "Atlas/Struktura/patternly/src/navigation/_Pliki/shellModel.test.ts — aplikacja · src › navigation.md": "63ec217dd3f07eadc6b723fc10da5c7093afb748f8f9e2746658a4fa1da43f0b",
     "Atlas/Struktura/patternly/src/navigation/_Pliki/startupLoadingSurface.test.ts — aplikacja · src › navigation.md": "b9471369eb7fd3761f324e1a9fc4cf1999c794e92e6d08dfc886464d994f1c09",
-    "Atlas/Struktura/patternly/src/navigation/_Pliki/types.ts — aplikacja · src › navigation.md": "43f620a9463d968984f5247285c6d87b72b02fbaaa3d64fc343bde6405ecc547",
+    "Atlas/Struktura/patternly/src/navigation/_Pliki/types.ts — aplikacja · src › navigation.md": "7bca848be9c8bbc4fafc66ba6537db558941a7f4131aede568d0a6fe6a0b3a93",
     "Atlas/Struktura/patternly/src/preferences/_Pliki/appPreferences.test.ts — aplikacja · src › preferences.md": "499dc05a8cbddded156a73ddc195d090b22d414fedb76624163c5d1aa6f62afc",
     "Atlas/Struktura/patternly/src/preferences/_Pliki/appPreferencesContext.test.ts — aplikacja · src › preferences.md": "ac3a0b8f1a535bf40c614c5f9c90ad2264fd619da0ed8568db7c9cc270426e8b",
     "Atlas/Struktura/patternly/src/preferences/_Pliki/appPreferencesContext.tsx — aplikacja · src › preferences.md": "9109d0ecc97d2d52d3d785f4bb6777b864b77584cf4b9cff413d41808331451c",

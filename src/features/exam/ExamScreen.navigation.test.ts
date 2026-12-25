@@ -106,3 +106,12 @@ test("exam presentation keeps the track variant without a constraints override",
   assert.equal(structured.focusFeedback, true);
   assert.deepEqual(structured, { variant: "structuredCertificationPrompt", focusFeedback: true });
 });
+
+test("leaving a running exam asks first, and the exam's own exits to the result pass", () => {
+  assert.match(screen, /usePreventRemove\(startConfirmed && headerProjection !== null, \(\{ data \}\) => \{\n    if \(permitRouteExit\.current\) \{\n      navigation\.dispatch\(data\.action\);/);
+  assert.match(screen, /title=\{t\("Leave the exam\?"\)\}\n        visible=\{leaveVisible\}/);
+  const resultExits = screen.match(/navigation\.replace\(ROUTES\.RESULT, /g) ?? [];
+  const permittedExits = screen.match(/permitRouteExit\.current = true;\n *navigation\.replace\(ROUTES\.RESULT, /g) ?? [];
+  assert.equal(resultExits.length, 4);
+  assert.equal(permittedExits.length, resultExits.length, "an unpermitted exit to the result would open the leave question instead");
+});

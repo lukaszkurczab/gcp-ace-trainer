@@ -1,3 +1,4 @@
+import { usePreventRemove, type NavigationAction } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -93,6 +94,9 @@ export function ExamScreen({ navigation, route }: Props) {
   const [actionPending, setActionPending] = useState(false);
   const [navigatorVisible, setNavigatorVisible] = useState(false);
   const [finishVisible, setFinishVisible] = useState(false);
+  const [leaveVisible, setLeaveVisible] = useState(false);
+  const permitRouteExit = useRef(false);
+  const pendingRouteAction = useRef<NavigationAction | null>(null);
   const [pendingExamWrite, setPendingExamWrite] = useState<PendingExamWrite | null>(null);
   const [writeInFlight, setWriteInFlight] = useState(false);
   const [queuedStep, setQueuedStep] = useState<ExamQueuedStep | null>(null);
@@ -130,6 +134,7 @@ export function ExamScreen({ navigation, route }: Props) {
     }
     if (outcome.kind === "expired") {
       readOwner.invalidate(token);
+      permitRouteExit.current = true;
       navigation.replace(ROUTES.RESULT, { sessionId: outcome.sessionId });
       return;
     }
@@ -339,12 +344,14 @@ export function ExamScreen({ navigation, route }: Props) {
         const sessionId = await finalizeCertificationExam();
         if (!isCurrent(token)) return;
         readOwner.invalidate(token);
+        permitRouteExit.current = true;
         navigation.replace(ROUTES.RESULT, { sessionId });
       } catch (cause) {
         if (!isCurrent(token)) return;
         const expiredSessionId = cause instanceof CertificationExamExpiredError ? cause.sessionId : null;
         if (expiredSessionId) {
           readOwner.invalidate(token);
+          permitRouteExit.current = true;
           navigation.replace(ROUTES.RESULT, { sessionId: expiredSessionId });
         } else {
           setOperationError(describeOperationalFailure(cause, t("Exam finalization failed.")));
@@ -402,6 +409,7 @@ export function ExamScreen({ navigation, route }: Props) {
       if (!isCurrent(token)) return;
       if (completedSessionId) {
         readOwner.invalidate(token);
+        permitRouteExit.current = true;
         navigation.replace(ROUTES.RESULT, { sessionId: completedSessionId });
         return;
       }
@@ -413,6 +421,26 @@ export function ExamScreen({ navigation, route }: Props) {
   const headerFlagged = headerProjection ? (pendingExamWrite?.kind === "flag" && pendingExamWrite.occurrenceId === headerProjection.occurrenceId ? pendingExamWrite.flagged : headerProjection.flaggedOccurrenceIds.includes(headerProjection.occurrenceId)) : false;
   const headerFlagDisabled = actionPending || !headerProjection || isExamResolutionRequired(headerProjection);
   useLayoutEffect(() => { navigation.setOptions({ title: "", headerRight: undefined }); }, [navigation]);
+  // Leaving a running exam asks first: its clock keeps running while the learner is away.
+  usePreventRemove(startConfirmed && headerProjection !== null, ({ data }) => {
+    if (permitRouteExit.current) {
+      navigation.dispatch(data.action);
+      return;
+    }
+    pendingRouteAction.current = data.action;
+    setLeaveVisible(true);
+  });
+  const leaveExam = () => {
+    permitRouteExit.current = true;
+    setLeaveVisible(false);
+    const action = pendingRouteAction.current;
+    pendingRouteAction.current = null;
+    if (action) navigation.dispatch(action);
+  };
+  const leaveUnavailableExam = () => {
+    permitRouteExit.current = true;
+    navigation.navigate(ROUTES.PRACTICE_HUB);
+  };
   const flagAction = headerProjection ? <FlagToggle disabled={headerFlagDisabled} flagged={headerFlagged} onPress={() => void toggleFlag()} testID={runtimeSelectors.simulation.action(headerProjection.session.id, "flag")} /> : null;
 
   if (!startConfirmed) {
@@ -441,7 +469,7 @@ export function ExamScreen({ navigation, route }: Props) {
   const resolutionRequired = isExamResolutionRequired(projection);
   const deadline = projection.session.configurationSnapshot.timerDeadlineAt;
   if (typeof deadline !== "string") {
-    return <Screen edges={["top", "bottom"]}><ErrorState title={t("Exam unavailable")} description={t("The immutable exam deadline is unavailable.")} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
+    return <Screen edges={["top", "bottom"]}><ErrorState title={t("Exam unavailable")} description={t("The immutable exam deadline is unavailable.")} actionLabel={t("Back to practice")} onActionPress={leaveUnavailableExam} /></Screen>;
   }
   const remainingMs = Math.max(0, Date.parse(deadline) - Date.parse(projection.now));
   const remainingMinutes = Math.floor(remainingMs / 60_000);
@@ -458,7 +486,7 @@ export function ExamScreen({ navigation, route }: Props) {
   const unansweredCount = projection.total - answered.size;
   const renderer = (projection.interaction.model as { renderer?: ExamResponseRenderer }).renderer;
   if (!renderer || !["choice_single", "choice_multiple", "decision_matrix"].includes(projection.interaction.interactionType)) {
-    return <Screen edges={["top", "bottom"]}><ErrorState title={t("Exam unavailable")} description={t("This exam question type is unavailable.")} actionLabel={t("Back to practice")} onActionPress={() => navigation.navigate(ROUTES.PRACTICE_HUB)} /></Screen>;
+    return <Screen edges={["top", "bottom"]}><ErrorState title={t("Exam unavailable")} description={t("This exam question type is unavailable.")} actionLabel={t("Back to practice")} onActionPress={leaveUnavailableExam} /></Screen>;
   }
 
   const stepDisabled = (actionPending && !writeInFlight) || resolutionRequired;
@@ -519,6 +547,16 @@ export function ExamScreen({ navigation, route }: Props) {
         secondaryActionLabel={t("Continue simulation")}
         title={t("Finish with unanswered questions?")}
         visible={finishVisible && !resolutionRequired}
+      />
+      <SettingsDialog
+        closeLabel={t("Continue simulation")}
+        message={t("The timer keeps running while you are away. You can come back and continue until time runs out.")}
+        onClose={() => setLeaveVisible(false)}
+        onPrimaryAction={leaveExam}
+        primaryActionLabel={t("Leave")}
+        secondaryActionLabel={t("Continue simulation")}
+        title={t("Leave the exam?")}
+        visible={leaveVisible}
       />
     </>
   );

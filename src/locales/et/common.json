@@ -783,6 +783,8 @@
   "Exam refresh failed.": "Eksami värskendamine ebaõnnestus.",
   "Finish exam": "Lõpeta eksam",
   "Finish with unanswered questions?": "Kas lõpetada eksam vastamata küsimustega?",
+  "Leave the exam?": "Kas lahkuda eksamilt?",
+  "The timer keeps running while you are away. You can come back and continue until time runs out.": "Aeg jookseb edasi ka siis, kui oled eemal. Saad tagasi tulla ja jätkata, kuni aeg otsa saab.",
   "Preparing exam simulation…": "Eksamisimulatsiooni ettevalmistamine…",
   "Points": "Punktid",
   "Question flag could not be saved.": "Küsimuse märget ei saanud salvestada.",

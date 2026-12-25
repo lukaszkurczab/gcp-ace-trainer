@@ -136,6 +136,7 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
   const [savedMinutesPerStudyDay, setSavedMinutesPerStudyDay] = useState<number | null>(null);
   const [planSlots, setPlanSlots] = useState<LearningPlan["slots"]>([]);
   const [openDatePickerOnEdit, setOpenDatePickerOnEdit] = useState(false);
+  const [suggestedDate, setSuggestedDate] = useState("");
   const [formRevision, setFormRevision] = useState(0);
   const [dateInput, setDateInput] = useState("");
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -319,7 +320,8 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
   const requestedField = route.params?.field;
   useEffect(() => {
     if (requestedField === undefined || loading) return;
-    navigation.setParams({ field: undefined });
+    setSuggestedDate(route.params?.suggestedDate ?? "");
+    navigation.setParams({ field: undefined, suggestedDate: undefined });
     if (draft === null) {
       if (goal?.status !== "active") return;
       startEdit(requestedField === "date");
@@ -592,6 +594,7 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
             minutesFieldRef={minutesFieldRef}
             onChangeDate={setDateInput}
             openDatePickerOnMount={openDatePickerOnEdit}
+            suggestedDate={suggestedDate}
             onSelectGoalType={(goalType) => updateDraft((currentDraft) => ({ ...currentDraft, goalType }))}
             onSelectMinutes={selectMinutes}
             onToggleDay={toggleDay}
@@ -635,7 +638,7 @@ export function GoalCadenceScreen({ navigation, route }: GoalCadenceScreenProps)
   );
 }
 
-function CreateGoalForm({ dateInput, daysFieldRef, fieldErrors, goalTypeLast, locale, minutesFieldRef, onChangeDate, onSelectGoalType, onSelectMinutes, onToggleDay, openDatePickerOnMount = false, palette, selectedDays, selectedGoalType, selectedMinutes, templates, t }: Readonly<{
+function CreateGoalForm({ dateInput, daysFieldRef, fieldErrors, goalTypeLast, locale, minutesFieldRef, onChangeDate, onSelectGoalType, onSelectMinutes, onToggleDay, openDatePickerOnMount = false, suggestedDate = "", palette, selectedDays, selectedGoalType, selectedMinutes, templates, t }: Readonly<{
   dateInput: string;
   daysFieldRef: RefObject<View | null>;
   fieldErrors: GoalFormFieldErrors;
@@ -649,6 +652,7 @@ function CreateGoalForm({ dateInput, daysFieldRef, fieldErrors, goalTypeLast, lo
   onToggleDay: (value: GoalDay) => void;
   /** Opened from the summary's date row: the form starts with the date sheet open. */
   openDatePickerOnMount?: boolean;
+  suggestedDate?: string;
   palette: AppColors;
   selectedDays: readonly GoalDay[];
   selectedGoalType: GoalTemplateId;
@@ -658,7 +662,7 @@ function CreateGoalForm({ dateInput, daysFieldRef, fieldErrors, goalTypeLast, lo
 }>) {
   const styles = useThemedStyles(createStyles);
   const [datePickerVisible, setDatePickerVisible] = useState(openDatePickerOnMount && selectedGoalType !== "learn_at_own_pace");
-  const [pendingDate, setPendingDate] = useState(() => targetDatePickerValue(dateInput, new Date()));
+  const [pendingDate, setPendingDate] = useState(() => targetDatePickerValue(openDatePickerOnMount && suggestedDate ? suggestedDate : dateInput, new Date()));
 
   function openDatePicker(): void {
     setPendingDate(targetDatePickerValue(dateInput, new Date()));

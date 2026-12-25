@@ -95,10 +95,12 @@ test("no numbers when the rules cannot explain the misfit", () => {
 test("the plan review leads each suggestion to its field of the goal form and keeps Accept anyway", () => {
   const review = readFileSync(new URL("./LearningPlanProposalScreen.tsx", import.meta.url), "utf8");
   const goal = readFileSync(new URL("./GoalCadenceScreen.tsx", import.meta.url), "utf8");
-  assert.match(review, /popTo\(ROUTES\.GOAL_CADENCE, \{ field \}, \{ merge: true \}\)/u);
-  assert.match(review, /edit: true, field \}\)/u);
-  assert.match(review, /onPress=\{\(\) => onOpenField\(suggestion\.field\)\}/u);
+  assert.match(review, /popTo\(ROUTES\.GOAL_CADENCE, params, \{ merge: true \}\)/u);
+  assert.match(review, /edit: true, \.\.\.params \}\)/u);
+  assert.match(review, /onPress=\{\(\) => onOpenField\(suggestion\)\}/u);
+  assert.match(review, /suggestion\.field === "date" \? \{ field: suggestion\.field, suggestedDate: suggestion\.targetDate \}/u, "the date sheet opens on the suggested day");
   assert.match(review, /review\.action\.acceptAnyway/u);
   assert.match(goal, /const requestedField = route\.params\?\.field;/u);
-  assert.match(goal, /navigation\.setParams\(\{ field: undefined \}\)/u);
+  assert.match(goal, /navigation\.setParams\(\{ field: undefined, suggestedDate: undefined \}\)/u);
+  assert.match(goal, /targetDatePickerValue\(openDatePickerOnMount && suggestedDate \? suggestedDate : dateInput, new Date\(\)\)/u);
 });
