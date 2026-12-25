@@ -858,8 +858,8 @@
       "flow": "Treść od producenta do sesji"
     },
     "patternly/src/application/contentPackageRuntimeOwner.ts": {
-      "description": "Resolves ordinary modes with their existing training identity and ACM with a separate mode-aware view pinned to the raw full source artifact; missing exact ACM content is unavailable. Tracks are built lazily from the bundled catalog (assets read per track, startup track hint), never from an installed or historical identity.",
-      "reviewedHash": "c12981c5863e1b530b93b7283d063d27697a5006e059d817944450132f84ab77",
+      "description": "Resolves ordinary modes with their existing training identity and ACM with a separate mode-aware view pinned to the raw full source artifact; missing exact ACM content is unavailable. Tracks are built lazily from the bundled catalog (assets read per track, startup track hint), never from an installed or historical identity. As of 25.12.2026 (UI-79, D22) a topic other than the Free one resolves to the bundled package when it has questions there; a separately offered node package is used only when it is installed.",
+      "reviewedHash": "332f2cf2452b8bd8d0bfb8885eb12283c88a81dcf376ffff3e20ff2d271bdf7f",
       "flow": "Treść od producenta do sesji"
     },
     "patternly/src/application/trainingLifecycle/TrainingLifecycleUseCases.ts": {
@@ -1321,18 +1321,18 @@
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly/src/features/practice/PracticeSetupScreen.tsx": {
-      "description": "Właściciel draftu ustawień tematu, liczby pytań i feedbacku. TopicRoadmap obsługuje wybór i przygotowanie Premium; Start ponownie sprawdza dokładnie przygotowany pakiet. Powrót jest poza scrollem formularza. Tryb review zależny od dowodów (evidence_conditioned) bez bieżącej powtórki lub ręcznej prośby pokazuje stan niedostępny zamiast aktywnego Start, tak jak hub Practice (obserwacja 8B.R3). Mixed Practice Certification (04.12.2026, APP #43) startuje tylko z długością sesji, bez tematu i ustawień Focus. Stan niedostępności używa `EmptyState fill`; przycisk ma `hitSlop` dla celu dotyku (10.12.2026). Od 10.12.2026 (UI-36): Start w konfiguracji praktyki Algorithms przechodzi przez tę samą bramkę konfliktu aktywnej sesji co hub (okno Resume/End). Od 11.12.2026 (UI-35): `renderUnavailable` ma parametr `notice` — stany informacyjne (inny pakiet planu, temat poza darmową treścią, brak pytań do powtórki, odmowa Premium) zostają `EmptyState`, awarie używają `ErrorState`. Bez opisu nagłówka (UI-41). Od 11.12.2026 (wieczór): Start przechodzi przez bramkę konfliktu w każdym torze; tytuł wybranego tematu przez `topicTitleForNode(trackId, nodeId)`; okna przez `showSheetDialog`.",
-      "reviewedHash": "993d07c08b85409e413f4a7e11c08aa35470bcbb67f784c3c5c94a37b7012b09",
+      "description": "Właściciel draftu ustawień tematu, liczby pytań i feedbacku. TopicRoadmap obsługuje wybór i przygotowanie Premium; Start ponownie sprawdza dokładnie przygotowany pakiet. Powrót jest poza scrollem formularza. Tryb review zależny od dowodów (evidence_conditioned) bez bieżącej powtórki lub ręcznej prośby pokazuje stan niedostępny zamiast aktywnego Start, tak jak hub Practice (obserwacja 8B.R3). Mixed Practice Certification (04.12.2026, APP #43) startuje tylko z długością sesji, bez tematu i ustawień Focus. Stan niedostępności używa `EmptyState fill`; przycisk ma `hitSlop` dla celu dotyku (10.12.2026). Od 10.12.2026 (UI-36): Start w konfiguracji praktyki Algorithms przechodzi przez tę samą bramkę konfliktu aktywnej sesji co hub (okno Resume/End). Od 11.12.2026 (UI-35): `renderUnavailable` ma parametr `notice` — stany informacyjne (inny pakiet planu, temat poza darmową treścią, brak pytań do powtórki, odmowa Premium) zostają `EmptyState`, awarie używają `ErrorState`. Bez opisu nagłówka (UI-41). Od 11.12.2026 (wieczór): Start przechodzi przez bramkę konfliktu w każdym torze; tytuł wybranego tematu przez `topicTitleForNode(trackId, nodeId)`; okna przez `showSheetDialog`. Stan 25.12.2026 (UI-79): temat Premium obecny w pakiecie aplikacji można ustawić i zacząć przy dostępie `allowed`, bez osobno pobranego pakietu; `usePremiumAccessRevision` odświeża ekran po zmianie dostępu.",
+      "reviewedHash": "356bffd79dbecc37800b9ceaada0453be564186805a8a278feff71e186fbe312",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/practice/PracticeHubScreen.tsx": {
-      "description": "Prowadzi do trybów praktyki; udostępnia dedykowane wejście Approach Challenge (z oczekiwaniem na admission i błędem wejścia), zachowując oddzielne ścieżki egzaminu i sesji praktyki. Zatwierdzony odczyt huba jest punktem interactive w buildzie ze śladem. Stan niedostępności używa `EmptyState fill`; minimalny cel dotyku 44 pt (10.12.2026). Od 10.12.2026 (UI-36/UI-25): oba wejścia Start session w Algorithms Practice przechodzą przez jedną bramkę konfliktu (`openPracticeSessionOrAskAboutConflict`): konflikt z aktywną sesją pokazuje okno Resume/End przed wejściem na trasę. Od 11.12.2026 (UI-35): stany niedostępności rozróżniają `notice` (`EmptyState`) i awarię (`ErrorState`); odznaka Premium ma ton `primary` (nie `info`). Od 11.12.2026 (wieczór): bramka konfliktu dotyczy każdego toru (`abandonConflictingTrainingSession`, `showSheetDialog`, `resumeConflictingSession`); nagłówek toru z `getTrackIconName`; tytuły tematów przez `topicTitleForNode`; aktywny temat to jeden wiersz z tytułem i akcją „Change topic” (`practice-hub-topic`); sekcje przez `SectionLabel` („More ways to practice”). Stan 25.12.2026: zamiast widocznego tytułu zakładki jest `TabScreenName` dla czytnika ekranu (UI-61); start tematu też przechodzi przez bramkę konfliktu sesji.",
+      "description": "Prowadzi do trybów praktyki; udostępnia dedykowane wejście Approach Challenge (z oczekiwaniem na admission i błędem wejścia), zachowując oddzielne ścieżki egzaminu i sesji praktyki. Zatwierdzony odczyt huba jest punktem interactive w buildzie ze śladem. Stan niedostępności używa `EmptyState fill`; minimalny cel dotyku 44 pt (10.12.2026). Od 10.12.2026 (UI-36/UI-25): oba wejścia Start session w Algorithms Practice przechodzą przez jedną bramkę konfliktu (`openPracticeSessionOrAskAboutConflict`): konflikt z aktywną sesją pokazuje okno Resume/End przed wejściem na trasę. Od 11.12.2026 (UI-35): stany niedostępności rozróżniają `notice` (`EmptyState`) i awarię (`ErrorState`); odznaka Premium ma ton `primary` (nie `info`). Od 11.12.2026 (wieczór): bramka konfliktu dotyczy każdego toru (`abandonConflictingTrainingSession`, `showSheetDialog`, `resumeConflictingSession`); nagłówek toru z `getTrackIconName`; tytuły tematów przez `topicTitleForNode`; aktywny temat to jeden wiersz z tytułem i akcją „Change topic” (`practice-hub-topic`); sekcje przez `SectionLabel` („More ways to practice”). Stan 25.12.2026: zamiast widocznego tytułu zakładki jest `TabScreenName` dla czytnika ekranu (UI-61); start tematu też przechodzi przez bramkę konfliktu sesji. Temat Premium otwiera się przy dostępie `allowed` (UI-79); brak dostępu i dostęp chwilowo niesprawdzony mają osobne komunikaty. `usePremiumAccessRevision` odświeża ekran po zmianie dostępu.",
       "flow": "Sesja, odpowiedź i trwały wynik",
-      "reviewedHash": "00e2bbc39cfb01ebb4f895014543b113fcd37b750c631fb786f4a4506e707998"
+      "reviewedHash": "1eccb9df61f90553aad4794e12cae8f5a766dc0b469f67eb8625bc701193e731"
     },
     "patternly/src/features/practice/PracticeSessionScreen.tsx": {
-      "description": "Kieruje do wariantu sesji praktyki i przedstawia interakcję pytania. Stały BackLink zachowuje cel/callback; zapis i ocenianie należą do warstwy application. Odpowiedź ma trwały szkic i podgląd feedbacku przed zatwierdzeniem; znaczniki wizualne działają tylko ze śladem. Stany niedostępności sesji używają `EmptyState fill` (10.12.2026). Od 10.12.2026 (UI-36): ekran konfliktu aktywnej sesji (dla deep linków) uproszczony — tytuł „{{mode}} is in progress” i akcja Resume; pytanie praktyki ma podkreślone terminy słownika (`buildPracticeGlossaryInput`). Od 11.12.2026 (UI-35): ekrany niedostępności używają `ErrorState` zamiast `EmptyState fill`; treść i akcje bez zmian. Od 11.12.2026 (wieczór): ekran konfliktu dla deep linków i okno „End and start” nazywają sesję z torem (`conflictSessionLabel`) i kończą dokładną sesję przez `abandonConflictingTrainingSession`; Resume przez `resumeConflictingSession` (zmiana aktywnego toru); okna przez `showSheetDialog`. Stan 25.12.2026: słownik dostaje `occurrence` (sesja i wystąpienie pytania), żeby zajrzenie do definicji przed odpowiedzią zapisać jako pomoc (G4).",
-      "reviewedHash": "3e6d4b3c5a6df7fd13025e0b36ab3c560fb2f63ed46700534546f6f3008344ac",
+      "description": "Kieruje do wariantu sesji praktyki i przedstawia interakcję pytania. Stały BackLink zachowuje cel/callback; zapis i ocenianie należą do warstwy application. Odpowiedź ma trwały szkic i podgląd feedbacku przed zatwierdzeniem; znaczniki wizualne działają tylko ze śladem. Stany niedostępności sesji używają `EmptyState fill` (10.12.2026). Od 10.12.2026 (UI-36): ekran konfliktu aktywnej sesji (dla deep linków) uproszczony — tytuł „{{mode}} is in progress” i akcja Resume; pytanie praktyki ma podkreślone terminy słownika (`buildPracticeGlossaryInput`). Od 11.12.2026 (UI-35): ekrany niedostępności używają `ErrorState` zamiast `EmptyState fill`; treść i akcje bez zmian. Od 11.12.2026 (wieczór): ekran konfliktu dla deep linków i okno „End and start” nazywają sesję z torem (`conflictSessionLabel`) i kończą dokładną sesję przez `abandonConflictingTrainingSession`; Resume przez `resumeConflictingSession` (zmiana aktywnego toru); okna przez `showSheetDialog`. Stan 25.12.2026: słownik dostaje `occurrence` (sesja i wystąpienie pytania), żeby zajrzenie do definicji przed odpowiedzią zapisać jako pomoc (G4). Start praktyki Algorithms przekazuje `nodeId` wybranego tematu (UI-79).",
+      "reviewedHash": "6eec2aeeab99402df2bef45192d74175c2d6794fdee83d35d84ead7d780d97e5",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/premium/PremiumPurchaseScreen.tsx": {
@@ -1641,9 +1641,9 @@
       "reviewedHash": "48d291a35d32ea94912295eeb7c5f417f283a0f612aca531a624432aec1ee9f3"
     },
     "patternly/integration/contracts/content-release/release.lock.json": {
-      "description": "Pochodna tożsamość dziewięciu zwykłych banków APP: fingerprint źródeł, hashe/rozmiary i kategorie kontroli. ACM przechowuje osobny, dokładnie przypięty challenge bank i nie zmienia liczby ani zakresu zwykłych banków w tym locku. Lock przypina czysty CONTENT (sourceTree clean); od 08.12.2026 (APP #44) commit 35862c6b. Semantic approval, publikacja, deployment i device acceptance nie są deklarowane. Od 10.12.2026 lock przypina CONTENT commit b5ce9cfa (poprzednio 35862c6b), odświeżony po usunięciu wyjaśnień opcji i dodaniu słownika trudności. Od 10.12.2026 (wieczór) lock przypina CONTENT commit fef29faa (profil egzaminu AI-901, metadane curriculum AI-901, timeout testu audytu); poprzednio b5ce9cfa. Od 11.12.2026 (wieczór): lock przypina CONTENT commit c2ab3882 (poprzednio fef29faa), po synchronizacjach banków O14 (AZ-104 N07, GCP ACE N10, FESD); bundleId a786268fd2a0. Stan 25.12.2026: lock przypina CONTENT commit cc82515d (poprzednio c2ab3882); bundleId 167217790d5e.",
+      "description": "Pochodna tożsamość dziewięciu zwykłych banków APP: fingerprint źródeł, hashe/rozmiary i kategorie kontroli. ACM przechowuje osobny, dokładnie przypięty challenge bank i nie zmienia liczby ani zakresu zwykłych banków w tym locku. Lock przypina czysty CONTENT (sourceTree clean); od 08.12.2026 (APP #44) commit 35862c6b. Semantic approval, publikacja, deployment i device acceptance nie są deklarowane. Od 10.12.2026 lock przypina CONTENT commit b5ce9cfa (poprzednio 35862c6b), odświeżony po usunięciu wyjaśnień opcji i dodaniu słownika trudności. Od 10.12.2026 (wieczór) lock przypina CONTENT commit fef29faa (profil egzaminu AI-901, metadane curriculum AI-901, timeout testu audytu); poprzednio b5ce9cfa. Od 11.12.2026 (wieczór): lock przypina CONTENT commit c2ab3882 (poprzednio fef29faa), po synchronizacjach banków O14 (AZ-104 N07, GCP ACE N10, FESD); bundleId a786268fd2a0. Stan 25.12.2026: lock przypina CONTENT commit 6dc6535f (poprzednio cc82515d i c2ab3882), po rozszerzeniu słownika DSA; bundleId 492a091234e7.",
       "flow": "Treść od producenta do sesji",
-      "reviewedHash": "03a8be1657f9995961114b860cc2bb6920ed0aa8d4a298614609760889f6250f"
+      "reviewedHash": "3df15baf9195e4446cf2f60ab3e2dd1a64d84e83dfe8f2d59ebf83ec347e31ea"
     },
     "patternly/scripts/fixtures/currentContentProducer.ts": {
       "description": "Wejście aktualnych testów integracyjnych: sprawdza pełną bieżącą tożsamość wybranego CONTENT i niezależnie zweryfikowany pakiet APP, porównując fingerprint oraz dokładny hash i rozmiar ścieżki. Bez odtwarzania historii Git. Od 04.12.2026 (APP #41) katalog CONTENT rozwiązuje `scripts/contentRepositoryRoot.mjs`, także z linked worktree.",
@@ -1711,9 +1711,9 @@
       "flow": "Dane, prywatność i zgłoszenia"
     },
     "patternly/src/application/design-interview/designInterviewSessionFacade.ts": {
-      "description": "Projektuje i koordynuje praktykę Design Interview na dokładnej treści sesji. Po materializacji próby rozdziela stany kontrolek choice od komunikatów ordering i matrix; zachowuje odpowiedź oraz feedback po wznowieniu. Stan 25.12.2026: po odpowiedzi stan kontrolek macierzy i złożoności pochodzi z `projectDimensionReviewControls`.",
+      "description": "Projektuje i koordynuje praktykę Design Interview na dokładnej treści sesji. Po materializacji próby rozdziela stany kontrolek choice od komunikatów ordering i matrix; zachowuje odpowiedź oraz feedback po wznowieniu. Stan 25.12.2026: po odpowiedzi stan kontrolek macierzy i złożoności pochodzi z `projectDimensionReviewControls`. Otwarcie sesji przyjmuje opcjonalny `nodeId` wybranego tematu (UI-79).",
       "flow": "Sesja, odpowiedź i trwały wynik",
-      "reviewedHash": "bf25b33de3aef3a03f677c4a8053674ab03364c156af8410800dce2d51665dc1"
+      "reviewedHash": "4060c79c888e06756c275fecdc405e93c3decba0bf621d8f9693330e0a5d1be7"
     },
     "patternly/src/content/canonical/interactions/decisionMatrix.ts": {
       "description": "Waliduje i punktuje macierz decyzji. Submit wymaga kompletności; osobny review zachowuje również poprawnie zapisane częściowe wybory i zwraca wybraną/poprawną wartość, wyjaśnienie oraz trafne komunikaty każdego wiersza. Puste nie oznacza false/no; częściowa diagnostyka nie podnosi punktacji egzaminu.",
@@ -1936,8 +1936,8 @@
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/practice/TopicRoadmapScreen.tsx": {
-      "description": "Wspólny wybór tematu zachowuje draft setupu: Cancel wraca bez zmian, Continue przekazuje wybór bez startu sesji. Przygotowanie Premium jest jawne i zachowuje dostępną alternatywę Free; wejście Practice prowadzi do huba. Stan niedostępności używa `EmptyState fill` (10.12.2026). Od 11.12.2026 (UI-35): `renderUnavailable` rozróżnia `notice` (`EmptyState`, np. temat poza darmową treścią) i awarię (`ErrorState`). Od 11.12.2026 (wieczór): UI-49/54, D4: lista tematów w blokach według rodzaju węzła (`buildTopicRoadmapSections`: Foundations, Approaches, Patterns itd.), pełnoszerokie wiersze z ikoną tematu (`topicIconFor`); „Premium” jest jedyną blokadą i prowadzi do paywalla, a niezakończone wcześniejsze tematy tylko rekomendują kolejność („Recommended after…”, „Continue anyway”); temat Premium przygotowywany przy Continue, gdy jest dostępna oferta pakietu; nazwy tematów z `trackTopicNames` dla ośmiu torów bez metadanych w treści.",
-      "reviewedHash": "637c562fb5b9fa6f0000942ce837ec4003c0a9f601cf5b58d791eccb74c3c6c8",
+      "description": "Wspólny wybór tematu zachowuje draft setupu: Cancel wraca bez zmian, Continue przekazuje wybór bez startu sesji. Przygotowanie Premium jest jawne i zachowuje dostępną alternatywę Free; wejście Practice prowadzi do huba. Stan niedostępności używa `EmptyState fill` (10.12.2026). Od 11.12.2026 (UI-35): `renderUnavailable` rozróżnia `notice` (`EmptyState`, np. temat poza darmową treścią) i awarię (`ErrorState`). Od 11.12.2026 (wieczór): UI-49/54, D4: lista tematów w blokach według rodzaju węzła (`buildTopicRoadmapSections`: Foundations, Approaches, Patterns itd.), pełnoszerokie wiersze z ikoną tematu (`topicIconFor`); „Premium” jest jedyną blokadą i prowadzi do paywalla, a niezakończone wcześniejsze tematy tylko rekomendują kolejność („Recommended after…”, „Continue anyway”); temat Premium przygotowywany przy Continue, gdy jest dostępna oferta pakietu; nazwy tematów z `trackTopicNames` dla ośmiu torów bez metadanych w treści. Stan 25.12.2026 (UI-79): przy dostępie `allowed` otwarte są wszystkie tematy z pakietu aplikacji i Continue niczego nie przygotowuje; przygotowanie oferty zostaje tylko bez potwierdzonego dostępu. Dostęp chwilowo niesprawdzony ma własny komunikat.",
+      "reviewedHash": "64bfbe48ab73784146fd5755ddbcc7ded8f03f7e49673ecc546a5623745d6db4",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/practice/practiceNavigation.ts": {
@@ -1946,8 +1946,8 @@
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/practice/sessionConfig.ts": {
-      "description": "Kanoniczne parametry tras i konfiguracja sesji praktyki. Builder Premium przyjmuje wyłącznie zadeklarowaną długość i obsługiwany moment feedbacku; nadal przekazuje nodeId przez istniejące admission, bez nowego kontraktu pinów zwykłej sesji.",
-      "reviewedHash": "96f9ba8ff0b8e6c94b836422ccab5ddf21ca7022ee86367510e9d86dee87b910",
+      "description": "Kanoniczne parametry tras i konfiguracja sesji praktyki. Builder Premium przyjmuje wyłącznie zadeklarowaną długość i obsługiwany moment feedbacku; nadal przekazuje nodeId przez istniejące admission, bez nowego kontraktu pinów zwykłej sesji. Stan 25.12.2026 (UI-79): `nodeId` trafia do trasy tylko wtedy, gdy wybrany temat jest inny niż darmowy i ma pytania w pakiecie. Wznowienie Certification i Design wraca do tematu odczytanego z sesji (`sessionTopicNodeId`).",
+      "reviewedHash": "f75866d8a4edf03292ec7eae929a2d036f391cda9f5d57a64bc39d56c0e73c1a",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly-web/scripts/verify-production.mjs": {
@@ -1981,9 +1981,9 @@
       "reviewedHash": "e16460cde1ac25deca5d89780365e54bf7c6cf388677cab78045eba75c4a47ab"
     },
     "patternly/src/application/canonical/canonicalFamilyMechanics.ts": {
-      "description": "Wspólne evidence, track-scoped odczyt i deterministyczny dobór pytania do potrzeby. Rozpoznaje jawnie ACM mode i nie kwalifikuje jego prób jako legacy family completion; zachowuje exact legacyUnitProof dla pozostałych trybów. `limitQuestionsToReviewNeeds` przyjmuje opcjonalną preferencję wariantu (Certification, decyzja 04.12.2026): w jednostce z ≥ 2 pytaniami najpierw pytanie inne niż źródłowe, potem najdawniej odpowiadane; liczba na jednostkę bez zmian. Stan 25.12.2026: próba zapisuje `glossaryAssist`, gdy definicję otwarto przed odpowiedzią; wynik odpowiedzi się od tego nie zmienia.",
+      "description": "Wspólne evidence, track-scoped odczyt i deterministyczny dobór pytania do potrzeby. Rozpoznaje jawnie ACM mode i nie kwalifikuje jego prób jako legacy family completion; zachowuje exact legacyUnitProof dla pozostałych trybów. `limitQuestionsToReviewNeeds` przyjmuje opcjonalną preferencję wariantu (Certification, decyzja 04.12.2026): w jednostce z ≥ 2 pytaniami najpierw pytanie inne niż źródłowe, potem najdawniej odpowiadane; liczba na jednostkę bez zmian. Stan 25.12.2026: próba zapisuje `glossaryAssist`, gdy definicję otwarto przed odpowiedzią; wynik odpowiedzi się od tego nie zmienia. `practicePoolForTopic` (UI-79) daje pulę innego tematu z pakietu dołączonego do aplikacji, gdy żądanie wskazuje `nodeId`; nieznany temat jest odrzucany, a Premium sprawdza nadal lifecycle. `sessionTopicNodeId` odczytuje temat sesji z jej pierwszego pytania.",
       "flow": "Sesja, odpowiedź i trwały wynik",
-      "reviewedHash": "ca1cf223be2445e7d81a9c0f6e77e5a715ee048056d8c7859be2b8b0f6833908"
+      "reviewedHash": "b7e65c21a9e35b22cf30b7f19fc98d47eee7e4b48bf939311e84f5a4680fd41b"
     },
     "patternly/src/application/reviewQueueQueries.ts": {
       "description": "Wyświetla bieżący materiał dla zapisanej jednostki. Każda budowa odkrywa katalog raz i skanuje pytania w kolejności do znalezienia pierwszego materiału dla żądanych jednostek. Nietrwały indeks zachowuje exact legacy proof, due/manual i unavailable konkretnego wiersza; historia i termin pozostają w źródłowym rekordzie.",
@@ -3092,8 +3092,8 @@
       "reviewedHash": "b6efca7c48eb5b46af36e75673bdfaf185c9b0adad66efbb5b17eddac22adec0"
     },
     "patternly/src/glossaries/coding-interview-dsa-problem-solving.json": {
-      "description": "Dane (kopia z CONTENT): słownik banku Coding Interview DSA — terminy z aliasami, definicją, przykładem, `sourceRef` i powiązaniami. Treść, nie kod.",
-      "reviewedHash": "f257538d29daddefa432a1b8915a6f10c9a9a51c7e30d62fa2b8f106fcda1927"
+      "description": "Dane (kopia z CONTENT): słownik banku Coding Interview DSA — terminy z aliasami, definicją, przykładem, `sourceRef` i powiązaniami. Treść, nie kod. Stan 25.12.2026: 123 terminy.",
+      "reviewedHash": "61a9ec1de5f4ea3f8422370610d21ad3bd4927c40584b23e85cf0a1550cf4af3"
     },
     "patternly/src/content/glossary/glossaryTypes.ts": {
       "description": "Typy słownika banku (`patternly-glossary-v1`): hasło z aliasami, definicją, przykładem, źródłem i powiązanymi hasłami.",
@@ -3112,8 +3112,8 @@
       "reviewedHash": "0de850d120855b63f8bae17ebff86bc329f2a196e786ca19d7a672b9b7d7e030"
     },
     "patternly/src/content/glossary/glossaryRegistry.test.ts": {
-      "description": "Testy rejestru słowników: wybór po `trackId`, brak słownika, pamięć podręczna.",
-      "reviewedHash": "770bbd4990b38b86e807d41a6c025fb2f5662b25bcedbe658670d8c2f25672f3"
+      "description": "Testy rejestru słowników: wybór po `trackId`, brak słownika, pamięć podręczna. Liczba terminów nie jest przypięta; test wymaga tylko niepustego słownika.",
+      "reviewedHash": "e8b2ba1e38361e9ec8e0ae20fa3de3c67cce3069ceae03de67b8f11fe78aefa6"
     },
     "patternly/src/content/glossary/glossaryValidation.ts": {
       "description": "Walidacja kształtu dołączonego słownika w czasie działania (klucze, identyfikatory kebab-case, niepuste pola); reguły treściowe są w CONTENT `glossary-contract.mjs`.",
@@ -3232,12 +3232,12 @@
       "reviewedHash": "247fa3c527aa9cee81303db9ee8dfd5c8d5137076c38c323f4d3ff7a7db8e72c"
     },
     "patternly-content/scripts/content/glossary-tagging.mjs": {
-      "description": "Deterministyczne tagowanie słownika (LEARN-GLOSSARY-01, G2): termin trafia do `glossaryTermIds` pytania, gdy alias występuje w `prompt`, pytanie leży w dozwolonym zakresie terminu i brak wykluczenia; terminy implikowane przez bardziej szczegółowe są usuwane.",
-      "reviewedHash": "8ab2390966147eef2fc75ec53873ca07f9eaf2013616362f453d15008aff6a52"
+      "description": "Deterministyczne tagowanie słownika (LEARN-GLOSSARY-01, G2): termin trafia do `glossaryTermIds` pytania, gdy jego alias występuje w `prompt` po usunięciu fraz blokowanych; terminy implikowane przez bardziej szczegółowe są usuwane. Od 25.12.2026 (decyzja właściciela) nie ma zakresów, wykluczeń ani pomijania pytań o sam termin.",
+      "reviewedHash": "3aed256bc0eeb8c0875d8d306415384613c5c04de40381d61922b3ebbc866e19"
     },
     "patternly-content/tests/glossary-tagging.test.mjs": {
-      "description": "Testy tagowania słownika: aliasy, zakresy, blokowane frazy, wykluczenia i `impliedBy`.",
-      "reviewedHash": "a56d2e6c2e89d2361b9021bc3e4271eee8b9c6c916de711f5bfa09e14ed8be91"
+      "description": "Testy tagowania słownika: konfiguracja wskazuje tylko znane terminy, tagi w banku DSA zgadzają się z przeliczeniem, każde wystąpienie w `prompt` jest tagowane poza frazami blokowanymi i `impliedBy`.",
+      "reviewedHash": "dbff7f3fca56a875acb36d550c6c0baca657d5997a0c7d010e839c9d427b23ca"
     },
     "patternly-content/tests/presample-scan.test.mjs": {
       "description": "Testy skanu przed próbką: reguły R1–R4 i kod wyjścia.",
@@ -3252,12 +3252,12 @@
       "reviewedHash": "bbf6618f2228cd90c037991b3ba48d5708be94607a5d2b2a548606e9c2607d20"
     },
     "patternly-content/config/glossary-tagging/coding-interview-dsa-problem-solving.json": {
-      "description": "Konfiguracja tagowania słownika DSA: frazy blokowane, `impliedBy`, zakresy dozwolone i wykluczenia terminów. Dane, nie kod.",
-      "reviewedHash": "a25954a17311259a8ed5e68e1e8081f2607276a574465cc56024efa5e939a018"
+      "description": "Konfiguracja tagowania słownika DSA: frazy blokowane (`blockedPhrases`) i terminy implikowane (`impliedBy`). Dane, nie kod. Od 25.12.2026 nie ma zakresów dozwolonych ani wykluczeń.",
+      "reviewedHash": "324a7ee11a70757b2435ffd3653c43247e67c4b7b9f8eb4e4ec043f8bc082f60"
     },
     "patternly-content/content/glossaries/coding-interview-dsa-problem-solving.json": {
-      "description": "Źródłowy słownik banku Coding Interview DSA (`patternly-glossary-v1`): terminy z aliasami, definicją, przykładem i `sourceRef`. Treść autorska.",
-      "reviewedHash": "f257538d29daddefa432a1b8915a6f10c9a9a51c7e30d62fa2b8f106fcda1927"
+      "description": "Źródłowy słownik banku Coding Interview DSA (`patternly-glossary-v1`): terminy z aliasami, definicją, przykładem i `sourceRef`. Treść autorska. Stan 25.12.2026: 123 terminy; definicja może zdradzać odpowiedź, bo uczeń otwiera ją świadomie jako podpowiedź.",
+      "reviewedHash": "61a9ec1de5f4ea3f8422370610d21ad3bd4927c40584b23e85cf0a1550cf4af3"
     },
     "patternly/scripts/qa/uiReview/flows/prepare-shot.yaml": {
       "description": "Flow Maestro zestawu uiReview: przygotowuje ekran do zrzutu (zamyka toasty, czeka na animacje); nic nie zapisuje.",
@@ -3386,9 +3386,9 @@
       "reviewedHash": "8bc13e202472a6d73c7f858fb205d588c66eb95c2f2c3327e68c3ecc4e841c43"
     },
     "patternly/src/features/practice/topicRoadmapLayout.ts": {
-      "description": "Czysty układ listy tematów: grupowanie w bloki według rodzaju węzła (`buildTopicRoadmapSections`), tytuły prawdziwych wymagań wstępnych (`prerequisiteTitles`), `applyPremiumAccess` (dostępny temat Premium staje się zwykłym wyborem) oraz `resolveTopicSelection` (D4): Premium prowadzi do paywalla, niezakończone wcześniejsze tematy tylko rekomendują kolejność.",
+      "description": "Czysty układ listy tematów: grupowanie w bloki według rodzaju węzła (`buildTopicRoadmapSections`), tytuły prawdziwych wymagań wstępnych (`prerequisiteTitles`), `applyPremiumAccess` (dostępny temat Premium staje się zwykłym wyborem) oraz `resolveTopicSelection` (D4): Premium prowadzi do paywalla, niezakończone wcześniejsze tematy tylko rekomendują kolejność. Stan 25.12.2026 (UI-79): dostępność tematu Premium wynika z dostępu Premium albo z oferty pakietu.",
       "flow": "Sesja, odpowiedź i trwały wynik",
-      "reviewedHash": "aacb3782e1f63bd04f8b20f72c8c378b3dfcaf530027edd5487fa31eacaae88b"
+      "reviewedHash": "2e14877eb0cd214fda9d1c8dea63ab2004e40305d0f14a0227d112101ee5f8b1"
     },
     "patternly/src/features/practice/dimensionTitle.ts": {
       "description": "Tytuł wymiaru pytania (UI-17): etykieta banku powtarzająca identyfikator jest pokazywana po humanizacji (`humanizeDimension`), dopóki bank nie nazwie wymiaru.",
@@ -3511,6 +3511,10 @@
     "patternly/src/storage/repositories/guestAdoptionSourceRepository.ts": {
       "description": "Dane Gościa czekające na przejęcie, trzymane w profilu konta. Stan `resolved` znaczy, że wybór jest zapisany i pozostaje tylko zamknąć profil Gościa.",
       "reviewedHash": "a08cc9fdc60be39c6bb0cabc2bbc73d1b7c50b8e162631fe263d8d06697a7266"
+    },
+    "patternly/src/features/practice/premiumTopicPractice.test.ts": {
+      "description": "Test UI-79: w każdym torze tryb związany z tematem ćwiczy wybrany temat Premium z pakietu aplikacji, sesja zostaje w tym temacie i na nim się wznawia, a nieznany temat jest odrzucany.",
+      "reviewedHash": "cbd2369b7bf5d32cc29c624b41e3d060f3c267e2b873fba131fc640cac67e568"
     }
   },
   "flows": [
@@ -3547,7 +3551,7 @@
         "patternly/scripts/syncBundledContentRelease",
         "patternly/scripts/releaseManifest.test.mjs"
       ],
-      "reviewedDigest": "6611ac3a7404b917d21c49b2c809e274bcd26a6a8422a08b8e7f46cbdf0e659e"
+      "reviewedDigest": "46c6ee65b56a828e1c92d4da8116bcc7bfdea98c2e37af9d7f94d09c76888856"
     },
     {
       "name": "Sesja, odpowiedź i trwały wynik",
@@ -3597,7 +3601,7 @@
         "patternly/scripts/qa/persist13-start-cutpoint-seed.yaml",
         "patternly/scripts/qa/persist13-start-recovery.yaml"
       ],
-      "reviewedDigest": "63cbb59ea5a6c063e8cbbdd13663cf462418923a9f2e0696788aed01cc02c4b4"
+      "reviewedDigest": "3e402ce5a23d0877f11535ce97fd4eae812aec6910d8164af3da722ab4b998b1"
     },
     {
       "name": "Cel, plan i postęp",
