@@ -54,7 +54,7 @@ export function useGlossaryText(glossary: PracticeGlossaryInput | undefined, tex
         );
       })}
     </View>
-    {openTermId ? <GlossarySheet initialTermId={openTermId} onClose={() => setOpenTermId(null)} onTermOpen={recordPeek} showReviewNotice={glossary.showReviewNotice} terms={presentation.terms} trackId={glossary.trackId} /> : null}
+    {openTermId ? <GlossarySheet initialTermId={openTermId} onClose={() => setOpenTermId(null)} onTermOpen={recordPeek} terms={presentation.terms} trackId={glossary.trackId} /> : null}
   </>;
   return { renderText, extras };
 }

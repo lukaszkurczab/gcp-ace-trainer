@@ -14,7 +14,7 @@ import { radius, spacing, typography, type AppColors } from "../../theme";
  * closing returns to the question exactly as it was, because the question screen's state is never touched.
  * Related terms replace the shown term in place.
  */
-export function GlossarySheet({ trackId, initialTermId, terms, onClose, onTermOpen, showReviewNotice = false }: Readonly<{ trackId: string; initialTermId: string; terms: readonly GlossaryTerm[]; onClose: () => void; onTermOpen?: (termId: string) => void; showReviewNotice?: boolean }>) {
+export function GlossarySheet({ trackId, initialTermId, terms, onClose, onTermOpen }: Readonly<{ trackId: string; initialTermId: string; terms: readonly GlossaryTerm[]; onClose: () => void; onTermOpen?: (termId: string) => void }>) {
   const { t } = useTranslation("common");
   const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
@@ -43,7 +43,6 @@ export function GlossarySheet({ trackId, initialTermId, terms, onClose, onTermOp
                 </View>
               </View>
             ) : null}
-            {showReviewNotice ? <Text maxFontSizeMultiplier={2} style={styles.notice}>{t("If you look up a definition before answering, this question will come back for review sooner.")}</Text> : null}
             <Pressable accessibilityLabel={`${t("Source")}: ${term.sourceRef}`} accessibilityRole="link" onPress={() => { void Linking.openURL(term.sourceRef).catch(() => undefined); }} style={styles.sourceRow}>
               <Text maxFontSizeMultiplier={2} style={styles.sourceText}>{t("Source")}</Text>
             </Pressable>
@@ -68,7 +67,6 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   relatedRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   relatedChip: { alignItems: "center", backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.md },
   relatedText: { ...typography.small, color: palette.textPrimary },
-  notice: { ...typography.small, color: palette.textSecondary },
   sourceRow: { justifyContent: "center", minHeight: 44 },
   sourceText: { ...typography.small, color: palette.textSecondary, textDecorationLine: "underline" },
 });
