@@ -127,9 +127,9 @@ test("Premium topics: selectable like free topics with access, paywall without (
   assert.deepEqual(resolveTopicSelection(partial, "paid-later"), { kind: "paywall", topicId: "paid-later" });
 });
 
-test("Choose topic takes Premium access from the available Premium package offers and prepares the chosen one on Continue", () => {
+test("Choose topic opens every topic with Premium access and prepares the chosen one on Continue", () => {
   const screen = readFileSync(new URL("./TopicRoadmapScreen.tsx", import.meta.url), "utf8");
-  assert.match(screen, /const premiumOffers = listAvailablePremiumNodeOffers\(activeTrack\.id\);\s*topics = applyPremiumAccess\(topics, premiumOffers\.map\(\(offer\) => offer\.nodeId\)\);/u);
+  assert.match(screen, /const premiumOffers = listAvailablePremiumNodeOffers\(activeTrack\.id\);\s*topics = applyPremiumAccess\(topics, premiumAccess === "allowed" \? topics\.map\(\(topic\) => topic\.id\) : premiumOffers\.map\(\(offer\) => offer\.nodeId\)\);/u);
   assert.ok(screen.indexOf("applyPremiumAccess(topics") < screen.indexOf("buildTopicRoadmapSections(topics)"), "sections and selection use access-aware topics");
   assert.match(screen, /function continueSelection\(\) \{\s*if \(selectedPremiumOffer\) \{\s*void preparePremiumOffer\(selectedPremiumOffer\);/u);
   assert.match(screen, /premium \? <View style=\{styles\.nodeBadge\}[^>]*><Badge label=\{t\("Premium"\)\}/u);

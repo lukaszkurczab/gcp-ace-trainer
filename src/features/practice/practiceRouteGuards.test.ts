@@ -11,8 +11,8 @@ test("practice screens turn unsupported package, topic, and mode reads into exit
 
   assert.match(hub, /try \{[\s\S]*?getTrackDisplay\(activeTrackId\)[\s\S]*?getCanonicalFreePracticeNodeId\(activeTrack\.id\)[\s\S]*?\} catch \(error\) \{[\s\S]*?renderUnavailable\(/);
   assert.match(roadmap, /try \{[\s\S]*?getTrackDisplay\(activeTrackId\)[\s\S]*?buildTopicRoadmapNodes\([\s\S]*?\} catch \(error\) \{[\s\S]*?renderUnavailable\(/);
-  assert.match(roadmap, /if \(route\.params\?\.topicId !== undefined && !topics\.some\(\(topic\) => topic\.id === route\.params\?\.topicId && topic\.status !== "premium"\)\) \{[\s\S]*?return renderUnavailable\(t\("This topic is not included in your free content\."\), undefined, undefined, true\)/);
-  assert.match(setup, /if \(route\.params\?\.topicId !== undefined && route\.params\.topicId !== canonicalNodeId && !v3UnitRoute && !selectedPremiumOffer\) \{[\s\S]*?return renderUnavailable\(t\("This topic is not included in your free content\."\)/);
+  assert.match(roadmap, /if \(route\.params\?\.topicId !== undefined && !topics\.some\(\(topic\) => topic\.id === route\.params\?\.topicId && topic\.status !== "premium"\)\) \{[\s\S]*?return renderUnavailable\([^\n]*t\("This topic is not included in your free content\."\), undefined, undefined, true\)/);
+  assert.match(setup, /if \(premiumTopicRoute && !v3UnitRoute && canonicalTrack\.getQuestionsForNode\(route\.params!\.topicId!\)\.length === 0\) \{[\s\S]*?return renderUnavailable\(t\("This topic is not included in your free content\."\)/);
   assert.match(setup, /if \(route\.params\?\.premiumOfferId !== undefined && !selectedPremiumOffer\) \{[\s\S]*?return renderUnavailable/);
   assert.match(setup, /if \(selectedPremiumOffer && !selectedPremiumOfferIdentityMatches\) \{[\s\S]*?return renderUnavailable/);
   assert.match(setup, /if \(activeTrack\.familyId === "coding_interview" && !isAlgorithmModeId\(requestedMode\)\) return renderUnavailable\(t\("This practice mode is unavailable\."\)\)/);
@@ -85,7 +85,7 @@ test("Home practice navigation preserves track identity and unavailable topics k
   const hub = source("src/features/practice/PracticeHubScreen.tsx");
 
   assert.match(home, /onStartLearning=\{\(topicId\) => navigation\.navigate\(ROUTES\.PRACTICE_HUB, \{ topicId, trackId: activeTrack\.id \}\)\}/);
-  assert.match(hub, /if \(route\.params\?\.topicId !== undefined && route\.params\.topicId !== canonicalNodeId\) \{[\s\S]*?return renderUnavailable\([\s\S]*?requestedTopicTitle,[\s\S]*?\);/);
+  assert.match(hub, /if \(premiumTopicId !== null && premiumTopicAccess !== "allowed"\) \{[\s\S]*?return renderUnavailable\([\s\S]*?requestedTopicTitle,[\s\S]*?\);/);
   assert.match(hub, /title = t\("Practice is unavailable"\)/);
   assert.match(hub, /<EmptyState(?: fill)?[^>]*title=\{title\}[^>]*description=\{description\}/);
 });

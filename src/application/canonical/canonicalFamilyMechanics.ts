@@ -7,6 +7,7 @@ import { createReviewSourceSnapshot } from "../../domain/learning/reviewQueueEnt
 import { createAttemptId } from "../identity/trainingIdentity";
 import { readGlossaryAssist } from "../glossary/glossaryPeeks";
 import { createTrainingAttempt } from "../../domain/learning/trainingAttempt";
+import type { ProductModeConfig } from "../../content/canonical/productModeConfig";
 import { createLegacyReviewUnitProof, reviewEvidenceMatchesAttempt, learningUnitIdentity, learningUnitInCurrentCatalog } from "../../domain/learning/mentalUnitEvidence";
 import { classifyTrainingAttemptMode } from "../../domain/learning/trainingAttemptModes";
 
@@ -164,4 +165,23 @@ export function assertCanonicalReviewSourceProofs(session: TrainingSession, cata
     const question = catalog.getQuestion(occurrence.item.questionId);
     if (!question || !reviewEvidenceMatchesAttempt({ sourceItem: proof.sourceItem, taxonomyOrSkillRefs: [] }, canonicalQuestionReviewEvidence(catalog, question), proof, catalog)) throw new Error("Canonical review source proof is unavailable in the exact session catalog.");
   }
+}
+
+/**
+ * A node mode is bound to the Free topic; a request may name another topic of the same bundled package.
+ * This only chooses the pool: the lifecycle still asks for Premium for every question outside the Free topic.
+ */
+export function practicePoolForTopic(catalog: TrainingCatalog, mode: ProductModeConfig, request: unknown): readonly TrainingQuestionSummary[] {
+  const nodeId = (request as Readonly<{ nodeId?: unknown }> | null | undefined)?.nodeId;
+  if (mode.selection.kind !== "node" || nodeId === undefined || nodeId === mode.selection.nodeId) return catalog.getPool(mode.modeId);
+  const pool = typeof nodeId === "string" ? catalog.getQuestionsForNode(nodeId) : [];
+  if (!pool.length) throw new Error("The requested practice topic is unavailable in this package.");
+  return pool;
+}
+
+/** The topic a node-mode session was prepared for, read from its own questions; undefined for other modes. */
+export function sessionTopicNodeId(catalog: Pick<TrainingCatalog, "getQuestion">, mode: ProductModeConfig, session: TrainingSession): string | undefined {
+  if (mode.selection.kind !== "node") return undefined;
+  const first = session.itemOrder[0];
+  return (first && catalog.getQuestion(first.item.questionId)?.nodeId) ?? mode.selection.nodeId;
 }

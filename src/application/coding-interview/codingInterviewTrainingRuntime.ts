@@ -5,7 +5,7 @@ import type { CanonicalProductSimulationProfile } from "../../content/canonical/
 import { createMaintenanceCycle, createOrUpdateErrorCycle, transitionQualifiedSuccess, consumeManualRequest } from "../../domain/learning/reviewCycleTransition";
 import { createResolvedContentRef, resolvedContentRefsEqual, type ResolvedContentRef } from "../../domain/learning/resolvedContentRef";
 import { reviewEvidenceMatchesAttempt } from "../../domain/learning/mentalUnitEvidence";
-import { assertCanonicalReviewSourceProofs, createCanonicalReviewSourceSnapshot, canonicalQuestionReviewEvidence, createCanonicalAttempt, limitQuestionsToReviewNeeds, reviewNeedForQuestion, sameCurrentReviewUnit, scopeAttemptsToLearningTrack, scopeReviewsToLearningTrack } from "../canonical/canonicalFamilyMechanics";
+import { assertCanonicalReviewSourceProofs, createCanonicalReviewSourceSnapshot, canonicalQuestionReviewEvidence, createCanonicalAttempt, limitQuestionsToReviewNeeds, practicePoolForTopic, reviewNeedForQuestion, sameCurrentReviewUnit, scopeAttemptsToLearningTrack, scopeReviewsToLearningTrack } from "../canonical/canonicalFamilyMechanics";
 import { applyCanonicalPlanReplacements, buildCanonicalSessionPlan, prepareCanonicalPlanOccurrences, validateCanonicalSessionPlan } from "../canonical/canonicalSessionPlanMechanics";
 import { selectPracticeQuestions } from "../canonical/practiceQuestionSelector";
 import { isCanonicalOptionOrder, prepareCanonicalOptionOrder } from "../canonical/canonicalOptionOrder";
@@ -46,7 +46,7 @@ export class CodingInterviewTrainingRuntime implements TrainingFamilyRuntime {
     validateEvidenceSource(mode, request.reviewSource);
     if (request.reviewSource === "session_misses") throw new Error("Coding Interview session_misses requires verified completed-session evidence.");
     const reviewSource = request.reviewSource ?? (mode.selection.kind === "evidence_conditioned" && mode.selection.evidenceSources.length === 1 && mode.selection.evidenceSources[0] === "due_queue" ? "due_queue" : undefined);
-    const source = mode.selection.kind === "evidence_conditioned" ? this.eligibleEvidence(mode, input.reviews, input.now, reviewSource) : this.catalog.getPool(mode.modeId);
+    const source = mode.selection.kind === "evidence_conditioned" ? this.eligibleEvidence(mode, input.reviews, input.now, reviewSource) : practicePoolForTopic(this.catalog, mode, input.request);
     const count = Math.min(request.requestedLength, source.length);
     if (!count || (mode.selection.kind !== "evidence_conditioned" && count < mode.minimumActualLength)) throw new Error("Coding Interview mode has insufficient eligible content.");
     const questions = mode.selection.kind === "node"

@@ -31,6 +31,7 @@ import type { AppColors } from "../../theme";
 import { describeOperationalFailure } from "../../application/operationalDiagnostics";
 import { usePatternlyAccount } from "../../application/account/AccountSessionProvider";
 import { contentPackageRuntimeOwner } from "../../application/contentPackageRuntimeOwner";
+import { usePremiumAccessRevision } from "../../application/premiumAccessRevision";
 import { listAvailablePremiumNodeOffers } from "../../content/application/premiumNodeOfferAccess";
 import { describePremiumNodeOfferFailure } from "../../content/application/premiumNodeOfferPresentation";
 import type { PremiumNodeOffer } from "../../content/application/premiumNodeOffers";
@@ -100,6 +101,7 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
     return () => { focusEpochRef.current += 1; };
   }, [isFocused]);
   const account = usePatternlyAccount();
+  usePremiumAccessRevision();
   const { ownerMatches, readState, requestKey, retry } = usePracticeReadModel({
     errorFallback: t("We couldn’t load the topic list."),
     requestedTrackId: route.params?.trackId,
@@ -158,12 +160,13 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
   } catch (error) {
     return renderUnavailable(describeOperationalFailure(error, t("Practice data is unavailable.")));
   }
-  // Premium access comes from the available Premium package offers (prepared on Continue);
-  // without an offer a non-free topic stays behind the paywall.
+  // Premium opens every topic from the bundled package (D22). Without confirmed access only an
+  // offered topic can be prepared on Continue; every other non-free topic stays behind the paywall.
+  const premiumAccess = account.readCurrentPremiumAccess();
   const premiumOffers = listAvailablePremiumNodeOffers(activeTrack.id);
-  topics = applyPremiumAccess(topics, premiumOffers.map((offer) => offer.nodeId));
+  topics = applyPremiumAccess(topics, premiumAccess === "allowed" ? topics.map((topic) => topic.id) : premiumOffers.map((offer) => offer.nodeId));
   if (route.params?.topicId !== undefined && !topics.some((topic) => topic.id === route.params?.topicId && topic.status !== "premium")) {
-    return renderUnavailable(t("This topic is not included in your free content."), undefined, undefined, true);
+    return renderUnavailable(premiumAccess === "unavailable" ? t("Premium access is currently unavailable. Check your account and try again.") : t("This topic is not included in your free content."), undefined, undefined, true);
   }
   const sections = buildTopicRoadmapSections(topics);
   const returningPremiumSelection = route.params?.returnToSetup === true && route.params.setupDraft?.premiumOfferId !== undefined;
@@ -175,8 +178,8 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
     ? topics.some((topic) => topic.id === selectedTopicId && topic.status !== "premium") ? selectedTopicId : currentPremiumOffer?.nodeId
     : getSelectableTopicId(topics, selectedTopicId);
   const keepsCurrentPremiumDraft = returningPremiumSelection && resolvedSelectedTopicId === currentPremiumOffer?.nodeId;
-  // A Premium topic other than the one already prepared for setup is prepared on Continue.
-  const selectedPremiumOffer = keepsCurrentPremiumDraft ? undefined : premiumOffers.find((offer) => offer.nodeId === resolvedSelectedTopicId);
+  // Without confirmed access, an offered topic other than the one already prepared for setup is prepared on Continue.
+  const selectedPremiumOffer = keepsCurrentPremiumDraft || premiumAccess === "allowed" ? undefined : premiumOffers.find((offer) => offer.nodeId === resolvedSelectedTopicId);
   const setupReturnParams = route.params?.returnToSetup && route.params.setupDraft
     ? keepsCurrentPremiumDraft
       ? route.params.setupDraft

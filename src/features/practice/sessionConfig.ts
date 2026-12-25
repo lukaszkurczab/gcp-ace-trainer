@@ -8,6 +8,8 @@ import {
 } from "../../tracks/coding-interview";
 import type { AlgorithmSelectionScope } from "../../application/coding-interview/codingInterviewPreparationRequest";
 import { CERTIFICATION_PRACTICE_MODE_IDS, isCertificationPracticeModeId, type CertificationDomain, type CertificationPracticeModeId } from "../../tracks/certification";
+import { sessionTopicNodeId } from "../../application/canonical/canonicalFamilyMechanics";
+import type { TrainingCatalog } from "../../application/trainingLifecycle/contracts";
 import { contentPackageRuntimeOwner } from "../../application/contentPackageRuntimeOwner";
 import { resolveRequiredUnitFocusMode, type ProductModeConfig } from "../../content/canonical";
 import { isDesignInterviewModeId } from "../../tracks/design-interview";
@@ -89,6 +91,11 @@ const cloudDomainTopicIds: readonly CertificationDomain[] = [
 ];
 const certificationPracticeModes: readonly CertificationPracticeSessionMode[] = CERTIFICATION_PRACTICE_MODE_IDS;
 
+/** Names the topic for the engine only when it differs from the Free topic the mode is bound to. */
+function otherTopicNode(track: TrainingCatalog, mode: ProductModeConfig, topicId: string): Readonly<{ nodeId?: string }> {
+  return mode.selection.kind === "node" && topicId !== mode.selection.nodeId && track.getQuestionsForNode(topicId).length > 0 ? { nodeId: topicId } : {};
+}
+
 export function buildPracticeSessionConfig(
   input: PracticeSessionConfigInput,
 ): PracticeSessionRouteParams {
@@ -143,6 +150,7 @@ export function buildPracticeSessionConfig(
       sessionLength,
       source: input.source ?? "practiceHub",
       topicId,
+      ...otherTopicNode(packageProfile, packageMode, topicId),
       trackId: input.trackId,
     };
   }
@@ -156,7 +164,7 @@ export function buildPracticeSessionConfig(
     const sessionLength = input.sessionLength ?? packageMode.defaultRequestedLength;
     if (!packageMode.requestedLengths.includes(sessionLength)) throw new Error(`Design Interview mode ${mode} length is unavailable in this package.`);
     const nodeId = packageMode.selection.kind === "node" ? packageMode.selection.nodeId : "";
-    return { feedbackMode: "afterEachAnswer", mode, reviewBehaviorEnabled: false, sessionLength, source: input.source ?? "practiceHub", topicId: mode === "design-interview-weak-area-review" ? "" : input.topicId || nodeId, trackId: input.trackId };
+    return { feedbackMode: "afterEachAnswer", mode, reviewBehaviorEnabled: false, sessionLength, source: input.source ?? "practiceHub", topicId: mode === "design-interview-weak-area-review" ? "" : input.topicId || nodeId, ...otherTopicNode(packageProfile, packageMode, input.topicId), trackId: input.trackId };
   }
   if (!certificationPracticeModes.some((candidate) => candidate === mode)) {
     throw new Error(`Unknown Certification practice mode id: ${mode}`);
@@ -186,7 +194,7 @@ export function buildPracticeSessionConfig(
     const feedbackMode = resolveCertificationFeedbackMode(packageMode, input.feedbackMode);
     const sessionLength = input.sessionLength ?? packageMode.defaultRequestedLength as PracticeSessionLength;
     if (!sessionLength || !packageMode.requestedLengths.includes(sessionLength)) throw new Error("Certification Focus Practice length is unavailable in this package.");
-    return { feedbackMode, mode, ...(input.mentalUnitId === undefined ? {} : { mentalUnitId: input.mentalUnitId }), reviewBehaviorEnabled: false, sessionLength, source: input.source ?? "practiceHub", topicId: input.topicId, trackId: input.trackId, ...(input.expectedContentVersion === undefined ? {} : { expectedContentVersion: input.expectedContentVersion }), ...(input.expectedArtifactSha256 === undefined ? {} : { expectedArtifactSha256: input.expectedArtifactSha256 }) };
+    return { feedbackMode, mode, ...(input.mentalUnitId === undefined ? otherTopicNode(packageProfile, packageMode, input.topicId) : { mentalUnitId: input.mentalUnitId }), reviewBehaviorEnabled: false, sessionLength, source: input.source ?? "practiceHub", topicId: input.topicId, trackId: input.trackId, ...(input.expectedContentVersion === undefined ? {} : { expectedContentVersion: input.expectedContentVersion }), ...(input.expectedArtifactSha256 === undefined ? {} : { expectedArtifactSha256: input.expectedArtifactSha256 }) };
   }
   if (mode === "certification-scenario-practice") {
     if (!input.competencyId?.trim()) throw new Error("Certification Scenario Practice requires an explicitly selected competency.");
@@ -271,7 +279,7 @@ export function buildCertificationPracticeResumeRoute(session: TrainingSession):
     const claudeScoped = session.trackId === "claude-certified-architect-professional-certification" && mentalUnitId !== undefined && unitRule !== undefined;
     const focusNodeId = claudeScoped
       ? unitRule?.chapters.find(chapter => chapter.units.some(unit => unit.mentalUnitId === mentalUnitId))?.nodeId
-      : packageMode.selection.nodeId;
+      : mentalUnitId === undefined ? sessionTopicNodeId(packageProfile, packageMode, session) : packageMode.selection.nodeId;
     if (!focusNodeId) throw new Error("Certification Focus Practice resume requires its retained mental unit.");
     if (claudeScoped) {
       if (typeof mentalUnitId !== "string" || !mentalUnitId.trim()) throw new Error("Certification Focus Practice resume requires its exact mental unit.");
@@ -332,7 +340,7 @@ export function buildDesignInterviewPracticeResumeRoute(session: TrainingSession
       mode: session.modeId,
       sessionLength: session.requestedLength,
       source: "home",
-      topicId: session.modeId === "design-interview-weak-area-review" ? "" : (packageMode.selection.kind === "node" ? packageMode.selection.nodeId : ""),
+      topicId: session.modeId === "design-interview-weak-area-review" ? "" : sessionTopicNodeId(packageProfile, packageMode, session) ?? "",
       trackId: session.trackId,
     }),
     expectedSessionId: session.id,
