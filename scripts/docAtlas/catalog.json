@@ -3133,11 +3133,11 @@
     },
     "patternly/src/features/glossary/GlossaryPrompt.tsx": {
       "description": "Tekst pytania z podkreślonymi (kropkowanymi, w kolorze tekstu) terminami słownika; każdy termin jest przyciskiem, a te same terminy są też w rzędzie przycisków 44 pt pod tekstem. Bez terminów — zwykły tekst. Stan 25.12.2026: `useGlossaryText` podkreśla pierwsze wystąpienie pojęcia w kilku tekstach czytanych razem; kod w treści przez `splitInlineCode`; otwarcie definicji przed odpowiedzią zapisuje `recordGlossaryPeek` (G4).",
-      "reviewedHash": "fd4839cfc3e108ecb4e1643af3ec8ee02353cbafbb76f27516c74b661d325468"
+      "reviewedHash": "f434ccc70b2a89e46d6bf8fa053bc128b801d3a0ad7dbe0fe306ce3f414c3a6f"
     },
     "patternly/src/features/glossary/GlossarySheet.tsx": {
-      "description": "Arkusz definicji terminu jako samodzielny Modal (nie zmienia wspólnego SettingsBottomSheet); zamknięcie wraca do pytania bez zmiany jego stanu, powiązane terminy podmieniają bieżący; przed odpowiedzią pokazuje uwagę, że pytanie wróci do powtórki wcześniej. Stan 25.12.2026: `onTermOpen` zgłasza każde otwarte pojęcie powiązane.",
-      "reviewedHash": "456483189e389c7bb6b9c47b38aa507702928f7c3866720d614f6ab3ecbc3d48"
+      "description": "Arkusz definicji terminu jako samodzielny Modal (nie zmienia wspólnego SettingsBottomSheet); zamknięcie wraca do pytania bez zmiany jego stanu, powiązane terminy podmieniają bieżący. Stan 25.12.2026: `onTermOpen` zgłasza każde otwarte pojęcie powiązane; uwagę o wcześniejszej powtórce usunięto (decyzja właściciela), sam mechanizm zostaje w `GlossaryPrompt`.",
+      "reviewedHash": "19bb50bfc6f0b53d0414bd41903660a05c9ff7a0e822f97b1e13291e9b9ec015"
     },
     "patternly/src/features/glossary/glossaryWiring.test.ts": {
       "description": "Test okablowania słownika: ekrany ćwiczeń i przeglądu używają go, a egzamin i symulacje nie.",
