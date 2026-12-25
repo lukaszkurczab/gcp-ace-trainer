@@ -75,7 +75,7 @@ test("BIZQ-01 current source and APP catalog preserve the corrected pre-submit c
     assert.equal(question.answer.optionId, expected.optionId);
     const view = toCanonicalQuestionViewModel(question);
     assert.deepEqual(Object.keys(view).sort(), ["constraints", "interaction", "itemId", "prompt"]);
-    assert.deepEqual(view.constraints, question.constraints);
+    assert.deepEqual(view.constraints, question.constraints ?? []);
     assert.ok(view.constraints.every((text) => !/^\s*the\s+primary\s+decision\s+is\b/i.test(text)));
     assert.ok(!JSON.stringify(view).includes(question.feedback.reason));
     assert.ok(!JSON.stringify(view).includes(String(question.feedback.details)));
