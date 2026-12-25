@@ -98,7 +98,7 @@ test("BESD N03: APP card JSX preserves current B01-B04 prompts without supplemen
     assert.equal(textNodes(Card({ question: model, presentation })).includes("• "), false);
 
     const acceptedText = question.interaction.options.find((option) => option.optionId === question.answer.optionId).text;
-    const legacyModel = { ...model, constraints: [...question.constraints, acceptedText] };
+    const legacyModel = { ...model, constraints: [...(question.constraints ?? []), acceptedText] };
     assert.throws(() => assertNoAnswerLeak(legacyModel, question), /does not disclose the accepted option/,
       "the source-contract check still rejects a correct choice embedded in authored constraints");
     assert.deepEqual(textNodes(Card({ question: legacyModel, presentation })), textNodes(Card({ question: model, presentation })),
