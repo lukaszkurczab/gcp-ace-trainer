@@ -44,7 +44,7 @@
   "usageCounts": {
     "groupTitle": "Usage totals",
     "inviteTitle": "Help improve Patternly",
-    "body": "If you agree, the app tells us that it was used today and again after 7 days, that a session was started or completed (with its track and mode, and whether it was the first one), and that the Premium screen was opened. We keep only daily totals: no account, device identifier, answers or results.",
+    "body": "If you agree, the app tells us that it was used today and again after 7 days, that a session was started or completed (with its track and mode, and whether it was the first one), and that the Premium screen was opened. We keep only daily totals: no account, device identifier, answers or results. You must be at least 16 to agree.",
     "changeLater": "You can change this at any time in Your data.",
     "agree": "I agree",
     "decline": "No, thanks",

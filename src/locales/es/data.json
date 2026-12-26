@@ -44,7 +44,7 @@
   "usageCounts": {
     "groupTitle": "Totales de uso",
     "inviteTitle": "Ayuda a mejorar Patternly",
-    "body": "Si aceptas, la aplicación nos indica que se ha usado hoy y de nuevo después de 7 días, que se ha iniciado o completado una sesión (con su ruta, su modo y si fue la primera) y que se ha abierto la pantalla Premium. Solo guardamos totales diarios: sin cuenta, identificador del dispositivo, respuestas ni resultados.",
+    "body": "Si aceptas, la aplicación nos indica que se ha usado hoy y de nuevo después de 7 días, que se ha iniciado o completado una sesión (con su ruta, su modo y si fue la primera) y que se ha abierto la pantalla Premium. Solo guardamos totales diarios: sin cuenta, identificador del dispositivo, respuestas ni resultados. Debes tener al menos 16 años para aceptar.",
     "changeLater": "Puedes cambiarlo en cualquier momento en Tus datos.",
     "agree": "Acepto",
     "decline": "No, gracias",

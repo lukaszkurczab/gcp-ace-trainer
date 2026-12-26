@@ -44,7 +44,7 @@
   "usageCounts": {
     "groupTitle": "Statystyki użycia",
     "inviteTitle": "Pomóż ulepszać Patternly",
-    "body": "Jeśli się zgodzisz, aplikacja poinformuje nas, że była dziś używana i że wrócono do niej po 7 dniach, że rozpoczęto lub ukończono sesję (z jej ścieżką i trybem oraz tym, czy była pierwsza) i że otwarto ekran Premium. Zapisujemy tylko sumy dzienne: bez konta, identyfikatora urządzenia, odpowiedzi i wyników.",
+    "body": "Jeśli się zgodzisz, aplikacja poinformuje nas, że była dziś używana i że wrócono do niej po 7 dniach, że rozpoczęto lub ukończono sesję (z jej ścieżką i trybem oraz tym, czy była pierwsza) i że otwarto ekran Premium. Zapisujemy tylko sumy dzienne: bez konta, identyfikatora urządzenia, odpowiedzi i wyników. Zgodę może wyrazić osoba, która ukończyła 16 lat.",
     "changeLater": "Możesz to zmienić w każdej chwili w sekcji Twoje dane.",
     "agree": "Zgadzam się",
     "decline": "Nie, dziękuję",
