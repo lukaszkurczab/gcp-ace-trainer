@@ -41,6 +41,16 @@
       "summary": "Salvesta selle seadme õpiandmetest JSON-koopia. Kontot ega e-posti pole vaja."
     }
   },
+  "usageCounts": {
+    "groupTitle": "Kasutuse koondarvud",
+    "inviteTitle": "Aita Patternlyt paremaks muuta",
+    "body": "Kui nõustud, teatab rakendus meile, et seda kasutati täna ja uuesti 7 päeva pärast, et sessiooni alustati või see lõpetati (koos õpitee ja režiimiga ning sellega, kas see oli esimene) ja et avati Premiumi vaade. Säilitame ainult päevaseid koondarve: ei kontot, seadme tunnust, vastuseid ega tulemusi.",
+    "changeLater": "Saad seda igal ajal muuta jaotises Sinu andmed.",
+    "agree": "Nõustun",
+    "decline": "Ei, aitäh",
+    "switchTitle": "Saada kasutuse koondarvud",
+    "saveFailed": "Sinu valikut ei saanud salvestada. Proovi uuesti."
+  },
   "localReset": {
     "entryTitle": "Lähtesta kohalik õpiajalugu",
     "groupTitle": "Selles seadmes",

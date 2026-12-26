@@ -41,6 +41,16 @@
       "summary": "Guarda una copia JSON de tus datos de aprendizaje en este dispositivo. No necesitas cuenta ni correo."
     }
   },
+  "usageCounts": {
+    "groupTitle": "Totales de uso",
+    "inviteTitle": "Ayuda a mejorar Patternly",
+    "body": "Si aceptas, la aplicación nos indica que se ha usado hoy y de nuevo después de 7 días, que se ha iniciado o completado una sesión (con su ruta, su modo y si fue la primera) y que se ha abierto la pantalla Premium. Solo guardamos totales diarios: sin cuenta, identificador del dispositivo, respuestas ni resultados.",
+    "changeLater": "Puedes cambiarlo en cualquier momento en Tus datos.",
+    "agree": "Acepto",
+    "decline": "No, gracias",
+    "switchTitle": "Enviar totales de uso",
+    "saveFailed": "No se ha podido guardar tu elección. Inténtalo de nuevo."
+  },
   "localReset": {
     "entryTitle": "Restablecer el historial de aprendizaje local",
     "groupTitle": "En este dispositivo",

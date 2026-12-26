@@ -77,6 +77,7 @@ import {
   buildDesignInterviewSimulationResumeRoute,
 } from "../practice/sessionConfig";
 import { resolveCertificationExamAccess } from "../practice/certificationExamAccess";
+import { UsageCountsInvitation } from "./UsageCountsConsent";
 import { HomeLoadingSkeleton, HomeTab } from "./tabs/HomeTab";
 import { ShellTabErrorBoundary } from "./ShellTabErrorBoundary";
 import { recommendationTopicId, type HomeRecommendationAction } from "./tabs/homeTabModel";
@@ -895,6 +896,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                 && homeActiveSession === null && data.goal === null && !data.goalOnboardingDismissed}
               />
             </ShellTabErrorBoundary>
+            <UsageCountsInvitation />
           </>
         ) : null}
         {activeTab === "progress" ? (

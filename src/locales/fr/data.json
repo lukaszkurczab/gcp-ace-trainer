@@ -15,6 +15,16 @@
     "signOut": { "title": "Se déconnecter", "summary": "Terminer cette session de compte expirée avant de vous reconnecter" },
     "none": { "title": "Actions sur les données indisponibles", "summary": "Aucune action sur le compte n’est disponible dans cet état" }
   },
+  "usageCounts": {
+    "groupTitle": "Totaux d’utilisation",
+    "inviteTitle": "Aidez à améliorer Patternly",
+    "body": "Si vous acceptez, l’application nous indique qu’elle a été utilisée aujourd’hui et de nouveau après 7 jours, qu’une session a été commencée ou terminée (avec son parcours, son mode et s’il s’agissait de la première) et que l’écran Premium a été ouvert. Nous ne conservons que des totaux quotidiens : ni compte, ni identifiant d’appareil, ni réponses, ni résultats.",
+    "changeLater": "Vous pouvez modifier ce choix à tout moment dans Vos données.",
+    "agree": "J’accepte",
+    "decline": "Non, merci",
+    "switchTitle": "Envoyer les totaux d’utilisation",
+    "saveFailed": "Votre choix n’a pas pu être enregistré. Réessayez."
+  },
   "localReset": {
     "entryTitle": "Réinitialiser l’historique d’apprentissage local",
     "groupTitle": "Sur cet appareil",

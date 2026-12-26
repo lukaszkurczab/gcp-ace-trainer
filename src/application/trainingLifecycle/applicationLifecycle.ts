@@ -3,6 +3,7 @@ import type { PreparedSession } from "./contracts";
 import type { TrainingLifecycleUseCases } from "./TrainingLifecycleUseCases";
 import type { DurableOperationState } from "./durableOperationState";
 import type { ExactArtifactIdentity } from "./contracts";
+import { usageCounts } from "../usageCounts";
 
 export type StartTrainingSessionCommand = Readonly<{
   trackId: TrackId;
@@ -47,7 +48,9 @@ export function getApplicationCurrentTime(): string {
 }
 
 export async function startTrainingSession(command: StartTrainingSessionCommand): Promise<PreparedSession> {
-  return getTrainingLifecycleUseCases().startSession(command);
+  const prepared = await getTrainingLifecycleUseCases().startSession(command);
+  usageCounts.noteSessionStarted(prepared.session);
+  return prepared;
 }
 
 export async function resumeActiveTrainingSession() {

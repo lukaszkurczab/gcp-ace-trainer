@@ -41,6 +41,16 @@
       "summary": "Salva una copia JSON dei dati di apprendimento di questo dispositivo. Non servono account o e-mail."
     }
   },
+  "usageCounts": {
+    "groupTitle": "Totali di utilizzo",
+    "inviteTitle": "Aiuta a migliorare Patternly",
+    "body": "Se accetti, l’app ci comunica che è stata usata oggi e di nuovo dopo 7 giorni, che una sessione è stata iniziata o completata (con il percorso, la modalità e se era la prima) e che è stata aperta la schermata Premium. Conserviamo solo totali giornalieri: nessun account, identificativo del dispositivo, risposta o risultato.",
+    "changeLater": "Puoi cambiare idea in qualsiasi momento in I tuoi dati.",
+    "agree": "Accetto",
+    "decline": "No, grazie",
+    "switchTitle": "Invia i totali di utilizzo",
+    "saveFailed": "Non è stato possibile salvare la tua scelta. Riprova."
+  },
   "localReset": {
     "entryTitle": "Reimposta la cronologia di apprendimento locale",
     "groupTitle": "Su questo dispositivo",

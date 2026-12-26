@@ -1,3 +1,4 @@
+import { usageCounts } from "../usageCounts";
 import { observeForegroundClockColdRestore } from "../runtimeAuditability/foregroundClockColdReceipt";
 import { observeAndroidClockProbeRestore } from "../runtimeAuditability/androidClockProbeRuntime";
 import { ForegroundSessionTimer, selectForegroundSessionClock } from "../runtime/ForegroundSessionTimer";
@@ -272,11 +273,16 @@ export function composeTrainingLifecycleUseCases(dependencies: TrainingLifecycle
         catch (error) { throw projectRetryableFailure(error); }
       },
       async advance(session, guard) { await commitTrainingSessionAdvance(session, wallClock.now(), resolvePracticeGuard(guard)); },
-      async completeWithResult(input) { await commitSessionCompletion(input.session, input.result, input.session.completedAt ?? wallClock.now()); },
+      async completeWithResult(input) {
+        await commitSessionCompletion(input.session, input.result, input.session.completedAt ?? wallClock.now());
+        usageCounts.noteSessionCompleted(input.session);
+      },
       async finalize(input, accepted, handle) {
         const resolved = resolveDraftLease(handle ?? null);
         if (!resolved.valid || !isTrainingSessionDraftLeaseCurrent(resolved.lease)) throw new Error("The finalization profile lease is unavailable or stale.");
-        return commitFinalization(input, accepted, wallClock, resolved.lease);
+        const reviewConflict = await commitFinalization(input, accepted, wallClock, resolved.lease);
+        usageCounts.noteSessionCompleted(input.session);
+        return reviewConflict;
       },
       async abandon(session, preflight) {
         try { await commitSessionAbandonment(session, session.completedAt ?? wallClock.now(), preflight); }

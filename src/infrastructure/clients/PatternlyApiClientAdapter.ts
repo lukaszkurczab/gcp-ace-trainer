@@ -1,4 +1,5 @@
 import { canonicalJsonV1 } from "../../domain/identity/canonicalSerialization";
+import type { UsageCount } from "../../application/usageCounts";
 import { sha256Utf8 } from "../../domain/identity/sha256";
 import { parseContentPackageDescriptor } from "./contentPackageDescriptor";
 import { isAccountWireState } from "../../domain/account/accountWireState";
@@ -796,6 +797,7 @@ export type PatternlyApiClient = Readonly<{
   getContentVersions: () => Promise<ContentVersionsResponseDto>;
   getContentPackage: (trackId: string, nodeId: string, isCurrent?: () => boolean) => Promise<Readonly<{ status: number; headers: Headers; bytes: Uint8Array; serverCode?: string }>>;
   createContentReport: (input: CreateContentReportDto, appCheckToken: string) => Promise<CreateContentReportResponseDto>;
+  recordUsageCount: (count: UsageCount) => Promise<void>;
   getAdminContentReports: () => Promise<AdminContentReportsResponseDto>;
   transitionAdminContentReport: (clientSubmissionId: string, status: ContentReportStatusDto) => Promise<TransitionContentReportResponseDto>;
 }>;
@@ -1202,6 +1204,8 @@ export function createPatternlyApiClient(input: Readonly<{
     getContentVersions: () => requestJson<ContentVersionsResponseDto>("/v1/content/versions", "GET"),
     getContentPackage: requestContentPackage,
     createContentReport: (body, appCheckToken) => requestJson<CreateContentReportResponseDto>("/v1/content/reports", "POST", body, "optional", { "x-firebase-appcheck": appCheckToken }),
+    // Always anonymous: a signed-in learner's token must never travel with a usage count.
+    recordUsageCount: async (count) => { await requestJson<unknown>("/v1/app/analytics/counts", "POST", count, "none"); },
     getAdminContentReports: () => requestJson<AdminContentReportsResponseDto>("/v1/admin/content-reports", "GET"),
     transitionAdminContentReport: (clientSubmissionId, status) => requestJson<TransitionContentReportResponseDto>(`/v1/admin/content-reports/${clientSubmissionId}`, "PATCH", { status }),
   });

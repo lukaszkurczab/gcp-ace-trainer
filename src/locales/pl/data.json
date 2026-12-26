@@ -41,6 +41,16 @@
       "summary": "Zapisz kopię danych nauki Gościa z tego urządzenia w pliku JSON. Konto ani e-mail nie są potrzebne."
     }
   },
+  "usageCounts": {
+    "groupTitle": "Statystyki użycia",
+    "inviteTitle": "Pomóż ulepszać Patternly",
+    "body": "Jeśli się zgodzisz, aplikacja poinformuje nas, że była dziś używana i że wrócono do niej po 7 dniach, że rozpoczęto lub ukończono sesję (z jej ścieżką i trybem oraz tym, czy była pierwsza) i że otwarto ekran Premium. Zapisujemy tylko sumy dzienne: bez konta, identyfikatora urządzenia, odpowiedzi i wyników.",
+    "changeLater": "Możesz to zmienić w każdej chwili w sekcji Twoje dane.",
+    "agree": "Zgadzam się",
+    "decline": "Nie, dziękuję",
+    "switchTitle": "Wysyłaj statystyki użycia",
+    "saveFailed": "Nie udało się zapisać Twojego wyboru. Spróbuj ponownie."
+  },
   "localReset": {
     "entryTitle": "Zresetuj lokalną historię nauki",
     "groupTitle": "Na tym urządzeniu",
