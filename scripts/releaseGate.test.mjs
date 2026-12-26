@@ -130,6 +130,8 @@ function releaseLegalFixture() {
     termsUrl: "https://patternly.example/terms",
     supportUrl: "https://patternly.example/support",
   };
+  // The fixture changes the links, so the checked-in approval no longer describes it.
+  resolved.legalDocumentApproval = { status: "UNAPPROVED", renderedDocumentsSha256: null };
   return resolved;
 }
 
@@ -426,7 +428,7 @@ test("stage contract keeps PO, provider, store, and device evidence out of local
 
   const freeze = JSON.parse(runArgs(["--stage", "freeze"]).output);
   assert.equal(freeze.stage, "freeze");
-  assert.ok(freeze.blockers.some((blocker) => blocker.kind.startsWith("public_legal_variables_")));
+  assert.ok(!freeze.blockers.some((blocker) => blocker.kind.startsWith("public_legal_variables_")), "approved legal documents no longer block the freeze");
   assert.ok(freeze.blockers.some((blocker) => blocker.kind === "release_manifest_missing"));
   assert.ok(freeze.blockers.some((blocker) => blocker.evidenceId === "signing-and-builds"));
   for (const evidenceId of ["provider-and-operations", "store-readiness", "product-owner-go", "physical-device-matrix"]) {

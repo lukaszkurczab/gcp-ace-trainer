@@ -78,8 +78,7 @@ test("legal variables select the local fixture for local mode and the checked-in
   const release = spawnSync(process.execPath, ["--import", "tsx", "-e", source], {
     cwd: process.cwd(), env: { ...process.env, EXPO_PUBLIC_PATTERNLY_RUNTIME_MODE: "release" }, encoding: "utf8",
   });
-  assert.notEqual(release.status, 0);
-  assert.match(release.stderr, /unapproved/u);
+  assert.equal(release.status, 0, `release: ${release.stderr}`);
 });
 
 test("legal variable CLI resolver uses distinct sources and never falls back for missing or invalid release JSON", () => {
@@ -175,7 +174,6 @@ test("CLI passes test mode and reports canonical release validation with field p
 
   const releaseRun = spawnSync(process.execPath, ["--import", "tsx", script, "--release"], { encoding: "utf8" });
   const releaseIssues = validateLegalVariablesRelease(releaseLegalVariables);
-  releaseIssues.push({ path: "legalDocumentApproval.status", message: "Production legal documents are not approved." });
   assert.equal(releaseRun.status, releaseIssues.length > 0 ? 1 : 0);
   if (releaseIssues.length > 0) {
     assert.match(releaseRun.stderr, /LEGAL_VARIABLES_CHECK=failed mode=release/);

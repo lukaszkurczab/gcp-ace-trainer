@@ -13,7 +13,7 @@ const base = {
   EXPO_PUBLIC_PATTERNLY_REVENUECAT_IOS_API_KEY: "appl_test_public_key",
   GOOGLE_SERVICE_INFO_PLIST: "/private/GoogleService-Info.plist", GOOGLE_SERVICES_JSON: "/private/google-services.json",
 };
-const publicEnvironment = (environment: "sandbox" | "production") => JSON.stringify({ apiOrigin: `https://api.${environment}.patternly.test`, androidAppLinkHost: `${environment}.patternly.test`, authActionOrigin: `https://${environment}.patternly.test`, authRedirectDomain: `${environment}.patternly.test`, environment, iosAssociatedDomain: `applinks:${environment}.patternly.test`, privacyUrl: `https://${environment}.patternly.test/privacy`, publicWebOrigin: `https://${environment}.patternly.test`, supportUrl: `https://${environment}.patternly.test/support`, termsUrl: `https://${environment}.patternly.test/terms`, transactionalSenderDomain: `${environment}.patternly.test` });
+const publicEnvironment = (environment: "sandbox" | "production") => JSON.stringify({ apiOrigin: `https://api.${environment}.patternly.test`, androidAppLinkHost: `${environment}.patternly.test`, authActionOrigin: `https://${environment}.patternly.test`, authRedirectDomain: `${environment}.patternly.test`, environment, iosAssociatedDomain: `applinks:${environment}.patternly.test`, privacyUrl: environment === "production" ? releaseLegalVariables.publicLinks.privacyUrl : `https://${environment}.patternly.test/privacy`, publicWebOrigin: `https://${environment}.patternly.test`, supportUrl: environment === "production" ? releaseLegalVariables.publicLinks.supportUrl : `https://${environment}.patternly.test/support`, termsUrl: environment === "production" ? releaseLegalVariables.publicLinks.termsUrl : `https://${environment}.patternly.test/terms`, transactionalSenderDomain: `${environment}.patternly.test` });
 const smoke = {
   ...base,
   PATTERNLY_RUNTIME_MODE: "smoke",
@@ -57,9 +57,9 @@ test("sandbox and release reject mode/configuration mismatches", () => {
   assert.throws(() => createExpoConfig({ ...base, PATTERNLY_RUNTIME_MODE: "release", EXPO_PUBLIC_PATTERNLY_RUNTIME_MODE: "release", EXPO_PUBLIC_PATTERNLY_PUBLIC_ENVIRONMENT: publicEnvironment("production"), EXPO_PUBLIC_PATTERNLY_APPCHECK_ANDROID_PROVIDER: "debug", EXPO_PUBLIC_PATTERNLY_APPCHECK_APPLE_PROVIDER: "debug" }), /playIntegrity/);
 });
 
-test("release app config rejects explicitly unapproved legal documents", () => {
+test("release app config accepts the approved legal documents", () => {
   const releaseEnvironment = { ...base, PATTERNLY_RUNTIME_MODE: "release", EXPO_PUBLIC_PATTERNLY_RUNTIME_MODE: "release", EXPO_PUBLIC_PATTERNLY_PUBLIC_ENVIRONMENT: publicEnvironment("production"), EXPO_PUBLIC_PATTERNLY_APPCHECK_ANDROID_PROVIDER: "playIntegrity", EXPO_PUBLIC_PATTERNLY_APPCHECK_APPLE_PROVIDER: "deviceCheck" };
-  assert.throws(() => createExpoConfig(releaseEnvironment), /Release legal variables are invalid:[\s\S]*legalDocumentApproval\.status: Production legal documents are not approved\./);
+  assert.equal(createExpoConfig(releaseEnvironment).expo.extra.patternlyRuntime, "release");
 });
 
 test("release public legal links use the configured public environment parser and match the legal record", () => {
@@ -192,11 +192,7 @@ test("sandbox and release accept only production App Check provider pairs", () =
   for (const mode of ["sandbox", "release"] as const) {
     const environment = { ...base, PATTERNLY_RUNTIME_MODE: mode, EXPO_PUBLIC_PATTERNLY_RUNTIME_MODE: mode, EXPO_PUBLIC_PATTERNLY_PUBLIC_ENVIRONMENT: publicEnvironment(mode === "release" ? "production" : "sandbox"), EXPO_PUBLIC_PATTERNLY_APPCHECK_ANDROID_PROVIDER: "playIntegrity" };
     for (const appleProvider of ["deviceCheck", "appAttest", "appAttestWithDeviceCheckFallback"]) {
-      if (mode === "release") {
-        assert.throws(() => createExpoConfig({ ...environment, EXPO_PUBLIC_PATTERNLY_APPCHECK_APPLE_PROVIDER: appleProvider }), /Release legal variables are invalid/);
-      } else {
-        assert.equal(createExpoConfig({ ...environment, EXPO_PUBLIC_PATTERNLY_APPCHECK_APPLE_PROVIDER: appleProvider }).expo.extra.patternlyRuntime, mode);
-      }
+      assert.equal(createExpoConfig({ ...environment, EXPO_PUBLIC_PATTERNLY_APPCHECK_APPLE_PROVIDER: appleProvider }).expo.extra.patternlyRuntime, mode);
     }
     for (const appleProvider of [undefined, "debug", "unsupported"]) {
       assert.throws(() => createExpoConfig({ ...environment, EXPO_PUBLIC_PATTERNLY_APPCHECK_APPLE_PROVIDER: appleProvider } as Record<string, string>), /Apple release App Check provider/);
@@ -224,12 +220,8 @@ test("explicit iOS sandbox and release require iOS configuration and ignore Andr
     delete (environment as Record<string, string | undefined>).EXPO_PUBLIC_PATTERNLY_GOOGLE_ANDROID_CLIENT_ID;
     delete (environment as Record<string, string | undefined>).EXPO_PUBLIC_PATTERNLY_APPCHECK_ANDROID_PROVIDER;
     if (mode === "release") delete (environment as Record<string, string | undefined>).GOOGLE_SERVICES_JSON;
-    if (mode === "release") {
-      assert.throws(() => createExpoConfig(environment), /Release legal variables are invalid/);
-    } else {
-      const config = createExpoConfig(environment);
-      assert.equal(config.expo.extra.patternlyRuntime, mode);
-    }
+    const config = createExpoConfig(environment);
+    assert.equal(config.expo.extra.patternlyRuntime, mode);
     for (const [key, pattern] of [
       ["EXPO_PUBLIC_PATTERNLY_GOOGLE_IOS_CLIENT_ID", /requires EXPO_PUBLIC_PATTERNLY_GOOGLE_IOS_CLIENT_ID/],
       ["EXPO_PUBLIC_PATTERNLY_APPCHECK_APPLE_PROVIDER", /Apple release App Check provider/],
@@ -250,12 +242,8 @@ test("explicit Android sandbox and release require Android configuration and ign
     delete (environment as Record<string, string | undefined>).EXPO_PUBLIC_PATTERNLY_GOOGLE_IOS_CLIENT_ID;
     delete (environment as Record<string, string | undefined>).EXPO_PUBLIC_PATTERNLY_APPCHECK_APPLE_PROVIDER;
     if (mode === "release") delete (environment as Record<string, string | undefined>).GOOGLE_SERVICE_INFO_PLIST;
-    if (mode === "release") {
-      assert.throws(() => createExpoConfig(environment), /Release legal variables are invalid/);
-    } else {
-      const config = createExpoConfig(environment);
-      assert.equal(config.expo.extra.patternlyRuntime, mode);
-    }
+    const config = createExpoConfig(environment);
+    assert.equal(config.expo.extra.patternlyRuntime, mode);
     if (mode === "sandbox") assert.equal(createExpoConfig({ ...environment, EXPO_PUBLIC_PATTERNLY_REVENUECAT_IOS_API_KEY: "" }).expo.extra.patternlyRuntime, mode);
     for (const [key, pattern] of [
       ["EXPO_PUBLIC_PATTERNLY_GOOGLE_ANDROID_CLIENT_ID", /requires EXPO_PUBLIC_PATTERNLY_GOOGLE_ANDROID_CLIENT_ID/],

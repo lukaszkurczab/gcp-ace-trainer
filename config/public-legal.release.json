@@ -1,12 +1,12 @@
 {
   "documentVersion": {
-    "en": "2026-10-21",
-    "pl": "2026-10-21",
-    "de": "2026-10-21",
-    "fr": "2026-10-21",
-    "es": "2026-10-21",
-    "it": "2026-10-21",
-    "et": "2026-10-21"
+    "en": "2026-12-26",
+    "pl": "2026-12-26",
+    "de": "2026-12-26",
+    "fr": "2026-12-26",
+    "es": "2026-12-26",
+    "it": "2026-12-26",
+    "et": "2026-12-26"
   },
   "premiumCheckoutEnabled": false,
   "publicLinks": {
@@ -514,7 +514,7 @@
     }
   },
   "legalDocumentApproval": {
-    "status": "UNAPPROVED",
-    "renderedDocumentsSha256": null
+    "status": "APPROVED",
+    "renderedDocumentsSha256": "aaa821cc19c95240c613c563a86d5e838abf7be6b750645056fb36437904d5fd"
   }
 }

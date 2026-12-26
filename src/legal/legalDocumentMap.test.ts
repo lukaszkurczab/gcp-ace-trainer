@@ -42,7 +42,7 @@ test("synthetic approved seven-locale source maps all rendered locale documents 
     assert.ok(map[locale].privacyPolicy.includes(source.privacy.controllerLegalName[locale]), `${locale} privacy document uses its canonical source value`);
     assert.ok(map[locale].termsOfService.includes(source.terms.operatorLegalName[locale]), `${locale} terms document uses its canonical source value`);
   }
-  assert.throws(() => createLegalDocumentMap(releaseLegalVariables, true), /unapproved/u);
+  assert.throws(() => createLegalDocumentMap({ ...releaseLegalVariables, legalDocumentApproval: { status: "UNAPPROVED", renderedDocumentsSha256: null } }, true), /unapproved/u);
 });
 
 test("unapproved locale documents fail closed in release and never fall back to English", () => {
