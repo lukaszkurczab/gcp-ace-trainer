@@ -47,7 +47,7 @@ test("renders complete seven-locale drafts without granting approval", () => {
   assert.deepEqual(Object.keys(pack.documents), ["en", "pl", "de", "fr", "es", "it", "et"]);
   for (const [locale, documents] of Object.entries(pack.documents)) {
     assert.equal(Object.keys(documents).length, 2);
-    assert.equal(documents.privacyPolicy.split(/\n\n+/u).length, 41);
+    assert.equal(documents.privacyPolicy.split(/\n\n+/u).length, 42);
     assert.equal(documents.termsOfService.split(/\n\n+/u).length, 65);
     assert.match(documents.privacyPolicy, /3600/u);
     assert.doesNotMatch(documents.privacyPolicy, /\[(?:TO BE COMPLETED|DO UZUPEŁNIENIA|UNRESOLVED):/u);
