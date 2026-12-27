@@ -39,6 +39,7 @@ test("Expo platform configuration declares the supported phone-only native matri
       { name: "PatternlyForegroundClock", path: "../native/foreground-clock" },
       { name: "PatternlyCore", path: "../native/patternly-core" },
       { name: "PatternlyFirstScreen", path: "../native/first-screen" },
+      { name: "MMKVCore", podspec: "../native/ios-system-aes/MMKVCore.podspec" },
     ],
   });
   assert.deepEqual(properties.android, {

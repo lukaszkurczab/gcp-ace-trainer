@@ -260,6 +260,7 @@ function createExpoConfig(environment = process.env) {
               { name: "PatternlyForegroundClock", path: "../native/foreground-clock" },
               { name: "PatternlyCore", path: "../native/patternly-core" },
               { name: "PatternlyFirstScreen", path: "../native/first-screen" },
+              { name: "MMKVCore", podspec: "../native/ios-system-aes/MMKVCore.podspec" },
             ],
           },
           android: { minSdkVersion: 28, targetSdkVersion: 36, compileSdkVersion: 36 },
