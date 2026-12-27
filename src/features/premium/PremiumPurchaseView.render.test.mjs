@@ -15,7 +15,7 @@ const colors = new Proxy({}, { get: () => '#c' });
 const zero = new Proxy({}, { get: () => 0 });
 const empty = new Proxy({}, { get: () => ({}) });
 const announced = [];
-const native = { AccessibilityInfo: { announceForAccessibility: (text) => announced.push(text) }, ActivityIndicator: 'ActivityIndicator', Alert: {}, AppState: { currentState: 'active', addEventListener: () => ({ remove() {} }) }, Linking: {}, Platform: { OS: 'ios' }, Pressable: 'Pressable', StyleSheet: { create: (v) => v }, Text: 'Text', View: 'View' };
+const native = { AccessibilityInfo: { announceForAccessibility: (text) => announced.push(text) }, ActivityIndicator: 'ActivityIndicator', Alert: {}, AppState: { currentState: 'active', addEventListener: () => ({ remove() {} }) }, Linking: {}, Platform: { OS: 'ios' }, Pressable: 'Pressable', StyleSheet: { create: (v) => v }, Text: 'Text', View: 'View', useWindowDimensions: () => ({ fontScale: 1 }) };
 const components = { Button: el('Button'), Icon: el('Icon'), InfoBlock: el('InfoBlock'), ListRow: el('ListRow'), Screen: el('Screen'), ScreenHeader: el('ScreenHeader'), SettingsGroup: el('SettingsGroup') };
 const legalVariables = { premiumCheckoutEnabled: true, documentVersion: { en: 'v' }, terms: { premiumProductName: { en: 'Patternly Premium', pl: 'Patternly Premium' }, premiumServiceScope: { en: 'scope', pl: 'scope' }, merchantOfRecord: { en: 'seller', pl: 'seller' } } };
 const code = ts.transpileModule(readFileSync('src/features/premium/PremiumPurchaseScreen.tsx', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
@@ -26,7 +26,7 @@ vm.runInNewContext(code, { module, exports: module.exports, performance: { now: 
   if (name === '../../components') return components;
   if (name === '../../legal/legalVariables') return { legalVariables };
   if (name === '../../preferences') return { useAppPreferences: () => ({ locale: 'en' }), useThemedStyles: (factory) => factory(colors) };
-  if (name === '../../theme') return { radius: zero, spacing: zero, typography: empty };
+  if (name === '../../theme') return { glassSurface: () => ({}), spacing: zero, typography: { body: { lineHeight: 22 } } };
   if (name === '../../constants/routes') return { ROUTES: { TERMS_OF_SERVICE: 'terms', PRIVACY_POLICY: 'privacy', ACCOUNT_ENTRY: 'account' } };
   if (name.startsWith('.') || name === 'expo-crypto') return {};
   return require(name);

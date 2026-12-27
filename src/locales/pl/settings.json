@@ -109,7 +109,7 @@
   "premiumCancellationDetail_android": "Anuluj w ustawieniach subskrypcji Google Play przed odnowieniem. Usunięcie konta Patternly nie anuluje subskrypcji.",
   "premiumWithdrawal": "Odstąpienie",
   "premiumWithdrawalDetail": "Przy trwającej usłudze cyfrowej odstąpienie może wiązać się z proporcjonalną zapłatą za usługę wykonaną na Twoje żądanie przed odstąpieniem.",
-  "premiumInstantStartConsent": "Wyraźnie żądam rozpoczęcia Premium natychmiast po zakupie i przyjmuję do wiadomości, że po rozpoczęciu usługi odstąpienie może wymagać proporcjonalnej zapłaty.",
+  "premiumInstantStartConsent": "Żądam rozpoczęcia Premium od razu i wiem, że po pełnym wykonaniu usługi stracę prawo odstąpienia.",
   "premiumPurchase": "Zamawiam i płacę",
   "premiumPurchaseFor": "Kup za {{price}}",
   "premiumRestore": "Przywróć zakupy",

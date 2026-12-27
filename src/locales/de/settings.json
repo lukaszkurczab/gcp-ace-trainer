@@ -109,7 +109,7 @@
   "premiumCancellationDetail_android": "Kündige vor der Verlängerung in den Abonnementeinstellungen von Google Play. Wenn du dein Patternly-Konto löschst, wird das Abonnement nicht gekündigt.",
   "premiumWithdrawal": "Widerruf",
   "premiumWithdrawalDetail": "Bei einem laufenden digitalen Dienst kann ein Widerruf anteilige Kosten für Leistungen nach sich ziehen, die auf deinen Wunsch vor dem Widerruf erbracht wurden.",
-  "premiumInstantStartConsent": "Ich verlange ausdrücklich, dass Premium unmittelbar nach dem Kauf beginnt, und nehme zur Kenntnis, dass bei einem Widerruf nach Beginn der Leistung anteilige Kosten anfallen können.",
+  "premiumInstantStartConsent": "Ich verlange, dass Premium sofort beginnt, und weiß, dass mein Widerrufsrecht mit vollständiger Leistungserbringung erlischt.",
   "premiumPurchase": "Kostenpflichtig bestellen",
   "premiumPurchaseFor": "Für {{price}} kaufen",
   "premiumRestore": "Käufe wiederherstellen",

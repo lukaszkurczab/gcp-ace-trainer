@@ -109,7 +109,7 @@
   "premiumCancellationDetail_android": "Résiliez votre abonnement dans les réglages d’abonnement de Google Play avant son renouvellement. La suppression de votre compte Patternly ne résilie pas l’abonnement.",
   "premiumWithdrawal": "Rétractation",
   "premiumWithdrawalDetail": "Pour le service numérique en cours, la rétractation peut entraîner le paiement proportionnel du service fourni à votre demande avant celle-ci.",
-  "premiumInstantStartConsent": "Je demande expressément que Premium commence immédiatement après l’achat et reconnais qu’une somme proportionnelle peut être due si je me rétracte après le début du service.",
+  "premiumInstantStartConsent": "Je demande que Premium commence immédiatement et sais que je perds mon droit de rétractation une fois le service entièrement exécuté.",
   "premiumPurchase": "Commander et payer",
   "premiumPurchaseFor": "Acheter pour {{price}}",
   "premiumRestore": "Restaurer les achats",

@@ -94,6 +94,13 @@ public struct FirstScreenPalette: Equatable {
   public let effectsSubtleBorder: FirstScreenRGBA
   public let effectsUnavailableIconSurface: FirstScreenRGBA
   public let effectsUnavailableSurface: FirstScreenRGBA
+  public let glassSheenTop: FirstScreenRGBA
+  public let glassSheenBottom: FirstScreenRGBA
+  public let glassBorder: FirstScreenRGBA
+  public let glassEdge: FirstScreenRGBA
+  public let glassShadow: FirstScreenRGBA
+  public let glassGlowPrimary: FirstScreenRGBA
+  public let glassGlowSecondary: FirstScreenRGBA
   public let providerAppleIcon: FirstScreenRGBA
   public let providerBrandedBorder: FirstScreenRGBA
   public let providerBrandedLabel: FirstScreenRGBA
@@ -195,6 +202,13 @@ public enum FirstScreenTokens {
     effectsSubtleBorder: FirstScreenRGBA(r: 19, g: 32, b: 51, a: 0.08),
     effectsUnavailableIconSurface: FirstScreenRGBA(r: 217, g: 226, b: 236, a: 0.72),
     effectsUnavailableSurface: FirstScreenRGBA(r: 249, g: 251, b: 254, a: 0.94),
+    glassSheenTop: FirstScreenRGBA(r: 255, g: 255, b: 255, a: 0.78),
+    glassSheenBottom: FirstScreenRGBA(r: 255, g: 255, b: 255, a: 0.42),
+    glassBorder: FirstScreenRGBA(r: 255, g: 255, b: 255, a: 0.85),
+    glassEdge: FirstScreenRGBA(r: 255, g: 255, b: 255, a: 1),
+    glassShadow: FirstScreenRGBA(r: 19, g: 32, b: 51, a: 0.12),
+    glassGlowPrimary: FirstScreenRGBA(r: 32, g: 201, b: 151, a: 1),
+    glassGlowSecondary: FirstScreenRGBA(r: 79, g: 70, b: 229, a: 1),
     providerAppleIcon: FirstScreenRGBA(r: 31, g: 31, b: 31, a: 1),
     providerBrandedBorder: FirstScreenRGBA(r: 116, g: 119, b: 117, a: 1),
     providerBrandedLabel: FirstScreenRGBA(r: 31, g: 31, b: 31, a: 1),
@@ -288,6 +302,13 @@ public enum FirstScreenTokens {
     effectsSubtleBorder: FirstScreenRGBA(r: 255, g: 255, b: 255, a: 0.05),
     effectsUnavailableIconSurface: FirstScreenRGBA(r: 30, g: 41, b: 59, a: 0.5),
     effectsUnavailableSurface: FirstScreenRGBA(r: 14, g: 22, b: 40, a: 0.6),
+    glassSheenTop: FirstScreenRGBA(r: 255, g: 255, b: 255, a: 0.1),
+    glassSheenBottom: FirstScreenRGBA(r: 255, g: 255, b: 255, a: 0.04),
+    glassBorder: FirstScreenRGBA(r: 255, g: 255, b: 255, a: 0.14),
+    glassEdge: FirstScreenRGBA(r: 255, g: 255, b: 255, a: 0.28),
+    glassShadow: FirstScreenRGBA(r: 0, g: 0, b: 0, a: 0.32),
+    glassGlowPrimary: FirstScreenRGBA(r: 32, g: 201, b: 151, a: 1),
+    glassGlowSecondary: FirstScreenRGBA(r: 79, g: 70, b: 229, a: 1),
     providerAppleIcon: FirstScreenRGBA(r: 241, g: 245, b: 249, a: 1),
     providerBrandedBorder: FirstScreenRGBA(r: 51, g: 65, b: 85, a: 1),
     providerBrandedLabel: FirstScreenRGBA(r: 241, g: 245, b: 249, a: 1),

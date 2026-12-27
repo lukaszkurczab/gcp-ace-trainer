@@ -109,7 +109,7 @@
   "premiumCancellationDetail_android": "Tühista tellimus Google Play tellimuste seadetes enne selle uuenemist. Patternly konto kustutamine tellimust ei tühista.",
   "premiumWithdrawal": "Taganemisõigus",
   "premiumWithdrawalDetail": "Jätkuva digiteenuse puhul võib lepingust taganemisega kaasneda proportsionaalne tasu teenuse eest, mida osutati sinu soovil enne taganemist.",
-  "premiumInstantStartConsent": "Soovin sõnaselgelt, et Premiumi teenus algaks kohe pärast ostu. Mõistan, et pärast teenuse alustamist lepingust taganemisel võib rakenduda proportsionaalne tasu.",
+  "premiumInstantStartConsent": "Soovin, et Premium algaks kohe, ja tean, et kaotan taganemisõiguse, kui teenus on täielikult osutatud.",
   "premiumPurchase": "Telli ja maksa",
   "premiumPurchaseFor": "Osta hinnaga {{price}}",
   "premiumRestore": "Taasta ostud",

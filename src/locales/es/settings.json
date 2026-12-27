@@ -109,7 +109,7 @@
   "premiumCancellationDetail_android": "Cancela la suscripción en los ajustes de suscripciones de Google Play antes de la renovación. Eliminar tu cuenta de Patternly no cancela la suscripción.",
   "premiumWithdrawal": "Desistimiento",
   "premiumWithdrawalDetail": "En el caso de un servicio digital en curso, el desistimiento puede conllevar un cargo proporcional por el servicio prestado a petición tuya antes del desistimiento.",
-  "premiumInstantStartConsent": "Solicito expresamente que Premium comience inmediatamente después de la compra y reconozco que, si desisto después de iniciado el servicio, puede aplicarse un cargo proporcional.",
+  "premiumInstantStartConsent": "Solicito que Premium empiece ya y sé que perderé el derecho de desistimiento cuando el servicio se haya prestado por completo.",
   "premiumPurchase": "Realizar el pedido y pagar",
   "premiumPurchaseFor": "Comprar por {{price}}",
   "premiumRestore": "Restaurar compras",

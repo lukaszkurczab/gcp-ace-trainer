@@ -1,7 +1,7 @@
 import { Children, Fragment, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { radius, spacing } from "../theme";
+import { glassSurface, radius, spacing } from "../theme";
 import { useThemedStyles } from "../preferences";
 import type { AppColors } from "../theme";
 import { SectionLabel } from "./SectionLabel";
@@ -10,20 +10,22 @@ import { SectionLabel } from "./SectionLabel";
 type SettingsGroupProps = {
   children: ReactNode;
   dividers?: boolean;
+  /** Glass surface around divided rows; give the rows a transparent background. */
+  glass?: boolean;
   titleGap?: number;
   title?: string;
 };
 
-export function SettingsGroup({ children, dividers = false, title, titleGap = spacing.xs }: SettingsGroupProps) {
+export function SettingsGroup({ children, dividers = false, glass = false, title, titleGap = spacing.xs }: SettingsGroupProps) {
   const styles = useThemedStyles(createStyles);
   const rows = Children.toArray(children);
   return (
     <View style={[styles.group, { gap: titleGap }]}>
       {title ? <SectionLabel title={title} /> : null}
-      <View style={[styles.rows, dividers ? styles.dividedRows : null]}>
+      <View style={[styles.rows, dividers ? styles.dividedRows : null, glass ? styles.glassRows : null]}>
         {rows.map((row, index) => (
           <Fragment key={`${title ?? "group"}-${index}`}>
-            {dividers && index > 0 ? <View style={styles.divider} /> : null}
+            {dividers && index > 0 ? <View style={[styles.divider, glass ? styles.glassDivider : null]} /> : null}
             {row}
           </Fragment>
         ))}
@@ -47,6 +49,8 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     gap: 0,
     overflow: "hidden",
   },
+  glassRows: glassSurface(palette),
+  glassDivider: { backgroundColor: palette.controlBorder },
   divider: {
     backgroundColor: palette.border,
     height: StyleSheet.hairlineWidth,

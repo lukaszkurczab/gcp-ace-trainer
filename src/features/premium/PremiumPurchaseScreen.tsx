@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { AccessibilityInfo, ActivityIndicator, AppState, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, ActivityIndicator, AppState, Linking, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { showSheetDialog } from "../../components/SheetDialog";
 import { useTranslation } from "react-i18next";
 import * as Crypto from "expo-crypto";
@@ -15,7 +15,7 @@ import { composePremiumPurchaseCoordinator } from "../../application/account/pre
 import { legalVariables } from "../../legal/legalVariables";
 import type { PremiumFeature, RootStackParamList } from "../../navigation";
 import { useAppPreferences, useThemedStyles } from "../../preferences";
-import { radius, spacing, typography, type AppColors } from "../../theme";
+import { glassSurface, spacing, typography, type AppColors } from "../../theme";
 
 export function hasConfirmedPremiumScope(value: string): boolean {
   return value.trim().length > 0 && !/^\[(?:TO BE COMPLETED|DO UZUPEŁNIENIA):/u.test(value);
@@ -166,6 +166,11 @@ export function PremiumPurchaseView({ navigation, feature, accountKind, hasCurre
   const { t } = useTranslation("settings");
   const { t: common } = useTranslation("common");
   const { t: legalText } = useTranslation("legal");
+  const { fontScale } = useWindowDimensions();
+  // Icons and the checkbox stay centred on the first line of their text at every text size.
+  const firstLine = { height: typography.body.lineHeight * Math.min(fontScale, 2), justifyContent: "center" } as const;
+  // A disabled row keeps its own background, the only visible sign that it is disabled.
+  const rowStyle = busy === null ? styles.glassRow : null;
   const [termsVisible, setTermsVisible] = useState(false);
   const [consentTapMissed, setConsentTapMissed] = useState(false);
   const terms = legalVariables.terms;
@@ -200,6 +205,7 @@ export function PremiumPurchaseView({ navigation, feature, accountKind, hasCurre
   const loadBlock = isAuthenticated && !verified && (loadState.kind === "loading" || loadState.kind === "unavailable" || loadState.kind === "failure") ? loadState.kind : null;
   // One status message per cause: while the offer itself is loading or unavailable, "checking" would only repeat it.
   const statusNotice = notice === "checking" && loadBlock ? null : notice;
+  const statusTone = statusNotice === "active" ? "success" : statusNotice === "cancelled" || statusNotice === "restoreCancelled" || statusNotice === "checking" ? "neutral" : "warning";
   const showRestore = isAuthenticated && storeActionsAvailable;
   const manageIsPrimary = isAuthenticated && storeActionsAvailable && hasSubscription;
   const showManageRow = showRestore && !manageIsPrimary && (!offerOpen || purchaseState.sources.length > 0 || notice === "pending" || notice === "unknown" || notice === "onHold" || notice === "paused");
@@ -208,14 +214,14 @@ export function PremiumPurchaseView({ navigation, feature, accountKind, hasCurre
   const chevron = <Icon color={styles.chevron.color as string} name="chevron-right" size={20} />;
 
   return (
-    <Screen backAction={{ onPress: () => navigation.goBack() }} edges={["top", "bottom"]}>
+    <Screen backAction={{ onPress: () => navigation.goBack() }} edges={["top", "bottom"]} glass>
       <ScreenHeader title={t("premiumTitle")} />
       <View style={styles.hero} testID="premium-offer-summary">
         {hasServiceScope ? <>
           <Text accessibilityRole="header" maxFontSizeMultiplier={2} style={styles.headline}>{t("premiumHeadline")}</Text>
           <View style={styles.benefits} testID="premium-benefits">
             {benefits.map(({ icon, label, requested }) => <View key={label} style={styles.benefit}>
-              <Icon color={styles.benefitIcon.color as string} name={icon} size={20} />
+              <View style={firstLine}><Icon color={styles.benefitIcon.color as string} name={icon} size={20} /></View>
               <Text maxFontSizeMultiplier={2} style={[styles.benefitText, requested ? styles.benefitRequested : null]} testID={requested ? "premium-requested-feature" : undefined}>{label}</Text>
             </View>)}
           </View>
@@ -223,16 +229,16 @@ export function PremiumPurchaseView({ navigation, feature, accountKind, hasCurre
         {price ? <Text maxFontSizeMultiplier={2} style={styles.price} testID="premium-storefront-price">{t("premiumMonthlyPrice", { price })}</Text> : null}
       </View>
 
-      {isLocalOfflineAccount ? <InfoBlock body={t("premiumOfflineAccountRequiredDetail")} title={t("premiumOfflineAccountRequired")} testID="premium-account-required" /> : null}
-      {loadBlock === "loading" ? <InfoBlock body={t("premiumLoadingDetail")} title={t("premiumLoading", { context: Platform.OS })} testID="premium-loading" /> : null}
-      {loadBlock === "unavailable" ? <InfoBlock body={t("premiumUnavailableDetail")} title={t("premiumUnavailable")} testID="premium-unavailable" /> : null}
+      {isLocalOfflineAccount ? <InfoBlock body={t("premiumOfflineAccountRequiredDetail")} title={t("premiumOfflineAccountRequired")} style={styles.glass} testID="premium-account-required" /> : null}
+      {loadBlock === "loading" ? <InfoBlock body={t("premiumLoadingDetail")} title={t("premiumLoading", { context: Platform.OS })} style={styles.glass} testID="premium-loading" /> : null}
+      {loadBlock === "unavailable" ? <InfoBlock body={t("premiumUnavailableDetail")} title={t("premiumUnavailable")} style={styles.glass} testID="premium-unavailable" /> : null}
       {loadBlock === "failure" ? <>
         <InfoBlock accessibilityAlert title={t("premiumLoadFailed")} testID="premium-load-failed" tone="warning" />
         <Button disabled={busy !== null} onPress={onRetryOffer} testID="premium-retry-offer">{common("Try again")}</Button>
       </> : null}
       {statusNotice ? <InfoBlock
         body={t(noticeKeys[statusNotice][1])} title={t(noticeKeys[statusNotice][0])}
-        testID={`premium-${statusNotice}`} tone={statusNotice === "active" ? "success" : statusNotice === "cancelled" || statusNotice === "restoreCancelled" || statusNotice === "checking" ? "neutral" : "warning"}
+        style={statusTone === "neutral" ? styles.glass : null} testID={`premium-${statusNotice}`} tone={statusTone}
       /> : null}
       {isAuthenticated && verified && purchaseState.sources.length > 0 ? <Text maxFontSizeMultiplier={2} style={styles.caption} testID="premium-access-sources">
         {t("premiumAccessSources", { stores: [...new Set(purchaseState.sources.map((source) => source.store === "APP_STORE" ? "Apple App Store" : "Google Play"))].join(", ") })}
@@ -244,7 +250,7 @@ export function PremiumPurchaseView({ navigation, feature, accountKind, hasCurre
 
       {canBuy ? (
         <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: instantStartAccepted }} onPress={onToggleConsent} style={styles.checkboxRow} testID="premium-instant-start-checkbox">
-          <View style={[styles.checkbox, instantStartAccepted ? styles.checkboxChecked : null, consentMissing ? styles.checkboxMissing : null]}>{instantStartAccepted ? <Icon color={styles.checkboxIcon.color as string} name="check" size={16} /> : null}</View>
+          <View style={firstLine}><View style={[styles.checkbox, instantStartAccepted ? styles.checkboxChecked : null, consentMissing ? styles.checkboxMissing : null]}>{instantStartAccepted ? <Icon color={styles.checkboxIcon.color as string} name="check" size={16} /> : null}</View></View>
           <Text maxFontSizeMultiplier={2} style={styles.checkboxText}>{t("premiumInstantStartConsent")}</Text>
         </Pressable>
       ) : null}
@@ -257,7 +263,7 @@ export function PremiumPurchaseView({ navigation, feature, accountKind, hasCurre
       {manageIsPrimary ? <Button disabled={busy !== null} loading={busy === "manage"} onPress={() => onAction("manage")} testID="premium-manage">{t("premiumManage")}</Button> : null}
 
       <View style={styles.terms}>
-        <ListRow expanded={termsVisible} onPress={() => setTermsVisible(!termsVisible)} testID="premium-subscription-terms" title={t("premiumSubscriptionTerms")} trailing={<Icon color={styles.chevron.color as string} name={termsVisible ? "chevron-up" : "chevron-down"} size={20} />} variant="settings" />
+        <ListRow expanded={termsVisible} onPress={() => setTermsVisible(!termsVisible)} testID="premium-subscription-terms" title={t("premiumSubscriptionTerms")} trailing={<Icon color={styles.chevron.color as string} name={termsVisible ? "chevron-up" : "chevron-down"} size={20} />} style={styles.glassRow} variant="settings" />
         {termsVisible ? (
           <View style={styles.details} testID="premium-details">
             {canBuy ? null : renewalTerms}
@@ -273,10 +279,10 @@ export function PremiumPurchaseView({ navigation, feature, accountKind, hasCurre
       </View>
 
       {showRestore || showManageRow || showRefresh ? (
-        <SettingsGroup dividers>
-          {showRestore ? <ListRow disabled={busy !== null} onPress={() => onAction("restore")} testID="premium-restore" title={t("premiumRestore")} trailing={busy === "restore" ? <ActivityIndicator accessibilityElementsHidden color={styles.chevron.color as string} size="small" /> : chevron} variant="settings" /> : null}
-          {showManageRow ? <ListRow disabled={busy !== null} onPress={() => onAction("manage")} testID="premium-manage" title={t("premiumManage")} trailing={busy === "manage" ? <ActivityIndicator accessibilityElementsHidden color={styles.chevron.color as string} size="small" /> : chevron} variant="settings" /> : null}
-          {showRefresh ? <ListRow disabled={busy !== null} onPress={onRefresh} testID="premium-refresh" title={t("premiumRefresh")} trailing={chevron} variant="settings" /> : null}
+        <SettingsGroup dividers glass>
+          {showRestore ? <ListRow disabled={busy !== null} onPress={() => onAction("restore")} testID="premium-restore" title={t("premiumRestore")} trailing={busy === "restore" ? <ActivityIndicator accessibilityElementsHidden color={styles.chevron.color as string} size="small" /> : chevron} style={rowStyle} variant="settings" /> : null}
+          {showManageRow ? <ListRow disabled={busy !== null} onPress={() => onAction("manage")} testID="premium-manage" title={t("premiumManage")} trailing={busy === "manage" ? <ActivityIndicator accessibilityElementsHidden color={styles.chevron.color as string} size="small" /> : chevron} style={rowStyle} variant="settings" /> : null}
+          {showRefresh ? <ListRow disabled={busy !== null} onPress={onRefresh} testID="premium-refresh" title={t("premiumRefresh")} trailing={chevron} style={rowStyle} variant="settings" /> : null}
         </SettingsGroup>
       ) : null}
 
@@ -295,8 +301,10 @@ function Detail({ label, value }: Readonly<{ label: string; value: string }>) {
 }
 
 const createStyles = (palette: AppColors) => StyleSheet.create({
-  hero: { backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.xl, borderWidth: 1, gap: spacing.sm, padding: spacing.xl },
-  price: { ...typography.heading, color: palette.textPrimary, marginTop: spacing.sm },
+  glass: glassSurface(palette),
+  glassRow: { backgroundColor: "transparent" },
+  hero: { ...glassSurface(palette, true), gap: spacing.sm, padding: spacing.xl },
+  price: { ...typography.title, color: palette.textPrimary, marginTop: spacing.sm },
   headline: { ...typography.heading, color: palette.textPrimary },
   benefits: { gap: spacing.sm, marginTop: spacing.xs },
   benefit: { alignItems: "flex-start", flexDirection: "row", gap: spacing.sm },
@@ -306,18 +314,18 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   consentHint: { ...typography.small, color: palette.danger },
 
   body: { ...typography.body, color: palette.textSecondary },
-  caption: { ...typography.caption, color: palette.textMuted },
+  caption: { ...typography.caption, color: palette.textSecondary },
   chevron: { color: palette.textSecondary },
-  terms: { gap: spacing.sm },
+  terms: glassSurface(palette),
   links: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, justifyContent: "center" },
   link: { alignItems: "center", justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.sm },
   linkText: { ...typography.caption, color: palette.textSecondary, textDecorationLine: "underline" },
   linkSeparator: { ...typography.caption, color: palette.textMuted },
-  details: { backgroundColor: palette.surface, borderRadius: radius.xl, gap: spacing.lg, padding: spacing.xl },
+  details: { gap: spacing.lg, padding: spacing.lg, paddingTop: 0 },
   detailRow: { gap: spacing.xs },
   detailLabel: { ...typography.bodyStrong, color: palette.textPrimary },
   checkboxRow: { alignItems: "flex-start", flexDirection: "row", gap: spacing.md, minHeight: 48 },
-  checkbox: { alignItems: "center", borderColor: palette.controlBorder, borderRadius: 5, borderWidth: 1, height: 22, justifyContent: "center", marginTop: 1, width: 22 },
+  checkbox: { alignItems: "center", borderColor: palette.textSecondary, borderRadius: 5, borderWidth: 1, height: 22, justifyContent: "center", width: 22 },
   checkboxChecked: { backgroundColor: palette.primary, borderColor: palette.primary },
   checkboxMissing: { borderColor: palette.danger, borderWidth: 2 },
   checkboxIcon: { color: palette.onPrimary },

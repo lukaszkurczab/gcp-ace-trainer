@@ -109,7 +109,7 @@
   "premiumCancellationDetail_android": "Annulla l’abbonamento nelle impostazioni degli abbonamenti di Google Play prima del rinnovo. Eliminare l’account Patternly non annulla l’abbonamento.",
   "premiumWithdrawal": "Diritto di recesso",
   "premiumWithdrawalDetail": "Per un servizio digitale in corso, il recesso può comportare un addebito proporzionale per il servizio fornito su tua richiesta prima del recesso.",
-  "premiumInstantStartConsent": "Chiedo espressamente che Premium inizi subito dopo l’acquisto e prendo atto che, se esercito il diritto di recesso dopo l’inizio del servizio, può essere applicato un addebito proporzionale.",
+  "premiumInstantStartConsent": "Chiedo che Premium inizi subito e so che perderò il diritto di recesso quando il servizio sarà stato completamente eseguito.",
   "premiumPurchase": "Ordina e paga",
   "premiumPurchaseFor": "Acquista per {{price}}",
   "premiumRestore": "Ripristina gli acquisti",
