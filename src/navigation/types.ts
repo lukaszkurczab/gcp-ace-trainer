@@ -19,6 +19,9 @@ export type PracticeSetupRouteDraft = Partial<Pick<PracticeSessionRouteParams,
   premiumOfferId?: string;
 }>;
 
+/** Premium modes, named by their existing key in the "common" locale. */
+export type PremiumFeature = "Approach Challenge" | "Certification Exam Simulation" | "Design Interview Simulation" | "Interview Simulation";
+
 export type RootStackParamList = {
   [ROUTES.HOME]: { initialTab?: Exclude<ShellTab, "practice"> } | undefined;
   [ROUTES.ACTIVITY]: undefined;
@@ -28,7 +31,7 @@ export type RootStackParamList = {
   [ROUTES.LEGAL_INFORMATION]: undefined;
   [ROUTES.TERMS_OF_SERVICE]: { returnDestinationLabel?: string } | undefined;
   [ROUTES.PRIVACY_POLICY]: { returnDestinationLabel?: string } | undefined;
-  [ROUTES.PREMIUM_PURCHASE]: undefined;
+  [ROUTES.PREMIUM_PURCHASE]: { feature: PremiumFeature } | undefined;
   [ROUTES.NOTIFICATION_SETTINGS]: NotificationSettingsRouteParams | undefined;
   [ROUTES.YOUR_DATA]: undefined;
   [ROUTES.PRIVACY_REQUESTS]: undefined;

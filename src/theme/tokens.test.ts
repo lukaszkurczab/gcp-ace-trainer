@@ -142,3 +142,18 @@ test("hold-to-confirm label keeps normal-text contrast on both fill states in bo
     }
   }
 });
+
+test("glass: secondary text stays readable on the brightest light and on the thinnest card over it", () => {
+  const channels = (color: string) => color.startsWith("#") ? [1, 3, 5].map((at) => Number.parseInt(color.slice(at, at + 2), 16)) : color.match(/[\d.]+/gu)!.map(Number);
+  const over = (top: string, opacity: number, below: string) => `#${channels(top).slice(0, 3).map((value, index) => Math.round(value * opacity + channels(below)[index]! * (1 - opacity)).toString(16).padStart(2, "0")).join("")}`;
+  for (const mode of ["light", "dark"] as const) {
+    const { background, glass, textSecondary } = colors[mode];
+    for (const [glow, opacity] of [[glass.glowPrimary, glass.glowPrimaryOpacity], [glass.glowSecondary, glass.glowSecondaryOpacity]] as const) {
+      const lit = over(glow, opacity, background);
+      for (const surface of [lit, ...[glass.sheenTop, glass.sheenBottom].map((sheen) => over(sheen, channels(sheen)[3]!, lit))]) {
+        const ratio = contrastRatio(textSecondary, surface);
+        assert.ok(ratio >= 4.5, `${mode} textSecondary on ${surface}: ${ratio.toFixed(2)}`);
+      }
+    }
+  }
+});

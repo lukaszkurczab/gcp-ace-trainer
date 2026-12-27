@@ -171,7 +171,7 @@ test("Design simulation denial, failure, and retry preserve the Premium boundary
     let admission: PremiumSessionAdmission | "reject" = result;
     const subject = harness(BACKEND_SYSTEM_DESIGN_INTERVIEW_TRACK_ID, async () => { if (admission === "reject") throw Error("fixture"); return admission; });
     subject.shortcut("design-interview-simulation"); await settle();
-    assert.deepEqual(subject.routes, result === "denied" ? [{ route: ROUTES.PREMIUM_PURCHASE, params: undefined }] : []);
+    assert.deepEqual(subject.routes, result === "denied" ? [{ route: ROUTES.PREMIUM_PURCHASE, params: { feature: "Design Interview Simulation" } }] : []);
     assert.equal(subject.unavailable(), result !== "denied");
     assert.deepEqual(subject.busy, [true, false]);
     if (result !== "denied") {
@@ -230,7 +230,7 @@ test("Approach Challenge sends Free users to purchase before setup and keeps unk
     let result: PremiumSessionAdmission | "reject" = initial;
     const subject = harness(CODING_INTERVIEW_TRACK_ID, async () => { if (result === "reject") throw Error("offline"); return result; });
     subject.approach(); await settle();
-    assert.deepEqual(subject.routes, initial === "denied" ? [{ route: ROUTES.PREMIUM_PURCHASE, params: undefined }] : []);
+    assert.deepEqual(subject.routes, initial === "denied" ? [{ route: ROUTES.PREMIUM_PURCHASE, params: { feature: "Approach Challenge" } }] : []);
     assert.equal(subject.unavailable(), initial !== "denied");
     assert.equal(subject.approachError(), initial === "denied" ? null : "access");
     if (initial !== "denied") {

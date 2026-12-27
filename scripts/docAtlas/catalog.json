@@ -3339,7 +3339,7 @@
       "reviewedHash": "d30c6fb6d173603b35398ead9c55491bace9c45ffc7c535309801581bed7365f"
     },
     "patternly/src/features/premium/PremiumPurchaseView.render.test.mjs": {
-      "description": "UI-26: renderowane testy `PremiumPurchaseView` — Gość (jedna akcja logowania), konto bez Premium (zakup jako jedyna akcja główna), zakupy niedostępne (jeden komunikat), Premium aktywne (zarządzanie jako główna akcja); klucze układu we wszystkich językach. Od 11.12.2026 (UI-FIX-E2): asercje tytułu `SettingsGroup` — „premiumAlreadySubscribed” gdy zakupy niedostępne, brak tytułu przy aktywnym Premium. Stan 25.12.2026: warunki są zwinięte, dopóki zakup nie jest możliwy (UI-68); brak akceptacji Terms zastępuje zakup jednym przyciskiem do Terms.",
+      "description": "UI-26: renderowane testy `PremiumPurchaseView` — Gość (jedna akcja logowania), konto bez Premium (zakup jako jedyna akcja główna), zakupy niedostępne (jeden komunikat), Premium aktywne (zarządzanie jako główna akcja); klucze układu we wszystkich językach. Od 11.12.2026 (UI-FIX-E2): `SettingsGroup` bez tytułu. Stan 27.12.2026: pod przyciskiem zakupu widać tylko odnowienie, reszta warunków jest zwinięta (UI-68); wybrana funkcja otwiera listę korzyści; „Kup” bez zgody niczego nie kupuje, tylko wskazuje zgodę; brak akceptacji Terms zastępuje zakup jednym przyciskiem do Terms.",
       "flow": "Premium i zakup",
       "reviewedHash": "140f1c8df3bd909c827fb5b7d4953dc59f9b21d8c4b256895f27d23bca04ccf0"
     },

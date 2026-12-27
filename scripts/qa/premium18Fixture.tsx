@@ -16,7 +16,7 @@ import { PrivacyPolicyScreen } from "../../src/features/home/PrivacyPolicyScreen
 import type { AvailableLocale } from "../../src/preferences/localeResolver";
 
 const KEY = Symbol.for("patternly.premium18.fixture");
-const scenarios = ["ready", "pending", "unknown", "cancelled", "active", "restore-failure", "checkout-off", "guest", "offline", "manage-unavailable", "offer-failure", "terms-required"];
+const scenarios = ["ready", "pending", "unknown", "cancelled", "active", "restore-failure", "checkout-off", "guest", "offline", "manage-unavailable", "offer-failure", "terms-required", "from-exam"];
 const pkg = { identifier: "$rc_monthly", product: { identifier: "com.lkurczab.patternly.premium.monthly", priceString: "49,99 zł", productType: "AUTO_RENEWABLE_SUBSCRIPTION", subscriptionPeriod: "P1M" } };
 const confirmation = { confirmationId: "00000000-0000-4000-8000-000000000018", termsVersion: "fixture", productIdentifier: pkg.product.identifier, storefrontPrice: pkg.product.priceString, locale: "pl", immediateStartRequested: true } as const;
 const baseAttempt: PurchaseAttemptDto = { attemptId: confirmation.confirmationId, outcome: "initiated", acceptedAt: "2026-10-15T00:00:00.000Z", startExpiresAt: "2026-10-15T00:15:00.000Z", initiatedAt: "2026-10-15T00:01:00.000Z", transactionKey: null, resolutionReason: null, dispatchAllowed: true };
@@ -90,11 +90,11 @@ function Fixture() {
   const navigation = { navigate: (name: string) => setRoute(name), goBack: () => setRoute(null) } as unknown as PremiumPurchaseViewProps["navigation"];
   return <SafeAreaProvider><AppPreferencesPresentationProvider value={preferences}><View style={{ backgroundColor: preferences.colors.background, flex: 1 }}>
     {route === ROUTES.TERMS_OF_SERVICE ? <TermsOfServiceScreen navigation={navigation as never} route={{} as never} /> : route === ROUTES.PRIVACY_POLICY ? <PrivacyPolicyScreen navigation={navigation as never} route={{} as never} /> : <PremiumPurchaseView
-      navigation={navigation} accountKind={config.scenario === "guest" ? "guest" : config.scenario === "offline" ? "localOffline" : "authenticated"}
+      navigation={navigation} feature={config.scenario === "from-exam" ? "Certification Exam Simulation" : undefined} accountKind={config.scenario === "guest" ? "guest" : config.scenario === "offline" ? "localOffline" : "authenticated"}
       hasCurrentLegalAcceptance={config.scenario !== "terms-required"} checkoutEnabled={config.scenario !== "checkout-off"}
       loadState={config.scenario === "offer-failure" ? { kind: "failure" } : ["checkout-off", "guest", "offline"].includes(config.scenario) ? { kind: "unavailable" } : { kind: "ready", package: pkg }}
       busy={busy} purchaseState={state} managementFailure={managementFailure} instantStartAccepted={accepted} serviceAvailable={!['guest', 'offline'].includes(config.scenario)}
-      purchaseEnabled={accepted && !state.blocked && config.scenario !== "checkout-off"} storeActionsAvailable={!['guest', 'offline'].includes(config.scenario)} onToggleConsent={() => setAccepted((v) => !v)} onAction={(v) => void action(v)} onRefresh={() => void fixture.coordinator.reload()} />}
+      purchaseEnabled={accepted && !state.blocked && config.scenario !== "checkout-off"} storeActionsAvailable={!['guest', 'offline'].includes(config.scenario)} onToggleConsent={() => setAccepted((v) => !v)} onAction={(v) => void action(v)} onRefresh={() => void fixture.coordinator.reload()} onRetryOffer={() => void fixture.coordinator.reload()} />}
   </View></AppPreferencesPresentationProvider></SafeAreaProvider>;
 }
 if (typeof __DEV__ === "undefined" || !__DEV__) throw Error("development_fixture_only");
