@@ -8,6 +8,7 @@ import { exportGuestLocalData, type GuestLocalDataExportFailure } from "../../ap
 import { Button, Icon, IconTile, InfoBlock, ListRow, Screen, ScreenHeader, SettingsBottomSheet, SettingsGroup, SettingsNavigationRow } from "../../components";
 import { ROUTES } from "../../constants/routes";
 import { spacing } from "../../theme";
+import { UsageCountsSetting } from "./UsageCountsConsent";
 import type { RootStackParamList } from "../../navigation";
 import { getYourDataPresentation, isGuestExportFailureStatus, type YourDataActionKind } from "./yourDataPresentation";
 
@@ -169,6 +170,7 @@ export function YourDataScreen({ navigation }: YourDataScreenProps) {
       </SettingsGroup>
       {presentation.details !== "none" ? <Button disabled={busy} onPress={() => setDetailsVisible(true)} testID={presentation.details === "account" ? "account-data-export-details" : "data-guest-details"} variant="ghost">{t("details.action")}</Button> : null}
       {statusBody ? <InfoBlock accessibilityAlert={isGuestExportFailure || !isGuestExportStatus} body={statusBody} title={t(isGuestExportStatus ? "status.guestExportTitle" : "status.title")} tone={isGuestExportStatus && !isGuestExportFailure ? "neutral" : "warning"} testID={statusTestID} /> : null}
+      <UsageCountsSetting />
       {presentation.reset ? <SettingsGroup dividers title={t("localReset.groupTitle")} titleGap={spacing.md}>
         <SettingsNavigationRow
           detail={t("localReset.entrySummary")}

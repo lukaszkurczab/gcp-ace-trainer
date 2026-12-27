@@ -10,6 +10,7 @@ import { Button, Icon, InfoBlock, ListRow, Screen, ScreenHeader, SettingsGroup }
 import { ROUTES } from "../../constants/routes";
 import { createPurchasesAdapter, createRevenueCatGateway, readPurchaseConfig, type PurchasesAdapter, type RevenueCatPackage } from "../../infrastructure/purchases";
 import type { PremiumPurchaseActor, PremiumPurchaseState } from "../../application/account/premiumPurchaseCoordinator";
+import { usageCounts } from "../../application/usageCounts";
 import { composePremiumPurchaseCoordinator } from "../../application/account/premiumPurchaseComposition";
 import { legalVariables } from "../../legal/legalVariables";
 import type { RootStackParamList } from "../../navigation";
@@ -52,6 +53,8 @@ export function PremiumPurchaseScreen({ navigation }: Props) {
     monotonicNow: () => performance.now(),
     dispatchEpoch: () => foregroundRef.current.active ? foregroundRef.current.epoch : null,
   }) : null, [actor, adapter]);
+  useEffect(() => { usageCounts.notePremiumOpened(); }, []);
+
   const purchaseState = ownedPurchaseState.owner === coordinator && actor?.isCurrent() ? ownedPurchaseState.state : emptyPurchaseState;
   const coordinatorRef = useRef(coordinator);
   coordinatorRef.current = coordinator;

@@ -203,19 +203,18 @@ test("clean iOS output declares current data collection without tracking or remo
     "DeviceID",
     "OtherUserContent",
     "CustomerSupport",
-    "ProductInteraction",
     "OtherDiagnosticData",
   ].map((suffix) => ({
     NSPrivacyCollectedDataType: `NSPrivacyCollectedDataType${suffix}`,
     NSPrivacyCollectedDataTypeLinked: true,
     NSPrivacyCollectedDataTypeTracking: false,
     NSPrivacyCollectedDataTypePurposes: ["NSPrivacyCollectedDataTypePurposeAppFunctionality"],
-  })).concat({
-    NSPrivacyCollectedDataType: "NSPrivacyCollectedDataTypePurchaseHistory",
+  })).concat(["ProductInteraction", "PurchaseHistory"].map((suffix) => ({
+    NSPrivacyCollectedDataType: `NSPrivacyCollectedDataType${suffix}`,
     NSPrivacyCollectedDataTypeLinked: true,
     NSPrivacyCollectedDataTypeTracking: false,
     NSPrivacyCollectedDataTypePurposes: ["NSPrivacyCollectedDataTypePurposeAppFunctionality", "NSPrivacyCollectedDataTypePurposeAnalytics"],
-  }));
+  }))));
   assert.equal("NSPrivacyTrackingDomains" in privacyInfo, false);
   assert.deepEqual(withoutRemoteNotificationEntitlement({ "aps-environment": "development", "com.apple.developer.applesignin": ["Default"] }), { "com.apple.developer.applesignin": ["Default"] });
   assert.deepEqual(withoutRemoteNotificationBackgroundMode({ UIBackgroundModes: ["remote-notification", "processing"] }), { UIBackgroundModes: ["processing"] });
