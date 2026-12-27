@@ -112,10 +112,36 @@ test('Premium active: confirmed notice, manage is the primary action, refresh an
   assert.equal(v.root.findByType('SettingsGroup').props.title, undefined, 'no "already subscribed" heading when Premium is active');
 });
 
+test('hero lists what Premium includes and names the mode the learner tapped', async () => {
+  const plain = await view({});
+  assert.ok(plain.ids.includes('premium-benefits'));
+  assert.ok(!plain.ids.includes('premium-requested-feature'));
+  const fromExam = await view({ feature: 'Certification Exam Simulation' });
+  assert.ok(fromExam.ids.includes('premium-requested-feature'));
+});
+
+test('the consent hint explains the disabled purchase and leaves once consent is given', async () => {
+  assert.ok((await view({ instantStartAccepted: false, purchaseEnabled: false })).ids.includes('premium-consent-hint'));
+  assert.ok(!(await view({ instantStartAccepted: true, purchaseEnabled: true })).ids.includes('premium-consent-hint'));
+  assert.ok(!(await view({ accountKind: 'guest', loadState: { kind: 'unavailable' } })).ids.includes('premium-consent-hint'));
+});
+
+test('a failed offer load can be retried, an unavailable offer cannot', async () => {
+  let retries = 0;
+  const failed = await view({ loadState: { kind: 'failure' }, onRetryOffer: () => { retries += 1; } });
+  await act(async () => { failed.root.findByProps({ testID: 'premium-retry-offer' }).props.onPress(); });
+  assert.equal(retries, 1);
+  assert.deepEqual(failed.primary, [], 'retry is secondary');
+  assert.ok(!(await view({ loadState: { kind: 'unavailable' } })).ids.includes('premium-retry-offer'));
+});
+
 test('layout keys exist in all locales and the removed label is gone', () => {
   for (const locale of ['en', 'pl', 'de', 'fr', 'es', 'it', 'et']) {
     const settings = JSON.parse(readFileSync(`src/locales/${locale}/settings.json`, 'utf8'));
-    for (const key of ['premiumSubscriptionTerms', 'premiumAlreadySubscribed', 'premiumAgeRequirement', 'premiumServiceScopeSummary']) assert.ok(settings[key], `${locale}:${key}`);
+    for (const key of ['premiumSubscriptionTerms', 'premiumAlreadySubscribed', 'premiumAgeRequirement', 'premiumServiceScopeSummary', 'premiumRequestedFeature', 'premiumBenefitTopics', 'premiumBenefitExams', 'premiumBenefitInterviews', 'premiumConsentHint']) assert.ok(settings[key], `${locale}:${key}`);
+    assert.match(settings.premiumRequestedFeature, /\{\{feature\}\}/u, locale);
+    const common = JSON.parse(readFileSync(`src/locales/${locale}/common.json`, 'utf8'));
+    for (const feature of ['Approach Challenge', 'Certification Exam Simulation', 'Design Interview Simulation', 'Interview Simulation', 'Try again']) assert.ok(common[feature], `${locale}:${feature}`);
     assert.equal('premiumCancellation' in settings, false, locale);
     assert.doesNotMatch(settings.premiumServiceScopeSummary, /node|węzł|Knoten|nœud|nodo|sõlm/iu, locale);
   }

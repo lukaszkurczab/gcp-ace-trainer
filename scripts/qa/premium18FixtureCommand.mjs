@@ -8,7 +8,7 @@ try {
   const origin = parseOrigin(originValue);
   const input = JSON.parse(command ?? 'null');
   if (!input || !['select', 'purchase', 'restore', 'manage', 'approve', 'providerUpdate', 'read'].includes(input.action)) throw Error('arguments_rejected');
-  if (input.action === 'select' && (!['en', 'pl', 'de', 'fr', 'es', 'it', 'et'].includes(input.locale) || !['ready', 'pending', 'unknown', 'cancelled', 'active', 'restore-failure', 'checkout-off', 'guest', 'offline', 'manage-unavailable', 'offer-failure'].includes(input.scenario))) throw Error('arguments_rejected');
+  if (input.action === 'select' && (!['en', 'pl', 'de', 'fr', 'es', 'it', 'et'].includes(input.locale) || !['ready', 'pending', 'unknown', 'cancelled', 'active', 'restore-failure', 'checkout-off', 'guest', 'offline', 'manage-unavailable', 'offer-failure', 'from-exam'].includes(input.scenario))) throw Error('arguments_rejected');
   stage = 'discovery';
   const response = await fetch(new URL('/json/list', origin), { signal: AbortSignal.timeout(5000) });
   const endpoint = selectTarget(await response.json(), origin, "com.lkurczab.patternly.sec03");

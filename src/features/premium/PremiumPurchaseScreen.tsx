@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { ActivityIndicator, AppState, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { showSheetDialog } from "../../components/SheetDialog";
@@ -13,7 +13,7 @@ import type { PremiumPurchaseActor, PremiumPurchaseState } from "../../applicati
 import { usageCounts } from "../../application/usageCounts";
 import { composePremiumPurchaseCoordinator } from "../../application/account/premiumPurchaseComposition";
 import { legalVariables } from "../../legal/legalVariables";
-import type { RootStackParamList } from "../../navigation";
+import type { PremiumFeature, RootStackParamList } from "../../navigation";
 import { useAppPreferences, useThemedStyles } from "../../preferences";
 import { radius, spacing, typography, type AppColors } from "../../theme";
 
@@ -25,7 +25,7 @@ type Props = NativeStackScreenProps<RootStackParamList, typeof ROUTES.PREMIUM_PU
 const emptyPurchaseState: PremiumPurchaseState = { access: "pending", blocked: true, storeActive: false, sources: [], reason: null, notice: "checking", receiptIssue: false };
 export type PremiumOfferLoadState = Readonly<{ kind: "loading" } | { kind: "ready"; package: RevenueCatPackage } | { kind: "unavailable" | "failure" }>;
 
-export function PremiumPurchaseScreen({ navigation }: Props) {
+export function PremiumPurchaseScreen({ navigation, route }: Props) {
   const { locale } = useAppPreferences();
   const { t } = useTranslation("settings");
   const legalLocale = locale === "pl" ? "pl" : "en";
@@ -59,6 +59,17 @@ export function PremiumPurchaseScreen({ navigation }: Props) {
   const coordinatorRef = useRef(coordinator);
   coordinatorRef.current = coordinator;
 
+  const offerRequestRef = useRef(0);
+  const loadOffer = useCallback(() => {
+    const request = ++offerRequestRef.current;
+    if (!adapter || !legalVariables.premiumCheckoutEnabled) { setLoadState({ kind: "unavailable" }); return; }
+    setLoadState({ kind: "loading" });
+    void adapter.getMonthlyPackage().then((offer) => {
+      if (request !== offerRequestRef.current || !actor?.isCurrent()) return;
+      setLoadState(offer.status === "success" && offer.package ? { kind: "ready", package: offer.package } : { kind: offer.status === "failure" ? "failure" : "unavailable" });
+    });
+  }, [adapter, actor]);
+
   useEffect(() => {
     let active = true;
     actionLockedRef.current = false;
@@ -66,20 +77,13 @@ export function PremiumPurchaseScreen({ navigation }: Props) {
     setInstantStartAccepted(false);
     setManagementFailure(null);
     setOwnedPurchaseState({ owner: coordinator, state: coordinator?.getState() ?? emptyPurchaseState });
-    if (!adapter || !coordinator) {
-      setLoadState({ kind: "unavailable" });
-      return;
-    }
+    loadOffer();
+    if (!adapter || !coordinator) return;
     const unsubscribe = coordinator.subscribe((state) => { if (active) setOwnedPurchaseState({ owner: coordinator, state }); });
     void coordinator.reload();
-    setLoadState({ kind: legalVariables.premiumCheckoutEnabled ? "loading" : "unavailable" });
-    if (legalVariables.premiumCheckoutEnabled) void adapter.getMonthlyPackage().then((offer) => {
-      if (!active || !actor?.isCurrent()) return;
-      setLoadState(offer.status === "success" && offer.package ? { kind: "ready", package: offer.package } : { kind: offer.status === "failure" ? "failure" : "unavailable" });
-    });
     const providerUnsubscribe = adapter.subscribe(() => { if (active) void coordinator.reload(); });
-    return () => { active = false; coordinator.invalidateDispatch(); unsubscribe(); providerUnsubscribe(); };
-  }, [coordinator, adapter, actor]);
+    return () => { active = false; offerRequestRef.current += 1; coordinator.invalidateDispatch(); unsubscribe(); providerUnsubscribe(); };
+  }, [coordinator, adapter, actor, loadOffer]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (next) => {
@@ -135,28 +139,32 @@ export function PremiumPurchaseScreen({ navigation }: Props) {
 
   const hasCurrentLegalAcceptance = account.state.kind === "authenticated" && account.state.backendUser.acceptedTermsVersion === legalVariables.documentVersion.en;
   const purchaseEnabled = legalVariables.premiumCheckoutEnabled && hasConfirmedPremiumScope(legalVariables.terms.premiumServiceScope[legalLocale]) && hasCurrentLegalAcceptance && loadState.kind === "ready" && instantStartAccepted && busy === null && !purchaseState.blocked;
-  return <PremiumPurchaseView navigation={navigation} accountKind={account.state.kind} hasCurrentLegalAcceptance={hasCurrentLegalAcceptance}
+  return <PremiumPurchaseView navigation={navigation} feature={route.params?.feature} accountKind={account.state.kind} hasCurrentLegalAcceptance={hasCurrentLegalAcceptance}
     checkoutEnabled={legalVariables.premiumCheckoutEnabled} loadState={loadState} busy={busy} purchaseState={purchaseState}
     managementFailure={managementFailure} instantStartAccepted={instantStartAccepted} purchaseEnabled={purchaseEnabled}
     serviceAvailable={actor !== null && coordinator !== null} storeActionsAvailable={purchaseConfig !== null} onToggleConsent={() => setInstantStartAccepted((accepted) => !accepted)}
-    onAction={(action) => void run(action)} onRefresh={() => void coordinator?.reload()} />;
+    onAction={(action) => void run(action)} onRefresh={() => void coordinator?.reload()}
+    onRetryOffer={() => { loadOffer(); void coordinator?.reload(); }} />;
 }
 
 export type PremiumPurchaseViewProps = Readonly<{
   navigation: Pick<Props["navigation"], "navigate" | "goBack">;
+  /** The Premium mode the learner tapped before landing here. */
+  feature?: PremiumFeature;
   accountKind: string; hasCurrentLegalAcceptance: boolean; checkoutEnabled: boolean;
   loadState: PremiumOfferLoadState; busy: "purchase" | "restore" | "manage" | null;
   purchaseState: PremiumPurchaseState; managementFailure: "unavailable" | "failure" | null;
   instantStartAccepted: boolean; purchaseEnabled: boolean; serviceAvailable: boolean; storeActionsAvailable: boolean;
-  onToggleConsent: () => void; onAction: (action: "purchase" | "restore" | "manage") => void; onRefresh: () => void;
+  onToggleConsent: () => void; onAction: (action: "purchase" | "restore" | "manage") => void; onRefresh: () => void; onRetryOffer: () => void;
 }>;
 
 /** The production view is also used by the isolated native state/locale acceptance fixture. */
-export function PremiumPurchaseView({ navigation, accountKind, hasCurrentLegalAcceptance, checkoutEnabled, loadState, busy, purchaseState, managementFailure, instantStartAccepted, purchaseEnabled, serviceAvailable, storeActionsAvailable, onToggleConsent, onAction, onRefresh }: PremiumPurchaseViewProps) {
+export function PremiumPurchaseView({ navigation, feature, accountKind, hasCurrentLegalAcceptance, checkoutEnabled, loadState, busy, purchaseState, managementFailure, instantStartAccepted, purchaseEnabled, serviceAvailable, storeActionsAvailable, onToggleConsent, onAction, onRefresh, onRetryOffer }: PremiumPurchaseViewProps) {
   const styles = useThemedStyles(createStyles);
   const { locale } = useAppPreferences();
   const legalLocale = locale === "pl" ? "pl" : "en";
   const { t } = useTranslation("settings");
+  const { t: common } = useTranslation("common");
   const { t: legalText } = useTranslation("legal");
   const [termsToggled, setTermsToggled] = useState<boolean | null>(null);
   const terms = legalVariables.terms;
@@ -187,7 +195,14 @@ export function PremiumPurchaseView({ navigation, accountKind, hasCurrentLegalAc
     <Screen backAction={{ onPress: () => navigation.goBack() }} edges={["top", "bottom"]}>
       <ScreenHeader title={t("premiumTitle")} />
       <View style={styles.hero} testID="premium-offer-summary">
+        {hasServiceScope && feature ? <Text maxFontSizeMultiplier={2} style={styles.feature} testID="premium-requested-feature">{t("premiumRequestedFeature", { feature: common(feature) })}</Text> : null}
         <Text maxFontSizeMultiplier={2} style={styles.body}>{hasServiceScope ? t("premiumServiceScopeSummary") : t("premiumScopeUnavailableDetail")}</Text>
+        {hasServiceScope ? <View style={styles.benefits} testID="premium-benefits">
+          {(["premiumBenefitTopics", "premiumBenefitExams", "premiumBenefitInterviews"] as const).map((key) => <View key={key} style={styles.benefit}>
+            <Icon color={styles.benefitIcon.color as string} name="check" size={20} />
+            <Text maxFontSizeMultiplier={2} style={styles.benefitText}>{t(key)}</Text>
+          </View>)}
+        </View> : null}
         {price ? <Text maxFontSizeMultiplier={2} style={styles.price} testID="premium-storefront-price">{t("premiumMonthlyPrice", { price })}</Text> : null}
       </View>
 
@@ -198,7 +213,10 @@ export function PremiumPurchaseView({ navigation, accountKind, hasCurrentLegalAc
       /> : null}
       {loadBlock === "loading" ? <InfoBlock body={t("premiumLoadingDetail")} title={t("premiumLoading", { context: Platform.OS })} testID="premium-loading" /> : null}
       {loadBlock === "unavailable" ? <InfoBlock body={t("premiumUnavailableDetail")} title={t("premiumUnavailable")} testID="premium-unavailable" /> : null}
-      {loadBlock === "failure" ? <InfoBlock body={t("premiumLoadFailedDetail")} title={t("premiumLoadFailed")} testID="premium-load-failed" tone="warning" /> : null}
+      {loadBlock === "failure" ? <>
+        <InfoBlock accessibilityAlert body={t("premiumLoadFailedDetail")} title={t("premiumLoadFailed")} testID="premium-load-failed" tone="warning" />
+        <Button disabled={busy !== null} onPress={onRetryOffer} testID="premium-retry-offer" variant="secondary">{common("Try again")}</Button>
+      </> : null}
       {statusNotice ? <InfoBlock
         body={t(noticeKeys[statusNotice][1])} title={t(noticeKeys[statusNotice][0])}
         testID={`premium-${statusNotice}`} tone={statusNotice === "active" ? "success" : statusNotice === "cancelled" || statusNotice === "restoreCancelled" || statusNotice === "checking" ? "neutral" : "warning"}
@@ -221,6 +239,7 @@ export function PremiumPurchaseView({ navigation, accountKind, hasCurrentLegalAc
       {!isAuthenticated && !isLocalOfflineAccount ? <Button onPress={() => navigation.navigate(ROUTES.ACCOUNT_ENTRY)} testID="premium-account-entry">{t("signedOutAccount")}</Button> : null}
       {termsRequired ? <Button onPress={() => navigation.navigate(ROUTES.TERMS_OF_SERVICE)} testID="premium-terms-required-open">{legalText("termsLink")}</Button> : null}
       {offerOpen && !termsRequired ? <Button disabled={!purchaseEnabled} loading={busy === "purchase"} onPress={() => onAction("purchase")} testID="premium-purchase">{price ? t("premiumPurchaseFor", { price }) : t("premiumPurchase")}</Button> : null}
+      {offerOpen && !termsRequired && !instantStartAccepted ? <Text maxFontSizeMultiplier={2} style={styles.consentHint} testID="premium-consent-hint">{t("premiumConsentHint")}</Text> : null}
       {manageIsPrimary ? <Button disabled={busy !== null} loading={busy === "manage"} onPress={() => onAction("manage")} testID="premium-manage">{t("premiumManage")}</Button> : null}
 
       <View style={styles.terms}>
@@ -264,6 +283,12 @@ function Detail({ label, value }: Readonly<{ label: string; value: string }>) {
 const createStyles = (palette: AppColors) => StyleSheet.create({
   hero: { backgroundColor: palette.surface, borderColor: palette.border, borderRadius: radius.xl, borderWidth: 1, gap: spacing.sm, padding: spacing.xl },
   price: { ...typography.title, color: palette.primary, marginTop: spacing.sm },
+  feature: { ...typography.bodyStrong, color: palette.textPrimary },
+  benefits: { gap: spacing.sm, marginTop: spacing.xs },
+  benefit: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
+  benefitIcon: { color: palette.primary },
+  benefitText: { ...typography.body, color: palette.textPrimary, flex: 1 },
+  consentHint: { ...typography.caption, color: palette.textSecondary, textAlign: "center" },
   body: { ...typography.body, color: palette.textSecondary },
   caption: { ...typography.caption, color: palette.textMuted },
   chevron: { color: palette.textSecondary },

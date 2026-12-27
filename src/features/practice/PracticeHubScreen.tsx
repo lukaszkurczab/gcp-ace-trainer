@@ -254,7 +254,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
         catch { setApproachEntryError("access"); return; }
         assertProfile();
         if (access === "unavailable") { setApproachEntryError("access"); return; }
-        if (access === "denied") { navigation.navigate(ROUTES.PREMIUM_PURCHASE); return; }
+        if (access === "denied") { navigation.navigate(ROUTES.PREMIUM_PURCHASE, { feature: "Approach Challenge" }); return; }
       }
       navigation.navigate(ROUTES.APPROACH_CHALLENGE);
     } catch {
@@ -322,7 +322,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
                 return;
               }
               case "purchasePremium":
-                navigation.navigate(ROUTES.PREMIUM_PURCHASE);
+                navigation.navigate(ROUTES.PREMIUM_PURCHASE, { feature: "Design Interview Simulation" });
                 return;
               case "retryAdmission":
                 setDesignAccessUnavailable(true);
@@ -372,7 +372,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
               return;
             }
             case "purchasePremium":
-              navigation.navigate(ROUTES.PREMIUM_PURCHASE);
+              navigation.navigate(ROUTES.PREMIUM_PURCHASE, { feature: "Certification Exam Simulation" });
               return;
             case "retryAdmission":
               setExamAccessUnavailable(true);
@@ -400,7 +400,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
               return;
             }
             case "purchasePremium":
-              navigation.navigate(ROUTES.PREMIUM_PURCHASE);
+              navigation.navigate(ROUTES.PREMIUM_PURCHASE, { feature: "Interview Simulation" });
               return;
             case "retryAdmission":
               setCodingAccessUnavailable(true);

@@ -618,7 +618,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           }
           const admission = await account.authorizePremiumSessionStart();
           const access = resolveCertificationExamAccess(admission);
-          if (access === "purchasePremium") { navigation.navigate(ROUTES.PREMIUM_PURCHASE); return; }
+          if (access === "purchasePremium") { navigation.navigate(ROUTES.PREMIUM_PURCHASE, { feature: "Design Interview Simulation" }); return; }
           if (access === "retryAdmission") throw new Error("Premium access could not be verified.");
           const session = await loadActiveTrainingSession();
           if (!session || session.id !== action.sessionId || session.trackId !== activeTrackId || session.modeId !== action.modeId) throw new Error("The active Design Interview Simulation changed before it could be resumed.");
