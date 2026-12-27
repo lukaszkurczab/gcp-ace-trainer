@@ -113,7 +113,7 @@ export function createPremiumPurchaseCoordinator(input: Readonly<{
     finally { finish(); }
     return state;
   }
-  async function purchase(pkg: RevenueCatPackage, confirmation: PurchaseConfirmationInput): Promise<void> {
+  async function purchase(pkg: RevenueCatPackage, confirmation: PurchaseConfirmationInput & Readonly<{ withdrawalLossAcknowledged: true }>): Promise<void> {
     if (busy || state.blocked) return;
     busy = true;
     let marker: LocalPurchaseAttempt | null = null;

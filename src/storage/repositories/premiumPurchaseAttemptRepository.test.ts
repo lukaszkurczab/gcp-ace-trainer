@@ -46,6 +46,16 @@ test("intent preserves exact consent payload for idempotent recovery", () => {
   assert.deepEqual(capturePremiumPurchaseJournal("A", () => true).read()?.confirmation, confirmation);
 });
 
+test("intent keeps the withdrawal acknowledgement and rejects any value other than true", () => {
+  const storage = new MemoryKeyValueStorage(); installKeyValueStorageForTests(storage); setActiveProfileLeaseForTests(profile);
+  const confirmation = { confirmationId: marker.attemptId, termsVersion: "v1", productIdentifier: "monthly", storefrontPrice: "49,99 zł", store: "APP_STORE", locale: "pl", immediateStartRequested: true, withdrawalLossAcknowledged: true } as const;
+  const journal = capturePremiumPurchaseJournal("A", () => true);
+  journal.save({ ...marker, phase: "intent", transactionId: null, confirmation });
+  assert.deepEqual(journal.read()?.confirmation, confirmation);
+  assert.throws(() => journal.save({ ...marker, phase: "intent", transactionId: null, confirmation: { ...confirmation, withdrawalLossAcknowledged: false as never } }), /purchase_marker_invalid/u);
+  assert.throws(() => journal.save({ ...marker, phase: "intent", transactionId: null, confirmation: { ...confirmation, extra: true } as never }), /purchase_marker_invalid/u);
+});
+
 test("Play journal preserves the composite store product and store discriminator exactly", () => {
   const storage = new MemoryKeyValueStorage(); installKeyValueStorageForTests(storage); setActiveProfileLeaseForTests(profile);
   const confirmation = { confirmationId: marker.attemptId, termsVersion: "2026-10-17", productIdentifier: "fixture_play_monthly:monthly", storefrontPrice: "€9.99", store: "PLAY_STORE" as const, locale: "en" as const, immediateStartRequested: true as const };

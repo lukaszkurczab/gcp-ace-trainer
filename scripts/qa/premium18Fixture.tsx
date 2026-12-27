@@ -18,7 +18,7 @@ import type { AvailableLocale } from "../../src/preferences/localeResolver";
 const KEY = Symbol.for("patternly.premium18.fixture");
 const scenarios = ["ready", "pending", "unknown", "cancelled", "active", "restore-failure", "checkout-off", "guest", "offline", "manage-unavailable", "offer-failure", "terms-required", "from-exam"];
 const pkg = { identifier: "$rc_monthly", product: { identifier: "com.lkurczab.patternly.premium.monthly", priceString: "49,99 zł", productType: "AUTO_RENEWABLE_SUBSCRIPTION", subscriptionPeriod: "P1M" } };
-const confirmation = { confirmationId: "00000000-0000-4000-8000-000000000018", termsVersion: "fixture", productIdentifier: pkg.product.identifier, storefrontPrice: pkg.product.priceString, locale: "pl", immediateStartRequested: true } as const;
+const confirmation = { confirmationId: "00000000-0000-4000-8000-000000000018", termsVersion: "fixture", productIdentifier: pkg.product.identifier, storefrontPrice: pkg.product.priceString, locale: "pl", immediateStartRequested: true, withdrawalLossAcknowledged: true } as const;
 const baseAttempt: PurchaseAttemptDto = { attemptId: confirmation.confirmationId, outcome: "initiated", acceptedAt: "2026-10-15T00:00:00.000Z", startExpiresAt: "2026-10-15T00:15:00.000Z", initiatedAt: "2026-10-15T00:01:00.000Z", transactionKey: null, resolutionReason: null, dispatchAllowed: true };
 
 function Fixture() {
