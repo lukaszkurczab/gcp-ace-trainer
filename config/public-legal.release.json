@@ -514,7 +514,7 @@
     }
   },
   "legalDocumentApproval": {
-    "status": "UNAPPROVED",
-    "renderedDocumentsSha256": null
+    "status": "APPROVED",
+    "renderedDocumentsSha256": "3a71d288ddf2c82184ed85803d85d09257e26bf0e8a821707a708db4113b189e"
   }
 }
