@@ -69,19 +69,18 @@ const PRIVACY_INFO_XC_PRIVACY = Object.freeze({
     "DeviceID",
     "OtherUserContent",
     "CustomerSupport",
-    "ProductInteraction",
     "OtherDiagnosticData",
   ].map((suffix) => ({
     NSPrivacyCollectedDataType: `NSPrivacyCollectedDataType${suffix}`,
     NSPrivacyCollectedDataTypeLinked: true,
     NSPrivacyCollectedDataTypeTracking: false,
     NSPrivacyCollectedDataTypePurposes: [APP_FUNCTIONALITY_PURPOSE],
-  })).concat({
-    NSPrivacyCollectedDataType: "NSPrivacyCollectedDataTypePurchaseHistory",
+  })).concat(["ProductInteraction", "PurchaseHistory"].map((suffix) => ({
+    NSPrivacyCollectedDataType: `NSPrivacyCollectedDataType${suffix}`,
     NSPrivacyCollectedDataTypeLinked: true,
     NSPrivacyCollectedDataTypeTracking: false,
     NSPrivacyCollectedDataTypePurposes: [APP_FUNCTIONALITY_PURPOSE, ANALYTICS_PURPOSE],
-  }),
+  }))),
   NSPrivacyTracking: false,
 });
 

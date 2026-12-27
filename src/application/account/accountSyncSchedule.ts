@@ -111,9 +111,17 @@ export function deferAccountSyncUntilIdle(task: () => void): () => void {
 
 /** Subscribes to the app moving to the background. React Native is loaded lazily, so Node tests can import this module. */
 export function subscribeAppBackground(listener: () => void): () => void {
+  return subscribeAppState("background", listener);
+}
+
+export function subscribeAppForeground(listener: () => void): () => void {
+  return subscribeAppState("active", listener);
+}
+
+function subscribeAppState(state: "active" | "background", listener: () => void): () => void {
   try {
     const { AppState } = require("react-native") as typeof import("react-native");
-    const subscription = AppState.addEventListener("change", (next) => { if (next === "background") listener(); });
+    const subscription = AppState.addEventListener("change", (next) => { if (next === state) listener(); });
     return () => subscription.remove();
   } catch {
     return () => undefined;

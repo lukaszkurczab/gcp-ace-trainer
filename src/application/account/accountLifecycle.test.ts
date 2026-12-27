@@ -68,6 +68,7 @@ function api(overrides: Partial<PatternlyApiClient> = {}): PatternlyApiClient {
     getTracks: async () => ({ tracks: [] }),
     getContentVersions: async () => ({ versions: [] }),
     createContentReport: async () => { throw new Error("unused"); },
+    recordUsageCount: async () => undefined,
     getAdminContentReports: async () => ({ reports: [] }),
     transitionAdminContentReport: async () => { throw new Error("unused"); },
     ...overrides,

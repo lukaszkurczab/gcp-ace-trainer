@@ -16,11 +16,12 @@ import { notifyPremiumAccessChanged } from "../premiumAccessRevision";
 import { markStartup, markStartupAt, startupTraceNow } from "../../infrastructure/diagnostics/startupTrace";
 import { getKeyValueStorage } from "../../infrastructure/storage/mmkvClient";
 import { createStartupRevalidation, notifyActorBoundary, readStartupRevalidationPending, settleStartupRevalidation, whenStartupFirstUsableFrame } from "../bootstrap/parallelBoot";
-import { ACCOUNT_SYNC_INDICATOR_DELAY_MS, createAccountSyncScheduler, deferAccountSyncUntilIdle, registerAccountSyncScheduler, setAccountSyncActivity, subscribeAppBackground } from "./accountSyncSchedule";
+import { ACCOUNT_SYNC_INDICATOR_DELAY_MS, createAccountSyncScheduler, deferAccountSyncUntilIdle, registerAccountSyncScheduler, setAccountSyncActivity, subscribeAppBackground, subscribeAppForeground } from "./accountSyncSchedule";
 import { ensureAccountSessionGeneration, getMeWithExchangedSession } from "./accountSessionExchange";
 import { SessionRevocationExpiredError, createPendingSessionRevocationDrain } from "./pendingSessionRevocation";
 import { composePatternlyNativeAppCheck, configurePatternlyAppCheckTokenProvider, getPatternlyAppCheckToken } from "../../infrastructure/clients/patternlyAppCheckToken";
 import { readLocalSmokeAppCheckToken } from "../../infrastructure/clients/localSmokeAppCheck";
+import { usageCounts } from "../usageCounts";
 import { createContentReportTransport, registerContentReportRuntimeTransport, type ContentReportRuntimeRegistration } from "../contentReports";
 import { createFirebaseAuthClient, firebaseAuthErrorCode, prewarmFirebaseAuth, FirebaseAuthClientError, type AppleCredentialDependencies, type FirebaseAuthClient, type FirebaseAuthCredentials, type FirebaseAuthUserSnapshot } from "../../infrastructure/firebase/firebaseAuthClient";
 import { readDevelopmentFirebaseAuthEmulatorOrigin, readFirebaseClientConfiguration, readPublicEnvironmentFromRuntime } from "../../infrastructure/firebase/publicConfig";
@@ -723,6 +724,13 @@ export function PatternlyAccountProvider({ children }: Readonly<{ children: Reac
       registration.unregister();
       if (contentReportRegistrationRef.current === registration) contentReportRegistrationRef.current = null;
     };
+  }, [apiClient, appCheckReady]);
+
+  useEffect(() => {
+    if (!apiClient || !appCheckReady) return;
+    const unregister = usageCounts.registerTransport(apiClient.recordUsageCount);
+    const unsubscribe = subscribeAppForeground(() => { void usageCounts.noteDeviceActive(); });
+    return () => { unsubscribe(); unregister(); };
   }, [apiClient, appCheckReady]);
 
   const revokeDeletionAuthorization = useCallback(() => {
