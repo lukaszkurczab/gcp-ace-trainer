@@ -3,7 +3,7 @@ export const localReportOutboxRetentionDays = 30 as const;
 
 // Local sandbox/smoke legal content fixture; release content is config/public-legal.release.json.
 export const legalVariablesLocalFixture = {
-  documentVersion: { en: "2026-12-29", pl: "2026-12-29" },
+  documentVersion: { en: "2026-12-30", pl: "2026-12-30" },
   premiumCheckoutEnabled: false,
   publicLinks: {
     privacyUrl: "https://patternly.it/privacy",

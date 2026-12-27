@@ -125,7 +125,7 @@ Tellimus uueneb ainult enne ostu selgelt näidatud tingimustel. Kui ostad selle 
 
 Kui ostad hiljem tellimuse Google Play kaudu, võib Google tehingute tagasimakseid oma platvormil hallata. Patternly teenust, selle vastavust või sinu seaduslikke tarbijaõigusi puudutavad kaebused saad esitada ka operaatorile.
 
-Premiumi juurdepääs algab kohe pärast ostu ainult siis, kui taotled eraldi sammuna sõnaselgelt, et teenuse osutamine algaks enne 14-päevase taganemistähtaja lõppu; see valik ei ole kunagi ette märgitud. Kui taganed pärast teenuse osutamise algust, võid olla kohustatud maksma proportsionaalse summa kuni taganemiseni osutatud teenuse eest, kui kohustuslik õigus seda lubab. Premiumi ei pakuta eraldi ühekordse digisisu tarnena, seega ei palu Patternly sul sel alusel taganemisõiguse kaotamist kinnitada. Muus osas sinu seadusest tulenev taganemisõigus ei muutu. Kaebuse võid esitada igal ajal; 14-päevane tähtaeg ei piira kaebuste esitamist.
+Premiumi juurdepääs algab kohe pärast ostu ainult siis, kui taotled eraldi sammuna sõnaselgelt, et teenuse osutamine algaks enne 14-päevase taganemistähtaja lõppu; see valik ei ole kunagi ette märgitud. Kui taganed pärast teenuse osutamise algust, võid olla kohustatud maksma proportsionaalse summa kuni taganemiseni osutatud teenuse eest, kui kohustuslik õigus seda lubab. Samas sammus kinnitad ka, et tead, et kaotad taganemisõiguse, kui teenus on täielikult osutatud. Üksnes teenuse osutamise algus ei jäta sind sellest õigusest ilma. Muus osas sinu seadusest tulenev taganemisõigus ei muutu. Kaebuse võid esitada igal ajal; 14-päevane tähtaeg ei piira kaebuste esitamist.
 
 8. Kättesaadavus ja muudatused
 

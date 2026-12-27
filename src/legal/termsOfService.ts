@@ -51,7 +51,7 @@ Any subscription will renew only on terms clearly displayed before purchase. If 
 
 If you later purchase a subscription through Google Play, Google may process transaction refunds through its platform. You may still direct complaints about Patternly’s service, conformity, or statutory consumer remedies to the Operator.
 
-Premium access starts immediately after purchase only if you expressly ask, in a separate step, for the service to begin before the 14-day withdrawal period ends; this choice is never preselected. If you withdraw after the service has begun, you may have to pay a proportionate amount for the service supplied until withdrawal, where mandatory law permits it. Premium is not offered as a separate one-time supply of digital content, so Patternly does not ask you to acknowledge losing the right of withdrawal on that basis. In all other respects your statutory right of withdrawal is unchanged. You can submit a complaint at any time; the 14-day period does not limit complaints.
+Premium access starts immediately after purchase only if you expressly ask, in a separate step, for the service to begin before the 14-day withdrawal period ends; this choice is never preselected. If you withdraw after the service has begun, you may have to pay a proportionate amount for the service supplied until withdrawal, where mandatory law permits it. In the same step you also acknowledge that you lose your right of withdrawal once the service has been fully provided. Merely starting the service does not end this right. In all other respects your statutory right of withdrawal is unchanged. You can submit a complaint at any time; the 14-day period does not limit complaints.
 
 
 
@@ -183,7 +183,7 @@ Każda subskrypcja będzie odnawiana wyłącznie na warunkach jasno przedstawion
 
 Jeżeli później kupisz subskrypcję przez Google Play, Google może obsługiwać zwroty transakcji przez tę platformę. Reklamacje dotyczące usługi Patternly, jej zgodności i ustawowych środków możesz nadal kierować do Operatora.
 
-Dostęp Premium rozpoczyna się natychmiast po zakupie tylko wtedy, gdy w odrębnym kroku wyraźnie zażądasz rozpoczęcia świadczenia przed upływem 14-dniowego terminu na odstąpienie od umowy; ten wybór nigdy nie jest zaznaczony domyślnie. Jeśli odstąpisz od umowy po rozpoczęciu świadczenia, może powstać obowiązek zapłaty proporcjonalnej kwoty za usługę spełnioną do chwili odstąpienia, jeżeli pozwalają na to bezwzględnie obowiązujące przepisy. Premium nie jest oferowane jako odrębna, jednorazowa dostawa treści cyfrowej, dlatego Patternly nie wymaga potwierdzenia utraty prawa odstąpienia na tej podstawie. W pozostałym zakresie Twoje ustawowe prawo odstąpienia od umowy pozostaje bez zmian. Reklamację możesz złożyć w każdym czasie; termin 14 dni nie ogranicza reklamacji.
+Dostęp Premium rozpoczyna się natychmiast po zakupie tylko wtedy, gdy w odrębnym kroku wyraźnie zażądasz rozpoczęcia świadczenia przed upływem 14-dniowego terminu na odstąpienie od umowy; ten wybór nigdy nie jest zaznaczony domyślnie. Jeśli odstąpisz od umowy po rozpoczęciu świadczenia, może powstać obowiązek zapłaty proporcjonalnej kwoty za usługę spełnioną do chwili odstąpienia, jeżeli pozwalają na to bezwzględnie obowiązujące przepisy. W tym samym kroku potwierdzasz też, że wiesz, że po pełnym wykonaniu usługi stracisz prawo odstąpienia. Samo rozpoczęcie świadczenia nie odbiera Ci tego prawa. W pozostałym zakresie Twoje ustawowe prawo odstąpienia od umowy pozostaje bez zmian. Reklamację możesz złożyć w każdym czasie; termin 14 dni nie ogranicza reklamacji.
 
 
 
