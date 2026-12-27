@@ -14,7 +14,8 @@ const el = (name) => (props) => React.createElement(name, props, props.children)
 const colors = new Proxy({}, { get: () => '#c' });
 const zero = new Proxy({}, { get: () => 0 });
 const empty = new Proxy({}, { get: () => ({}) });
-const native = { ActivityIndicator: 'ActivityIndicator', Alert: {}, AppState: { currentState: 'active', addEventListener: () => ({ remove() {} }) }, Linking: {}, Platform: { OS: 'ios' }, Pressable: 'Pressable', StyleSheet: { create: (v) => v }, Text: 'Text', View: 'View' };
+const announced = [];
+const native = { AccessibilityInfo: { announceForAccessibility: (text) => announced.push(text) }, ActivityIndicator: 'ActivityIndicator', Alert: {}, AppState: { currentState: 'active', addEventListener: () => ({ remove() {} }) }, Linking: {}, Platform: { OS: 'ios' }, Pressable: 'Pressable', StyleSheet: { create: (v) => v }, Text: 'Text', View: 'View' };
 const components = { Button: el('Button'), Icon: el('Icon'), InfoBlock: el('InfoBlock'), ListRow: el('ListRow'), Screen: el('Screen'), ScreenHeader: el('ScreenHeader'), SettingsGroup: el('SettingsGroup') };
 const legalVariables = { premiumCheckoutEnabled: true, documentVersion: { en: 'v' }, terms: { premiumProductName: { en: 'Patternly Premium', pl: 'Patternly Premium' }, premiumServiceScope: { en: 'scope', pl: 'scope' }, merchantOfRecord: { en: 'seller', pl: 'seller' } } };
 const code = ts.transpileModule(readFileSync('src/features/premium/PremiumPurchaseScreen.tsx', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
@@ -45,12 +46,10 @@ async function view(over) {
 }
 const legalKeys = ['premiumRenewalSummary', 'premiumCancellationDetail'];
 
-test('guest: one primary action (sign in), neutral account notice, no store rows, links row', async () => {
+test('guest: one primary action (sign in), no notice, no store rows, links row', async () => {
   const v = await view({ accountKind: 'guest', loadState: { kind: 'unavailable' }, purchaseState: { ...base, blocked: true, notice: 'checking' }, serviceAvailable: false, storeActionsAvailable: false });
   assert.deepEqual(v.primary, ['premium-account-entry']);
-  const account = v.blocks.find((b) => b.props.testID === 'premium-account-required');
-  assert.ok(account); assert.equal(account.props.tone, undefined);
-  assert.equal(v.blocks.length, 1);
+  assert.equal(v.blocks.length, 0);
   for (const id of ['premium-purchase', 'premium-restore', 'premium-manage']) assert.ok(!v.ids.includes(id), id);
   for (const id of ['premium-terms', 'premium-privacy', 'premium-subscription-terms']) assert.ok(v.ids.includes(id), id);
   assert.ok(!v.ids.includes('premium-details'), 'terms are folded when nothing can be bought');
@@ -65,11 +64,16 @@ test('account without Premium: purchase is the only primary action, with price, 
   assert.deepEqual(v.primary, ['premium-purchase']);
   assert.ok(v.ids.includes('premium-storefront-price'));
   assert.equal(v.root.findByProps({ testID: 'premium-purchase' }).props.children, 'premiumPurchaseFor');
-  for (const id of ['premium-instant-start-checkbox', 'premium-restore', 'premium-terms', 'premium-privacy', 'premium-details']) assert.ok(v.ids.includes(id), id);
+  for (const id of ['premium-instant-start-checkbox', 'premium-restore', 'premium-terms', 'premium-privacy', 'premium-renewal-terms']) assert.ok(v.ids.includes(id), id);
+  assert.ok(!v.ids.includes('premium-details'), 'the other terms stay folded');
   assert.ok(!v.ids.includes('premium-manage'));
   assert.ok(!v.ids.includes('premium-refresh'));
-  for (const key of [...legalKeys, 'premiumInstantStartConsent']) assert.ok(v.texts.includes(key), key);
+  for (const key of ['premiumRenewalSummary', 'premiumInstantStartConsent']) assert.ok(v.texts.includes(key), key);
+  assert.ok(!v.texts.includes('premiumCancellationDetail'), 'cancellation is one tap away, in the folded terms');
   assert.equal(v.texts.filter((x) => x === 'premiumTitle').length, 0);
+  await act(async () => { v.root.findByProps({ testID: 'premium-subscription-terms' }).props.onPress(); });
+  const open = v.root.findAllByType('Text').map((n) => [n.props.children].flat().join(''));
+  for (const key of [...legalKeys, 'premiumAgeRequirement', 'premiumSeller', 'premiumWithdrawalDetail']) assert.equal(open.filter((x) => x === key).length, 1, `${key} once`);
 });
 
 test('purchases unavailable: one status message, no purchase button, restore and manage rows remain', async () => {
@@ -81,7 +85,6 @@ test('purchases unavailable: one status message, no purchase button, restore and
   assert.ok(!v.ids.includes('premium-purchase'));
   assert.ok(!v.ids.includes('premium-instant-start-checkbox'));
   for (const id of ['premium-restore', 'premium-manage', 'premium-terms', 'premium-privacy']) assert.ok(v.ids.includes(id), id);
-  assert.equal(v.root.findByType('SettingsGroup').props.title, 'premiumAlreadySubscribed');
 });
 
 test('Terms required: one warning with one action to the Terms instead of the purchase', async () => {
@@ -109,21 +112,36 @@ test('Premium active: confirmed notice, manage is the primary action, refresh an
   for (const id of ['premium-refresh', 'premium-restore', 'premium-terms', 'premium-privacy']) assert.ok(v.ids.includes(id), id);
   assert.ok(!v.ids.includes('premium-purchase'));
   assert.equal(v.ids.filter((id) => id === 'premium-manage').length, 1);
-  assert.equal(v.root.findByType('SettingsGroup').props.title, undefined, 'no "already subscribed" heading when Premium is active');
 });
 
-test('hero lists what Premium includes and names the mode the learner tapped', async () => {
+test('the benefit behind the tapped mode leads the list', async () => {
+  const labels = (v) => v.root.findByProps({ testID: 'premium-benefits' }).findAllByType('Text').map((n) => n.props.children);
+  const requested = (v) => v.root.findAllByType('Text').filter((n) => n.props.testID === 'premium-requested-feature').map((n) => n.props.children);
   const plain = await view({});
-  assert.ok(plain.ids.includes('premium-benefits'));
-  assert.ok(!plain.ids.includes('premium-requested-feature'));
-  const fromExam = await view({ feature: 'Certification Exam Simulation' });
-  assert.ok(fromExam.ids.includes('premium-requested-feature'));
+  assert.deepEqual(labels(plain), ['premiumBenefitTopics', 'premiumBenefitExams', 'premiumBenefitInterviews']);
+  assert.deepEqual(requested(plain), []);
+  for (const [feature, first, count] of [['Certification Exam Simulation', 'premiumBenefitExams', 3], ['Interview Simulation', 'premiumBenefitInterviews', 3], ['Design Interview Simulation', 'premiumBenefitInterviews', 3], ['Approach Challenge', 'Approach Challenge', 4]]) {
+    const v = await view({ feature });
+    assert.equal(labels(v)[0], first); assert.equal(labels(v).length, count); assert.deepEqual(requested(v), [first]);
+  }
 });
 
-test('the consent hint explains the disabled purchase and leaves once consent is given', async () => {
-  assert.ok((await view({ instantStartAccepted: false, purchaseEnabled: false })).ids.includes('premium-consent-hint'));
-  assert.ok(!(await view({ instantStartAccepted: true, purchaseEnabled: true })).ids.includes('premium-consent-hint'));
-  assert.ok(!(await view({ accountKind: 'guest', loadState: { kind: 'unavailable' } })).ids.includes('premium-consent-hint'));
+test('buying without consent never purchases: it marks the consent and announces it', async () => {
+  const actions = [];
+  const onAction = (action) => actions.push(action);
+  const v = await view({ onAction });
+  assert.ok(!v.ids.includes('premium-consent-hint'), 'no hint before the tap');
+  assert.equal(v.root.findByProps({ testID: 'premium-purchase' }).props.disabled, false);
+  announced.length = 0;
+  await act(async () => { v.root.findByProps({ testID: 'premium-purchase' }).props.onPress(); });
+  assert.deepEqual(actions, []);
+  assert.deepEqual(announced, ['premiumConsentHint']);
+  assert.ok(v.root.findByProps({ testID: 'premium-consent-hint' }));
+  const accepted = await view({ onAction, instantStartAccepted: true, purchaseEnabled: true });
+  await act(async () => { accepted.root.findByProps({ testID: 'premium-purchase' }).props.onPress(); });
+  assert.deepEqual(actions, ['purchase']);
+  assert.equal((await view({ instantStartAccepted: true, purchaseEnabled: false })).root.findByProps({ testID: 'premium-purchase' }).props.disabled, true);
+  assert.match(readFileSync('src/features/premium/PremiumPurchaseScreen.tsx', 'utf8'), /action === "purchase" && \(!purchaseEnabled/u, 'the screen keeps its own guard');
 });
 
 test('a failed offer load can be retried, an unavailable offer cannot', async () => {
@@ -131,18 +149,18 @@ test('a failed offer load can be retried, an unavailable offer cannot', async ()
   const failed = await view({ loadState: { kind: 'failure' }, onRetryOffer: () => { retries += 1; } });
   await act(async () => { failed.root.findByProps({ testID: 'premium-retry-offer' }).props.onPress(); });
   assert.equal(retries, 1);
-  assert.deepEqual(failed.primary, [], 'retry is secondary');
+  assert.deepEqual(failed.primary, ['premium-retry-offer']);
   assert.ok(!(await view({ loadState: { kind: 'unavailable' } })).ids.includes('premium-retry-offer'));
 });
 
 test('layout keys exist in all locales and the removed label is gone', () => {
   for (const locale of ['en', 'pl', 'de', 'fr', 'es', 'it', 'et']) {
     const settings = JSON.parse(readFileSync(`src/locales/${locale}/settings.json`, 'utf8'));
-    for (const key of ['premiumSubscriptionTerms', 'premiumAlreadySubscribed', 'premiumAgeRequirement', 'premiumServiceScopeSummary', 'premiumRequestedFeature', 'premiumBenefitTopics', 'premiumBenefitExams', 'premiumBenefitInterviews', 'premiumConsentHint']) assert.ok(settings[key], `${locale}:${key}`);
-    assert.match(settings.premiumRequestedFeature, /\{\{feature\}\}/u, locale);
+    for (const key of ['premiumSubscriptionTerms', 'premiumAgeRequirement', 'premiumHeadline', 'premiumBenefitTopics', 'premiumBenefitExams', 'premiumBenefitInterviews', 'premiumConsentHint']) assert.ok(settings[key], `${locale}:${key}`);
+    for (const key of ['premiumHeadline', 'premiumBenefitTopics', 'premiumBenefitExams', 'premiumBenefitInterviews']) assert.ok(settings[key].split(' ').length <= (key === 'premiumHeadline' ? 6 : 3), `${locale}:${key} stays short`);
     const common = JSON.parse(readFileSync(`src/locales/${locale}/common.json`, 'utf8'));
     for (const feature of ['Approach Challenge', 'Certification Exam Simulation', 'Design Interview Simulation', 'Interview Simulation', 'Try again']) assert.ok(common[feature], `${locale}:${feature}`);
     assert.equal('premiumCancellation' in settings, false, locale);
-    assert.doesNotMatch(settings.premiumServiceScopeSummary, /node|węzł|Knoten|nœud|nodo|sõlm/iu, locale);
+    assert.doesNotMatch(settings.premiumBenefitTopics, /node|węzł|Knoten|nœud|nodo|sõlm/iu, locale);
   }
 });

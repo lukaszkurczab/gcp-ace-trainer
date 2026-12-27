@@ -12,7 +12,9 @@ appId: com.lkurczab.patternly.sec03
     timeout: 10000
     centerElement: true
     visibilityPercentage: 100
-- assertVisible: { id: "premium-purchase", enabled: false }
+- tapOn: { id: "premium-purchase" }
+- assertVisible: { id: "premium-consent-hint" }
+- assertNotVisible: { id: "premium-active" }
 - scrollUntilVisible:
     element: { id: "premium-instant-start-checkbox" }
     direction: UP

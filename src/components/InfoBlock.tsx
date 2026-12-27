@@ -9,7 +9,7 @@ type InfoBlockTone = "neutral" | "success" | "warning";
 
 type InfoBlockProps = {
   accessibilityAlert?: boolean;
-  body: string;
+  body?: string;
   icon?: ReactNode;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -31,7 +31,7 @@ export function InfoBlock({ accessibilityAlert = false, body, icon, style, testI
       {icon ? <View style={styles.icon}>{icon}</View> : null}
       <View style={styles.copy}>
         <Text key={`info-block-title-${fontScale}`} maxFontSizeMultiplier={2} style={[styles.title, styles[`${tone}Title`]]}>{title}</Text>
-        <Text key={`info-block-body-${fontScale}`} maxFontSizeMultiplier={2} style={styles.body}>{body}</Text>
+        {body ? <Text key={`info-block-body-${fontScale}`} maxFontSizeMultiplier={2} style={styles.body}>{body}</Text> : null}
       </View>
     </View>
   );
