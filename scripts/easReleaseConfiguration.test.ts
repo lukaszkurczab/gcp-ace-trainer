@@ -22,7 +22,7 @@ const app = createExpoConfig({
 };
 const eas = JSON.parse(readFileSync("eas.json", "utf8")) as {
   cli: { version: string; appVersionSource: string; requireCommit: boolean };
-  build: Record<string, { distribution?: string; environment?: string; env?: { PATTERNLY_RUNTIME_MODE: string; EXPO_PUBLIC_PATTERNLY_RUNTIME_MODE: string }; android?: { buildType?: string }; ios?: { simulator?: boolean }; channel?: string; autoIncrement?: boolean; extends?: string }>;
+  build: Record<string, { distribution?: string; environment?: string; env?: { PATTERNLY_RUNTIME_MODE: string; EXPO_PUBLIC_PATTERNLY_RUNTIME_MODE: string }; android?: { buildType?: string }; ios?: { simulator?: boolean }; channel?: string; node?: string; extends?: string }>;
 };
 const easIgnore = readFileSync(".easignore", "utf8");
 
@@ -30,7 +30,7 @@ test("EAS release configuration has explicit version, runtime, and channel polic
   assert.equal(app.version, "0.1.1");
   assert.deepEqual(app.runtimeVersion, { policy: "appVersion" });
   assert.equal(app.ios?.buildNumber, "1");
-  assert.equal(app.android?.versionCode, 15);
+  assert.equal(app.android?.versionCode, 16);
   assert.equal(eas.cli.appVersionSource, "local");
   assert.equal(eas.cli.requireCommit, true);
   assert.match(eas.cli.version, /^>= /u);
@@ -48,7 +48,7 @@ test("EAS release configuration has explicit version, runtime, and channel polic
       android: { gradleCommand: ":app:assembleRelease --stacktrace --max-workers=1 --no-parallel" },
       env: { EXPO_PUBLIC_PATTERNLY_ANDROID_CLOCK_PROBE_RUN_ID: "c84afbb2-a2c7-405e-91df-9fd124ace0af" },
     },
-    release: { distribution: "store", channel: "production", autoIncrement: true, environment: "production", env: { PATTERNLY_RUNTIME_MODE: "release", EXPO_PUBLIC_PATTERNLY_RUNTIME_MODE: "release" } },
+    release: { distribution: "store", channel: "production", environment: "production", env: { PATTERNLY_RUNTIME_MODE: "release", EXPO_PUBLIC_PATTERNLY_RUNTIME_MODE: "release" }, node: "24.21.0" },
   });
   // R2 (owner, 2026-11-11; T1.6): no OTA in any profile. expo-updates is not a dependency and the
   // config carries no updates section, so no build can contact EAS Update.
