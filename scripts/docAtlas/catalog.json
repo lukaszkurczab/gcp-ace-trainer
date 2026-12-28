@@ -773,6 +773,26 @@
     {
       "prefix": "patternly-content/content/approach-challenges/coding-interview-dsa-problem-solving/two_pointers",
       "description": "Rekordy ACM dla rodziny two_pointers; katalog danych, walidowany zbiorczo przez loader banku."
+    },
+    {
+      "prefix": "patternly/native/ios-system-aes",
+      "description": "Szyfrowanie magazynu MMKV na iOS systemowym AES; ten sam format danych, Android bez zmian."
+    },
+    {
+      "prefix": "patternly/native/ios-system-aes/replacement",
+      "description": "Dwa pliki szyfru, które zastępują kod MMKVCore."
+    },
+    {
+      "prefix": "patternly/native/ios-system-aes/test",
+      "description": "Program pomocniczy testu szyfru."
+    },
+    {
+      "prefix": "patternly-backend/src/modules/app-analytics",
+      "description": "Dobrowolne liczniki użycia aplikacji: tylko sumy dzienne, bez identyfikatorów."
+    },
+    {
+      "prefix": "patternly-backend/src/modules/web-analytics",
+      "description": "Anonimowe liczniki strony publicznej: tylko sumy dzienne, bez identyfikatorów."
     }
   ],
   "files": {
@@ -807,13 +827,13 @@
       "flow": "Start aplikacji i nawigacja"
     },
     "patternly/src/application/bootstrap/trainingLifecycleComposition.ts": {
-      "description": "Składa zegar, repozytoria i runtime rodzin w właściciela lifecycle; zmiana adaptera może wpływać na wznowienie sesji. Przechwytuje lease profilu praktyki jako nieprzezroczysty uchwyt i rozwiązuje go do guardu mutacji, odrzucając nieaktualny lease. Port `reviewExamDate` czyta cel przez `readGoalRecordForGuidance` (bez asercji pary cel/plan w journalu), aby skracać odstępy nowych powtórek przed datą docelową (decyzja 04.12.2026). Od 10.12.2026 wydziela `liveNow` (zegar urządzenia bez przesunięcia audytowego) i przekazuje go jako `liveClock` do timera foreground.",
-      "reviewedHash": "5ae721876360b16107f42571893fd24d2e2ed49951725ca3475bc30c41175dbb",
+      "description": "Składa zegar, repozytoria i runtime rodzin w właściciela lifecycle; zmiana adaptera może wpływać na wznowienie sesji. Przechwytuje lease profilu praktyki jako nieprzezroczysty uchwyt i rozwiązuje go do guardu mutacji, odrzucając nieaktualny lease. Port `reviewExamDate` czyta cel przez `readGoalRecordForGuidance` (bez asercji pary cel/plan w journalu), aby skracać odstępy nowych powtórek przed datą docelową (decyzja 04.12.2026). Od 10.12.2026 wydziela `liveNow` (zegar urządzenia bez przesunięcia audytowego) i przekazuje go jako `liveClock` do timera foreground. Od 26.12.2026 po trwałym wyniku zgłasza `usageCounts.noteSessionCompleted`.",
+      "reviewedHash": "37e101ff5841dda9fd9dac6e643c90f903d111eebae13814398da8b917f0fffa",
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/application/account/AccountSessionProvider.tsx": {
-      "description": "Właściciel sesji konta/Gościa, dowodu tożsamości, generacji, lease profilu i operacji konta. Bootstrap publikuje zakończony aktor do synchronicznych czytelników przed React dispatch, zachowując fence. Od 24.11.2026 zawiera wczesne przywracanie sesji Firebase (prewarm), harmonogram synchronizacji w tle i rewalidację po pierwszej użytecznej klatce oraz znaczniki sync_start/sync_end; nie ma już stanu ani retry cleanupu wycofanych sekretów. P0.2 (03.12.2026): przy samej utracie sieci dowód tożsamości zachowuje opublikowanego zalogowanego aktora, jeśli ten sam aktor, generacja i lease profilu konta nadal mają zweryfikowane lokalne powiązanie; odmowy autorytatywne i inne błędy bez zmian. Stan 25.12.2026: po zmianie Premium wywołuje `notifyPremiumAccessChanged`; zachowany Gość przechodzi najpierw do profilu konta (`guestAwaitsLocalAccountProfile`), a dopiero potem jest oferowane przejęcie danych.",
-      "reviewedHash": "c0df94852b7a6b7a3479215bf2af5ad66fad75ad1c3323b6b701d2a71fdb3bd9",
+      "description": "Właściciel sesji konta/Gościa, dowodu tożsamości, generacji, lease profilu i operacji konta. Bootstrap publikuje zakończony aktor do synchronicznych czytelników przed React dispatch, zachowując fence. Od 24.11.2026 zawiera wczesne przywracanie sesji Firebase (prewarm), harmonogram synchronizacji w tle i rewalidację po pierwszej użytecznej klatce oraz znaczniki sync_start/sync_end; nie ma już stanu ani retry cleanupu wycofanych sekretów. P0.2 (03.12.2026): przy samej utracie sieci dowód tożsamości zachowuje opublikowanego zalogowanego aktora, jeśli ten sam aktor, generacja i lease profilu konta nadal mają zweryfikowane lokalne powiązanie; odmowy autorytatywne i inne błędy bez zmian. Stan 25.12.2026: po zmianie Premium wywołuje `notifyPremiumAccessChanged`; zachowany Gość przechodzi najpierw do profilu konta (`guestAwaitsLocalAccountProfile`), a dopiero potem jest oferowane przejęcie danych. Od 26.12.2026, gdy App Check jest gotowe, podłącza wysyłkę dobrowolnych liczników użycia i przy powrocie na pierwszy plan zgłasza aktywne urządzenie; bez zgody użytkownika nic nie wychodzi.",
+      "reviewedHash": "aa16137b0b9838574adcb8851678203e4be88dbe0133a2ef32275466a1310831",
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly/src/application/account/ProfileStoragePreparationGate.tsx": {
@@ -832,8 +852,8 @@
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly/src/infrastructure/clients/PatternlyApiClientAdapter.ts": {
-      "description": "Adapter API z walidacją transportu i danych. getProgress wymaga zgodnych snapshotToken/snapshotScope; kompletny sweep (do 16Mi code units) jest trzymany w pamięci i trwale w zaszyfrowanym magazynie profilu poza przestrzenią kanoniczną, ale używany dopiero po potwierdzeniu walidatora przez serwer (unchanged); niezgodny digest lub nagłówek go odrzuca, a granica aktora usuwa. Pierwsza strona z jednego GET /v1/bootstrap bywa użyta raz przez następny odczyt. syncProgress uzupełnia kopię tylko dokładnymi ACK z tym samym dowodem; brak proof/zmiana z drugiego klienta wymaga pełnego odczytu. Usunięto klienta Recovery Codes.",
-      "reviewedHash": "1c80d08887353fba350c6c1c5ae99808795f02a8dd0b1d741702d5de73bf7dde",
+      "description": "Adapter API z walidacją transportu i danych. getProgress wymaga zgodnych snapshotToken/snapshotScope; kompletny sweep (do 16Mi code units) jest trzymany w pamięci i trwale w zaszyfrowanym magazynie profilu poza przestrzenią kanoniczną, ale używany dopiero po potwierdzeniu walidatora przez serwer (unchanged); niezgodny digest lub nagłówek go odrzuca, a granica aktora usuwa. Pierwsza strona z jednego GET /v1/bootstrap bywa użyta raz przez następny odczyt. syncProgress uzupełnia kopię tylko dokładnymi ACK z tym samym dowodem; brak proof/zmiana z drugiego klienta wymaga pełnego odczytu. Usunięto klienta Recovery Codes. Od 26.12.2026 `recordUsageCount` wysyła licznik zawsze bez tokenu konta; od 28.12.2026 potwierdzenie zakupu przenosi `withdrawalLossAcknowledged`.",
+      "reviewedHash": "8dede4ab24c541abc41c5e19c999f56e00ef34c5c19858e28304ab554929240d",
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly/src/infrastructure/storage/mmkvClient.ts": {
@@ -1000,13 +1020,13 @@
       "flow": "Start aplikacji i nawigacja"
     },
     "patternly-backend/src/api/app.ts": {
-      "description": "Rejestruje endpointy i ich guardy. Dodaje GET /v1/bootstrap jako agregat tras me, entitlements, pierwszej strony progress i tracks, zwracający dokładny status i body każdej trasy samodzielnej. Conditional progress waliduje wykluczające się knownSnapshot lub knownScope+knownRevision; opt-in x-patternly-progress-cache:1 w sync żąda nietrwałego dowodu świeżego ACK. Obie ścieżki używają tych samych odmów konta/autoryzacji. Globalny error handler mapuje błędy klienta parsera ciała (przed guardami) bez szczegółów parsera i z logiem request_rejected: puste/niepoprawne JSON lub niezgodny Content-Length → 400 invalid_request, ciało > 1 MiB → 413 request_too_large, nieobsługiwany content-type → 415 unsupported_media_type; pozostałe nieobsłużone błędy to 500 internal_error. trustProxy ufa tylko łączu frontu Cloud Run (169.254.0.0/16), więc request.ip — klucz limitów Gościa i zgłoszeń treści — to klient dopisany jako ostatni element X-Forwarded-For; podrobione elementy i inne łącza go nie zmieniają (SEC-BE-01). Od 10.12.2026 `GET /v1/admin/program-plan` (guard admin): zwraca opublikowany plan prac, 503 `program_plan_unavailable` przy braku lub niepoprawnym dokumencie. Od 25.12.2026 usuwanie konta z publicznej strony: `POST /v1/web/account/deletion` (sam bearer bez App Check i bez generacji sesji; dowodem zamiaru jest logowanie Firebase nie starsze niż 300 s i nowsze niż ostatnie odwołanie sesji) oraz `POST /v1/web/account/deletion/status` (bez logowania; uprawnia sekret operacji). Obie trasy używają tego samego usuwania co aplikacja (`deleteAccountAndReply`, `resumeDeletionAndReply`), odpowiadają 404 `web_unavailable` bez `PUBLIC_WEB_ORIGIN`, a CORS dla `/v1/web/` dopuszcza tylko ten origin (OPTIONS 204 albo 403 `origin_not_allowed`). Origin jest zgodą przeglądarki, nie zabezpieczeniem; trasy nie mają limitera.",
-      "reviewedHash": "15c4f322bd5da275cef61cac25cb8f93c624975cd4ebc19b60f99ebf27b007b1",
+      "description": "Rejestruje endpointy i ich guardy. Dodaje GET /v1/bootstrap jako agregat tras me, entitlements, pierwszej strony progress i tracks, zwracający dokładny status i body każdej trasy samodzielnej. Conditional progress waliduje wykluczające się knownSnapshot lub knownScope+knownRevision; opt-in x-patternly-progress-cache:1 w sync żąda nietrwałego dowodu świeżego ACK. Obie ścieżki używają tych samych odmów konta/autoryzacji. Globalny error handler mapuje błędy klienta parsera ciała (przed guardami) bez szczegółów parsera i z logiem request_rejected: puste/niepoprawne JSON lub niezgodny Content-Length → 400 invalid_request, ciało > 1 MiB → 413 request_too_large, nieobsługiwany content-type → 415 unsupported_media_type; pozostałe nieobsłużone błędy to 500 internal_error. trustProxy ufa tylko łączu frontu Cloud Run (169.254.0.0/16), więc request.ip — klucz limitów Gościa i zgłoszeń treści — to klient dopisany jako ostatni element X-Forwarded-For; podrobione elementy i inne łącza go nie zmieniają (SEC-BE-01). Od 10.12.2026 `GET /v1/admin/program-plan` (guard admin): zwraca opublikowany plan prac, 503 `program_plan_unavailable` przy braku lub niepoprawnym dokumencie. Od 25.12.2026 usuwanie konta z publicznej strony: `POST /v1/web/account/deletion` (sam bearer bez App Check i bez generacji sesji; dowodem zamiaru jest logowanie Firebase nie starsze niż 300 s i nowsze niż ostatnie odwołanie sesji) oraz `POST /v1/web/account/deletion/status` (bez logowania; uprawnia sekret operacji). Obie trasy używają tego samego usuwania co aplikacja (`deleteAccountAndReply`, `resumeDeletionAndReply`), odpowiadają 404 `web_unavailable` bez `PUBLIC_WEB_ORIGIN`, a CORS dla `/v1/web/` dopuszcza tylko ten origin (OPTIONS 204 albo 403 `origin_not_allowed`). Origin jest zgodą przeglądarki, nie zabezpieczeniem; trasy nie mają limitera. Od 26.12.2026 rejestruje anonimowe liczniki strony `POST /v1/web/analytics/page-views` i `/demo-answers` (tylko z `PUBLIC_WEB_ORIGIN`; wspólny limit 120/min na proces, potem 429 `page_view_rate_limited`), dobrowolne liczniki aplikacji `POST /v1/app/analytics/counts` (samo App Check, 600/min, 429 `app_count_rate_limited`) oraz raporty operatora `GET /v1/operator/web-analytics` i `/app-analytics` za 7, 28 albo 90 dni (`analytics:read`). Od 27.12.2026 ograniczenie pakietów do konta promocyjnego zależy od `restrictsPackagesToPromotionalAccount`: produkcja może mieć jeden przypięty dostęp dla recenzenta sklepu bez blokowania innych kont. Od 28.12.2026 potwierdzenie zakupu przyjmuje opcjonalne `withdrawalLossAcknowledged: true`.",
+      "reviewedHash": "3ad5fb9f86c69189a965a43667a57bb7b1410f384c91f6ef697995c0c2401adc",
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly-backend/src/api/openapi.ts": {
-      "description": "Kanoniczny katalog metod, ścieżek, schematów i bezpieczeństwa. Obejmuje /v1/bootstrap (profil app_check_bearer, składniki jako dokładne odpowiedzi tras samodzielnych), snapshotScope/snapshotToken i warunkową kontrolę rewizji progress oraz opcjonalny proof w sync. Nie zmienia trwałych receipts. Kontrakt nie zawiera tras i schematów Recovery Codes. GET /v1/me ma zakres konsumenta backend-only (klient mobilny czyta /me przez /v1/bootstrap); trasa zostaje dla parytetu, testów i narzędzi QA. Każda operacja z JSON requestBody dokumentuje odrzucenia parsera przed guardami: 400 invalid_request (puste/niepoprawne ciało, niezgodny Content-Length), 413 request_too_large i 415 unsupported_media_type. Od 10.12.2026 opisuje `/v1/admin/program-plan` i schemat `adminProgramPlanSchema` (etapy, rodziny, pozycje, decyzje, blokady, porcje, dziennik). Od 25.12.2026 opisuje dwie trasy zakresu `web`: `/v1/web/account/deletion` (profil `bearer`) i `/v1/web/account/deletion/status` (profil `public`); katalog ma 80 operacji.",
-      "reviewedHash": "122791286bb0bc13456f3f2185ce2cfee507893ae1ae2fb43121d185fc6e3a5d",
+      "description": "Kanoniczny katalog metod, ścieżek, schematów i bezpieczeństwa. Obejmuje /v1/bootstrap (profil app_check_bearer, składniki jako dokładne odpowiedzi tras samodzielnych), snapshotScope/snapshotToken i warunkową kontrolę rewizji progress oraz opcjonalny proof w sync. Nie zmienia trwałych receipts. Kontrakt nie zawiera tras i schematów Recovery Codes. GET /v1/me ma zakres konsumenta backend-only (klient mobilny czyta /me przez /v1/bootstrap); trasa zostaje dla parytetu, testów i narzędzi QA. Każda operacja z JSON requestBody dokumentuje odrzucenia parsera przed guardami: 400 invalid_request (puste/niepoprawne ciało, niezgodny Content-Length), 413 request_too_large i 415 unsupported_media_type. Od 10.12.2026 opisuje `/v1/admin/program-plan` i schemat `adminProgramPlanSchema` (etapy, rodziny, pozycje, decyzje, blokady, porcje, dziennik). Od 25.12.2026 opisuje dwie trasy zakresu `web`: `/v1/web/account/deletion` (profil `bearer`) i `/v1/web/account/deletion/status` (profil `public`); Od 26.12.2026 dochodzi pięć tras liczników i raportów (schematy `WebPageView`, `AppCount`); katalog ma 85 operacji, czego pilnuje `openapiContracts.test.ts`. Od 28.12.2026 potwierdzenie zakupu ma opcjonalne `withdrawalLossAcknowledged`.",
+      "reviewedHash": "8a6aa54a799cc8d3a13def37a417a00d5a5645f7da56031b11350cf0eb9cbd0e",
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly-backend/src/api/openapi-validator.ts": {
@@ -1020,13 +1040,13 @@
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly-backend/src/config/environment.ts": {
-      "description": "Waliduje zmienne środowiskowe i warunki konfiguracji usługi przed startem. Osobny opcjonalny REVENUECAT_V2_DELETE_API_KEY nie zastępuje kluczy readera; brak konfiguracji nie oznacza braku klienta. Usunięto key ring Recovery Codes i dedykowane ustawienia limitera; pozostałe sekrety nie zmieniają właściciela. Od 25.12.2026 opcjonalny `PUBLIC_WEB_ORIGIN` (w produkcji wyłącznie https, błąd `invalid_public_web_origin`) daje `publicWebOrigin`; bez niego trasy usuwania konta ze strony są wyłączone.",
-      "reviewedHash": "d8be0bc2432ea93e1a60124a212b81b798382e7bb1f370e51d4c034f77cb2f75",
+      "description": "Waliduje zmienne środowiskowe i warunki konfiguracji usługi przed startem. Osobny opcjonalny REVENUECAT_V2_DELETE_API_KEY nie zastępuje kluczy readera; brak konfiguracji nie oznacza braku klienta. Usunięto key ring Recovery Codes i dedykowane ustawienia limitera; pozostałe sekrety nie zmieniają właściciela. Od 25.12.2026 opcjonalny `PUBLIC_WEB_ORIGIN` (w produkcji wyłącznie https, błąd `invalid_public_web_origin`) daje `publicWebOrigin`; bez niego trasy usuwania konta ze strony są wyłączone. Od 27.12.2026 dostęp promocyjny, który nie ogranicza pakietów (produkcja), wymaga `REVENUECAT_V2_READ_API_KEY` (błąd `production_promotional_access_requires_v2_key`).",
+      "reviewedHash": "fc26907e628f079a041fa71a9f0d7ab44c268827a21566b95be9b61f1bcb84e4",
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly-backend/src/infrastructure/firestore/stores.ts": {
-      "description": "Składa magazyny modułów i ich zależności. Runtime usuwania klienta RC wiąże walidowany projekt mapy Premium z osobnym kluczem v2; brak klucza przekazuje jawny null client, bez fallbacku do readera. Nie składa już dedykowanego ciphera Recovery Codes. Od 10.12.2026 składa także `programPlan` (`FirestoreProgramPlanStore`).",
-      "reviewedHash": "bbee03c149705359c0fd33a9743abaccae3421a36f87a6043680434575eba72b",
+      "description": "Składa magazyny modułów i ich zależności. Runtime usuwania klienta RC wiąże walidowany projekt mapy Premium z osobnym kluczem v2; brak klucza przekazuje jawny null client, bez fallbacku do readera. Nie składa już dedykowanego ciphera Recovery Codes. Od 10.12.2026 składa także `programPlan` (`FirestoreProgramPlanStore`). Od 26.12.2026 składa też `webAnalytics` i `appAnalytics` (sumy dzienne).",
+      "reviewedHash": "e13b645222b7c966f8dda175c4b4825666691c03e330cef13eccb7a39737d020",
       "flow": "Konto, Gość i synchronizacja"
     },
     "patternly-backend/src/infrastructure/logging/logger.ts": {
@@ -1075,8 +1095,8 @@
       "flow": "Treść od producenta do sesji"
     },
     "patternly-backend/src/modules/billing/revenuecatWebhookStore.ts": {
-      "description": "Trwały stan webhooka i wysyłki potwierdzenia; idempotencja oddziela odbiór zdarzenia od skutku dostawcy. Accepted-only reconcileReceipt wiąże exactfact/receipt/attempt/confirmation/currentauth oraz pełnyconfigscope. FreshtransactionCAS i boundedmetadata na istniejącej próbie zapewniają sameoperationreplay przed własnym staleCAS; changedpayloadconflict, already_sent osobno. Explicitoperatorattestation nie weryfikuje providera. Nie wywołuje SMTP/claim/resend, nie ustawia failed/ready ani fikcyjnego deliveredAt.",
-      "reviewedHash": "2374258d3dc56b575acce60ddc2f9a744e4e849368f3b1e7097bb8eefa57d8e2",
+      "description": "Trwały stan webhooka i wysyłki potwierdzenia; idempotencja oddziela odbiór zdarzenia od skutku dostawcy. Accepted-only reconcileReceipt wiąże exactfact/receipt/attempt/confirmation/currentauth oraz pełnyconfigscope. FreshtransactionCAS i boundedmetadata na istniejącej próbie zapewniają sameoperationreplay przed własnym staleCAS; changedpayloadconflict, already_sent osobno. Explicitoperatorattestation nie weryfikuje providera. Nie wywołuje SMTP/claim/resend, nie ustawia failed/ready ani fikcyjnego deliveredAt. Od 28.12.2026 przenosi `withdrawalLossAcknowledged` z potwierdzenia zakupu do potwierdzenia wysyłanego e-mailem, a uzgodnienie porównuje także to pole.",
+      "reviewedHash": "14c209d02548226055a0770152fd7376ace77bed9cde1a3edde98d04556ffb0e",
       "flow": "Premium i zakup"
     },
     "patternly-backend/src/modules/billing/purchaseReceiptDispatcher.ts": {
@@ -1130,24 +1150,24 @@
       "flow": "Treść od producenta do sesji"
     },
     "patternly-web/src/main.jsx": {
-      "description": "Wybiera stronę główną albo landing ścieżki i hydratację/przejście do renderowania klienta.",
-      "reviewedHash": "894d19a7f9c72c4df77aa230de9010fcc87e822371a34f8716fe38500b4f7bd9",
+      "description": "Wybiera stronę główną albo landing ścieżki i hydratację/przejście do renderowania klienta. Od 26.12.2026 zgłasza anonimową odsłonę (`countPageView`).",
+      "reviewedHash": "a7ff1cb12a5b91547925e14f6e52746bf13eab8d8b0d69227ae52d7077972289",
       "flow": "Witryna, demo i panel"
     },
     "patternly-web/src/pages/PublicPage.jsx": {
-      "description": "Publiczna prezentacja katalogu/demo, obrazów, FAQ i kontaktu. Free obejmuje pierwszy pełny temat; symulacje i pozostałe tematy wymagają Premium. Oba wywołania scrollIntoView zachowują block:start/fokus i pozostawiają auto/smooth istniejącej polityce CSS, w tym reduced motion. Bez przenoszenia WEB-MOTION hold lub publikacji.",
+      "description": "Publiczna prezentacja katalogu/demo, obrazów, FAQ i kontaktu. Free obejmuje pierwszy pełny temat; symulacje i pozostałe tematy wymagają Premium. Oba wywołania scrollIntoView zachowują block:start/fokus i pozostawiają auto/smooth istniejącej polityce CSS, w tym reduced motion. Bez przenoszenia WEB-MOTION hold lub publikacji. Od 26–27.12.2026 przebudowana: hero ze światłem, sekcja metody z ekranami aplikacji sterowana przewijaniem, dziewięć ścieżek w grupach Interviews/Cloud/AI z linkami do przewodników, demo Coding/Certification (ścieżka bez własnego przykładu otwiera najbliższy) i FAQ z siedmioma pytaniami.",
       "flow": "Witryna, demo i panel",
-      "reviewedHash": "75f1e30a8d32b877cf529c2108266231fef6fcf35c5c38fc5cd3a16dbb6585e7"
+      "reviewedHash": "6fc773093379ea348777eaa08654e520292c08c0eab3da9347a48b71bda77cce"
     },
     "patternly-web/src/pages/PublicTrackPage.jsx": {
-      "description": "Publiczna strona tematyczna wybranej ścieżki z granicami oferty i odnośnikami.",
-      "reviewedHash": "5eee06390d71204d909bd1d2f578e7a4527d0856707662f7941bb01ac351e04c",
+      "description": "Publiczny przewodnik wybranej ścieżki: rysunek, fakty, kroki i wskazówki, granice oferty i odnośniki.",
+      "reviewedHash": "fa7aa467ba4c090285ecdf2eff91c2408ae3e1e8baec5e0a274b5d55427a8f17",
       "flow": "Witryna, demo i panel"
     },
     "patternly-web/src/publicTrackPages.js": {
-      "description": "Redakcyjna treść czterech przewodników EN Coding, Backend System Design, AWS i Claude przez wspólną projekcję stron. Backend dodaje metodę wymagania/skala/granice/kompromisy oraz dwa warunkowe wybory w przykładzie rezerwacji; aktualne Free/Premium i prawdziwy katalogowy CTA. Bez importu banków, nowego demo lub gwarancji wyniku.",
+      "description": "Redakcyjna treść przewodników EN dla wszystkich dziewięciu ścieżek (od 26.12.2026, wcześniej czterech) w dwóch szablonach: rozmowa i egzamin. Fakty o egzaminach sprawdzono u dostawców 26.12.2026 i trzeba je okresowo sprawdzać. Bez importu banków i gwarancji wyniku.",
       "flow": "Witryna, demo i panel",
-      "reviewedHash": "f3a55352ee91b57fedf43c4df633cd0cc54ee1db26bb28bd0323b4da15bf6644"
+      "reviewedHash": "7a071843234fc7d7d936474b21d5e3ee9cd31603e0954a4df76bd142832f7f48"
     },
     "patternly-web/src/publicPages.js": {
       "description": "Wspólna projekcja publicznych URL dla prerenderu, metadanych i sitemap. Od 25.12.2026 zawiera `/account-deletion` (szablon `account-deletion.html`, rodzaj `accountDeletion`, EN), indeksowalną na tej samej zasadzie co dokumenty prawne.",
@@ -1155,8 +1175,8 @@
       "flow": "Witryna, demo i panel"
     },
     "patternly-web/src/components/InteractiveQuestion.jsx": {
-      "description": "Lokalny przebieg demo: wybór, potwierdzenie, wynik i szczegóły wyjaśnienia.",
-      "reviewedHash": "09fa769ea35b809b8737faaa7d0d7ea6ceebef3d157e6ffc27bdec69c473e545",
+      "description": "Lokalny przebieg demo: wybór, potwierdzenie, wynik i szczegóły wyjaśnienia. Od 26.12.2026 pierwsza sprawdzona odpowiedź jest liczona anonimowo (`countDemoAnswer`), a wybór i wynik sterują światłem tła.",
+      "reviewedHash": "0593903c27b83400991aae369af89c4abe044742aa4c732867c53fb16fdd86ff",
       "flow": "Witryna, demo i panel"
     },
     "patternly-web/src/components/AppAvailability.jsx": {
@@ -1170,8 +1190,8 @@
       "flow": "Witryna, demo i panel"
     },
     "patternly-web/src/pages/PublicLegalPage.jsx": {
-      "description": "Wyświetla zatwierdzone dla danego artefaktu wersje dokumentów i wybór dostępnego języka.",
-      "reviewedHash": "f8d6c9b4c56616553918f60b52813cc9477c3c6f9ea8153f744313fe9e89f5e4",
+      "description": "Wyświetla zatwierdzone dla danego artefaktu wersje dokumentów i wybór dostępnego języka. Od 26.12.2026 w układzie artykułu z nagłówkami klauzul.",
+      "reviewedHash": "facf27d64d62470b95b4c9634d4cb0f4d9db44da421468a0112adfc72629fa0e",
       "flow": "Witryna, demo i panel"
     },
     "patternly-web/src/publicLegalArtifact.js": {
@@ -1285,13 +1305,13 @@
       "flow": "Cel, plan i postęp"
     },
     "patternly/src/features/home/YourDataScreen.tsx": {
-      "description": "Dane użytkownika, eksport i dostęp do operacji resetu/usunięcia. Arkusze szczegółów i lokalnego resetu bez wstępnego opisu `intro` (10.12.2026). Od 11.12.2026 (UI-45): wiersze akcji to `SettingsNavigationRow`; lokalny reset w osobnej grupie (`localReset.groupTitle`) z tonem destrukcyjnym i bez chevronu, przyciski szczegółów i status pod grupą praw.",
-      "reviewedHash": "4dfca3ce7396e7e2e1f63370143e406d3fc236cd08ad253e5a321be5d33f0aab",
+      "description": "Dane użytkownika, eksport i dostęp do operacji resetu/usunięcia. Arkusze szczegółów i lokalnego resetu bez wstępnego opisu `intro` (10.12.2026). Od 11.12.2026 (UI-45): wiersze akcji to `SettingsNavigationRow`; lokalny reset w osobnej grupie (`localReset.groupTitle`) z tonem destrukcyjnym i bez chevronu, przyciski szczegółów i status pod grupą praw. Od 26.12.2026 ma przełącznik dobrowolnych statystyk użycia (`UsageCountsSetting`).",
+      "reviewedHash": "31bd1c69686fdb7c0c970d77e972df22c999e9bdd793bc85b32d17bddb975c05",
       "flow": "Dane, prywatność i zgłoszenia"
     },
     "patternly/src/features/home/HomeScreen.tsx": {
-      "description": "Prezentuje dzisiejsze wejścia bieżącego tracku/profilu i odrębny powrót do Approach Challenge po zweryfikowaniu identity, track i mode wznowionej sesji. Renderuje się z lokalnego stanu; synchronizacja w tle dodaje tylko wskaźnik i odświeża po udanej synchronizacji. Projekcja Today jest ponownie używana, dopóki magazyn nauki jest niezmieniony, i zasila natywny pierwszy ekran iOS. ERR-01 (02.12.2026): zakładki Dzisiaj i Postęp mają ShellTabErrorBoundary — błąd renderu zakładki zostawia dolną nawigację; Dzisiaj ponownie czyta powłokę (shellReload), Postęp wraca do Dzisiaj. PLAN-STALE-ARTIFACT (03.12.2026): plan schematu v1 bez budżetu dnia (budget_required/goal_paused) prowadzi do ekranu rytmu zamiast alertu. Akcja planu z `session.purpose = exam_rehearsal` otwiera ekran egzaminu próbnego zamiast ustawień praktyki. Akcja planu Mixed Practice (APP #43) otwiera setup trybu `certification-mixed-practice`. Stan błędu odczytu powłoki używa `EmptyState fill` (10.12.2026). Od 11.12.2026 (UI-35): ekrany niedostępności używają `ErrorState` zamiast `EmptyState fill`; treść i akcje bez zmian. Nieaktualna odmowa wznowienia `premium_entitlement_denied` jest pomijana, gdy `readCurrentPremiumAccess()` zwraca `allowed` (np. po zakupie); karta znów wznawia sesję. Od 11.12.2026 (wieczór): komunikaty o błędach otwarcia rekomendacji i planu idą przez `showSheetDialog` (UI-55), nie przez `Alert.alert`. Stan 25.12.2026: projekcja Dziś obejmuje inne cele na dziś (`otherGoalsToday`) i ma w kluczu wersję aplikacji oraz dostęp Premium; po zmianie Premium odczytuje się ponownie, a źródła zmienione w trakcie odczytu czyta najwyżej trzy razy. Odzyskiwanie synchronizacji nie blokuje widocznego ekranu. Prowadzi do rozdziału Postępu, listy celów i — na żądanie — zmienia ścieżkę; ostrzeżenie o tempie otwiera formularz celu.",
-      "reviewedHash": "48fbe85d5091c96d7107868b97b935767585e1d3287d74268022f5ec06a45b99",
+      "description": "Prezentuje dzisiejsze wejścia bieżącego tracku/profilu i odrębny powrót do Approach Challenge po zweryfikowaniu identity, track i mode wznowionej sesji. Renderuje się z lokalnego stanu; synchronizacja w tle dodaje tylko wskaźnik i odświeża po udanej synchronizacji. Projekcja Today jest ponownie używana, dopóki magazyn nauki jest niezmieniony, i zasila natywny pierwszy ekran iOS. ERR-01 (02.12.2026): zakładki Dzisiaj i Postęp mają ShellTabErrorBoundary — błąd renderu zakładki zostawia dolną nawigację; Dzisiaj ponownie czyta powłokę (shellReload), Postęp wraca do Dzisiaj. PLAN-STALE-ARTIFACT (03.12.2026): plan schematu v1 bez budżetu dnia (budget_required/goal_paused) prowadzi do ekranu rytmu zamiast alertu. Akcja planu z `session.purpose = exam_rehearsal` otwiera ekran egzaminu próbnego zamiast ustawień praktyki. Akcja planu Mixed Practice (APP #43) otwiera setup trybu `certification-mixed-practice`. Stan błędu odczytu powłoki używa `EmptyState fill` (10.12.2026). Od 11.12.2026 (UI-35): ekrany niedostępności używają `ErrorState` zamiast `EmptyState fill`; treść i akcje bez zmian. Nieaktualna odmowa wznowienia `premium_entitlement_denied` jest pomijana, gdy `readCurrentPremiumAccess()` zwraca `allowed` (np. po zakupie); karta znów wznawia sesję. Od 11.12.2026 (wieczór): komunikaty o błędach otwarcia rekomendacji i planu idą przez `showSheetDialog` (UI-55), nie przez `Alert.alert`. Stan 25.12.2026: projekcja Dziś obejmuje inne cele na dziś (`otherGoalsToday`) i ma w kluczu wersję aplikacji oraz dostęp Premium; po zmianie Premium odczytuje się ponownie, a źródła zmienione w trakcie odczytu czyta najwyżej trzy razy. Odzyskiwanie synchronizacji nie blokuje widocznego ekranu. Prowadzi do rozdziału Postępu, listy celów i — na żądanie — zmienia ścieżkę; ostrzeżenie o tempie otwiera formularz celu. Od 26.12.2026 pod Dziś pokazuje jednorazowe pytanie o dobrowolne statystyki (`UsageCountsInvitation`), a od 27.12.2026 przekazuje ekranowi Premium tryb, z którego przyszedł użytkownik (`feature`).",
+      "reviewedHash": "0501b5ca0998ae4115ec10ba4bd7e5c6a2999b5001c98ef829883f968ce97a1f",
       "flow": "Start aplikacji i nawigacja"
     },
     "patternly/src/features/review/MistakesReviewScreen.tsx": {
@@ -1330,9 +1350,9 @@
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/practice/PracticeHubScreen.tsx": {
-      "description": "Prowadzi do trybów praktyki; udostępnia dedykowane wejście Approach Challenge (z oczekiwaniem na admission i błędem wejścia), zachowując oddzielne ścieżki egzaminu i sesji praktyki. Zatwierdzony odczyt huba jest punktem interactive w buildzie ze śladem. Stan niedostępności używa `EmptyState fill`; minimalny cel dotyku 44 pt (10.12.2026). Od 10.12.2026 (UI-36/UI-25): oba wejścia Start session w Algorithms Practice przechodzą przez jedną bramkę konfliktu (`openPracticeSessionOrAskAboutConflict`): konflikt z aktywną sesją pokazuje okno Resume/End przed wejściem na trasę. Od 11.12.2026 (UI-35): stany niedostępności rozróżniają `notice` (`EmptyState`) i awarię (`ErrorState`); odznaka Premium ma ton `primary` (nie `info`). Od 11.12.2026 (wieczór): bramka konfliktu dotyczy każdego toru (`abandonConflictingTrainingSession`, `showSheetDialog`, `resumeConflictingSession`); nagłówek toru z `getTrackIconName`; tytuły tematów przez `topicTitleForNode`; aktywny temat to jeden wiersz z tytułem i akcją „Change topic” (`practice-hub-topic`); sekcje przez `SectionLabel` („More ways to practice”). Stan 25.12.2026: zamiast widocznego tytułu zakładki jest `TabScreenName` dla czytnika ekranu (UI-61); start tematu też przechodzi przez bramkę konfliktu sesji. Temat Premium otwiera się przy dostępie `allowed` (UI-79); brak dostępu i dostęp chwilowo niesprawdzony mają osobne komunikaty. `usePremiumAccessRevision` odświeża ekran po zmianie dostępu.",
+      "description": "Prowadzi do trybów praktyki; udostępnia dedykowane wejście Approach Challenge (z oczekiwaniem na admission i błędem wejścia), zachowując oddzielne ścieżki egzaminu i sesji praktyki. Zatwierdzony odczyt huba jest punktem interactive w buildzie ze śladem. Stan niedostępności używa `EmptyState fill`; minimalny cel dotyku 44 pt (10.12.2026). Od 10.12.2026 (UI-36/UI-25): oba wejścia Start session w Algorithms Practice przechodzą przez jedną bramkę konfliktu (`openPracticeSessionOrAskAboutConflict`): konflikt z aktywną sesją pokazuje okno Resume/End przed wejściem na trasę. Od 11.12.2026 (UI-35): stany niedostępności rozróżniają `notice` (`EmptyState`) i awarię (`ErrorState`); odznaka Premium ma ton `primary` (nie `info`). Od 11.12.2026 (wieczór): bramka konfliktu dotyczy każdego toru (`abandonConflictingTrainingSession`, `showSheetDialog`, `resumeConflictingSession`); nagłówek toru z `getTrackIconName`; tytuły tematów przez `topicTitleForNode`; aktywny temat to jeden wiersz z tytułem i akcją „Change topic” (`practice-hub-topic`); sekcje przez `SectionLabel` („More ways to practice”). Stan 25.12.2026: zamiast widocznego tytułu zakładki jest `TabScreenName` dla czytnika ekranu (UI-61); start tematu też przechodzi przez bramkę konfliktu sesji. Temat Premium otwiera się przy dostępie `allowed` (UI-79); brak dostępu i dostęp chwilowo niesprawdzony mają osobne komunikaty. `usePremiumAccessRevision` odświeża ekran po zmianie dostępu. Od 27.12.2026 dotknięcie zablokowanego trybu przekazuje go ekranowi Premium jako `feature`.",
       "flow": "Sesja, odpowiedź i trwały wynik",
-      "reviewedHash": "1eccb9df61f90553aad4794e12cae8f5a766dc0b469f67eb8625bc701193e731"
+      "reviewedHash": "07d1c8937a2777e9fe5fad116eb54887a3714e2dc8b521acabbe49acbf08036f"
     },
     "patternly/src/features/practice/PracticeSessionScreen.tsx": {
       "description": "Kieruje do wariantu sesji praktyki i przedstawia interakcję pytania. Stały BackLink zachowuje cel/callback; zapis i ocenianie należą do warstwy application. Odpowiedź ma trwały szkic i podgląd feedbacku przed zatwierdzeniem; znaczniki wizualne działają tylko ze śladem. Stany niedostępności sesji używają `EmptyState fill` (10.12.2026). Od 10.12.2026 (UI-36): ekran konfliktu aktywnej sesji (dla deep linków) uproszczony — tytuł „{{mode}} is in progress” i akcja Resume; pytanie praktyki ma podkreślone terminy słownika (`buildPracticeGlossaryInput`). Od 11.12.2026 (UI-35): ekrany niedostępności używają `ErrorState` zamiast `EmptyState fill`; treść i akcje bez zmian. Od 11.12.2026 (wieczór): ekran konfliktu dla deep linków i okno „End and start” nazywają sesję z torem (`conflictSessionLabel`) i kończą dokładną sesję przez `abandonConflictingTrainingSession`; Resume przez `resumeConflictingSession` (zmiana aktywnego toru); okna przez `showSheetDialog`. Stan 25.12.2026: słownik dostaje `occurrence` (sesja i wystąpienie pytania), żeby zajrzenie do definicji przed odpowiedzią zapisać jako pomoc (G4). Start praktyki Algorithms przekazuje `nodeId` wybranego tematu (UI-79).",
@@ -1340,8 +1360,8 @@
       "flow": "Sesja, odpowiedź i trwały wynik"
     },
     "patternly/src/features/premium/PremiumPurchaseScreen.tsx": {
-      "description": "Zakup i restore Premium oraz jawna dostępność sklepu. Nieautoryzowany lokalny Gość ma istniejące przejście do AccountEntry opisane signedOutAccount; zmiana etykiety nie zmienia dostępu lub dopuszczenia zakupu. Równoległy WIP opisany statycznie, bez odbioru tego zakresu produktu. Od 11.12.2026 (UI-26): stany ekranu rozdzielone — `loadBlock`, `statusNotice` (jeden komunikat na przyczynę), akcja główna zależy od stanu (zakup, zarządzanie przy aktywnej subskrypcji), wiersze restore/manage/refresh/szczegóły w `SettingsGroup` z `ListRow`. Brzmienie tekstów prawnych bez zmian. Od 11.12.2026 (UI-FIX-E2): nagłówek grupy „Already subscribed?” jest ukryty przy aktywnym Premium (`hasSubscription`); grupa wierszy restore/manage/refresh pozostaje. Od 11.12.2026 (wieczór): okno z tekstem prawnym idzie przez `showSheetDialog` (UI-55), nie przez `Alert.alert`; logika zakupu bez zmian. Stan 25.12.2026: warunki są zwinięte, dopóki zakup nie jest możliwy (UI-68); brak akceptacji Terms zastępuje zakup jednym przyciskiem do Terms; nazwa sklepu zależy od platformy, a dane sprzedawcy wymagają konta.",
-      "reviewedHash": "e339fc6d8e63894314e28e887a0afe11224c24169192600085a5fb8800dc02aa",
+      "description": "Zakup i restore Premium oraz jawna dostępność sklepu. Nieautoryzowany lokalny Gość ma istniejące przejście do AccountEntry opisane signedOutAccount; zmiana etykiety nie zmienia dostępu lub dopuszczenia zakupu. Równoległy WIP opisany statycznie, bez odbioru tego zakresu produktu. Od 11.12.2026 (UI-26): stany ekranu rozdzielone — `loadBlock`, `statusNotice` (jeden komunikat na przyczynę), akcja główna zależy od stanu (zakup, zarządzanie przy aktywnej subskrypcji), wiersze restore/manage/refresh/szczegóły w `SettingsGroup` z `ListRow`. Brzmienie tekstów prawnych bez zmian. Od 11.12.2026 (UI-FIX-E2): nagłówek grupy „Already subscribed?” jest ukryty przy aktywnym Premium (`hasSubscription`); grupa wierszy restore/manage/refresh pozostaje. Od 11.12.2026 (wieczór): okno z tekstem prawnym idzie przez `showSheetDialog` (UI-55), nie przez `Alert.alert`; logika zakupu bez zmian. Stan 25.12.2026: dane sklepu zależą od platformy (UI-68); brak akceptacji Terms zastępuje zakup jednym przyciskiem do Terms; nazwa sklepu zależy od platformy, a dane sprzedawcy wymagają konta. Od 27.12.2026 ekran ma szklane powierzchnie, nagłówek i trzy korzyści (na początku ta, z której przyszedł użytkownik); pod przyciskiem zakupu zawsze widać odnowienie, a pozostałe warunki są zwinięte. „Kup” bez zgody niczego nie kupuje, tylko wskazuje i ogłasza brakującą zgodę; nieudane wczytanie oferty można ponowić. Od 28.12.2026 zakup wysyła `withdrawalLossAcknowledged: true`. Otwarcie ekranu trafia do dobrowolnych liczników.",
+      "reviewedHash": "bfee38ee41ed21eed5bc3b9b7fb34bd1346fd177d48995d4a4ba708ebfc8cc66",
       "flow": "Premium i zakup"
     },
     "patternly/src/infrastructure/runtime/EnvironmentGate.tsx": {
@@ -1460,9 +1480,9 @@
       "flow": "Treść od producenta do sesji"
     },
     "patternly/app.config.js": {
-      "description": "Build configuration emits ACM fixture markers only for the explicit non-production smoke create/resume operation with a valid run UUID; malformed or partial fixture inputs fail closed. Since the 24.11.2026 performance programme it has no `updates` block (expo-updates removed, no OTA), registers the native iOS plugins (PatternlyCore, PatternlyFirstScreen, deferred native startup, bundled content assets) and accepts the perf-build flag only for local loopback smoke builds, never on EAS or production. Source reading, not build or device evidence. Od 10.12.2026 Android versionCode 8 (było 6); poza tym bez zmian w kontrakcie konfiguracji. Stan 25.12.2026: Android versionCode 15 (było 8); reszta kontraktu konfiguracji bez zmian.",
+      "description": "Build configuration emits ACM fixture markers only for the explicit non-production smoke create/resume operation with a valid run UUID; malformed or partial fixture inputs fail closed. Since the 24.11.2026 performance programme it has no `updates` block (expo-updates removed, no OTA), registers the native iOS plugins (PatternlyCore, PatternlyFirstScreen, deferred native startup, bundled content assets) and accepts the perf-build flag only for local loopback smoke builds, never on EAS or production. Source reading, not build or device evidence. Od 10.12.2026 Android versionCode 8 (było 6); poza tym bez zmian w kontrakcie konfiguracji. Stan 25.12.2026: Android versionCode 15 (było 8); reszta kontraktu konfiguracji bez zmian. Od 27.12.2026 na iOS rejestruje pod `MMKVCore` z `native/ios-system-aes/MMKVCore.podspec` (szyfrowanie magazynu systemowym AES); Android bez zmian.",
       "flow": "Start aplikacji i nawigacja",
-      "reviewedHash": "edf74762bf6c28253630c088f1cea2c91750aab3082896db51c5eaa597ab0e32"
+      "reviewedHash": "3fb21d42a960a61ce02a9d1217ca2fce727abde0b6d06efb25f97988056d467a"
     },
     "patternly/scripts/prepareLegalReview.mjs": {
       "description": "Tworzy prywatny pakiet porównawczy 14 dokumentów/7 locale, z hashami, widocznymi unresolved markers i statusem UNAPPROVED/testOnly/deployable=false; nie zatwierdza ani nie eksportuje do produkcji.",
@@ -1505,9 +1525,9 @@
       "reviewedHash": "31e9c9b566830d90c0a305f743bcf9c945c40b9715ac03b24b8059fc21ad0d6a"
     },
     "patternly-backend/src/modules/users/store.ts": {
-      "description": "Registration checks deletion candidates against exact provider/keyVersion/HMAC-derived document ID before honoring TTL expiry; malformed/mismatched markers fail closed. Od 25.12.2026 `pinSessionAuthorization` zwraca także `userId`, którego używa usuwanie konta ze strony.",
+      "description": "Registration checks deletion candidates against exact provider/keyVersion/HMAC-derived document ID before honoring TTL expiry; malformed/mismatched markers fail closed. Od 25.12.2026 `pinSessionAuthorization` zwraca także `userId`, którego używa usuwanie konta ze strony. Od 28.12.2026 `recordPurchaseConfirmation` zapisuje opcjonalne potwierdzenie wiedzy o utracie prawa odstąpienia.",
       "flow": "Dane, prywatność i zgłoszenia",
-      "reviewedHash": "9837f87eb7f7e9f788a059ee941063b610ca78b29f48987dfd7108f96e20c731"
+      "reviewedHash": "c0c130a28b7e30a0666ea53e565889432d1703ab3abaad3befa696a7aa3da1c3"
     },
     "patternly-backend/scripts/isolated-emulator-test-runner.mjs": {
       "description": "Uruchamia izolowane suites wyłącznie dla demo i dokładnych adresów loopback; zajęte porty blokują start. Opcjonalny timeoutMs (POSIX, maksymalnie600s) obejmuje CLI i emulatory we własnej grupie procesów: SIGTERM, po5s SIGKILL i wynik124; konfiguracja tymczasowa jest sprzątana. Brak timeoutMs zachowuje istniejący sposób uruchamiania.",
@@ -1585,9 +1605,9 @@
       "reviewedHash": "9ec20949733406eebea3b0b47a00fceff6437cd4ff9b07a92eec06c1b2c2b821"
     },
     "patternly-backend/tests/firestore.emulator.test.ts": {
-      "description": "Regresje emulatora dla konta, generacji autoryzacji, danych i usuwania. Scenariusze potwierdzeń zakupu jawnie wstrzykują reader bez aktywnej subskrypcji; sprawdzają Terms, immediate-start i replay po zmianie generacji. Fixture origin produkcji używa spójnej mapy Premium. Nie jest to dowód zakupów u dostawcy ani backup restore. PAT-CODE-011 dodaje fizyczny readback staged drzewa, brakujących rodziców, blokadę complete/proof przy residualach, częściowy cleanup i retry/takeover z odmową staremu workerowi oraz konflikt accountId. PAT-CODE-012 rozdziela aktywny, prawidłowo wygasły oraz malformed tombstone; stary worker wywołuje obecny cleanup i rzeczywisty fence, z odmową oraz pełnym readback bez zmiany potomka, użytkownika i aktualnej operacji. Nie zmienia readera ani retencji. RC-DELETE-01 używa jawnej testowej fikstury braku klienta RC; produkcja nadal odmawia bez konfiguracji. Syntetyczne checkpointy po etapie RC mają jawne accepted przed testowanym cleanup. Kodowe scenariusze zastąpiono osobną negatywną kontrolą tras; wspólne usuwanie nadal obejmuje historyczne rekordy kodów. Test concurrent sync zachowuje dotychczasowe asercje; delegat rejestruje bezpieczną kategorię końcowego wyjątku, a tylko po nie200 wykonuje ograniczony readback przed cleanup. Sam opis testu nie potwierdza wykonania gałęzi awarii lub usunięcia niestabilności. Od 25.12.2026 scenariusz usuwania konta ze strony: wystarcza świeże logowanie w przeglądarce, logowanie starsze niż ostatnie odwołanie sesji jest odrzucane, status wznawia operację po sekrecie, a powtórne wywołanie po usunięciu dostaje 401 `authentication_required`.",
+      "description": "Regresje emulatora dla konta, generacji autoryzacji, danych i usuwania. Scenariusze potwierdzeń zakupu jawnie wstrzykują reader bez aktywnej subskrypcji; sprawdzają Terms, immediate-start i replay po zmianie generacji. Fixture origin produkcji używa spójnej mapy Premium. Nie jest to dowód zakupów u dostawcy ani backup restore. PAT-CODE-011 dodaje fizyczny readback staged drzewa, brakujących rodziców, blokadę complete/proof przy residualach, częściowy cleanup i retry/takeover z odmową staremu workerowi oraz konflikt accountId. PAT-CODE-012 rozdziela aktywny, prawidłowo wygasły oraz malformed tombstone; stary worker wywołuje obecny cleanup i rzeczywisty fence, z odmową oraz pełnym readback bez zmiany potomka, użytkownika i aktualnej operacji. Nie zmienia readera ani retencji. RC-DELETE-01 używa jawnej testowej fikstury braku klienta RC; produkcja nadal odmawia bez konfiguracji. Syntetyczne checkpointy po etapie RC mają jawne accepted przed testowanym cleanup. Kodowe scenariusze zastąpiono osobną negatywną kontrolą tras; wspólne usuwanie nadal obejmuje historyczne rekordy kodów. Test concurrent sync zachowuje dotychczasowe asercje; delegat rejestruje bezpieczną kategorię końcowego wyjątku, a tylko po nie200 wykonuje ograniczony readback przed cleanup. Sam opis testu nie potwierdza wykonania gałęzi awarii lub usunięcia niestabilności. Od 25.12.2026 scenariusz usuwania konta ze strony: wystarcza świeże logowanie w przeglądarce, logowanie starsze niż ostatnie odwołanie sesji jest odrzucane, status wznawia operację po sekrecie, a powtórne wywołanie po usunięciu dostaje 401 `authentication_required`. Od 26–28.12.2026: `withdrawalLossAcknowledged: false` daje 400, a dopisanie go później do tego samego potwierdzenia 409; liczniki strony i aplikacji zapisują tylko sumy dzienne bez śladu osoby, a nieznana strona, ścieżka lub tryb trafia do `other`.",
       "flow": "Dane, prywatność i zgłoszenia",
-      "reviewedHash": "fcf699fa55a9cbd23e6ee34ae21d17e04f31a28202593a32a2b536d82b3bad88"
+      "reviewedHash": "76bebb6b8f0d6676f671499773ea4046f0410890b7509cf53aa14c6fa6d5f9b1"
     },
     "patternly-backend/tests/fixtures/accountLifecycleCrashWorker.ts": {
       "description": "Worker IPC B4: przed initializeApp wymaga wspólnej konfiguracji demo/loopback oraz kanału IPC. Wykonuje rzeczywisty efekt Admin SDK revoke/deletion i zatrzymuje się po potwierdzeniu IPC przed finalizacją operacji, umożliwiając SIGKILL z parenta. RC-DELETE-01 używa jawnej testowej fikstury braku klienta RC; produkcja nadal odmawia bez konfiguracji.",
@@ -1705,8 +1725,8 @@
       "reviewedHash": "d3eed907dd3e78f86c21576261c5f498414d25cc11737352cc60e09e693bb3a4"
     },
     "patternly/src/legal/legalDocumentMap.test.ts": {
-      "description": "Regresje mapy siedmiu locale, draftów i odmowy release bez zatwierdzenia. Syntetyczne APPROVED ma SHA-256 związany z 14 wyrenderowanymi dokumentami przez istniejący helper, a mapa sprawdza wartości przekazanego źródła. Testy nie zmieniają rzeczywistego approval ani treści źródłowych.",
-      "reviewedHash": "dc32a23d4654691fb6b6d782b9aec352ed183a1961bc5e0aa8f96974ba02e3d7",
+      "description": "Regresje mapy siedmiu locale, draftów i odmowy release bez zatwierdzenia. Syntetyczne APPROVED ma SHA-256 związany z 14 wyrenderowanymi dokumentami przez istniejący helper, a mapa sprawdza wartości przekazanego źródła. Testy nie zmieniają rzeczywistego approval ani treści źródłowych. Od 26.12.2026 prawdziwe źródło jest zatwierdzone, więc przypadek odmowy sam ustawia UNAPPROVED.",
+      "reviewedHash": "9e32af18c7879db7b741aff00ebace81fd1f35d8da0f057df724b44e9b13e751",
       "flow": "Dane, prywatność i zgłoszenia"
     },
     "patternly/src/legal/providerRegistrationDocuments.test.ts": {
@@ -1840,9 +1860,9 @@
       "reviewedHash": "28f04c989cd50457fdc27502b8d24efd923d82f06d716f2321a3ecb7e05ee249"
     },
     "patternly-web/.github/workflows/verify.yml": {
-      "description": "Workflow WEB: przypięte wejścia APP/CONTENT czyta z `demo-source-pins.json` (od 02.12.2026; aktualizacja razem ze snapshotem przez `npm run bump:demo-pins`), więc nowe commity APP nie czerwienią weryfikacji. Wykonuje canonical/build/legal/admin/demo gates; uprawnienia tylko do odczytu. Od 25.12.2026 osobny krok `npm run test:account-deletion` (panel usuwania konta) po testach zachowania panelu admina.",
+      "description": "Workflow WEB: przypięte wejścia APP/CONTENT czyta z `demo-source-pins.json` (od 02.12.2026; aktualizacja razem ze snapshotem przez `npm run bump:demo-pins`), więc nowe commity APP nie czerwienią weryfikacji. Wykonuje canonical/build/legal/admin/demo gates; uprawnienia tylko do odczytu. Od 25.12.2026 osobny krok `npm run test:account-deletion` (panel usuwania konta) po testach zachowania panelu admina. Od 26.12.2026 osobny krok `npm run test:web-analytics`.",
       "flow": "Witryna, demo i panel",
-      "reviewedHash": "917c7e2afe19721ffdcb2defce136dd10fbe3289498b5c14e4422735225d3435"
+      "reviewedHash": "71d895b84603a82af3ebb79bfa040220ea3a2b9c3531dcef6852ab91a96919d1"
     },
     "patternly-web/scripts/current-demo-contract.mjs": {
       "description": "Wspólny kontrakt verifiera i recordera: uruchamia rzeczywisty createPublicDemoCatalog producenta APP i porównuje pełny katalog z projekcją zwalidowanych bieżących źródeł, locków i puli Free. Dla obrazu odczytuje bank z historycznej rewizji APP wskazanej w manifeście, sprawdza jego SHA256 i pełną zgodność wybranego pytania z aktualnym źródłem CONTENT. Nie wymaga równości historycznego i bieżącego hasha całego banku.",
@@ -2035,14 +2055,14 @@
       "reviewedHash": "8e932ed6681c14a8291dc6bc6679b235ef2e48ba0cd488b657e2cbdba37d6b3f"
     },
     "patternly-web/scripts/verify-local.mjs": {
-      "description": "Sprawdza render lokalnego testowego legal i metadata w wybranym testowym output albo domyślnym dist, w tym pięć marketingowych URL sitemap z Backend System Design. Korzysta z preview tego samego outputu; testowy legal nie oznacza zatwierdzenia źródła prawnego. Od 25.12.2026 kod logowania Firebase nie jest już zakazany globalnie: kontrola osiągalności sprawdza, że żadna strona poza `account-deletion.html` nie może go załadować, także przez leniwy chunk.",
+      "description": "Sprawdza render lokalnego testowego legal i metadata w wybranym testowym output albo domyślnym dist, w tym dziesięć marketingowych URL sitemap (strona główna i dziewięć przewodników) oraz rysunki dziewięciu ścieżek. Korzysta z preview tego samego outputu; testowy legal nie oznacza zatwierdzenia źródła prawnego. Od 25.12.2026 kod logowania Firebase nie jest już zakazany globalnie: kontrola osiągalności sprawdza, że żadna strona poza `account-deletion.html` nie może go załadować, także przez leniwy chunk.",
       "flow": "Witryna, demo i panel",
-      "reviewedHash": "bc9cac94915aa93d6167975b659023a56af1632c936279f23a7e7bad21cd5045"
+      "reviewedHash": "050c0adfa3a0fc1fcad078b7963481d2102017e2f811d46c62bf24ec0158a978"
     },
     "patternly-web/scripts/seo-content.browser.test.mjs": {
-      "description": "Sprawdza projekcję5marketing/19fixturestron, osiem odmów niebezpiecznego output oraz statyczne odpowiedziHTTP: SSR/metadata/locale/canonical/OG/sitemap/linki/kotwice bez przeglądarki. Osobny test Opera zachowuje crawl/noJS/JS/locale/responsive i granice czterech guide, w tym prawdziwe BackendCTA/Free/Premium/brakdemo. Zadeklarowany test nie jest dowodem wykonania Opery. Od 25.12.2026 projekcja ma 20 stron (doszła `/account-deletion`).",
+      "description": "Sprawdza projekcję stron, osiem odmów niebezpiecznego output oraz statyczne odpowiedziHTTP: SSR/metadata/locale/canonical/OG/sitemap/linki/kotwice bez przeglądarki. Osobny test Opera zachowuje crawl/noJS/JS/locale/responsive i granice przewodników, w tym prawdziwe BackendCTA/Free/Premium/brakdemo. Zadeklarowany test nie jest dowodem wykonania Opery. Od 26.12.2026 projekcja ma 25 stron, w tym 10 marketingowych (strona główna i dziewięć przewodników); test sprawdza też nagłówki, wskazówki i zastrzeżenia przewodników.",
       "flow": "Witryna, demo i panel",
-      "reviewedHash": "d5124ca27ca33c44091ac003b80df34dba6978046308b39658faf336cead8423"
+      "reviewedHash": "0e2c770529b00787345e3120884b3775a0a5fd39826a78b8c1eb3f6bd37da74e"
     },
     "patternly-backend/scripts/qa/sync-conflict-client.test.mjs": {
       "description": "Dedykowane testy kontraktu synchronizacji: rzeczywisty store/HTTP/adapter, oddzielny jawnie wstrzykiwany błąd klasyfikacji oraz pary celu/planu przez aktywowany profil Memory. Deklarują jawny wybór całej pary, legalne dwa tombstones i lokalne usunięcie, zachowanie niezależnego outbox/ACK oraz retry identycznego batcha po rzeczywistym timeout odpowiedzi po zapisie. Lista przypadków nie jest wynikiem ich wykonania lub dowodem native.",
@@ -2050,9 +2070,9 @@
       "reviewedHash": "c66f465b61d3f62299e947a50bdbae2a809eaa487673af1947e703d71628cfba"
     },
     "patternly/src/application/account/accountLifecycle.test.ts": {
-      "description": "Testy usługi cyklu konta na profilach pamięciowych i kontrolowanym API: adopcja, ACK, durable conflict/rebase/whole-pair choice i recovery, w tym odmowa wyboru przy unsupported_changes przed lokalną mutacją. Nowy przypadek: metadane wyboru tracka i odczyt Practice pozostają dostępne, gdy kolejka operacji konta czeka na upload. Nie jest dowodem HTTP lub native. Od 11.12.2026 (wieczór): fixture `acceptGoalPlan` zapisuje parę cel+plan przez repozytoria z kontrolą rewizji, żeby pokryć zapis harmonogramu zaakceptowanego planu razem z celem (O14 W1); nadal nie jest dowodem HTTP lub native. Stan 25.12.2026: dodany przypadek O14 (Redmi): plan zapisany obok celu, który serwer zna już jako duplikat, jest potwierdzany, a konto kończy synchronizację bez ponawiania w kółko.",
+      "description": "Testy usługi cyklu konta na profilach pamięciowych i kontrolowanym API: adopcja, ACK, durable conflict/rebase/whole-pair choice i recovery, w tym odmowa wyboru przy unsupported_changes przed lokalną mutacją. Nowy przypadek: metadane wyboru tracka i odczyt Practice pozostają dostępne, gdy kolejka operacji konta czeka na upload. Nie jest dowodem HTTP lub native. Od 11.12.2026 (wieczór): fixture `acceptGoalPlan` zapisuje parę cel+plan przez repozytoria z kontrolą rewizji, żeby pokryć zapis harmonogramu zaakceptowanego planu razem z celem (O14 W1); nadal nie jest dowodem HTTP lub native. Stan 25.12.2026: dodany przypadek O14 (Redmi): plan zapisany obok celu, który serwer zna już jako duplikat, jest potwierdzany, a konto kończy synchronizację bez ponawiania w kółko. Od 26.12.2026 fixture API ma `recordUsageCount`.",
       "flow": "Konto, Gość i synchronizacja",
-      "reviewedHash": "b1199e1bdcc0e68f8ff778ff88f6445e353d9f1a09a5bca176f4fc19f4308af4"
+      "reviewedHash": "c2cfec13db4ab880d4b35f6db1d0c60374ab59747d4a6506bcd55eedc3596fea"
     },
     "patternly-web/scripts/qa/production-mobile-lab.mjs": {
       "description": "Po matching local-production PASS i dokładnym manifeście oddzielnego kandydata zapisuje sześć zimnych obserwacji mobilnego profilu Opery z CPU4× i jawną siecią. Surowe LCP/navigation/layout-shift mają stałe10s okno po load; to nie INP/p75/fieldCLS/CrUX lub fizyczny telefon. Wyjście musi być poza repo/kandydatem; skrypt nie buduje i nie publikuje.",
@@ -2070,8 +2090,8 @@
       "flow": "Dane, prywatność i zgłoszenia"
     },
     "patternly-backend/src/infrastructure/email/smtpPrivacyEmailSender.ts": {
-      "description": "Transport istniejących odrębnych celów. Receivedlegal: oczekiwany odbiorca przyjęty bez sprzecznej odmowy oznacza acceptance, jawnieodrzucony bezacceptance daje domenowy typederror, niejasny/konfliktowy wynik unknown. Mały prywatny predicate4xx/5xxMAIL/RCPT/DATA współdzieli wyłącznie z istniejącą klasyfikacją purchase bez zmiany jej kontraktu; answered/privacy/security zachowują własne ścieżki. To SMTPacceptance, nie inboxproof.",
-      "reviewedHash": "dc166d2251be74034e63049ec7f82e4d1ddf804cc17ebbdeef2afd9c6c3475f8",
+      "description": "Transport istniejących odrębnych celów. Receivedlegal: oczekiwany odbiorca przyjęty bez sprzecznej odmowy oznacza acceptance, jawnieodrzucony bezacceptance daje domenowy typederror, niejasny/konfliktowy wynik unknown. Mały prywatny predicate4xx/5xxMAIL/RCPT/DATA współdzieli wyłącznie z istniejącą klasyfikacją purchase bez zmiany jej kontraktu; answered/privacy/security zachowują własne ścieżki. To SMTPacceptance, nie inboxproof. Od 28.12.2026 potwierdzenie zakupu (pl/en) zawiera zdanie o utracie prawa odstąpienia po pełnym wykonaniu usługi, tylko gdy kupujący to potwierdził.",
+      "reviewedHash": "8921ce4a8238ecb76ea98e4f257bdfe26f320f12aef5270ff17ec53d32bd86ab",
       "flow": "Dane, prywatność i zgłoszenia"
     },
     "patternly/src/application/account/AccountProfileTransitionLoadingState.tsx": {
@@ -2758,49 +2778,49 @@
       "reviewedHash": "df5ba29d79cf642da2ddc5fe0c54504e5c923c8041a5a9bb5d5cb0dd860bb7f9"
     },
     "patternly/config/public-legal.release.json": {
-      "description": "Jedno źródło publicznych danych prawnych siedmiu locale. Zakres Premium opisuje pierwszy kompletny węzeł Free każdej ścieżki, pozostałe węzły i trzy symulacje Premium oraz warunek wcześniejszej nauki dla review. Android pozostaje UNAPPROVED/null, checkout wyłączony; wartości i wersja nie stanowią odbioru faktów sklepu ani prawa.",
+      "description": "Jedno źródło publicznych danych prawnych siedmiu locale. Zakres Premium opisuje pierwszy kompletny węzeł Free każdej ścieżki, pozostałe węzły i trzy symulacje Premium oraz warunek wcześniejszej nauki dla review. Stan 28.12.2026: dokumenty w wersji `2026-12-31` mają status APPROVED we wszystkich siedmiu językach, a checkout Premium pozostaje wyłączony (`premiumCheckoutEnabled: false`). Zatwierdzenie dotyczy brzmienia dokumentów, nie faktów sklepu.",
       "flow": "Witryna, demo i panel",
-      "reviewedHash": "dafa887007b567880947055a8d3d8e333eba44410a1c04c7ecae49e2408931c1"
+      "reviewedHash": "3e154a536868071735bbbcab095da333cdec3e2179d3c909aa243fa655316540"
     },
     "patternly/src/legal/termsOfService.ts": {
-      "description": "Renderuje EN/PL z przekazanych zmiennych. Sekcja oferty interpoluje kanoniczne premiumServiceScope obok zamiaru miesięcznej subskrypcji bez triala i jawnie wyłączonych zakupów; źródło określa zakres, nie szablon. Nie nadaje approval ani dostępności oferty.",
+      "description": "Renderuje EN/PL z przekazanych zmiennych. Sekcja oferty interpoluje kanoniczne premiumServiceScope obok zamiaru miesięcznej subskrypcji bez triala i jawnie wyłączonych zakupów; źródło określa zakres, nie szablon. Nie nadaje approval ani dostępności oferty. Od 27.12.2026 sekcja odstąpienia mówi, że kupujący w tym samym kroku potwierdza utratę prawa odstąpienia po pełnym wykonaniu usługi; samo rozpoczęcie świadczenia go nie odbiera.",
       "flow": "Witryna, demo i panel",
-      "reviewedHash": "96b7379fddb053ba9e9666f3684caeab2f681a748168f7178fb2119275277bef"
+      "reviewedHash": "e8a13bcbf56b7dc8231b42fd4d57b75923f402432118879253ccfeeb7a1cce28"
     },
     "patternly/src/legal/legalVariablesLocalFixture.ts": {
-      "description": "Istniejący niekanoniczny fixture EN/PL dla smoke/sandbox i testów. Dwa teksty premiumServiceScope odpowiadają potwierdzonemu produktowi Free/Premium; fixture pozostaje odrębny od źródła wydaniowego i nie zatwierdza go.",
+      "description": "Istniejący niekanoniczny fixture EN/PL dla smoke/sandbox i testów. Dwa teksty premiumServiceScope odpowiadają potwierdzonemu produktowi Free/Premium; fixture pozostaje odrębny od źródła wydaniowego i nie zatwierdza go. Stan 28.12.2026: wersja `2026-12-31`, prostsze brzmienie zdań o ADR i sprzedawcy.",
       "flow": "Witryna, demo i panel",
-      "reviewedHash": "53a6f3acbee847db8220a7ad198b1c1b7a043148ca77bacd9ef36519ac1c2782"
+      "reviewedHash": "6bce6566c8ba6cb88bfe5073550dc3fbd6272c2351a10ecd4d6a5be30444c951"
     },
     "patternly/scripts/prepareLegalReview.test.mjs": {
-      "description": "Testuje prywatny renderer i granice zapisu. Regresja Q04 sprawdza siedem tekstów Free/Premium/review oraz ich obecność w rzeczywistym renderze regulaminu, wykrywając zarówno stary opis, jak i nieużywane pole. Wynik testu nie oznacza R01 ani odbioru tłumaczeń prawnych.",
+      "description": "Testuje prywatny renderer i granice zapisu. Regresja Q04 sprawdza siedem tekstów Free/Premium/review oraz ich obecność w rzeczywistym renderze regulaminu, wykrywając zarówno stary opis, jak i nieużywane pole. Wynik testu nie oznacza R01 ani odbioru tłumaczeń prawnych. Stan 28.12.2026: polityka prywatności ma 42 akapity, regulamin 65.",
       "flow": "Witryna, demo i panel",
-      "reviewedHash": "5564a7402960f26dd17ffb2b89977eec14f691176226cee6e6521ad230bdc0f8"
+      "reviewedHash": "a10fe5609aa104e3271ad6a075cad561e34f3e437ead6248d4e1bb3e7d671448"
     },
     "patternly/src/legal/legalTranslationDrafts.de.testOnly.ts": {
-      "description": "Szablony draftów prawnych DE. Sekcja oferty regulaminu interpoluje istniejące terms.premiumServiceScope z jednego źródła, bez własnej kopii zakresu Free/Premium. Pozostałe sekcje i struktura bez zmiany; użycie produkcyjne wymaga osobnego exact approval.",
+      "description": "Szablony draftów prawnych DE. Sekcja oferty regulaminu interpoluje istniejące terms.premiumServiceScope z jednego źródła, bez własnej kopii zakresu Free/Premium. Pozostałe sekcje i struktura bez zmiany; użycie produkcyjne wymaga osobnego exact approval. Stan 28.12.2026: polityka opisuje anonimowe sumy odwiedzin strony i odpowiedzi demo, dobrowolne statystyki aplikacji oraz zapis potwierdzenia utraty prawa odstąpienia; regulamin ma zgodne brzmienie sekcji odstąpienia.",
       "flow": "Witryna, demo i panel",
-      "reviewedHash": "951b2a29e0949b41a510bc009658124730f9ae8cb5376468c1485ca55a785998"
+      "reviewedHash": "95ed7488403dcda5427faeed37425ddc997440093f537cd1faf34ac18c1afcba"
     },
     "patternly/src/legal/legalTranslationDrafts.fr.testOnly.ts": {
-      "description": "Szablony draftów prawnych FR. Sekcja oferty regulaminu interpoluje istniejące terms.premiumServiceScope z jednego źródła, bez własnej kopii zakresu Free/Premium. Pozostałe sekcje i struktura bez zmiany; użycie produkcyjne wymaga osobnego exact approval.",
+      "description": "Szablony draftów prawnych FR. Sekcja oferty regulaminu interpoluje istniejące terms.premiumServiceScope z jednego źródła, bez własnej kopii zakresu Free/Premium. Pozostałe sekcje i struktura bez zmiany; użycie produkcyjne wymaga osobnego exact approval. Stan 28.12.2026: polityka opisuje anonimowe sumy odwiedzin strony i odpowiedzi demo, dobrowolne statystyki aplikacji oraz zapis potwierdzenia utraty prawa odstąpienia; regulamin ma zgodne brzmienie sekcji odstąpienia.",
       "flow": "Witryna, demo i panel",
-      "reviewedHash": "6a58553a4e8f690afe3cc8da28701510cb85fd6e6e5004f58cada889f51a4404"
+      "reviewedHash": "566b338ab29e3f8c630d1eebe6eb5f96b08af2a8bb0efbac06faad8a6868a9ef"
     },
     "patternly/src/legal/legalTranslationDrafts.es.testOnly.ts": {
-      "description": "Szablony draftów prawnych ES. Sekcja oferty regulaminu interpoluje istniejące terms.premiumServiceScope z jednego źródła, bez własnej kopii zakresu Free/Premium. Pozostałe sekcje i struktura bez zmiany; użycie produkcyjne wymaga osobnego exact approval.",
+      "description": "Szablony draftów prawnych ES. Sekcja oferty regulaminu interpoluje istniejące terms.premiumServiceScope z jednego źródła, bez własnej kopii zakresu Free/Premium. Pozostałe sekcje i struktura bez zmiany; użycie produkcyjne wymaga osobnego exact approval. Stan 28.12.2026: polityka opisuje anonimowe sumy odwiedzin strony i odpowiedzi demo, dobrowolne statystyki aplikacji oraz zapis potwierdzenia utraty prawa odstąpienia; regulamin ma zgodne brzmienie sekcji odstąpienia.",
       "flow": "Witryna, demo i panel",
-      "reviewedHash": "94589c22a92deced7ada49bd878ada3b85d4e086d45f9cdcb2ecdcf74f1352c1"
+      "reviewedHash": "228230f6b320ddbd66d14566b0e7ded9a06313edcd2d051f3cede17afb6afc74"
     },
     "patternly/src/legal/legalTranslationDrafts.it.testOnly.ts": {
-      "description": "Szablony draftów prawnych IT. Sekcja oferty regulaminu interpoluje istniejące terms.premiumServiceScope z jednego źródła, bez własnej kopii zakresu Free/Premium. Pozostałe sekcje i struktura bez zmiany; użycie produkcyjne wymaga osobnego exact approval.",
+      "description": "Szablony draftów prawnych IT. Sekcja oferty regulaminu interpoluje istniejące terms.premiumServiceScope z jednego źródła, bez własnej kopii zakresu Free/Premium. Pozostałe sekcje i struktura bez zmiany; użycie produkcyjne wymaga osobnego exact approval. Stan 28.12.2026: polityka opisuje anonimowe sumy odwiedzin strony i odpowiedzi demo, dobrowolne statystyki aplikacji oraz zapis potwierdzenia utraty prawa odstąpienia; regulamin ma zgodne brzmienie sekcji odstąpienia.",
       "flow": "Witryna, demo i panel",
-      "reviewedHash": "53a435dbf7f44413986048f4b54a267df64a15d2c823d9af3b39ccf33a116376"
+      "reviewedHash": "54e03f285c3532aa35acd761e065bd13fda67de30e176ed64bda426e384e8e27"
     },
     "patternly/src/legal/legalTranslationDrafts.et.testOnly.ts": {
-      "description": "Szablony draftów prawnych ET. Sekcja oferty regulaminu interpoluje istniejące terms.premiumServiceScope z jednego źródła, bez własnej kopii zakresu Free/Premium. Pozostałe sekcje i struktura bez zmiany; użycie produkcyjne wymaga osobnego exact approval.",
+      "description": "Szablony draftów prawnych ET. Sekcja oferty regulaminu interpoluje istniejące terms.premiumServiceScope z jednego źródła, bez własnej kopii zakresu Free/Premium. Pozostałe sekcje i struktura bez zmiany; użycie produkcyjne wymaga osobnego exact approval. Stan 28.12.2026: polityka opisuje anonimowe sumy odwiedzin strony i odpowiedzi demo, dobrowolne statystyki aplikacji oraz zapis potwierdzenia utraty prawa odstąpienia; regulamin ma zgodne brzmienie sekcji odstąpienia.",
       "flow": "Witryna, demo i panel",
-      "reviewedHash": "e4e8653bad55d74a2a10efaba4187ea44f7ecaccbe3b4a83cf710046df01c31e"
+      "reviewedHash": "d1150384deae89d98d75157b1e62390c55f2453bd69628bf29fca1d8344bf664"
     },
     "patternly/src/application/coding-interview/approachChallengeSelection.ts": {
       "description": "Wybiera whole-problem pulę ACM z przypiętego banku, dostępnych rodzin/trudności i ustawień. Blueprint: Free 16 / Premium 456 zadań (bank 472). Pusta lista rodzin manual jest poprawnym filtrem zwracającym empty_pool; unknown ID jest odrzucany.",
@@ -3341,7 +3361,7 @@
     "patternly/src/features/premium/PremiumPurchaseView.render.test.mjs": {
       "description": "UI-26: renderowane testy `PremiumPurchaseView` — Gość (jedna akcja logowania), konto bez Premium (zakup jako jedyna akcja główna), zakupy niedostępne (jeden komunikat), Premium aktywne (zarządzanie jako główna akcja); klucze układu we wszystkich językach. Od 11.12.2026 (UI-FIX-E2): `SettingsGroup` bez tytułu. Stan 27.12.2026: pod przyciskiem zakupu widać tylko odnowienie, reszta warunków jest zwinięta (UI-68); wybrana funkcja otwiera listę korzyści; „Kup” bez zgody niczego nie kupuje, tylko wskazuje zgodę; brak akceptacji Terms zastępuje zakup jednym przyciskiem do Terms.",
       "flow": "Premium i zakup",
-      "reviewedHash": "140f1c8df3bd909c827fb5b7d4953dc59f9b21d8c4b256895f27d23bca04ccf0"
+      "reviewedHash": "897e8d4c2fe7bcb50bca579db77dc6622ab135fc2982489b0054a71f85bd3c38"
     },
     "patternly/scripts/qa/deviceUiTests/.gitignore": {
       "description": "Ignoruje generowany `DeviceUITests.xcodeproj/` i `results/` sterownika XCUITest.",
@@ -3521,8 +3541,8 @@
       "reviewedHash": "cbd2369b7bf5d32cc29c624b41e3d060f3c267e2b873fba131fc640cac67e568"
     },
     "patternly-web/src/pages/AccountDeletionPage.jsx": {
-      "description": "Publiczna strona usuwania konta wymagana przez Google Play: kroki w aplikacji, prośba e-mailem, co jest usuwane i co zostaje na jak długo. Panel usuwania po zalogowaniu pokazuje tylko po hydratacji i przy pełnej publicznej konfiguracji; wersja prerenderowana i bez JS go nie zawiera. Adres i okresy powtarzają konfigurację prawną APP (oznaczony skrót).",
-      "reviewedHash": "276639da5889a5ea0695862dc96bbb2eefccb97e60efb8e77b4fbd7e8e7b6f83",
+      "description": "Publiczna strona usuwania konta wymagana przez Google Play: kroki w aplikacji, prośba e-mailem, co jest usuwane i co zostaje na jak długo. Panel usuwania po zalogowaniu pokazuje tylko po hydratacji i przy pełnej publicznej konfiguracji; wersja prerenderowana i bez JS go nie zawiera. Adres i okresy powtarzają konfigurację prawną APP (oznaczony skrót). Od 26.12.2026 w układzie artykułu wspólnym z dokumentami prawnymi.",
+      "reviewedHash": "80fa30593d2407f9a0e3e7e4a631ecbaf040d9d5ee1b48bb3a691fdabc47fd34",
       "flow": "Dane, prywatność i zgłoszenia"
     },
     "patternly-web/src/components/AccountDeletionPanel.jsx": {
@@ -3531,13 +3551,13 @@
       "flow": "Dane, prywatność i zgłoszenia"
     },
     "patternly-web/src/accountDeletionConfig.js": {
-      "description": "Publiczna konfiguracja panelu usuwania konta z `VITE_PUBLIC_*` (Firebase web, origin API, emulator tylko w dev, przełącznik Apple). Niepełna konfiguracja daje `null`, czyli brak panelu na stronie.",
-      "reviewedHash": "b9f2739fa93b20d2fb3ab13ab533c0e7c5f8acd0941167ada27ce54176fa61ea",
+      "description": "Publiczna konfiguracja panelu usuwania konta z `VITE_PUBLIC_*` (Firebase web, origin API, emulator tylko w dev, przełącznik Apple). Niepełna konfiguracja daje `null`, czyli brak panelu na stronie. Od 26.12.2026 kontrola adresu API jest we wspólnym `apiOrigin.js`.",
+      "reviewedHash": "d5576aee48a653648c7887fea60f65bbe906cf967934baea6551a98ff2e7ee3f",
       "flow": "Dane, prywatność i zgłoszenia"
     },
     "patternly-web/src/accountDeletionMain.jsx": {
-      "description": "Wejście klienta strony usuwania konta: hydratuje prerender albo renderuje od zera.",
-      "reviewedHash": "7df055f47e3c7c98540f261ac1066ca7eba780dad649e3dc92756c8ca6b5843a",
+      "description": "Wejście klienta strony usuwania konta: hydratuje prerender albo renderuje od zera. Od 26.12.2026 zgłasza anonimową odsłonę (`countPageView`).",
+      "reviewedHash": "c6f86ff85a676043b0696ce1cf0fa874e632c5fc7e459318a94fe62d4804c01b",
       "flow": "Witryna, demo i panel"
     },
     "patternly-web/scripts/account-deletion.browser.test.mjs": {
@@ -3549,6 +3569,102 @@
       "description": "Atrapa modułu logowania Firebase używana wyłącznie przez test panelu usuwania konta.",
       "reviewedHash": "67fe9929c5b9bd44051e02476e61430d5b058f99befa4d107f5128a59e71e9b2",
       "flow": "Dane, prywatność i zgłoszenia"
+    },
+    "patternly/native/ios-system-aes/MMKVCore.podspec": {
+      "description": "Pod MMKVCore 2.4.0 z dwoma plikami szyfrowania podmienionymi na systemowy CommonCrypto (iOS); sumy kontrolne zatrzymują `pod install` po zmianie wersji.",
+      "reviewedHash": "e41096df8dc7f322c6e1662b900e83dc65ffb07ffb6d3df673d206cb0f3af08b"
+    },
+    "patternly/native/ios-system-aes/replacement/openssl_cfb128.cpp": {
+      "description": "AES-256-CFB128 przez CommonCrypto w miejsce kodu z MMKV; format plików bez zmian. Błąd szyfru przerywa proces zamiast uszkodzić dane.",
+      "reviewedHash": "32ada98b5cd0a27627983c22a8ca903d1532b4a8dde8a546acddd57fb194c60e"
+    },
+    "patternly/native/ios-system-aes/replacement/openssl_aes.h": {
+      "description": "Nagłówek podmienionego szyfru, zgodny z interfejsem oczekiwanym przez MMKVCore.",
+      "reviewedHash": "077ca3d51087646ead0c55d58526cd5bf5ee7c8cefd795e74d1c19904fec6f09"
+    },
+    "patternly/native/ios-system-aes/test/cfbCli.cpp": {
+      "description": "Pomocniczy program testu porównującego podmieniony szyfr z Node crypto.",
+      "reviewedHash": "e7914d65b7a552031cf663d962a80c6dd297611df52f8c11b6e7667de35db864"
+    },
+    "patternly/scripts/qa/iosSystemAes.test.ts": {
+      "description": "Pilnuje zgodności wersji MMKVCore i na macOS porównuje 300 losowych przypadków podmienionego szyfru z Node crypto. Nie jest odbiorem na urządzeniu.",
+      "reviewedHash": "281c029b1f395f693c14a50aaf69c1a71470fd07a2e28f8eba5487da0edfc924"
+    },
+    "patternly/src/application/usageCounts.ts": {
+      "description": "Dobrowolne statystyki użycia: brak odpowiedzi, nieczytelny lub stary zapis znaczy „nie”. Zgoda i znaczniki żyją w pliku urządzenia `patternly-usage-counts-v1.json`; liczniki offline przepadają, a znacznik powstaje dopiero po przyjęciu przez serwer.",
+      "reviewedHash": "7ffd795c2f51ce4244b75a32e6e876fbb4f34cf83b7e036ef54fc038b37bf64b"
+    },
+    "patternly/src/application/usageCounts.test.ts": {
+      "description": "Testy zgody, jej zmiany i liczników użycia: bez wyraźnego „tak” nic nie jest wysyłane.",
+      "reviewedHash": "7ef8bcf71eaea89e1685a31990ff83d19fd0104e05b8bc23e445fbb7e33dfe6d"
+    },
+    "patternly/src/features/home/UsageCountsConsent.tsx": {
+      "description": "Pytanie o dobrowolne statystyki pod Dziś i przełącznik w „Twoje dane”.",
+      "reviewedHash": "53960b6d8c54cbcd44514464c2c99d6d6ee4834141ff81eef892c6a6d4c15f6d"
+    },
+    "patternly/src/components/GlassLight.tsx": {
+      "description": "Nieruchome światło pod szklanymi powierzchniami; przy ograniczonej przezroczystości płaskie tło.",
+      "reviewedHash": "aa2dc30a7049660ade6bbd64a6ca1789e7077bc4db5e4f94a76dd188f44625d4"
+    },
+    "patternly/src/theme/glass.ts": {
+      "description": "Wspólny styl szklanej powierzchni (`glassSurface`).",
+      "reviewedHash": "f111eed33b339cfcd598d5eb0df972760f2920470bf31c0acf8f38d94e2357f1"
+    },
+    "patternly-backend/scripts/qa/activate-content-package.ts": {
+      "description": "Aktywacja pakietu treści w jawnie podanym projekcie (sandbox albo production, bez domyślnego). `--check` tylko sprawdza, `--activate` zapisuje; niczego nie nadpisuje, konflikt kończy się błędem, token wchodzi przez stdin. Użycie na produkcji wymaga zgody właściciela.",
+      "reviewedHash": "809e393a597217ee749370166116a31f11897b1b3852299ee1b65890d71ff1a8"
+    },
+    "patternly-backend/tests/activateContentPackage.test.ts": {
+      "description": "Pilnuje, że aktywacja pakietu odmawia bez jawnego, znanego projektu.",
+      "reviewedHash": "4c275167a3a501c3134e907d1ff88b3720203c620a103aaf0ec5e47a5d9a787f"
+    },
+    "patternly-backend/src/modules/web-analytics/contracts.ts": {
+      "description": "Kontrakt anonimowych liczników strony: stała lista stron i pięć źródeł wejścia. Strona spoza listy liczy się jako `other`; stan 28.12.2026: dotyczy to pięciu nowych przewodników.",
+      "reviewedHash": "397fc717879e0d3f071b58cc1ab105bfad17ea525be71adc5bbed45ab876b650"
+    },
+    "patternly-backend/src/modules/web-analytics/store.ts": {
+      "description": "Sumy dzienne strony (UTC) w `webAnalyticsDays`, jeden dokument na dzień, oraz raport z okresem porównawczym.",
+      "reviewedHash": "ac8c68c06630c9963f35dc52f1ac824e01bdd87352569cc3b5f1279e1129dd85"
+    },
+    "patternly-backend/src/modules/app-analytics/contracts.ts": {
+      "description": "Kontrakt dobrowolnych liczników aplikacji: cztery zdarzenia pojedyncze i dwa sesji ze ścieżką i trybem z list; nieznane wartości liczą się jako `other`.",
+      "reviewedHash": "5949a4747efd06e7abfe9d735761c7847ebc05c0a52bbca603a79eb7cecc5cf8"
+    },
+    "patternly-backend/src/modules/app-analytics/store.ts": {
+      "description": "Sumy dzienne aplikacji (UTC) w `appAnalyticsDays` i raport operatora; jeden dokument na dzień, więc oznaczony skrót ogranicza zapis do około jednego na sekundę.",
+      "reviewedHash": "467b77a5de3ca7e39442a2030ca516bb4f659a9fe9ca1c0a71fbd860016b797b"
+    },
+    "patternly-web/src/apiOrigin.js": {
+      "description": "Wspólna kontrola adresu API: https, a w trybie dev także lokalny http.",
+      "reviewedHash": "2cd70535d035cced76d500296169b5895bf49e638de9ea5dab62132f89ce8e5a"
+    },
+    "patternly-web/src/webAnalytics.js": {
+      "description": "Anonimowe liczniki odsłon i odpowiedzi demo. Wyłączone bez `VITE_PUBLIC_WEB_ANALYTICS=true` i poprawnego adresu API; wysyła tylko ścieżkę i ogólne źródło, niczego nie zapisuje w przeglądarce.",
+      "reviewedHash": "40540b2f4f4c2b11c67bf882b09e2b120663cfdec30e60b7d640215b7f70abb9"
+    },
+    "patternly-web/scripts/web-analytics.test.mjs": {
+      "description": "Testy liczników strony: domyślne wyłączenie, zakres wysyłanych danych i jedno liczenie odpowiedzi demo na wczytanie.",
+      "reviewedHash": "4f55324dcd15113b40c0369777a67e82fe61c2896351cae68db846863e19d90b"
+    },
+    "patternly-web/src/components/AppScreen.jsx": {
+      "description": "Animowane ekrany aplikacji w telefonach na stronie głównej.",
+      "reviewedHash": "1665a8b58f2846f55f751844b776b9f86e281d204e0d4ab82e22f2acac4883c4"
+    },
+    "patternly-web/src/components/HeroLight.jsx": {
+      "description": "Światło tła w nagłówku strony publicznej.",
+      "reviewedHash": "7b51014bd9d3bfbfe60dc6dba0a690669b6d2df33473f71716d19283baf4ef0e"
+    },
+    "patternly-web/src/components/TrackArt.jsx": {
+      "description": "Rysunki dziewięciu ścieżek dla strony głównej i przewodników.",
+      "reviewedHash": "f4b7ff853b1f4f1092fef6867d9fa427b394251b8910b0a4f2322c8413370fd5"
+    },
+    "patternly-web/src/hooks/useScrollProgress.js": {
+      "description": "Postęp przewijania sekcji, który steruje animacją metody.",
+      "reviewedHash": "a52c819e34fbb1431d839fb922cd0e8907ed7ff22fba2782578ee9be2c8da250"
+    },
+    "patternly-web/src/pointerLight.js": {
+      "description": "Światło podążające za wskaźnikiem na stronie publicznej.",
+      "reviewedHash": "460d100c6b8ff50e8a82c9dba3898ffe75a4ebb1b4dd44cc7f6ab757107ca388"
     }
   },
   "flows": [
@@ -3561,7 +3677,7 @@
         "patternly/src/application/bootstrap",
         "patternly/src/preferences"
       ],
-      "reviewedDigest": "64ec5d2bc88a696543a1413f658987ac4a4284b18d206970377a8383d0307a1f"
+      "reviewedDigest": "0db70f6b6d2319d31e1ff39c7a26d1ce534cc8f3e58a47973c043f9d17858515"
     },
     {
       "name": "Konto, Gość i synchronizacja",
@@ -3573,7 +3689,7 @@
         "patternly-backend/src/modules/users",
         "patternly-backend/src/modules/progress"
       ],
-      "reviewedDigest": "f778b16526029e9b90ae3ca19fc9b9d8373a0351d83e81772e92f4e83aa97f7c"
+      "reviewedDigest": "672d8eee747eb8b8281117492e287bdd25a7a10f55847fcc06fd340ea428a1c6"
     },
     {
       "name": "Treść od producenta do sesji",
@@ -3635,7 +3751,7 @@
         "patternly/scripts/qa/persist13-start-cutpoint-seed.yaml",
         "patternly/scripts/qa/persist13-start-recovery.yaml"
       ],
-      "reviewedDigest": "6742bda1e6bcef844617a8a4e24d60704cf6a84069bb37c7d9a0805ce9619670"
+      "reviewedDigest": "c8f2ce01fbb2fb6bbd897eeb6d9e0dcf5db57bf8be1f54543ed2fb6d697bc367"
     },
     {
       "name": "Cel, plan i postęp",
@@ -3657,7 +3773,7 @@
         "patternly-backend/src/modules/billing",
         "patternly-backend/src/modules/entitlements"
       ],
-      "reviewedDigest": "352b06311ef593473fb969cf64c3e5a91c44f61b9458a23db6bc8a8972a463a6"
+      "reviewedDigest": "74c05bb47249975021ef760c750d49d5dff1cc77abf287f8d3a194f0e3215783"
     },
     {
       "name": "Dane, prywatność i zgłoszenia",
@@ -3670,7 +3786,7 @@
         "patternly-backend/src/modules/security-incidents",
         "patternly-backend/src/modules/retention"
       ],
-      "reviewedDigest": "2f2ee76007a90bca641a2ec34abf406fd5095f13792ccb9a30858324d6ab92a4"
+      "reviewedDigest": "4e45d9f00719de5752ab900e2d55994de0f008e939d42b321a7ff9931b3128e1"
     },
     {
       "name": "Witryna, demo i panel",
@@ -3679,7 +3795,7 @@
         "patternly-content/scripts/review",
         "patternly-backend/src/modules/admin"
       ],
-      "reviewedDigest": "04c99b53de4a3d7acd6e83326512c3fc63ea17000d18b2039f80ce027c5146ba"
+      "reviewedDigest": "d048c7613098967e155b9aafdac027a042a53328c4715ad4fa6143728c44f9c8"
     }
   ]
 }
