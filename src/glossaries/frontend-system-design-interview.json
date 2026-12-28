@@ -1,0 +1,980 @@
+{
+  "schemaVersion": "patternly-glossary-v1",
+  "trackId": "frontend-system-design-interview",
+  "terms": [
+    {
+      "termId": "abort-controller",
+      "term": "AbortController",
+      "aliases": [
+        "AbortController",
+        "AbortSignal",
+        "abort"
+      ],
+      "definition": "A browser API for cancelling work such as a fetch request that is no longer needed.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
+    },
+    {
+      "termId": "accessibility-screen-reader",
+      "term": "Screen reader",
+      "aliases": [
+        "screen reader",
+        "screen readers",
+        "screen-reader"
+      ],
+      "definition": "Software that reads the interface aloud or in braille, relying on the page's structure, names and roles.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Glossary/Screen_reader"
+    },
+    {
+      "termId": "aria",
+      "term": "ARIA",
+      "aliases": [
+        "ARIA",
+        "WAI-ARIA"
+      ],
+      "definition": "Attributes that describe roles, states and names to assistive technology when plain HTML cannot express them.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA"
+    },
+    {
+      "termId": "avif",
+      "term": "AVIF",
+      "aliases": [
+        "AVIF"
+      ],
+      "definition": "A modern image format that usually gives much smaller files than JPEG at similar quality.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types"
+    },
+    {
+      "termId": "background-sync",
+      "term": "Background Sync",
+      "aliases": [
+        "Background Sync"
+      ],
+      "definition": "A browser API that lets a service worker finish queued work once connectivity returns; support is limited to some browsers.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API"
+    },
+    {
+      "termId": "bearer-token",
+      "term": "Bearer token",
+      "aliases": [
+        "bearer",
+        "bearer token",
+        "bearer credentials"
+      ],
+      "definition": "A credential that grants access to whoever presents it, so it must be kept from URLs and logs.",
+      "sourceRef": "https://datatracker.ietf.org/doc/html/rfc6750"
+    },
+    {
+      "termId": "bfcache",
+      "term": "Back/forward cache (bfcache)",
+      "aliases": [
+        "bfcache",
+        "back/forward cache",
+        "back forward cache"
+      ],
+      "definition": "A browser cache of the whole live page, so Back and Forward restore it instantly with its state.",
+      "sourceRef": "https://web.dev/articles/bfcache"
+    },
+    {
+      "termId": "bff",
+      "term": "Backend for frontend (BFF)",
+      "aliases": [
+        "BFF",
+        "backend for frontend"
+      ],
+      "definition": "A server layer built for one frontend that gathers and shapes data from other services for that client.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends"
+    },
+    {
+      "termId": "build-manifest",
+      "term": "Build manifest",
+      "aliases": [
+        "manifest"
+      ],
+      "definition": "A file produced by the build that lists the output files and how they relate to source entries.",
+      "sourceRef": "https://vite.dev/guide/backend-integration.html"
+    },
+    {
+      "termId": "bundle",
+      "term": "Bundle",
+      "aliases": [
+        "bundle",
+        "bundles"
+      ],
+      "definition": "A file, or set of files, that a build tool produces by combining an app's modules for the browser.",
+      "sourceRef": "https://webpack.js.org/concepts/"
+    },
+    {
+      "termId": "cache-api",
+      "term": "Cache API",
+      "aliases": [
+        "Caches API",
+        "Cache API",
+        "Cache Storage"
+      ],
+      "definition": "Browser storage for request and response pairs that a page or service worker manages itself.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/API/Cache"
+    },
+    {
+      "termId": "cache-control",
+      "term": "Cache-Control",
+      "aliases": [
+        "Cache-Control",
+        "max-age",
+        "no-store"
+      ],
+      "definition": "The HTTP header that tells browsers and shared caches whether and for how long a response may be stored and reused.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control"
+    },
+    {
+      "termId": "canary",
+      "term": "Canary release",
+      "aliases": [
+        "canary",
+        "staged rollout",
+        "gradual rollout"
+      ],
+      "definition": "Releasing a change to a small share of users first and widening it only if measurements stay healthy.",
+      "sourceRef": "https://martinfowler.com/bliki/CanaryRelease.html"
+    },
+    {
+      "termId": "cdn",
+      "term": "Content delivery network (CDN)",
+      "aliases": [
+        "CDN",
+        "CDNs"
+      ],
+      "definition": "Servers spread around the world that keep copies of files close to users, so responses arrive faster.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Glossary/CDN"
+    },
+    {
+      "termId": "ci",
+      "term": "Continuous integration (CI)",
+      "aliases": [
+        "CI"
+      ],
+      "definition": "Automatically building and testing changes as they are merged, so problems show early.",
+      "sourceRef": "https://martinfowler.com/articles/continuousIntegration.html"
+    },
+    {
+      "termId": "cls",
+      "term": "Cumulative Layout Shift (CLS)",
+      "aliases": [
+        "CLS",
+        "Cumulative Layout Shift",
+        "layout shift",
+        "layout shifts"
+      ],
+      "definition": "A Core Web Vital for visual stability: how much visible content moves unexpectedly. A score of 0.1 or less is considered good.",
+      "sourceRef": "https://web.dev/articles/cls"
+    },
+    {
+      "termId": "code-splitting",
+      "term": "Code splitting",
+      "aliases": [
+        "code splitting",
+        "code-splitting",
+        "code-split",
+        "dynamic import"
+      ],
+      "definition": "Breaking the JavaScript bundle into smaller parts that are loaded only when needed.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Glossary/Code_splitting"
+    },
+    {
+      "termId": "combobox",
+      "term": "Combobox",
+      "aliases": [
+        "combobox",
+        "comboboxes"
+      ],
+      "definition": "An input combined with a popup list of choices that the user can type into or pick from.",
+      "sourceRef": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"
+    },
+    {
+      "termId": "controlled-component",
+      "term": "Controlled and uncontrolled inputs",
+      "aliases": [
+        "controlled",
+        "uncontrolled"
+      ],
+      "definition": "A controlled input takes its value from component state; an uncontrolled one keeps its own value in the DOM.",
+      "sourceRef": "https://react.dev/reference/react-dom/components/input"
+    },
+    {
+      "termId": "core-web-vitals",
+      "term": "Core Web Vitals",
+      "aliases": [
+        "Core Web Vitals"
+      ],
+      "definition": "Google's three user-experience metrics: LCP for loading, INP for responsiveness and CLS for visual stability.",
+      "sourceRef": "https://web.dev/articles/vitals"
+    },
+    {
+      "termId": "correlation-id",
+      "term": "Correlation ID",
+      "aliases": [
+        "correlation",
+        "correlation ID",
+        "request ID",
+        "trace ID"
+      ],
+      "definition": "An identifier passed through requests and logs so events belonging to one operation can be joined.",
+      "sourceRef": "https://opentelemetry.io/docs/concepts/context-propagation/"
+    },
+    {
+      "termId": "cors",
+      "term": "CORS",
+      "aliases": [
+        "CORS",
+        "another origin",
+        "cross-origin"
+      ],
+      "definition": "Browser rules that let a server allow pages from other origins to read its responses.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS"
+    },
+    {
+      "termId": "crdt",
+      "term": "CRDT",
+      "aliases": [
+        "CRDT",
+        "CRDTs"
+      ],
+      "definition": "A data structure that replicas can edit independently and later merge to the same result without a central arbiter.",
+      "sourceRef": "https://crdt.tech/"
+    },
+    {
+      "termId": "csp",
+      "term": "Content Security Policy (CSP)",
+      "aliases": [
+        "CSP",
+        "Content Security Policy"
+      ],
+      "definition": "A response header that restricts where scripts and other resources may load from, limiting the damage of injected content.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP"
+    },
+    {
+      "termId": "csr",
+      "term": "Client-side rendering (CSR)",
+      "aliases": [
+        "CSR",
+        "client-side rendering",
+        "client-rendered"
+      ],
+      "definition": "Building the page content in the browser with JavaScript after a mostly empty document has loaded.",
+      "sourceRef": "https://web.dev/articles/rendering-on-the-web"
+    },
+    {
+      "termId": "csrf",
+      "term": "Cross-site request forgery (CSRF)",
+      "aliases": [
+        "CSRF",
+        "cross-site request forgery"
+      ],
+      "definition": "An attack that makes a signed-in user's browser send an unwanted request to a site, using its cookies automatically.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF"
+    },
+    {
+      "termId": "cursor-pagination",
+      "term": "Cursor pagination",
+      "aliases": [
+        "cursor-paginated",
+        "cursor pagination",
+        "cursor-based",
+        "opaque cursors"
+      ],
+      "definition": "Paging by passing a marker of the last item received, so inserts and deletes do not shift or repeat results.",
+      "sourceRef": "https://graphql.org/learn/pagination/"
+    },
+    {
+      "termId": "debounce",
+      "term": "Debounce",
+      "aliases": [
+        "debounce",
+        "debounced",
+        "debouncing"
+      ],
+      "definition": "Waiting until a burst of events has paused for a set time before running a function once.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Glossary/Debounce"
+    },
+    {
+      "termId": "design-system",
+      "term": "Design system",
+      "aliases": [
+        "design system",
+        "design-system"
+      ],
+      "definition": "A shared set of components, design tokens and usage rules that keeps products consistent.",
+      "sourceRef": "https://www.nngroup.com/articles/design-systems-101/"
+    },
+    {
+      "termId": "design-token",
+      "term": "Design token",
+      "aliases": [
+        "design token",
+        "design tokens"
+      ],
+      "definition": "A named design value, such as a colour or spacing size, reused across platforms instead of hard-coded numbers.",
+      "sourceRef": "https://www.designtokens.org/TR/drafts/format/"
+    },
+    {
+      "termId": "dom",
+      "term": "Document Object Model (DOM)",
+      "aliases": [
+        "DOM"
+      ],
+      "definition": "The tree of objects the browser builds from a page, which scripts read and change.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model"
+    },
+    {
+      "termId": "end-to-end-test",
+      "term": "End-to-end test",
+      "aliases": [
+        "end-to-end test",
+        "end-to-end tests",
+        "E2E"
+      ],
+      "definition": "A test that drives the whole application the way a user would, through a real browser.",
+      "sourceRef": "https://martinfowler.com/articles/practical-test-pyramid.html"
+    },
+    {
+      "termId": "error-boundary",
+      "term": "Error boundary",
+      "aliases": [
+        "error boundary",
+        "error boundaries"
+      ],
+      "definition": "A React component that catches rendering errors below it and shows fallback UI instead of a blank page.",
+      "sourceRef": "https://react.dev/reference/react/Component"
+    },
+    {
+      "termId": "etag",
+      "term": "ETag",
+      "aliases": [
+        "ETag",
+        "ETags",
+        "If-Match"
+      ],
+      "definition": "A version tag of a response; the client can send it back to revalidate a copy or to refuse overwriting a newer version.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/ETag"
+    },
+    {
+      "termId": "event-loop",
+      "term": "Event loop",
+      "aliases": [
+        "event loop",
+        "microtask",
+        "microtasks"
+      ],
+      "definition": "The mechanism that runs JavaScript tasks one at a time, running queued microtasks such as promise callbacks before the next task.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+    },
+    {
+      "termId": "feature-flag",
+      "term": "Feature flag",
+      "aliases": [
+        "feature flag",
+        "feature flags",
+        "flag"
+      ],
+      "definition": "A switch that turns a feature on or off at run time without a new deployment.",
+      "sourceRef": "https://martinfowler.com/articles/feature-toggles.html"
+    },
+    {
+      "termId": "fetch-priority",
+      "term": "Fetch priority",
+      "aliases": [
+        "fetchpriority",
+        "fetch priority"
+      ],
+      "definition": "A hint that raises or lowers how urgently the browser loads one resource compared with others of the same kind.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/fetchPriority"
+    },
+    {
+      "termId": "focus-management",
+      "term": "Focus management",
+      "aliases": [
+        "focus behavior",
+        "focus management",
+        "focus trap",
+        "focus contract"
+      ],
+      "definition": "Deciding which element receives keyboard focus when content opens, changes or closes, so keyboard and screen reader users are not lost.",
+      "sourceRef": "https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/"
+    },
+    {
+      "termId": "font-subsetting",
+      "term": "Font subsetting",
+      "aliases": [
+        "unicode-range",
+        "font subset",
+        "subsets"
+      ],
+      "definition": "Splitting a web font into smaller files by character range so only the needed ones are downloaded.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@font-face/unicode-range"
+    },
+    {
+      "termId": "graphql",
+      "term": "GraphQL",
+      "aliases": [
+        "GraphQL"
+      ],
+      "definition": "A query language for APIs where the client states exactly which fields it needs, usually from a single endpoint.",
+      "sourceRef": "https://graphql.org/learn/"
+    },
+    {
+      "termId": "http3",
+      "term": "HTTP/3",
+      "aliases": [
+        "HTTP/3"
+      ],
+      "definition": "The version of HTTP that runs over QUIC instead of TCP.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP_3"
+    },
+    {
+      "termId": "httponly",
+      "term": "HttpOnly and SameSite cookies",
+      "aliases": [
+        "HttpOnly",
+        "SameSite"
+      ],
+      "definition": "Cookie attributes: HttpOnly hides the cookie from scripts, and SameSite limits sending it with cross-site requests.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie"
+    },
+    {
+      "termId": "hydration",
+      "term": "Hydration",
+      "aliases": [
+        "hydration",
+        "hydrate",
+        "hydrates",
+        "hydrated"
+      ],
+      "definition": "Running client code over server-rendered HTML to attach event handlers and state, so the page becomes interactive.",
+      "sourceRef": "https://react.dev/reference/react-dom/client/hydrateRoot"
+    },
+    {
+      "termId": "idempotency-key",
+      "term": "Idempotency key",
+      "aliases": [
+        "idempotency key",
+        "idempotency keys",
+        "idempotent"
+      ],
+      "definition": "A unique value sent with a write so the server can recognise a retry and not apply it twice.",
+      "sourceRef": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/"
+    },
+    {
+      "termId": "iframe",
+      "term": "iframe",
+      "aliases": [
+        "iframe",
+        "iframes"
+      ],
+      "definition": "An element that embeds another document in the page. The browser keeps a cross-origin document separate from the parent page; a same-origin one is not isolated unless the sandbox attribute restricts it.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe"
+    },
+    {
+      "termId": "indexeddb",
+      "term": "IndexedDB",
+      "aliases": [
+        "IndexedDB"
+      ],
+      "definition": "A browser database for larger amounts of structured data, with indexes and transactions.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API"
+    },
+    {
+      "termId": "innerhtml",
+      "term": "innerHTML",
+      "aliases": [
+        "innerHTML"
+      ],
+      "definition": "A DOM property that parses a string as HTML; putting untrusted text into it can run attacker code.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML"
+    },
+    {
+      "termId": "inp",
+      "term": "Interaction to Next Paint (INP)",
+      "aliases": [
+        "INP",
+        "Interaction to Next Paint"
+      ],
+      "definition": "A Core Web Vital for responsiveness: how long the page takes to show the next frame after clicks, taps and key presses. 200 ms or less is considered good.",
+      "sourceRef": "https://web.dev/articles/inp"
+    },
+    {
+      "termId": "lazy-loading",
+      "term": "Lazy loading",
+      "aliases": [
+        "lazy loading",
+        "lazy-loading",
+        "lazy load",
+        "lazy-load",
+        "lazy-loaded"
+      ],
+      "definition": "Delaying the load of code or media until it is needed, for example when it comes near the viewport.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Lazy_loading"
+    },
+    {
+      "termId": "lcp",
+      "term": "Largest Contentful Paint (LCP)",
+      "aliases": [
+        "LCP",
+        "Largest Contentful Paint"
+      ],
+      "definition": "A Core Web Vital: the time until the largest image or text block in the viewport is rendered. 2.5 seconds or less is considered good.",
+      "sourceRef": "https://web.dev/articles/lcp"
+    },
+    {
+      "termId": "local-storage",
+      "term": "localStorage",
+      "aliases": [
+        "localStorage"
+      ],
+      "definition": "Small string key–value storage in the browser that persists across visits and is read and written synchronously.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage"
+    },
+    {
+      "termId": "localization",
+      "term": "Localization",
+      "aliases": [
+        "localization",
+        "localized",
+        "localised",
+        "locale",
+        "locales"
+      ],
+      "definition": "Adapting an interface to a language and region, including text, plural forms, dates and number formats.",
+      "sourceRef": "https://www.w3.org/International/questions/qa-i18n"
+    },
+    {
+      "termId": "main-thread",
+      "term": "Main thread",
+      "aliases": [
+        "main thread",
+        "main-thread"
+      ],
+      "definition": "The single browser thread that runs page JavaScript, handles input and does most rendering work, so long tasks on it block the page.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Glossary/Main_thread"
+    },
+    {
+      "termId": "microfrontend",
+      "term": "Microfrontend",
+      "aliases": [
+        "microfrontend",
+        "microfrontends",
+        "micro-frontend",
+        "micro-frontends"
+      ],
+      "definition": "A part of a web app that a separate team builds and deploys independently and that is composed with the others.",
+      "sourceRef": "https://martinfowler.com/articles/micro-frontends.html"
+    },
+    {
+      "termId": "modal-dialog",
+      "term": "Modal dialog",
+      "aliases": [
+        "modal",
+        "modals",
+        "modal dialog"
+      ],
+      "definition": "A window over the page that must be handled before the rest can be used; focus stays inside it until it closes.",
+      "sourceRef": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"
+    },
+    {
+      "termId": "monorepo",
+      "term": "Monorepo",
+      "aliases": [
+        "monorepo"
+      ],
+      "definition": "One repository that holds several projects, so shared changes can be made together.",
+      "sourceRef": "https://monorepo.tools/"
+    },
+    {
+      "termId": "offline-queue",
+      "term": "Offline mutation queue",
+      "aliases": [
+        "offline mutations",
+        "offline queue",
+        "queued offline"
+      ],
+      "definition": "Writes made without a connection, stored on the device and sent in order once the connection returns.",
+      "sourceRef": "https://web.dev/articles/offline-cookbook"
+    },
+    {
+      "termId": "operational-transformation",
+      "term": "Operational transformation (OT)",
+      "aliases": [
+        "OT",
+        "operational transformation"
+      ],
+      "definition": "A collaborative editing technique that adjusts concurrent operations against each other, usually with a central server ordering them.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Operational_transformation"
+    },
+    {
+      "termId": "optimistic-update",
+      "term": "Optimistic update",
+      "aliases": [
+        "optimistic update",
+        "optimistic updates",
+        "optimistic delete",
+        "optimistic",
+        "optimistically"
+      ],
+      "definition": "Showing the expected result in the interface before the server confirms it, and undoing it if the request fails.",
+      "sourceRef": "https://react.dev/reference/react/useOptimistic"
+    },
+    {
+      "termId": "p75",
+      "term": "75th percentile (p75)",
+      "aliases": [
+        "p75",
+        "75th percentile"
+      ],
+      "definition": "The value that 75% of measurements are at or below; Core Web Vitals are judged at this point.",
+      "sourceRef": "https://web.dev/articles/defining-core-web-vitals-thresholds"
+    },
+    {
+      "termId": "partial-hydration",
+      "term": "Partial hydration",
+      "aliases": [
+        "partial hydration",
+        "islands"
+      ],
+      "definition": "Hydrating only the interactive parts of a server-rendered page and leaving the rest as plain HTML.",
+      "sourceRef": "https://docs.astro.build/en/concepts/islands/"
+    },
+    {
+      "termId": "preconnect",
+      "term": "Preconnect",
+      "aliases": [
+        "preconnect"
+      ],
+      "definition": "A hint to set up the connection to another origin early, before the first request to it.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/preconnect"
+    },
+    {
+      "termId": "prefetch",
+      "term": "Prefetch",
+      "aliases": [
+        "prefetch",
+        "prefetches",
+        "prefetching"
+      ],
+      "definition": "Fetching a resource that is likely to be needed for a later navigation, at low priority.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/prefetch"
+    },
+    {
+      "termId": "preflight",
+      "term": "Preflight request",
+      "aliases": [
+        "preflight",
+        "OPTIONS request"
+      ],
+      "definition": "An OPTIONS request the browser sends first to ask whether a cross-origin request with certain methods or headers is allowed.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Glossary/Preflight_request"
+    },
+    {
+      "termId": "preload",
+      "term": "Preload",
+      "aliases": [
+        "preload",
+        "preloads",
+        "preloading"
+      ],
+      "definition": "A hint that makes the browser fetch a resource early because the current page will need it soon.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/preload"
+    },
+    {
+      "termId": "progressive-enhancement",
+      "term": "Progressive enhancement",
+      "aliases": [
+        "progressive enhancement"
+      ],
+      "definition": "Building the core function so it works with basic HTML first, then adding richer behaviour where the browser supports it.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Glossary/Progressive_Enhancement"
+    },
+    {
+      "termId": "race-condition",
+      "term": "Race condition",
+      "aliases": [
+        "race condition",
+        "out of order",
+        "out-of-order"
+      ],
+      "definition": "A bug where the result depends on which of two operations happens to finish first, such as an older response overwriting a newer one.",
+      "sourceRef": "https://en.wikipedia.org/wiki/Race_condition"
+    },
+    {
+      "termId": "reduced-motion",
+      "term": "Reduced motion",
+      "aliases": [
+        "reduced motion",
+        "prefers-reduced-motion"
+      ],
+      "definition": "A user's system setting asking for less animation, which pages can read with a CSS media query.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion"
+    },
+    {
+      "termId": "referrer",
+      "term": "Referrer",
+      "aliases": [
+        "referrer"
+      ],
+      "definition": "The address of the page that a request or navigation comes from, which the browser may send in the Referer header. If that URL holds private data, it can leak to other sites.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy"
+    },
+    {
+      "termId": "reflow",
+      "term": "Layout (reflow)",
+      "aliases": [
+        "forced synchronous layout",
+        "layout thrashing",
+        "layout work"
+      ],
+      "definition": "The browser's calculation of element sizes and positions. Reading a layout value right after changing styles forces it to run immediately.",
+      "sourceRef": "https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing"
+    },
+    {
+      "termId": "rest-api",
+      "term": "REST API",
+      "aliases": [
+        "REST"
+      ],
+      "definition": "A web API style where URLs name resources and HTTP methods such as GET, POST, PUT and DELETE say what to do with them.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Glossary/REST"
+    },
+    {
+      "termId": "rtl",
+      "term": "Right-to-left (RTL) text",
+      "aliases": [
+        "right-to-left",
+        "RTL",
+        "text direction"
+      ],
+      "definition": "Writing direction used by languages such as Arabic and Hebrew, which affects layout and mixed-direction text.",
+      "sourceRef": "https://www.w3.org/International/questions/qa-html-dir"
+    },
+    {
+      "termId": "rum",
+      "term": "Real user monitoring (RUM)",
+      "aliases": [
+        "RUM",
+        "field data",
+        "real user monitoring"
+      ],
+      "definition": "Performance measurements collected from real visitors on their own devices and networks, unlike lab tests.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Rum-vs-Synthetic"
+    },
+    {
+      "termId": "service-worker",
+      "term": "Service worker",
+      "aliases": [
+        "service worker",
+        "service workers"
+      ],
+      "definition": "A background script between a site and the network that can answer requests from a cache and support offline use.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API"
+    },
+    {
+      "termId": "session-cookie",
+      "term": "Session cookie",
+      "aliases": [
+        "session cookie",
+        "session cookies",
+        "ambient session"
+      ],
+      "definition": "A cookie that identifies a signed-in session and is attached by the browser to matching requests automatically.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies"
+    },
+    {
+      "termId": "source-map",
+      "term": "Source map",
+      "aliases": [
+        "source map",
+        "source maps"
+      ],
+      "definition": "A file that maps built code back to the original sources, so errors can be read in terms of the code that was written.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Glossary/Source_map"
+    },
+    {
+      "termId": "spa",
+      "term": "Single-page application (SPA)",
+      "aliases": [
+        "SPA",
+        "single-page app",
+        "single-page application"
+      ],
+      "definition": "An app that loads one document and then changes the view with JavaScript instead of loading a new page for each screen.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Glossary/SPA"
+    },
+    {
+      "termId": "speculation-rules",
+      "term": "Speculation rules",
+      "aliases": [
+        "speculation rules"
+      ],
+      "definition": "A way to tell the browser which likely next pages to prefetch or prerender.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API"
+    },
+    {
+      "termId": "sri",
+      "term": "Subresource Integrity (SRI)",
+      "aliases": [
+        "Subresource Integrity",
+        "SRI",
+        "integrity check",
+        "integrity hash"
+      ],
+      "definition": "A hash on a script or stylesheet tag; the browser refuses the file if its content does not match.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity"
+    },
+    {
+      "termId": "sse",
+      "term": "Server-sent events (SSE)",
+      "aliases": [
+        "SSE",
+        "server-sent events",
+        "EventSource"
+      ],
+      "definition": "A one-way stream of messages from server to browser over an ordinary HTTP connection, with automatic reconnection.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events"
+    },
+    {
+      "termId": "ssg",
+      "term": "Static site generation (SSG)",
+      "aliases": [
+        "SSG",
+        "static generation",
+        "statically generated",
+        "prerendered",
+        "prerendering"
+      ],
+      "definition": "Producing HTML files ahead of time, at build time, and serving the same file to every visitor.",
+      "sourceRef": "https://web.dev/articles/rendering-on-the-web"
+    },
+    {
+      "termId": "ssr",
+      "term": "Server-side rendering (SSR)",
+      "aliases": [
+        "SSR",
+        "server-side rendering",
+        "server-rendered"
+      ],
+      "definition": "Producing a page's HTML on the server for each request, so content is visible before client JavaScript runs.",
+      "sourceRef": "https://web.dev/articles/rendering-on-the-web"
+    },
+    {
+      "termId": "stale-while-revalidate",
+      "term": "Stale-while-revalidate",
+      "aliases": [
+        "stale-while-revalidate"
+      ],
+      "definition": "A caching rule that serves a slightly out-of-date copy at once while fetching a fresh one in the background.",
+      "sourceRef": "https://web.dev/articles/stale-while-revalidate"
+    },
+    {
+      "termId": "storage-eviction",
+      "term": "Storage quota and eviction",
+      "aliases": [
+        "storage pressure",
+        "storage quota"
+      ],
+      "definition": "Browsers limit how much a site may store and may delete best-effort data when the device runs low on space.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria"
+    },
+    {
+      "termId": "streaming-ssr",
+      "term": "Streaming rendering",
+      "aliases": [
+        "streaming",
+        "streamed"
+      ],
+      "definition": "Sending a page's HTML in pieces as it is produced, so the browser can show the first parts before the server has finished.",
+      "sourceRef": "https://react.dev/reference/react-dom/server/renderToPipeableStream"
+    },
+    {
+      "termId": "telemetry",
+      "term": "Telemetry",
+      "aliases": [
+        "telemetry"
+      ],
+      "definition": "Data an app sends about its own behaviour, such as errors, timings and events.",
+      "sourceRef": "https://opentelemetry.io/docs/concepts/observability-primer/"
+    },
+    {
+      "termId": "tree-shaking",
+      "term": "Tree shaking",
+      "aliases": [
+        "tree shaking",
+        "tree-shaking",
+        "tree-shake",
+        "tree-shaken"
+      ],
+      "definition": "Removing code that is never imported or used from the final bundle.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Glossary/Tree_shaking"
+    },
+    {
+      "termId": "trusted-types",
+      "term": "Trusted Types",
+      "aliases": [
+        "Trusted Types",
+        "Trusted Type"
+      ],
+      "definition": "A browser feature that makes risky sinks such as innerHTML accept only values produced by an approved policy.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API"
+    },
+    {
+      "termId": "unit-test",
+      "term": "Unit test",
+      "aliases": [
+        "unit test",
+        "unit tests"
+      ],
+      "definition": "A fast test of one small piece of code in isolation from the rest of the system.",
+      "sourceRef": "https://martinfowler.com/bliki/UnitTest.html"
+    },
+    {
+      "termId": "virtualization",
+      "term": "List virtualization",
+      "aliases": [
+        "virtualization",
+        "virtualized",
+        "virtualize",
+        "windowing"
+      ],
+      "definition": "Rendering only the list items near the visible area and reusing elements while the user scrolls.",
+      "sourceRef": "https://web.dev/articles/virtualize-long-lists-react-window"
+    },
+    {
+      "termId": "visual-regression",
+      "term": "Visual regression test",
+      "aliases": [
+        "visual tests",
+        "visual regression",
+        "screenshot tests"
+      ],
+      "definition": "A test that compares screenshots of the interface with approved ones to catch unintended visual changes.",
+      "sourceRef": "https://playwright.dev/docs/test-snapshots"
+    },
+    {
+      "termId": "web-worker",
+      "term": "Web worker",
+      "aliases": [
+        "web worker",
+        "web workers",
+        "worker",
+        "workers"
+      ],
+      "definition": "A script that runs on a separate thread, without access to the DOM, and communicates with the page by messages.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers"
+    },
+    {
+      "termId": "websocket",
+      "term": "WebSocket",
+      "aliases": [
+        "WebSocket",
+        "WebSockets"
+      ],
+      "definition": "A long-lived connection over which the browser and server can both send messages at any time.",
+      "sourceRef": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API"
+    }
+  ]
+}

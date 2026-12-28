@@ -1,0 +1,776 @@
+{
+  "schemaVersion": "patternly-glossary-v1",
+  "trackId": "microsoft-azure-ai-fundamentals-ai-901",
+  "terms": [
+    {
+      "termId": "abstractive-summarization",
+      "term": "Abstractive summarization",
+      "aliases": [
+        "abstractive summarization",
+        "abstractive"
+      ],
+      "definition": "A summary written as new sentences that rephrase the source.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/summarization/overview"
+    },
+    {
+      "termId": "accountability",
+      "term": "Accountability",
+      "aliases": [
+        "accountability",
+        "accountable"
+      ],
+      "definition": "The responsible AI principle that people, not the system, stay answerable for how AI is built and used.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-responsible-ai"
+    },
+    {
+      "termId": "ai-agent",
+      "term": "AI agent",
+      "aliases": [
+        "agent",
+        "agents"
+      ],
+      "definition": "An application that uses a model with instructions and tools to decide on and carry out steps toward a goal, not only to reply.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/agents/overview"
+    },
+    {
+      "termId": "analyzer",
+      "term": "Analyzer",
+      "aliases": [
+        "analyzer",
+        "analyzers"
+      ],
+      "definition": "In Content Understanding, a reusable definition of how to process one kind of content and which fields to return.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/analyzer-reference"
+    },
+    {
+      "termId": "api-key",
+      "term": "API key",
+      "aliases": [
+        "API key",
+        "API keys"
+      ],
+      "definition": "A secret string sent with a request to prove the caller may use a resource. Anyone holding it has that access, so it must be kept out of client code.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/authentication"
+    },
+    {
+      "termId": "api-version",
+      "term": "API version",
+      "aliases": [
+        "API version"
+      ],
+      "definition": "The version of a service's programming interface that a request targets; a version the service does not offer is rejected.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/openai/api-version-lifecycle"
+    },
+    {
+      "termId": "azure-language",
+      "term": "Azure Language",
+      "aliases": [
+        "Azure Language"
+      ],
+      "definition": "Azure service with ready-made natural language features such as sentiment analysis, entity recognition, PII detection, key phrases and summarization.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/overview"
+    },
+    {
+      "termId": "azure-speech",
+      "term": "Azure Speech",
+      "aliases": [
+        "Azure Speech"
+      ],
+      "definition": "Azure service for speech to text, text to speech, speech translation and voice features.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/overview"
+    },
+    {
+      "termId": "base64",
+      "term": "Base64",
+      "aliases": [
+        "base64"
+      ],
+      "definition": "A way to write binary data, such as an image, as plain text so it can be placed inside a JSON request.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-with-vision"
+    },
+    {
+      "termId": "batch-transcription",
+      "term": "Batch transcription",
+      "aliases": [
+        "batch transcription"
+      ],
+      "definition": "Speech to text for stored recordings, submitted as a job and collected when it finishes.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/batch-transcription"
+    },
+    {
+      "termId": "benchmark",
+      "term": "Benchmark",
+      "aliases": [
+        "benchmark",
+        "benchmarks"
+      ],
+      "definition": "A standard test set with a scoring method, used to compare models. A high score does not guarantee good results on your own data.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/concepts/model-benchmarks"
+    },
+    {
+      "termId": "chat-completion",
+      "term": "Chat completion",
+      "aliases": [
+        "chat completion",
+        "chat completions",
+        "chat-completion"
+      ],
+      "definition": "An API call that sends a list of messages to a model and receives the next assistant message.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/chatgpt"
+    },
+    {
+      "termId": "citation",
+      "term": "Citation",
+      "aliases": [
+        "citation",
+        "citations"
+      ],
+      "definition": "A reference in an answer to the source it came from, so the reader can check it.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search"
+    },
+    {
+      "termId": "confidence-score",
+      "term": "Confidence score",
+      "aliases": [
+        "confidence",
+        "confidence score",
+        "confidence scores"
+      ],
+      "definition": "A number from 0 to 1 showing how sure a model is about a result; it is often used to decide which results need human review.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/best-practices"
+    },
+    {
+      "termId": "content-extraction",
+      "term": "Content extraction",
+      "aliases": [
+        "content extraction"
+      ],
+      "definition": "The step that reads what is in a file, such as text, layout, tables and transcripts, before fields are filled in.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/document/overview"
+    },
+    {
+      "termId": "content-filter",
+      "term": "Content filter",
+      "aliases": [
+        "content filter",
+        "content filters",
+        "content filtering"
+      ],
+      "definition": "A safety system that checks prompts and replies for harmful categories such as hate, violence, sexual content and self-harm, and blocks or flags them.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry-classic/foundry-models/concepts/content-filter"
+    },
+    {
+      "termId": "content-understanding",
+      "term": "Azure Content Understanding",
+      "aliases": [
+        "Content Understanding"
+      ],
+      "definition": "A Foundry service that turns documents, images, audio and video into structured output that follows a schema you define.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/overview"
+    },
+    {
+      "termId": "context-window",
+      "term": "Context window",
+      "aliases": [
+        "context window"
+      ],
+      "definition": "The largest number of tokens a model can handle in one request, counting the input, the history and the reply.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure"
+    },
+    {
+      "termId": "endpoint",
+      "term": "Endpoint",
+      "aliases": [
+        "endpoint",
+        "endpoints"
+      ],
+      "definition": "The URL that an application sends requests to in order to reach a service or model.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/endpoints"
+    },
+    {
+      "termId": "entra-id",
+      "term": "Microsoft Entra ID",
+      "aliases": [
+        "Entra ID",
+        "Microsoft Entra ID",
+        "Entra"
+      ],
+      "definition": "Microsoft's identity service. Apps and people sign in with it and receive tokens, so no shared key is needed.",
+      "sourceRef": "https://learn.microsoft.com/en-us/entra/fundamentals/what-is-entra"
+    },
+    {
+      "termId": "extractive-summarization",
+      "term": "Extractive summarization",
+      "aliases": [
+        "extractive summarization",
+        "extractive"
+      ],
+      "definition": "A summary made of sentences taken from the source text as they are.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/summarization/overview"
+    },
+    {
+      "termId": "fairness",
+      "term": "Fairness",
+      "aliases": [
+        "fairness",
+        "unfair"
+      ],
+      "definition": "The responsible AI principle that a system should treat comparable people and groups equally well.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-fairness-ml"
+    },
+    {
+      "termId": "false-positive",
+      "term": "False positive",
+      "aliases": [
+        "false positive",
+        "false positives"
+      ],
+      "definition": "A case the system flags as positive although it is not, such as a legitimate message marked as spam.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/machine-learning/how-to-understand-automated-ml"
+    },
+    {
+      "termId": "file-search",
+      "term": "File search",
+      "aliases": [
+        "file search"
+      ],
+      "definition": "An agent tool that indexes uploaded documents and retrieves relevant passages to answer from them.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/file-search"
+    },
+    {
+      "termId": "fine-tuning",
+      "term": "Fine-tuning",
+      "aliases": [
+        "fine-tuning",
+        "fine-tune",
+        "fine-tuned"
+      ],
+      "definition": "Further training a ready model on your own examples so that its behaviour changes; prompting only changes what is sent with a request.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/fine-tuning"
+    },
+    {
+      "termId": "finish-reason",
+      "term": "Finish reason",
+      "aliases": [
+        "finish reason"
+      ],
+      "definition": "A field in a model response that says why generation ended, for example a natural stop, the length limit or a content filter.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry-classic/foundry-models/concepts/content-filter"
+    },
+    {
+      "termId": "foundry-agent",
+      "term": "Foundry agent",
+      "aliases": [
+        "Foundry agent",
+        "Foundry agents",
+        "Foundry Agent Service"
+      ],
+      "definition": "An agent that Foundry Agent Service runs and that applications call by reference. A prompt agent is configured as a model deployment plus instructions and tools; a hosted agent runs your own code.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/agents/overview"
+    },
+    {
+      "termId": "foundry-project",
+      "term": "Foundry project",
+      "aliases": [
+        "Foundry project",
+        "Foundry projects"
+      ],
+      "definition": "A workspace inside a Foundry resource that groups the agents, files, evaluations and connections of one solution.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/how-to/create-projects"
+    },
+    {
+      "termId": "foundry-resource",
+      "term": "Foundry resource",
+      "aliases": [
+        "Foundry resource",
+        "Foundry resources"
+      ],
+      "definition": "The Azure resource that hosts model deployments, AI services and projects. It has its own endpoint, keys and access control.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry-classic/concepts/resource-types"
+    },
+    {
+      "termId": "foundry-sdk",
+      "term": "Foundry SDK",
+      "aliases": [
+        "Foundry SDK"
+      ],
+      "definition": "Microsoft's client libraries for working with a Foundry project from code, for example to call deployed models and run agents.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/how-to/develop/sdk-overview"
+    },
+    {
+      "termId": "generative-ai",
+      "term": "Generative AI",
+      "aliases": [
+        "generative AI",
+        "generative model",
+        "generative models"
+      ],
+      "definition": "AI that creates new content, such as text, images, audio or code, from a prompt.",
+      "sourceRef": "https://learn.microsoft.com/en-us/training/modules/fundamentals-generative-ai/"
+    },
+    {
+      "termId": "governance",
+      "term": "Governance",
+      "aliases": [
+        "governance"
+      ],
+      "definition": "The rules, roles and checks an organisation uses to decide how AI systems are approved, monitored and changed.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai/govern"
+    },
+    {
+      "termId": "grounding",
+      "term": "Grounding",
+      "aliases": [
+        "grounding",
+        "grounded",
+        "ground a"
+      ],
+      "definition": "Tying a result to trusted source material: a model answers from documents supplied with the request, or an extracted value is linked to the place it was read from.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation"
+    },
+    {
+      "termId": "human-oversight",
+      "term": "Human oversight",
+      "aliases": [
+        "human oversight",
+        "oversight",
+        "human review"
+      ],
+      "definition": "A person who can check, correct or stop what an AI system does, with the time and information needed to do it.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-responsible-ai"
+    },
+    {
+      "termId": "image-classification",
+      "term": "Image classification",
+      "aliases": [
+        "image classification"
+      ],
+      "definition": "Giving a whole image a label from a set of categories.",
+      "sourceRef": "https://learn.microsoft.com/en-us/training/modules/introduction-computer-vision/2-overview"
+    },
+    {
+      "termId": "image-generation",
+      "term": "Image generation",
+      "aliases": [
+        "image generation",
+        "GPT-image-1"
+      ],
+      "definition": "Creating or editing pictures from a text prompt with a generative model.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/dall-e"
+    },
+    {
+      "termId": "inclusiveness",
+      "term": "Inclusiveness",
+      "aliases": [
+        "inclusiveness",
+        "inclusive"
+      ],
+      "definition": "The responsible AI principle that a system should work for people with different abilities, languages and backgrounds.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-responsible-ai"
+    },
+    {
+      "termId": "json-schema",
+      "term": "Schema",
+      "aliases": [
+        "schema",
+        "schemas"
+      ],
+      "definition": "A formal description of the shape data must have: which fields exist, their types and which are required.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/structured-outputs"
+    },
+    {
+      "termId": "key-phrase-extraction",
+      "term": "Key phrase extraction",
+      "aliases": [
+        "key phrase",
+        "key phrases",
+        "key phrase extraction"
+      ],
+      "definition": "Returning the main talking points of a text as a short list of phrases.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/key-phrase-extraction/overview"
+    },
+    {
+      "termId": "large-language-model",
+      "term": "Large language model",
+      "aliases": [
+        "large language model",
+        "large language models",
+        "language model",
+        "language models"
+      ],
+      "definition": "A model trained on very large amounts of text that predicts the next tokens, which lets it answer, summarize, translate and write.",
+      "sourceRef": "https://learn.microsoft.com/en-us/training/modules/fundamentals-generative-ai/"
+    },
+    {
+      "termId": "latency",
+      "term": "Latency",
+      "aliases": [
+        "latency"
+      ],
+      "definition": "The time between sending a request and receiving the response.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/latency"
+    },
+    {
+      "termId": "max-output-tokens",
+      "term": "Max output tokens",
+      "aliases": [
+        "max output tokens",
+        "max tokens"
+      ],
+      "definition": "A request setting that caps how long the model's reply may be. A reply that reaches the cap is cut off.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/latency"
+    },
+    {
+      "termId": "mcp",
+      "term": "Model Context Protocol (MCP)",
+      "aliases": [
+        "MCP",
+        "Model Context Protocol"
+      ],
+      "definition": "An open protocol that lets an AI app or agent discover and use tools and data offered by a separate server.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/model-context-protocol"
+    },
+    {
+      "termId": "microsoft-foundry",
+      "term": "Microsoft Foundry",
+      "aliases": [
+        "Foundry"
+      ],
+      "definition": "Microsoft's Azure platform for building AI apps and agents, with a model catalog, deployments, agent tools and evaluations in one place. It was previously called Azure AI Foundry.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry"
+    },
+    {
+      "termId": "model-card",
+      "term": "Model card",
+      "aliases": [
+        "model card",
+        "model cards",
+        "model's card"
+      ],
+      "definition": "The description page of a model: what it can do, supported inputs and outputs, languages, context length, limits and licence.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/concepts/foundry-models-overview"
+    },
+    {
+      "termId": "model-catalog",
+      "term": "Model catalog",
+      "aliases": [
+        "model catalog",
+        "Foundry catalog"
+      ],
+      "definition": "The list of models in Foundry from Microsoft and other providers, with a card and deployment options for each.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/concepts/foundry-models-overview"
+    },
+    {
+      "termId": "model-deployment",
+      "term": "Model deployment",
+      "aliases": [
+        "deployment",
+        "deployments"
+      ],
+      "definition": "A named instance of a model that you create so applications can call it. Each deployment has its own name, model version, capacity and content filter settings.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/create-model-deployments"
+    },
+    {
+      "termId": "multi-agent",
+      "term": "Multi-agent design",
+      "aliases": [
+        "multi-agent"
+      ],
+      "definition": "A design in which several specialised agents share a task and pass work or results to one another.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/ai-agent-design-patterns"
+    },
+    {
+      "termId": "multimodal-model",
+      "term": "Multimodal model",
+      "aliases": [
+        "multimodal",
+        "multimodal model"
+      ],
+      "definition": "A model that accepts or produces more than one kind of data, such as text together with images or audio.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-with-vision"
+    },
+    {
+      "termId": "named-entity-recognition",
+      "term": "Named entity recognition (NER)",
+      "aliases": [
+        "named entity recognition",
+        "NER",
+        "entity recognition"
+      ],
+      "definition": "Finding items in text and labelling them by category, such as person, organisation, location, date or quantity.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/named-entity-recognition/overview"
+    },
+    {
+      "termId": "object-detection",
+      "term": "Object detection",
+      "aliases": [
+        "object detection"
+      ],
+      "definition": "Finding objects in an image and returning a label and a bounding box for each.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/concept-object-detection"
+    },
+    {
+      "termId": "ocr",
+      "term": "Optical character recognition (OCR)",
+      "aliases": [
+        "OCR"
+      ],
+      "definition": "Reading printed or handwritten text from images and scanned documents into machine-readable text.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/computer-vision/overview-ocr"
+    },
+    {
+      "termId": "phrase-list",
+      "term": "Phrase list",
+      "aliases": [
+        "phrase list",
+        "phrase lists"
+      ],
+      "definition": "Words and names supplied with a recognition request so that speech to text is more likely to hear them correctly.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/improve-accuracy-phrase-list"
+    },
+    {
+      "termId": "pii-detection",
+      "term": "PII detection",
+      "aliases": [
+        "PII",
+        "personally identifiable information",
+        "personal identifiers"
+      ],
+      "definition": "Finding personally identifiable information, such as names, phone numbers or account numbers, in order to protect or redact it.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/personally-identifiable-information/overview"
+    },
+    {
+      "termId": "playground",
+      "term": "Playground",
+      "aliases": [
+        "playground"
+      ],
+      "definition": "A page in the portal where you try a model or agent with your own prompts and settings before writing any code.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/concepts/concept-playgrounds"
+    },
+    {
+      "termId": "question-answering",
+      "term": "Question answering",
+      "aliases": [
+        "question answering",
+        "FAQ"
+      ],
+      "definition": "Returning the best answer to a user's question from a curated set of content such as FAQ pages.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/question-answering/overview"
+    },
+    {
+      "termId": "quota",
+      "term": "Quota",
+      "aliases": [
+        "quota",
+        "regional capacity"
+      ],
+      "definition": "The limit on how much model capacity, such as tokens per minute, a subscription can assign to deployments in a region.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/quota"
+    },
+    {
+      "termId": "rag",
+      "term": "Retrieval-augmented generation (RAG)",
+      "aliases": [
+        "RAG",
+        "retrieval-augmented generation"
+      ],
+      "definition": "A pattern that first searches your own content for relevant passages and then gives them to the model together with the question.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation"
+    },
+    {
+      "termId": "rate-limit",
+      "term": "Rate limit",
+      "aliases": [
+        "rate limit",
+        "rate limits",
+        "429",
+        "Too Many Requests"
+      ],
+      "definition": "A cap on requests or tokens per time window. When it is exceeded, the service answers with HTTP 429 and the client should wait and retry.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/openai/quotas-limits"
+    },
+    {
+      "termId": "rbac",
+      "term": "Role-based access control (RBAC)",
+      "aliases": [
+        "RBAC",
+        "role assignment",
+        "role assignments"
+      ],
+      "definition": "Access control where a user, group or application gets a role at a chosen scope, and the role defines which actions are allowed.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview"
+    },
+    {
+      "termId": "real-time-transcription",
+      "term": "Real-time transcription",
+      "aliases": [
+        "real-time transcription",
+        "real-time recognition"
+      ],
+      "definition": "Speech to text that returns results while the audio is still being spoken or streamed.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-to-text"
+    },
+    {
+      "termId": "responsible-ai",
+      "term": "Responsible AI",
+      "aliases": [
+        "responsible AI"
+      ],
+      "definition": "Microsoft's approach to building AI, built on six principles: fairness, reliability and safety, privacy and security, inclusiveness, transparency and accountability.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-responsible-ai"
+    },
+    {
+      "termId": "rest-api",
+      "term": "REST API",
+      "aliases": [
+        "REST",
+        "REST API"
+      ],
+      "definition": "A web interface where a program sends HTTP requests to addresses that represent resources and usually receives JSON back.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+    },
+    {
+      "termId": "sdk",
+      "term": "SDK",
+      "aliases": [
+        "SDK",
+        "SDKs"
+      ],
+      "definition": "Software development kit: ready-made client libraries and tools for calling a service from a particular programming language.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/how-to/develop/sdk-overview"
+    },
+    {
+      "termId": "sentiment-analysis",
+      "term": "Sentiment analysis",
+      "aliases": [
+        "sentiment analysis",
+        "sentiment"
+      ],
+      "definition": "Labelling text as positive, negative, neutral or mixed, with confidence scores.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/sentiment-opinion-mining/overview"
+    },
+    {
+      "termId": "speech-to-text",
+      "term": "Speech to text",
+      "aliases": [
+        "speech to text",
+        "speech-to-text",
+        "speech recognition"
+      ],
+      "definition": "Turning spoken audio into written text; also called speech recognition.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-to-text"
+    },
+    {
+      "termId": "summarization",
+      "term": "Summarization",
+      "aliases": [
+        "summarization"
+      ],
+      "definition": "Producing a shorter version of a document or conversation that keeps the main points.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/summarization/overview"
+    },
+    {
+      "termId": "system-message",
+      "term": "System message",
+      "aliases": [
+        "system message",
+        "system messages",
+        "system prompt"
+      ],
+      "definition": "The instructions sent to a chat model before the conversation, setting its role, rules, tone and output format.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/advanced-prompt-engineering"
+    },
+    {
+      "termId": "temperature",
+      "term": "Temperature",
+      "aliases": [
+        "temperature"
+      ],
+      "definition": "A sampling setting that controls randomness: low values give more predictable replies, high values more varied ones.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/prompt-engineering"
+    },
+    {
+      "termId": "text-classification",
+      "term": "Text classification",
+      "aliases": [
+        "text classification",
+        "custom text classification"
+      ],
+      "definition": "Assigning one or more categories to a piece of text.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/custom-text-classification/overview"
+    },
+    {
+      "termId": "text-to-speech",
+      "term": "Text to speech",
+      "aliases": [
+        "text to speech",
+        "text-to-speech",
+        "speech synthesis",
+        "synthesized voice"
+      ],
+      "definition": "Turning written text into spoken audio; also called speech synthesis.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/text-to-speech"
+    },
+    {
+      "termId": "token",
+      "term": "Token",
+      "aliases": [
+        "tokens"
+      ],
+      "definition": "The unit of text a language model reads and writes, often a word or part of a word. Limits and prices are counted in tokens.",
+      "sourceRef": "https://learn.microsoft.com/en-us/dotnet/ai/conceptual/understanding-tokens"
+    },
+    {
+      "termId": "tool-calling",
+      "term": "Tool calling",
+      "aliases": [
+        "tool call",
+        "tool calls",
+        "tool calling",
+        "function calling"
+      ],
+      "definition": "The model asks for a named function or service to be run with certain arguments; the result is returned to the model to continue.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/function-calling"
+    },
+    {
+      "termId": "top-p",
+      "term": "Top p",
+      "aliases": [
+        "top_p",
+        "top-p"
+      ],
+      "definition": "A sampling setting that limits the choice of the next token to the most likely ones whose probabilities add up to p.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/prompt-engineering"
+    },
+    {
+      "termId": "transparency",
+      "term": "Transparency",
+      "aliases": [
+        "transparency",
+        "transparent"
+      ],
+      "definition": "The responsible AI principle that people should know they are dealing with AI, what it can and cannot do, and how results are reached.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/machine-learning/concept-responsible-ai"
+    },
+    {
+      "termId": "vision-model",
+      "term": "Vision-enabled model",
+      "aliases": [
+        "vision model",
+        "vision-enabled model"
+      ],
+      "definition": "A chat model that can take images as input and answer in text about what they show.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/gpt-with-vision"
+    },
+    {
+      "termId": "voice-live",
+      "term": "Voice Live",
+      "aliases": [
+        "Voice Live"
+      ],
+      "definition": "An Azure Speech API for real-time spoken conversations with an agent or model, combining listening, the model and speaking over one connection.",
+      "sourceRef": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/voice-live"
+    }
+  ]
+}

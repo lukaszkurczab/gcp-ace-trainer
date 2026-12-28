@@ -1,7 +1,7 @@
 {
   "schemaVersion": "patternly-content-trust-manifest-v1",
-  "lockSha": "a651d69f699e8653e8f26fbbeb25955357923839b10bdec5a75bd45cbc9ebecb",
-  "ledgerSha": "9ee7fbe3549447787080377d7caa9bc8340b5d05f5d28a0f83ed5bb572ca47a1",
+  "lockSha": "003311ef82dea411794d1bff23ffeeef3d9fd691f82bf4dd0dd0f277a957fe04",
+  "ledgerSha": "1949cbb2157da8a25c9b07a718ea92058e9122a14478da8130ddaa35738da719",
   "artifacts": [
     {
       "trackId": "aws-certified-solutions-architect-associate",
@@ -21,7 +21,7 @@
     },
     {
       "trackId": "frontend-system-design-interview",
-      "sha": "65c3865e6a1dede2aede961ffcb6d02053abd6e9751dcc6fb0665e6e32fcf52c"
+      "sha": "90c89cc9102cfbb4ad8458a210d763c69fb2f6185aababd6ba36df5fea65c07e"
     },
     {
       "trackId": "google-cloud-associate-cloud-engineer",
@@ -33,7 +33,7 @@
     },
     {
       "trackId": "microsoft-azure-ai-fundamentals-ai-901",
-      "sha": "2db07710c2f4553cf8deb5a6deafec1dc1f0a9ab1689a01b683feb1c196d32e0"
+      "sha": "9336b639ec978fd1263dad29b1e3185db8298619771ac9aa36cedc1ebeef87e4"
     },
     {
       "trackId": "object-oriented-design-interview",
