@@ -128,7 +128,7 @@ export function PremiumPurchaseScreen({ navigation, route }: Props) {
         confirmationId: Crypto.randomUUID(), termsVersion: legalVariables.documentVersion.en,
         productIdentifier: loadState.package.purchaseProductIdentifier ?? loadState.package.product.identifier,
         store: loadState.package.store, storefrontPrice: loadState.package.product.priceString,
-        locale: legalLocale, immediateStartRequested: true,
+        locale: legalLocale, immediateStartRequested: true, withdrawalLossAcknowledged: true,
       });
     } catch {
       if (actor.isCurrent() && coordinatorRef.current === coordinator) setManagementFailure("failure");

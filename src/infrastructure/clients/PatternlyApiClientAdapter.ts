@@ -767,7 +767,7 @@ export type PatternlyApiClient = Readonly<{
   exchangeAccountSession: () => Promise<Readonly<{ customToken: string }>>;
   registerAccount: (input: AccountRegistrationInputDto) => Promise<AccountRegistrationResponseDto>;
   recordLegalAcceptance: (termsVersion: string) => Promise<Readonly<{ acceptance: Readonly<{ termsVersion: string; acceptedAt: string }> }>>;
-  recordPurchaseConfirmation: (input: Readonly<{ confirmationId: string; termsVersion: string; productIdentifier: string; storefrontPrice: string; store?: "APP_STORE" | "PLAY_STORE"; locale: "en" | "pl"; immediateStartRequested: true }>, isCurrent?: () => boolean) => Promise<Readonly<{ confirmation: Readonly<{ confirmationId: string; acceptedAt: string; attemptExpiresAt: string }> }>>;
+  recordPurchaseConfirmation: (input: Readonly<{ confirmationId: string; termsVersion: string; productIdentifier: string; storefrontPrice: string; store?: "APP_STORE" | "PLAY_STORE"; locale: "en" | "pl"; immediateStartRequested: true; withdrawalLossAcknowledged?: true }>, isCurrent?: () => boolean) => Promise<Readonly<{ confirmation: Readonly<{ confirmationId: string; acceptedAt: string; attemptExpiresAt: string }> }>>;
   getPurchaseAttempt: (attemptId: string, isCurrent?: () => boolean) => Promise<Readonly<{ attempt: PurchaseAttemptDto }>>;
   commandPurchaseAttempt: (attemptId: string, command: PurchaseAttemptCommandDto, isCurrent?: () => boolean) => Promise<Readonly<{ attempt: PurchaseAttemptDto }>>;
   getPurchaseCases: (isCurrent?: () => boolean) => Promise<Readonly<{ items: readonly PurchaseCaseDto[]; truncated: boolean }>>;

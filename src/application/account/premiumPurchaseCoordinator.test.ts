@@ -7,7 +7,7 @@ import type { PremiumSnapshot } from "../../domain/entitlements";
 import type { PurchaseAttemptDto } from "../../infrastructure/clients/PatternlyApiClientAdapter";
 
 const pkg = { identifier: "$rc_monthly", store: "APP_STORE" as const, purchaseProductIdentifier: "com.lkurczab.patternly.premium.monthly", product: { identifier: "com.lkurczab.patternly.premium.monthly", priceString: "49,99 zł" } };
-const confirmation = { confirmationId: "00000000-0000-4000-8000-000000000018", termsVersion: "v1", productIdentifier: pkg.purchaseProductIdentifier, store: "APP_STORE" as const, storefrontPrice: pkg.product.priceString, locale: "pl", immediateStartRequested: true } as const;
+const confirmation = { confirmationId: "00000000-0000-4000-8000-000000000018", termsVersion: "v1", productIdentifier: pkg.purchaseProductIdentifier, store: "APP_STORE" as const, storefrontPrice: pkg.product.priceString, locale: "pl", immediateStartRequested: true, withdrawalLossAcknowledged: true } as const;
 const base: PurchaseAttemptDto = { attemptId: confirmation.confirmationId, outcome: "initiated", acceptedAt: "2026-10-15T00:00:00.000Z", startExpiresAt: "2026-10-15T00:15:00.000Z", initiatedAt: "2026-10-15T00:01:00.000Z", transactionKey: null, resolutionReason: null, dispatchAllowed: true };
 function fixture() {
   let marker: LocalPurchaseAttempt | null = null, current = true, clock = 0, epoch: number | null = 1;
