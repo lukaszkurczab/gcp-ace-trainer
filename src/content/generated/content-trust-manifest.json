@@ -1,7 +1,7 @@
 {
   "schemaVersion": "patternly-content-trust-manifest-v1",
-  "lockSha": "316102683a8c4716d4abe41662a23772e19554f437f40fda3dd9b0f6d526c80e",
-  "ledgerSha": "0a8fdcf84d90db54b21738d0580554be95d6783f886549b0b56034e49d80ad77",
+  "lockSha": "a651d69f699e8653e8f26fbbeb25955357923839b10bdec5a75bd45cbc9ebecb",
+  "ledgerSha": "9ee7fbe3549447787080377d7caa9bc8340b5d05f5d28a0f83ed5bb572ca47a1",
   "artifacts": [
     {
       "trackId": "aws-certified-solutions-architect-associate",
@@ -21,7 +21,7 @@
     },
     {
       "trackId": "frontend-system-design-interview",
-      "sha": "16311444d14aff9142260dc18a612e47ba44092246c6fc9ede1282daf002c344"
+      "sha": "65c3865e6a1dede2aede961ffcb6d02053abd6e9751dcc6fb0665e6e32fcf52c"
     },
     {
       "trackId": "google-cloud-associate-cloud-engineer",
