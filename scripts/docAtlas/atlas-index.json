@@ -2,7 +2,7 @@
   "schemaVersion": "patternly-atlas-v1",
   "repositories": {
     "patternly": {
-      "head": "492c0946fae646a391189858ed4c8552e5e345be",
+      "head": "4d3957d493a61d1b3522702c5a3564e7db4da29a",
       "files": [
         {
           "path": ".easignore",
@@ -1294,7 +1294,7 @@
         },
         {
           "path": "integration/contracts/content-release/release.lock.json",
-          "sha256": "3df15baf9195e4446cf2f60ab3e2dd1a64d84e83dfe8f2d59ebf83ec347e31ea",
+          "sha256": "511ffc93fa7868e27cf9dff882d40c2ac7595c635cd44655743ab6f14aa42178",
           "bytes": 8430,
           "symbols": [],
           "imports": [],
@@ -5044,8 +5044,8 @@
         },
         {
           "path": "scripts/docAtlas/catalog.json",
-          "sha256": "24d689bed4a2f546cb2b66d736499ecf48c75b33e5b0364b00e48fecca7072e2",
-          "bytes": 400258,
+          "sha256": "a28aa164548df4c5ee5e94cb543f61308009f2166dfe60970559f4671eef5c88",
+          "bytes": 402508,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -5056,7 +5056,7 @@
             "flows"
           ],
           "testNames": [],
-          "lines": 3802
+          "lines": 3825
         },
         {
           "path": "scripts/docAtlas/ios-certification-complete.yaml",
@@ -54534,7 +54534,7 @@
         },
         {
           "path": "src/content/generated/canonical-content/content-lock.json",
-          "sha256": "316102683a8c4716d4abe41662a23772e19554f437f40fda3dd9b0f6d526c80e",
+          "sha256": "003311ef82dea411794d1bff23ffeeef3d9fd691f82bf4dd0dd0f277a957fe04",
           "bytes": 2325,
           "symbols": [],
           "imports": [],
@@ -54547,7 +54547,7 @@
         },
         {
           "path": "src/content/generated/canonical-content/content-successor-ledger.json",
-          "sha256": "0a8fdcf84d90db54b21738d0580554be95d6783f886549b0b56034e49d80ad77",
+          "sha256": "1949cbb2157da8a25c9b07a718ea92058e9122a14478da8130ddaa35738da719",
           "bytes": 4812,
           "symbols": [],
           "imports": [],
@@ -54560,8 +54560,8 @@
         },
         {
           "path": "src/content/generated/canonical-content/frontend-system-design-interview.json",
-          "sha256": "16311444d14aff9142260dc18a612e47ba44092246c6fc9ede1282daf002c344",
-          "bytes": 4279919,
+          "sha256": "90c89cc9102cfbb4ad8458a210d763c69fb2f6185aababd6ba36df5fea65c07e",
+          "bytes": 4282496,
           "symbols": [],
           "imports": [],
           "jsonKeys": [],
@@ -54590,8 +54590,8 @@
         },
         {
           "path": "src/content/generated/canonical-content/microsoft-azure-ai-fundamentals-ai-901.json",
-          "sha256": "2db07710c2f4553cf8deb5a6deafec1dc1f0a9ab1689a01b683feb1c196d32e0",
-          "bytes": 1853655,
+          "sha256": "9336b639ec978fd1263dad29b1e3185db8298619771ac9aa36cedc1ebeef87e4",
+          "bytes": 1869646,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -54618,7 +54618,7 @@
         },
         {
           "path": "src/content/generated/content-trust-manifest.json",
-          "sha256": "690c0897281b7867069eba0b4bdf50d643312f453ee0fe80efbfbb1ecc9c3795",
+          "sha256": "74e577f8b0d287e4442ed79a6372c27be63261031299cd67d61b302626dab91e",
           "bytes": 2575,
           "symbols": [],
           "imports": [],
@@ -54776,8 +54776,8 @@
         },
         {
           "path": "src/content/glossary/glossaryRegistry.test.ts",
-          "sha256": "e8b2ba1e38361e9ec8e0ae20fa3de3c67cce3069ceae03de67b8f11fe78aefa6",
-          "bytes": 2016,
+          "sha256": "ad7c4fd579c14c50aca9efc1d7a203b18589dfd4490ab0768766b5c1be346a96",
+          "bytes": 2205,
           "symbols": [],
           "imports": [
             {
@@ -54807,15 +54807,15 @@
           ],
           "jsonKeys": [],
           "testNames": [
-            "the bundled DSA glossary loads, passes the shape check and resolves terms",
+            "the bundled glossaries load, pass the shape check and resolves terms",
             "shape check rejects broken glossaries"
           ],
-          "lines": 31
+          "lines": 32
         },
         {
           "path": "src/content/glossary/glossaryRegistry.ts",
-          "sha256": "0de850d120855b63f8bae17ebff86bc329f2a196e786ca19d7a672b9b7d7e030",
-          "bytes": 2175,
+          "sha256": "59dfd171e83df516a78944869b657efefdcdc5654cba15674d780ca11c8932e4",
+          "bytes": 2469,
           "symbols": [
             "getTrackGlossary",
             "listBundledGlossaryTrackIds",
@@ -54830,21 +54830,33 @@
               "line": 1
             },
             {
+              "specifier": "../../glossaries/frontend-system-design-interview.json",
+              "kind": "static",
+              "target": "src/glossaries/frontend-system-design-interview.json",
+              "line": 2
+            },
+            {
+              "specifier": "../../glossaries/microsoft-azure-ai-fundamentals-ai-901.json",
+              "kind": "static",
+              "target": "src/glossaries/microsoft-azure-ai-fundamentals-ai-901.json",
+              "line": 3
+            },
+            {
               "specifier": "./glossaryValidation",
               "kind": "static",
               "target": "src/content/glossary/glossaryValidation.ts",
-              "line": 2
+              "line": 4
             },
             {
               "specifier": "./glossaryTypes",
               "kind": "type",
               "target": "src/content/glossary/glossaryTypes.ts",
-              "line": 3
+              "line": 5
             }
           ],
           "jsonKeys": [],
           "testNames": [],
-          "lines": 39
+          "lines": 43
         },
         {
           "path": "src/content/glossary/glossaryTypes.ts",
@@ -77883,6 +77895,34 @@
           ],
           "testNames": [],
           "lines": 1693
+        },
+        {
+          "path": "src/glossaries/frontend-system-design-interview.json",
+          "sha256": "1bfc7b70091ecc13318f7848d8a59f930b62d9cebf33a01c7a4d454dd475e20d",
+          "bytes": 34843,
+          "symbols": [],
+          "imports": [],
+          "jsonKeys": [
+            "schemaVersion",
+            "trackId",
+            "terms"
+          ],
+          "testNames": [],
+          "lines": 981
+        },
+        {
+          "path": "src/glossaries/microsoft-azure-ai-fundamentals-ai-901.json",
+          "sha256": "30fcebbaf030232b748c1f7e2e0e37d7a76366861e11e5930514f40a23e3d026",
+          "bytes": 30359,
+          "symbols": [],
+          "imports": [],
+          "jsonKeys": [
+            "schemaVersion",
+            "trackId",
+            "terms"
+          ],
+          "testNames": [],
+          "lines": 777
         },
         {
           "path": "src/i18n.ts",
@@ -107031,7 +107071,7 @@
       ]
     },
     "patternly-content": {
-      "head": "6dc6535fa866a0ae9ca7b18afc6c7be0de4a7197",
+      "head": "91f74d1c3eb87a146a19153c3ab077b412c83d50",
       "files": [
         {
           "path": ".gitattributes",
@@ -107852,6 +107892,36 @@
           ],
           "testNames": [],
           "lines": 85
+        },
+        {
+          "path": "config/glossary-tagging/frontend-system-design-interview.json",
+          "sha256": "342536b04020f5aa895b58ce83237945a3c3acd54f164157f8e47ffe8c06dcc6",
+          "bytes": 722,
+          "symbols": [],
+          "imports": [],
+          "jsonKeys": [
+            "schemaVersion",
+            "trackId",
+            "blockedPhrases",
+            "impliedBy"
+          ],
+          "testNames": [],
+          "lines": 38
+        },
+        {
+          "path": "config/glossary-tagging/microsoft-azure-ai-fundamentals-ai-901.json",
+          "sha256": "244cd46c764d80d2056def56e698bf44bf0f0d22ccaab60876e86b483c9f6e63",
+          "bytes": 842,
+          "symbols": [],
+          "imports": [],
+          "jsonKeys": [
+            "schemaVersion",
+            "trackId",
+            "blockedPhrases",
+            "impliedBy"
+          ],
+          "testNames": [],
+          "lines": 40
         },
         {
           "path": "config/primary-strata-readiness.json",
@@ -124606,104 +124676,104 @@
         },
         {
           "path": "content/frontend-system-design-interview/accessibility_internationalization_responsive_and_input_design/FESD-N08-B01.json",
-          "sha256": "695f22b2cb82a25c325cbf6c65d628932fa0b8d43869c1a13d3613c56528d51e",
-          "bytes": 68354,
+          "sha256": "19b42896b97cd442314ebe7c6e1547e201df7999a4ad1514372c989a099ab708",
+          "bytes": 55810,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 19 elementów"
           ],
           "testNames": [],
-          "lines": 1363
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/accessibility_internationalization_responsive_and_input_design/FESD-N08-B02.json",
-          "sha256": "3bcb08cc7c36dcc15399193140a06383d882bfd564eea35eaa68d2c0b89b6ce2",
-          "bytes": 99686,
+          "sha256": "a413e076b821ec3cc6b80b9fb4ee0ed289674d56a4708f0f1db4214cc41ad87e",
+          "bytes": 76564,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 21 elementów"
           ],
           "testNames": [],
-          "lines": 2010
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/accessibility_internationalization_responsive_and_input_design/FESD-N08-B03.json",
-          "sha256": "63ece62d25c960df4a322f50cb0aaa4f6e37048daec66ad00d4ce063e2104f74",
-          "bytes": 85655,
+          "sha256": "5a7abd2cbbbf339a0fd9b6bba642ecb8efc1f56f408631bc0b6711497eba78b8",
+          "bytes": 65354,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 20 elementów"
           ],
           "testNames": [],
-          "lines": 1858
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/accessibility_internationalization_responsive_and_input_design/FESD-N08-B04.json",
-          "sha256": "9589cfd7e16fb6fd017cbc48b777d81432747370e10621f7cca9d86a5fee9776",
-          "bytes": 94502,
+          "sha256": "0896931fde2997b5c822ad0b8bf4e0c90587e72695097f4fd03b2ecd81eef69e",
+          "bytes": 73397,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 20 elementów"
           ],
           "testNames": [],
-          "lines": 1831
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/accessibility_internationalization_responsive_and_input_design/FESD-N08-B05.json",
-          "sha256": "dd61761085fdc733f8e4d10db9f79a1e963b7e23d51d53e7aadb7f56d2e1dc18",
-          "bytes": 90236,
+          "sha256": "0d235ab52d6c0759925cb42827ce6baf2c1d4b68734fab9ebf0f2a24638dbedf",
+          "bytes": 69429,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 21 elementów"
           ],
           "testNames": [],
-          "lines": 1777
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/accessibility_internationalization_responsive_and_input_design/FESD-N08-B06.json",
-          "sha256": "e39f873b5e851770937d778ab60bdba538c4556d157109a374c40512b4d788c7",
-          "bytes": 67043,
+          "sha256": "b96f1ba8b2e3bd79a2884df746e39cc406acd72d1f499b19b46981538dbd2b82",
+          "bytes": 53029,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 19 elementów"
           ],
           "testNames": [],
-          "lines": 1314
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/accessibility_internationalization_responsive_and_input_design/FESD-N08-B07.json",
-          "sha256": "27433580e5c5a0d995754ea2ea19bec110f92d200068cb3efc73a259f0b4c3c7",
-          "bytes": 87425,
+          "sha256": "e509ab316d25673094ed9312520eac0ca7081635b5aeadeb8311ab5a300adc69",
+          "bytes": 67812,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 20 elementów"
           ],
           "testNames": [],
-          "lines": 1700
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/accessibility_internationalization_responsive_and_input_design/FESD-N08-B08.json",
-          "sha256": "4aba41e113da8dc85bcdf2261a2a18d61c6853beb00e8aff7dbf5ab51cc0c51e",
-          "bytes": 91823,
+          "sha256": "23cc7d550a33002f95c966deb876d5465fe8f4be9b59c0648e2db405ff344b43",
+          "bytes": 70075,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 22 elementów"
           ],
           "testNames": [],
-          "lines": 2056
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/api_integration_data_fetching_client_caching_and_consistency/FESD-N04-B01.json",
-          "sha256": "251ba7956d86fc8b7671c9a17078dcf1da565a9f577269ff3450163d8bbc4443",
-          "bytes": 39561,
+          "sha256": "ac15b4cff95a6010020b87c0fdae4ea909402b4b0586c745d7e057368109adf2",
+          "bytes": 40759,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -124714,8 +124784,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/api_integration_data_fetching_client_caching_and_consistency/FESD-N04-B02.json",
-          "sha256": "4a6e6adfb9327991d4557c4454bfff95f829409d14d8cb1d299f2b11ff98e8e7",
-          "bytes": 43390,
+          "sha256": "cd9d0a3e483390caa6862559994b2508f0c603f18e672838391796b4443204a8",
+          "bytes": 45291,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -124726,8 +124796,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/api_integration_data_fetching_client_caching_and_consistency/FESD-N04-B03.json",
-          "sha256": "2360969447595d08f2d9d5e2cda247db429ab2e5b3dfcd75da744d036b57d092",
-          "bytes": 39003,
+          "sha256": "f0d7212e70a72d19a6456d4230f9aa32044fbe0cb471ed1e3205b230d2ad4ce9",
+          "bytes": 40457,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -124738,8 +124808,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/api_integration_data_fetching_client_caching_and_consistency/FESD-N04-B04.json",
-          "sha256": "7f722cf1d17567fd0b0d700ccba14d068b7b0885f0e13cde5850694b5ab9082e",
-          "bytes": 39243,
+          "sha256": "eaa1a29d935555340c537543eaa311b0ca0bf4cad6b92315251154aaa313ef26",
+          "bytes": 40799,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -124750,8 +124820,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/api_integration_data_fetching_client_caching_and_consistency/FESD-N04-B05.json",
-          "sha256": "f8cfbf9a843229312c7a72cd6f7ac263173b29b5d93a35054187c01e00285e01",
-          "bytes": 42657,
+          "sha256": "8881a8807c8dabf79f6d1fe6d32cf29a2ca847088f8c7641181550832cdbe0ec",
+          "bytes": 44119,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -124762,8 +124832,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/api_integration_data_fetching_client_caching_and_consistency/FESD-N04-B06.json",
-          "sha256": "c46a01a113765807d9fda4cc9e265fc9466ed0b24cba7446a23bd4e741334c9d",
-          "bytes": 38347,
+          "sha256": "a4872dbe7609dc9ea125c91f28760c2def3ec2dddb4104e5c32ba67b2ace2da3",
+          "bytes": 39878,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -124774,8 +124844,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/api_integration_data_fetching_client_caching_and_consistency/FESD-N04-B07.json",
-          "sha256": "912473354945d7a25176561804a16417ca02e97ba3e5131a00283292ac2a614e",
-          "bytes": 42416,
+          "sha256": "02fbc14a9b6f90c391c133517fe7be17e4e8a63576895af7fd9fa773e68bf8a3",
+          "bytes": 43341,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -124786,8 +124856,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/api_integration_data_fetching_client_caching_and_consistency/FESD-N04-B08.json",
-          "sha256": "f6ea9b5cd7eaae0510d487a49677422465389fdc3fae60bec2ae3ef8565d8d86",
-          "bytes": 43849,
+          "sha256": "1f527e01a3055cbb07fd3af477ef95aa59839215df78d8d5ab68e0adac6e63ee",
+          "bytes": 45322,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -124798,8 +124868,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/api_integration_data_fetching_client_caching_and_consistency/FESD-N04-B09.json",
-          "sha256": "8326ea0d261e2245b75833f471f791300552f70c60ed50970d5556e15d2201b0",
-          "bytes": 37719,
+          "sha256": "f703554a655d8d0fcf2e0af48ff48934017ae53041a506c25d5e8dd9687920cd",
+          "bytes": 38839,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -124810,8 +124880,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/browser_runtime_rendering_pipeline_and_execution_models/FESD-N02-B01.json",
-          "sha256": "10f8886c77a4aa3ba3c27b4c0866ef64f0a84e227c41e0109576fec172e710a6",
-          "bytes": 43690,
+          "sha256": "a553df98ef581f72d739f564141d5027c9c2043c780e428f75a184c85fd126f8",
+          "bytes": 44304,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -124822,8 +124892,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/browser_runtime_rendering_pipeline_and_execution_models/FESD-N02-B02.json",
-          "sha256": "0426e1adae8de2ebee2db70b45462011f52023b976728b82b5e5e4ac28a67fc6",
-          "bytes": 46720,
+          "sha256": "6411af670cf1d79385542886600ac3a14a5fa7caba61986688ce49b37779d71b",
+          "bytes": 47231,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -124834,8 +124904,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/browser_runtime_rendering_pipeline_and_execution_models/FESD-N02-B03.json",
-          "sha256": "718bacbe2bf17033148c7de663f10004b6d9996d7cdb1a99701aecc7821180ee",
-          "bytes": 47232,
+          "sha256": "837291f5765bcc289121e0f4d285af79aec1bce714906fc0eda8e659df29d1b5",
+          "bytes": 47534,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -124846,8 +124916,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/browser_runtime_rendering_pipeline_and_execution_models/FESD-N02-B04.json",
-          "sha256": "f33a594ce7284bcdf5b74af2642f9cbe86dca2dfd10fbfff8608060f4c0b03f5",
-          "bytes": 43248,
+          "sha256": "47f2f635eece1d90fc31488592a202775ed45ec905225758d7fb2f5016e80390",
+          "bytes": 44424,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -124858,8 +124928,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/browser_runtime_rendering_pipeline_and_execution_models/FESD-N02-B05.json",
-          "sha256": "5dd37dbf15f75ee8408cc447678e30f690ca2aa10defe037c8b318a2efb9416a",
-          "bytes": 45827,
+          "sha256": "46382796601d614fd83a340ba48fe7785bae76489a2ee178e10b109bc7b96a88",
+          "bytes": 46637,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -124870,8 +124940,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/browser_runtime_rendering_pipeline_and_execution_models/FESD-N02-B06.json",
-          "sha256": "167d981955b4486343156c489abf3b7212d2ff5f564ee5f19a1f964476651c6b",
-          "bytes": 46714,
+          "sha256": "2bbef0552ee4cc6aa02bbeec5ac903f909187beebaac6ebd63d228ad57202d61",
+          "bytes": 47461,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -124882,8 +124952,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/browser_runtime_rendering_pipeline_and_execution_models/FESD-N02-B07.json",
-          "sha256": "83382abfc124f05fb6199656fa5ca91bb4d9b48e8f9019f0858781420d494ea3",
-          "bytes": 43681,
+          "sha256": "a30df9d7864646b25b008aae256ad0d18465ef6a5b48b22b3b7f7d9e0e0bfcd8",
+          "bytes": 44426,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -124894,8 +124964,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/browser_runtime_rendering_pipeline_and_execution_models/FESD-N02-B08.json",
-          "sha256": "27ef3e5d799e4b0c79c6b014a531d36ade72d43e493433696ac3c8df9f7b3bc2",
-          "bytes": 44618,
+          "sha256": "0e4eef8695b194be4c8cb8c80e3db6d10215d0c74fc2026c8b709e6c32793b44",
+          "bytes": 46076,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -124906,8 +124976,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/browser_runtime_rendering_pipeline_and_execution_models/FESD-N02-B09.json",
-          "sha256": "19a314f724b0692b334134716e20c0a80234e43b170a469dbf5fcf6956082767",
-          "bytes": 47185,
+          "sha256": "f4989eb8c47e103b1fab4756a097edb52a023f14bdd8a0375011d0cd31c9048d",
+          "bytes": 48316,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -124918,56 +124988,56 @@
         },
         {
           "path": "content/frontend-system-design-interview/component_architecture_design_systems_and_state_ownership/FESD-N03-B01.json",
-          "sha256": "1e2a04208eaa6b7c50e8ffe106f9fa0c40ac90785a688c6c9d54d82abbdc83f1",
-          "bytes": 61485,
+          "sha256": "0724098d6cde77de3d8bb499cbcb274e30147f27a7367911be8e934773b9e1d5",
+          "bytes": 51343,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 20 elementów"
           ],
           "testNames": [],
-          "lines": 1263
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/component_architecture_design_systems_and_state_ownership/FESD-N03-B02.json",
-          "sha256": "f8e2c6bef475614999b453135164992488573733730d5de78a553db8e34b1fd1",
-          "bytes": 54482,
+          "sha256": "6731c01104012849742c3e53b6d621f7cfc142af6b9bc6dae1aa32a9e651a17d",
+          "bytes": 44883,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 21 elementów"
           ],
           "testNames": [],
-          "lines": 1326
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/component_architecture_design_systems_and_state_ownership/FESD-N03-B03.json",
-          "sha256": "6e52e40aa5c3005180d0b61ae3a99d2635cd9b7bc64b86081a565c91d18090e4",
-          "bytes": 56288,
+          "sha256": "4cbacacc23285ddeccb68a3acbbd9a68c44d6cfcbc63434c1870520d655ca0aa",
+          "bytes": 46662,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 22 elementów"
           ],
           "testNames": [],
-          "lines": 1389
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/component_architecture_design_systems_and_state_ownership/FESD-N03-B04.json",
-          "sha256": "e960c957f41f8b3e6bf2500575736a57220354cfc1a6923a4b9fc2a4b0320186",
-          "bytes": 50879,
+          "sha256": "8dc1c748a42e9daf55bd8a1ec10181f45a83a4a68febf4d777d1a69cc7bcde8e",
+          "bytes": 40876,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 20 elementów"
           ],
           "testNames": [],
-          "lines": 1263
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/component_architecture_design_systems_and_state_ownership/FESD-N03-B05.json",
-          "sha256": "df0a75eb39a29690cf11e7242bc727fb7c7d0ee11f550ef744fda75c2f608b50",
-          "bytes": 53426,
+          "sha256": "0fcd410472401f853da30c73143c61cc617521191fc048811ed64446c4a5b02f",
+          "bytes": 53566,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -124978,68 +125048,68 @@
         },
         {
           "path": "content/frontend-system-design-interview/component_architecture_design_systems_and_state_ownership/FESD-N03-B06.json",
-          "sha256": "51e362a0c70a02636bf64e7542fb3c9bf41adb15f1e2a967cbaf1f5f0cabce72",
-          "bytes": 69441,
+          "sha256": "fb63b151204cb0ec2de083554d3d4ce77ceb66d98ca279ef2ea45f3a6b4a292d",
+          "bytes": 57914,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 22 elementów"
           ],
           "testNames": [],
-          "lines": 1389
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/component_architecture_design_systems_and_state_ownership/FESD-N03-B07.json",
-          "sha256": "a741b196b11f06bdb6d86b64ab82dae94a92e569e1f4deaeff6305c413f404fd",
-          "bytes": 53000,
+          "sha256": "5f39243b36601355c3a95e49d261519f17c6abd76662103554852669e2632cd3",
+          "bytes": 43238,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 21 elementów"
           ],
           "testNames": [],
-          "lines": 1326
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/component_architecture_design_systems_and_state_ownership/FESD-N03-B08.json",
-          "sha256": "95c6eded0f15a3607e0f9f49e7b1fe5a0e526d720890d39efc84c1c5e051303a",
-          "bytes": 50813,
+          "sha256": "af52a62f6c2a7a759ace7c959468989dfeccb3f4ea694ccf4b00d0c6769754c7",
+          "bytes": 42027,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 20 elementów"
           ],
           "testNames": [],
-          "lines": 1263
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/component_architecture_design_systems_and_state_ownership/FESD-N03-B09.json",
-          "sha256": "0457b938227179293b24f826e293fcb7a379cb7ccec9636206be2368cf189319",
-          "bytes": 53619,
+          "sha256": "5c476a30377ba617d0338d9cc2f65ddeb383d8ac5110406ba049dcc43d11fe5d",
+          "bytes": 44763,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 21 elementów"
           ],
           "testNames": [],
-          "lines": 1326
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/component_architecture_design_systems_and_state_ownership/FESD-N03-B10.json",
-          "sha256": "578fbe06b9f8a6c78e05fe148ee051db6649cd401c097db9110933969b5fa2aa",
-          "bytes": 48416,
+          "sha256": "951b46872b206d6aefa4dfaa9cb4e75f368b888460830b4d9df23e1ff4c85a79",
+          "bytes": 39193,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 19 elementów"
           ],
           "testNames": [],
-          "lines": 1200
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/offline_realtime_collaboration_and_media_rich_interactions/FESD-N06-B01.json",
-          "sha256": "857d9aef8589f43c5a5674b41e89e7e1f27a9b11352124ad7b20c1772295acc6",
-          "bytes": 41789,
+          "sha256": "b024f0518e5f7e900dc2a49206cbde1ac2bd367b2829eab7c430ac4b40e28b57",
+          "bytes": 42825,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125050,8 +125120,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/offline_realtime_collaboration_and_media_rich_interactions/FESD-N06-B02.json",
-          "sha256": "fc633339c6a5792db8328e477fbcd912f52e0e8242c9779674a4e11ae7f40ffc",
-          "bytes": 40801,
+          "sha256": "98aab307a28b841901cfab810a1c653cc59aab62d0365d3f6a6d63238a97a2fc",
+          "bytes": 41665,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125062,8 +125132,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/offline_realtime_collaboration_and_media_rich_interactions/FESD-N06-B03.json",
-          "sha256": "34becabb09b52d86cda882a8f00a2f7cbbca09b07e230a0f853334bec1b9a430",
-          "bytes": 44653,
+          "sha256": "f83fde165ca3e5d070c3ec179a4378dff783645cf61f4069e2a27c6be328ee9c",
+          "bytes": 45682,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125074,8 +125144,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/offline_realtime_collaboration_and_media_rich_interactions/FESD-N06-B04.json",
-          "sha256": "f8c863eae199a5746112469fc92b887d07027f0abe91ee6ab3e541ef64b62de1",
-          "bytes": 40192,
+          "sha256": "591d28cd2b2c32ac05300732b611396f9a839c3d47dfcfa62f719894b0bc7586",
+          "bytes": 40953,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125086,8 +125156,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/offline_realtime_collaboration_and_media_rich_interactions/FESD-N06-B05.json",
-          "sha256": "405b7e1249342af1365fec5dfc521db016bf7bbdebf3bdca0eb6dd8c181ab2eb",
-          "bytes": 45000,
+          "sha256": "711244228e43dd816d13ebfc76c5dbe6fa781ff735aa6d91347da5ed5fba9821",
+          "bytes": 45828,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125098,8 +125168,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/offline_realtime_collaboration_and_media_rich_interactions/FESD-N06-B06.json",
-          "sha256": "86492337eac3363726176d85ff09e03eaf38dc27042bae70d63a938019b88847",
-          "bytes": 44524,
+          "sha256": "8cbfd058e85c93dc2310d0ae5fe6a079d13c32477b6faf40307482007536ff3c",
+          "bytes": 46216,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125110,8 +125180,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/offline_realtime_collaboration_and_media_rich_interactions/FESD-N06-B07.json",
-          "sha256": "ebd6fbdfda8963749e5b3878c8e99135fa04843ab886f3150c834fc7603cdbaa",
-          "bytes": 42486,
+          "sha256": "2e3e22ae9ee89556e33146fde956c4f29dc07cf08d395064101f9c2095932204",
+          "bytes": 43391,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125122,8 +125192,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/offline_realtime_collaboration_and_media_rich_interactions/FESD-N06-B08.json",
-          "sha256": "90a73d882da813142ade1d0869b87a5d5856ad7ade756e20f9e4cbf39b695d2c",
-          "bytes": 41757,
+          "sha256": "3b9a27c3916e1664f28e8fe62c29b34709899011734b6e78569302baf65e88f9",
+          "bytes": 42201,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125134,8 +125204,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/offline_realtime_collaboration_and_media_rich_interactions/FESD-N06-B09.json",
-          "sha256": "a41ad52fd0947b588ac5cedfc818a40eca63db6a9e2c20d5397ef685f04563dc",
-          "bytes": 42580,
+          "sha256": "4da22dca5c4fafdb5d5c16c0e83c6722919a97ac553858e692b71fc92c423bba",
+          "bytes": 43106,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125146,8 +125216,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/performance_responsiveness_resource_loading_and_web_vitals/FESD-N07-B01.json",
-          "sha256": "eccde674e863f1fb861a0c2ebe13fdb060852cfa1eb30249bc1e8753dc75a3e0",
-          "bytes": 39333,
+          "sha256": "64f8d953bb9867ca622618286cd57e0c72c1c7a55cb66ad016df1caf2d57e65a",
+          "bytes": 40762,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125158,8 +125228,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/performance_responsiveness_resource_loading_and_web_vitals/FESD-N07-B02.json",
-          "sha256": "6afd47622685e3b9330ba21ff65346ae7a8d11f38a810674096e76796e0c8237",
-          "bytes": 40494,
+          "sha256": "2f8cd277930fbffe3773f5c7650df82ac01f4361bf3e2911e0579ffcd30da6e3",
+          "bytes": 42001,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125170,8 +125240,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/performance_responsiveness_resource_loading_and_web_vitals/FESD-N07-B03.json",
-          "sha256": "1bbd4283b9c50dcaab58c57de1789d39985b4b93434568eaccd15a30ee1a2a80",
-          "bytes": 42501,
+          "sha256": "682aa92fa9847df02bcf744f26950aa277e8b88c9191073ac843d7e2c274e861",
+          "bytes": 43910,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125182,8 +125252,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/performance_responsiveness_resource_loading_and_web_vitals/FESD-N07-B04.json",
-          "sha256": "0c2141bbe6fbbe179ee87b15009b4b6eec2df45a5be6c27d74aa1c0ee6f1b3e5",
-          "bytes": 37080,
+          "sha256": "e8c01416026d0aa32ad24db39b38d07da8a253674097b22f1b65961d055bfa6d",
+          "bytes": 38173,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125194,8 +125264,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/performance_responsiveness_resource_loading_and_web_vitals/FESD-N07-B05.json",
-          "sha256": "896cba6e8fb24896d8b52c718512b700aa32e03e384271db4500c4102241af97",
-          "bytes": 42373,
+          "sha256": "47a45e609ac6a2451e96557cc2adadaa5ae55fd4af53083d34fb5a18c590daa1",
+          "bytes": 43835,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125206,8 +125276,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/performance_responsiveness_resource_loading_and_web_vitals/FESD-N07-B06.json",
-          "sha256": "6931e1265579fc6916a5d2a1b6b1cfe77d186276e3862512fc422c6231bb2090",
-          "bytes": 43312,
+          "sha256": "dce2ff18e3d2ee62e917f439772314189d8a8741b833570938b4f5e3e7930a5b",
+          "bytes": 44571,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125218,8 +125288,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/performance_responsiveness_resource_loading_and_web_vitals/FESD-N07-B07.json",
-          "sha256": "5e445ec2023b1114628861dfca619220f3339deb6a1830f45dbe1bf1aca5be8d",
-          "bytes": 38402,
+          "sha256": "3b70e563fad89af86cdb00b2ab7fbc8dd3c2cc896f99330caa9c0b3ce1abe1da",
+          "bytes": 39381,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125230,8 +125300,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/performance_responsiveness_resource_loading_and_web_vitals/FESD-N07-B08.json",
-          "sha256": "bdb39dbd54a92de9034692638be59cd68f0310449bd4b4a924a5dc7a984b63b6",
-          "bytes": 41971,
+          "sha256": "d67f0070ae6359539d3479cdad288f09eda89433cb00bdf158eea2e6540f0ac2",
+          "bytes": 43556,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125242,8 +125312,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/performance_responsiveness_resource_loading_and_web_vitals/FESD-N07-B09.json",
-          "sha256": "ce1696127769993b0fddef8c37ab3fc7cd8dad154e3b11cd67e8a7393e0e3598",
-          "bytes": 48593,
+          "sha256": "da72227fb68b64eabd6ba6885658fad7593124d0b9d30f197bfc67a64c690a69",
+          "bytes": 49509,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125254,8 +125324,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/performance_responsiveness_resource_loading_and_web_vitals/FESD-N07-B10.json",
-          "sha256": "3cf714e53be838606f5d5c1bbd88f9a7bda4f08a5cccbd7c6e543b62c8bdc534",
-          "bytes": 44794,
+          "sha256": "f2a4279a494a54c671adf688c56fbd150ab6524f522a00fbca6bfe3f3cc459b8",
+          "bytes": 45314,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125266,8 +125336,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/rendering_routing_hydration_and_application_delivery/FESD-N05-B01.json",
-          "sha256": "c0bb8e8512fd03fd9ba38d53283835548001926846603ce24e7ae89483e37767",
-          "bytes": 39917,
+          "sha256": "c92e644aa985866803f3064c9b768aec53607aa61908a8306fb1f034cb4f261d",
+          "bytes": 41385,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125278,8 +125348,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/rendering_routing_hydration_and_application_delivery/FESD-N05-B02.json",
-          "sha256": "5e06af9e8ab7059af6122b9a7fd4533020c465e411df6b3e7818ca58426ecd9a",
-          "bytes": 41444,
+          "sha256": "5d6de0196b30ae08e5302e4ca1940fdee24f4f8ecd656ebfa9d4dc498a0a45d6",
+          "bytes": 42700,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125290,8 +125360,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/rendering_routing_hydration_and_application_delivery/FESD-N05-B03.json",
-          "sha256": "3ade44dbd0fddc0065541ff1e50c722802e8789631287a24b2df591b5747456d",
-          "bytes": 35379,
+          "sha256": "74a474add8838963be78da29444ccd3686edc5ef0a5d1b8bce9b4ae6f5f74f35",
+          "bytes": 36392,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125302,8 +125372,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/rendering_routing_hydration_and_application_delivery/FESD-N05-B04.json",
-          "sha256": "0cca136d0328a6da24c4d468f0cb3a0567a5246c192eff99b5814b59f9695fc2",
-          "bytes": 39125,
+          "sha256": "243cac76951145e23155d27a29f88d4131b402873c508b8843a4e624a4cfcdd1",
+          "bytes": 40379,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125314,20 +125384,20 @@
         },
         {
           "path": "content/frontend-system-design-interview/rendering_routing_hydration_and_application_delivery/FESD-N05-B05.json",
-          "sha256": "b64d3645fcfa8b80f52b6a1e3d7b027598390f43e2247c51d95f2efa104ea357",
-          "bytes": 60512,
+          "sha256": "c2cefce42308ab04eeb378d5489f27e57849fb1e6efad940550b530c6ee4c571",
+          "bytes": 50001,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 20 elementów"
           ],
           "testNames": [],
-          "lines": 1263
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/rendering_routing_hydration_and_application_delivery/FESD-N05-B06.json",
-          "sha256": "da8143b33f3f1cd227b39e864bde37adaf2c31e63d318fccfc1de5ef3f98e185",
-          "bytes": 34654,
+          "sha256": "98776a95b80e23ad32e4c9adbb3938337ec4d47e6a6f0ac01d3f9f3fdf632b30",
+          "bytes": 35760,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125338,20 +125408,20 @@
         },
         {
           "path": "content/frontend-system-design-interview/rendering_routing_hydration_and_application_delivery/FESD-N05-B07.json",
-          "sha256": "7c22bc18589f701ea0314405575022069cf5c16ac8dd977afe14bbd93d943561",
-          "bytes": 57503,
+          "sha256": "c0cdddba215b873193ad0a7ec7d02a6ef1e699e6f877a873a30ba35a7bf4f6e8",
+          "bytes": 47287,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 19 elementów"
           ],
           "testNames": [],
-          "lines": 1206
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/rendering_routing_hydration_and_application_delivery/FESD-N05-B08.json",
-          "sha256": "de88efda792fd3c1fd8e42e42ffc8140b658862db9981f4d72d28c65c9385156",
-          "bytes": 39011,
+          "sha256": "f2c30a509f53f9a5cd3c19067e1d102c205c72b343458ff76b2946a923480743",
+          "bytes": 40238,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125362,8 +125432,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/requirements_user_journeys_constraints_and_frontend_decomposition/FESD-N01-B01.json",
-          "sha256": "9df669df715897751b764c8a3ae7c3e28b69185fa3d16d88eee821eae7bd70e5",
-          "bytes": 44141,
+          "sha256": "9c915ef6af0c5fe1d500f78a7eb9f7cd1c8e872cb47f3a38bbec8789076541e9",
+          "bytes": 45024,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125374,8 +125444,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/requirements_user_journeys_constraints_and_frontend_decomposition/FESD-N01-B02.json",
-          "sha256": "6626fc36a1d1f37a61d498f81b7e5a0579f6b03bb60fab5828670a007073ca50",
-          "bytes": 45778,
+          "sha256": "51b45c8a194b434987262c0178553d1ce130ddb65cf38761b7d6b1b3386d34e5",
+          "bytes": 46758,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125386,8 +125456,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/requirements_user_journeys_constraints_and_frontend_decomposition/FESD-N01-B03.json",
-          "sha256": "9a60e47feff07ba9cf6c333679a57266d9af6d8cb6a81a24d8120779c01929dd",
-          "bytes": 42199,
+          "sha256": "7eb3f39192ce0a1d131261e7865c0ed605e42191b1450e633ed0ff314af501db",
+          "bytes": 42704,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125398,8 +125468,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/requirements_user_journeys_constraints_and_frontend_decomposition/FESD-N01-B04.json",
-          "sha256": "26d3401916cc60c970ae4bbf6142be2cf5393a0b062665f9658ec8806e8dc7e4",
-          "bytes": 40088,
+          "sha256": "63bd04879e52c8c5e31826d81cfa17ba315d5cdf5b6725ce1ddd677296c33769",
+          "bytes": 40931,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125410,8 +125480,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/requirements_user_journeys_constraints_and_frontend_decomposition/FESD-N01-B05.json",
-          "sha256": "f2bbccb9609dee50fded073a32968e361ba008d5097ab74052df75db68618c9c",
-          "bytes": 44972,
+          "sha256": "04d9ef7bff4787760ba724f75ff24a31f5158aa0d53e35d5742f8007796e81ea",
+          "bytes": 45878,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125422,8 +125492,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/requirements_user_journeys_constraints_and_frontend_decomposition/FESD-N01-B06.json",
-          "sha256": "f5139893d83f8223749d0b05c85eff6a6460be156d3876d767b9de7f977cee83",
-          "bytes": 38326,
+          "sha256": "4f87a7a9a58e6ae757633a12b28b0522794ed3e0b17ed7e4c437e6e7aeecb3d5",
+          "bytes": 39257,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125434,8 +125504,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/requirements_user_journeys_constraints_and_frontend_decomposition/FESD-N01-B07.json",
-          "sha256": "f08121395e4cf558638e3e13617770fece7fec0d53900adedffb1e8677588b24",
-          "bytes": 41925,
+          "sha256": "4c27dcfb7c44f9697c440cc1fe0c5a2f9c516d82122c588638cdac39fa081cb1",
+          "bytes": 42892,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125446,8 +125516,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/requirements_user_journeys_constraints_and_frontend_decomposition/FESD-N01-B08.json",
-          "sha256": "c8f71636fdf55c169fab663cf4a522912aef4fbfe9caeac9d2dd6a64a1c163d3",
-          "bytes": 43267,
+          "sha256": "c73c849be9c185001345e4a8b0099f3f27ce7fe28052534c3c8b1d14dc36755f",
+          "bytes": 43666,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125458,104 +125528,104 @@
         },
         {
           "path": "content/frontend-system-design-interview/security_privacy_authentication_and_untrusted_content/FESD-N09-B01.json",
-          "sha256": "2eedfc79a75d1525e1153644ff7738a2d2ad3c97218f0af1fef42d0c4419cac9",
-          "bytes": 60410,
+          "sha256": "5c550bd7c044de63923680dda8449f94cc989f647bb1603ae527e95cdaf9283d",
+          "bytes": 47520,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 18 elementów"
           ],
           "testNames": [],
-          "lines": 1156
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/security_privacy_authentication_and_untrusted_content/FESD-N09-B02.json",
-          "sha256": "c15d7b691ad9944600dfdc5ef6df8f2e3321b6529d105f77e074ca5e5141ecaa",
-          "bytes": 71001,
+          "sha256": "14d109fac61d5aff9bb927157916b97d7f1ceef906abef07cd2605444f2bc3f4",
+          "bytes": 55899,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 21 elementów"
           ],
           "testNames": [],
-          "lines": 1351
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/security_privacy_authentication_and_untrusted_content/FESD-N09-B03.json",
-          "sha256": "b024adae0b3c371a88795455c7935f371c62b04648554ae0f9cbfc0bcdf3c7c2",
-          "bytes": 99057,
+          "sha256": "519632fcfda361a9edc1d256bdeb022f0be31cf070cf592da6bc2ed13a4214d5",
+          "bytes": 75745,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 21 elementów"
           ],
           "testNames": [],
-          "lines": 2047
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/security_privacy_authentication_and_untrusted_content/FESD-N09-B04.json",
-          "sha256": "48eafdd394a1b56c08b5262fd182000b8081e5311e9a7e28ce52d37407bd0a07",
-          "bytes": 94388,
+          "sha256": "7fd7692d0229a9546e1cb876e723a913a4f8bd3a2bfbc456eb85726b23131a0f",
+          "bytes": 71727,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 20 elementów"
           ],
           "testNames": [],
-          "lines": 1913
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/security_privacy_authentication_and_untrusted_content/FESD-N09-B05.json",
-          "sha256": "aeb3b6d636248fef8bc9975b4f63b2cd116e46fc6792b053a77d5c42769ce6fd",
-          "bytes": 98036,
+          "sha256": "17e47e36b0928bdcb752cec6232ffb52eb1c83857d27c5ab013910a218800add",
+          "bytes": 71995,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 20 elementów"
           ],
           "testNames": [],
-          "lines": 2141
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/security_privacy_authentication_and_untrusted_content/FESD-N09-B06.json",
-          "sha256": "310f955be445e949cf9f4ddbfd68076a754b10e2fbe0fad0227ddd1327d3c091",
-          "bytes": 87765,
+          "sha256": "3f05ffcfd9a71bcf1a7646f33be7f103e21f92cbc294284b6aa0ef1c8fb73687",
+          "bytes": 64747,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 20 elementów"
           ],
           "testNames": [],
-          "lines": 1726
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/security_privacy_authentication_and_untrusted_content/FESD-N09-B07.json",
-          "sha256": "df80e68e6c7f3daaaf4ab1cfb6b65e58a840177db1670ce7c5acc3f853e1f252",
-          "bytes": 94986,
+          "sha256": "baf2bbe1fe7ac597ac5b0ac80f0adc2210c875750e49663ac9fef88b7c236843",
+          "bytes": 70855,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 19 elementów"
           ],
           "testNames": [],
-          "lines": 2003
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/security_privacy_authentication_and_untrusted_content/FESD-N09-B08.json",
-          "sha256": "ba49ec38907d98b3f90dfc174fc1f4ebcefd96690777a029509859b578494182",
-          "bytes": 85329,
+          "sha256": "6f46b58d3cac9c742bce6ffda28be47659af638c544ad92fac8b3080dfef0cc3",
+          "bytes": 63037,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 20 elementów"
           ],
           "testNames": [],
-          "lines": 1722
+          "lines": 1
         },
         {
           "path": "content/frontend-system-design-interview/testing_observability_compatibility_deployment_and_evolution/FESD-N10-B01.json",
-          "sha256": "f8ffd41cf28b0f21fc35a36f83fb5bdb1a3a5bdd3143fc209d728cc78d707b3a",
-          "bytes": 44332,
+          "sha256": "79a9ca4b95616d438c3af3cfcffab358cc748e4afb7494c54bc79c9f5b4017b3",
+          "bytes": 46318,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125566,8 +125636,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/testing_observability_compatibility_deployment_and_evolution/FESD-N10-B02.json",
-          "sha256": "07a49ebc711bf4bf8b4c5ef10be332350291e6aa61d8067d8d255710108b2771",
-          "bytes": 40200,
+          "sha256": "a9d0b5e9fd0f35cee64cf795d8c51467a4bcba1a9e8d8dfc525489d25ea56868",
+          "bytes": 41832,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125578,8 +125648,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/testing_observability_compatibility_deployment_and_evolution/FESD-N10-B03.json",
-          "sha256": "c030d8e20dc6d66db4da1386037b7d2c937b10e1434cc5ed15b6f55dfe6e54a2",
-          "bytes": 41789,
+          "sha256": "ae4bf67c62c36c46829970f76926da17b15affd1311e6a693c09f79656e19330",
+          "bytes": 42651,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125590,8 +125660,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/testing_observability_compatibility_deployment_and_evolution/FESD-N10-B04.json",
-          "sha256": "99621bfb2e46f8b9330d3889439a616fc050c0b32a565ae9ca281ee8aa519303",
-          "bytes": 49500,
+          "sha256": "64b7d26b764e545d328ab3e1535e7f8e851861a209414f25223c834d48882693",
+          "bytes": 48859,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125602,8 +125672,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/testing_observability_compatibility_deployment_and_evolution/FESD-N10-B05.json",
-          "sha256": "bf9f12da595e3a23bc2e1931330bf9d4e613b90c6e3e3f356ddb76d818ba26ca",
-          "bytes": 44683,
+          "sha256": "102976f5c91eb38dec451927b1304a3e831a8664297cd8a06d23038a87f988e4",
+          "bytes": 44129,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125614,8 +125684,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/testing_observability_compatibility_deployment_and_evolution/FESD-N10-B06.json",
-          "sha256": "b0747836b33200dc148031c8095d2bfa1109c4a4397f2c70c93373493fcc5f2c",
-          "bytes": 49059,
+          "sha256": "b5faa9d24759d47a20696ab7464552c3892c276f35b2e8ef0109bc0b79a08581",
+          "bytes": 48420,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125626,8 +125696,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/testing_observability_compatibility_deployment_and_evolution/FESD-N10-B07.json",
-          "sha256": "76b79aeae28921bb7cb3fd4030814ebd9cf076b87fbf85172a567df2d8d080dc",
-          "bytes": 51232,
+          "sha256": "259755cf214414fcb0f4484d61076ace0c116bd10d83053b5343400476c836c8",
+          "bytes": 50274,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125638,8 +125708,8 @@
         },
         {
           "path": "content/frontend-system-design-interview/testing_observability_compatibility_deployment_and_evolution/FESD-N10-B08.json",
-          "sha256": "06ef806ba315a88178b8b80ce01773cfff93e035f6f2307febe6bd675e604aa9",
-          "bytes": 49387,
+          "sha256": "6d9eda21bf79126b3969c58aed089ca809cda2db46c9907fd31e410548f4cdb1",
+          "bytes": 48722,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -125650,15 +125720,15 @@
         },
         {
           "path": "content/frontend-system-design-interview/testing_observability_compatibility_deployment_and_evolution/FESD-N10-B09.json",
-          "sha256": "ff10b42ac3697cccd374abb9afaa06187c7134faace054645aefef2e3e3f5aad",
-          "bytes": 62936,
+          "sha256": "2f5765259d1209c875cc2ede9ff4179df003d28921a348ab9ee0ffa36f2de2e8",
+          "bytes": 49566,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
             "tablica: 20 elementów"
           ],
           "testNames": [],
-          "lines": 1243
+          "lines": 1
         },
         {
           "path": "content/glossaries/coding-interview-dsa-problem-solving.json",
@@ -125673,6 +125743,34 @@
           ],
           "testNames": [],
           "lines": 1693
+        },
+        {
+          "path": "content/glossaries/frontend-system-design-interview.json",
+          "sha256": "1bfc7b70091ecc13318f7848d8a59f930b62d9cebf33a01c7a4d454dd475e20d",
+          "bytes": 34843,
+          "symbols": [],
+          "imports": [],
+          "jsonKeys": [
+            "schemaVersion",
+            "trackId",
+            "terms"
+          ],
+          "testNames": [],
+          "lines": 981
+        },
+        {
+          "path": "content/glossaries/microsoft-azure-ai-fundamentals-ai-901.json",
+          "sha256": "30fcebbaf030232b748c1f7e2e0e37d7a76366861e11e5930514f40a23e3d026",
+          "bytes": 30359,
+          "symbols": [],
+          "imports": [],
+          "jsonKeys": [
+            "schemaVersion",
+            "trackId",
+            "terms"
+          ],
+          "testNames": [],
+          "lines": 777
         },
         {
           "path": "content/google-cloud-associate-cloud-engineer/agent_runtime_notebooks_and_developer_environments/GCPACE-N10-B01.json",
@@ -128412,8 +128510,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/ai_workload_recognition_and_capability_boundaries/AI901-N02-B02.json",
-          "sha256": "5ad9204c8329ffdd8cc218ac284c554c2a5bc56ee88c08986cda1c4c72e77277",
-          "bytes": 29364,
+          "sha256": "a0fbcde72fa44360390e0f0ccf06ea573158ba3250bd1feda646162ba20f707a",
+          "bytes": 29507,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128424,8 +128522,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/ai_workload_recognition_and_capability_boundaries/AI901-N02-B03.json",
-          "sha256": "0d6bebbf52b60d4727f8bab6a517dd125d4cc002aa2798926d684790b32e9914",
-          "bytes": 28492,
+          "sha256": "755c4c1551045433ab3f47a76cd48526fc4731887d52d9d58b92126c5cb8e798",
+          "bytes": 28903,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128436,8 +128534,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/ai_workload_recognition_and_capability_boundaries/AI901-N02-B04.json",
-          "sha256": "28c0daaf010c97a6b90446658ff99cf6d2627e74218d70c50724e154ec6868c0",
-          "bytes": 30190,
+          "sha256": "9bef445eb2216a4debe40da5ad9f1d1c150c6ab9f670dda48b9f27be556a36ca",
+          "bytes": 30453,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128448,8 +128546,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/ai_workload_recognition_and_capability_boundaries/AI901-N02-B05.json",
-          "sha256": "e1f554b2cf26cc5fc6b2f1c1803135c1f9ed693f0273a059d0393c0d5c7b0d80",
-          "bytes": 28246,
+          "sha256": "064667e01f569939b9ce728cfc5ddc47b788fe69dfe1cd97e4dff15fe4f7c3b0",
+          "bytes": 28283,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128460,8 +128558,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/ai_workload_recognition_and_capability_boundaries/AI901-N02-B06.json",
-          "sha256": "6a5d4a9b3db792e04466c7cdcbc56a93a471e2af44e8e16b4ddb63790d58e035",
-          "bytes": 28742,
+          "sha256": "94295176c7ec45d0d934669c88fa460980e0c020012733220b2cfcf67da918ba",
+          "bytes": 28886,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128472,8 +128570,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/ai_workload_recognition_and_capability_boundaries/AI901-N02-B07.json",
-          "sha256": "7e38ecdf999eee05bd7fda1a0d3fbafe6ce2779cf3e59f730dd0366586a9207e",
-          "bytes": 29630,
+          "sha256": "f3549e4169be125f98e1eb24536431fb30e22eda751117d6f3486ff7de590cab",
+          "bytes": 29708,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128484,8 +128582,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/ai_workload_recognition_and_capability_boundaries/AI901-N02-B08.json",
-          "sha256": "cb7d2c280166780ba76c88f31ead3bded8a21bfe301195798b1b1889bc3eb190",
-          "bytes": 30427,
+          "sha256": "427c9162e2e2e0157ac587df5e5ad68cdd6da41f02d717c81d197bc14e34be32",
+          "bytes": 30682,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128496,8 +128594,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/ai_workload_recognition_and_capability_boundaries/AI901-N02-B09.json",
-          "sha256": "222e505a5f3d39a7fcf5b944912bfb626d0250527cce5067cc5060bca37896c1",
-          "bytes": 31108,
+          "sha256": "b58b48fdbedf9afc2d263469d874edf5e091a81fa0bdd28985f82d02cfa9ff34",
+          "bytes": 31223,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128508,8 +128606,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/ai_workload_recognition_and_capability_boundaries/AI901-N02-B10.json",
-          "sha256": "5bfcfd84f55fe1d860a77d17f412af0bdf32cb2474edda7d37cdf9ffa13a1cc5",
-          "bytes": 30290,
+          "sha256": "62ab2fa93798f983a5f5e1d6f06dc07e1f07184783a18f903a5d4163c01ec56b",
+          "bytes": 30512,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128520,8 +128618,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/foundry_generative_ai_apps_agents_and_client_interaction/AI901-N03-B01.json",
-          "sha256": "54bff4d967238bb5618ca3c9fef0e30b53faa3d363edd7076074dd2dd627776a",
-          "bytes": 32660,
+          "sha256": "814c52faa6288fafc9630cb9dd3a7d911d1f5e5f3aa4aae3f097d9c878d33554",
+          "bytes": 33307,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128532,8 +128630,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/foundry_generative_ai_apps_agents_and_client_interaction/AI901-N03-B02.json",
-          "sha256": "d00d0b0b26f3c0c2e2ce490054a3612d8ff264e3de73a23fa1026f38357bd056",
-          "bytes": 30586,
+          "sha256": "2d8233117e2e07137b5ffb78fba4186c4e713329bdd1dc9544a60c2eed684bf8",
+          "bytes": 30858,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128544,8 +128642,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/foundry_generative_ai_apps_agents_and_client_interaction/AI901-N03-B03.json",
-          "sha256": "d29afc477419fb4473f1a595519646eeaf3d4ac02aed89ebcff895d0e9271252",
-          "bytes": 30229,
+          "sha256": "8c145ceac5f28d1bb762e10dbf61661d3eb75135d70f0cf427389eee7b144556",
+          "bytes": 30827,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128556,8 +128654,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/foundry_generative_ai_apps_agents_and_client_interaction/AI901-N03-B04.json",
-          "sha256": "7a0ca83e618c14193a20e748cab354688210d5a75892c62bd1f63be3fe38bb6c",
-          "bytes": 30052,
+          "sha256": "91128f933713d76badb0c385c0ea68ec520471618b14db5db755f298992adef4",
+          "bytes": 30596,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128568,8 +128666,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/foundry_generative_ai_apps_agents_and_client_interaction/AI901-N03-B05.json",
-          "sha256": "fe24ce96baf120a311a4b7dfe8c565034b2072898c60e716096ca586864152ca",
-          "bytes": 31092,
+          "sha256": "2a9905be321bb8d4030590b5dc6132742caa4164d607deb39b173b0b99cd3269",
+          "bytes": 31353,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128580,8 +128678,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/foundry_generative_ai_apps_agents_and_client_interaction/AI901-N03-B06.json",
-          "sha256": "2ee8de275e7295b26a087b247bf441ac321bfc2e22def1ea1c4ff722bf27b549",
-          "bytes": 29491,
+          "sha256": "51ed1e113f24768deac7ba82da2a90a501b7ebf0141eaf0b9dde5cdc775c6ce1",
+          "bytes": 29563,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128592,8 +128690,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/foundry_generative_ai_apps_agents_and_client_interaction/AI901-N03-B07.json",
-          "sha256": "082425240276f68432a836583d7225e37c7ffd607bab213ab16226f8b69d52c9",
-          "bytes": 29215,
+          "sha256": "f7124c91f81dcb3651ec8d4c9f136ef16e384e1d4686c9d0d28cd204ed610242",
+          "bytes": 29246,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128604,8 +128702,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/foundry_generative_ai_apps_agents_and_client_interaction/AI901-N03-B08.json",
-          "sha256": "f98c4abda464c8408078a2dad9422d3dcf132b1efdf3c892c13e107a7ef62f84",
-          "bytes": 27066,
+          "sha256": "4e1d6a913094ea209cff47cff6cd08633abda293669d04613e04b87da242a327",
+          "bytes": 27297,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128616,8 +128714,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/foundry_generative_ai_apps_agents_and_client_interaction/AI901-N03-B09.json",
-          "sha256": "72925945fd2a5eb25a5688482e2a0129e86510a2bffd520bf33ba8d787690d2f",
-          "bytes": 30039,
+          "sha256": "238e79e9509842936a4ddb54154f9476f981760e79ca4eccd35c6177a948b519",
+          "bytes": 30420,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128628,8 +128726,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/foundry_generative_ai_apps_agents_and_client_interaction/AI901-N03-B10.json",
-          "sha256": "d395f8ff759e633c786429e93ed9f8c2a50ab74a6882996708bee3f88ab4aee9",
-          "bytes": 28971,
+          "sha256": "fb5ec1b1841919f8fd8c7d5d1ae7a2b4a4d0c1ab705719fa8302fe764bc97dcc",
+          "bytes": 29123,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128640,8 +128738,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/foundry_generative_ai_apps_agents_and_client_interaction/AI901-N03-B11.json",
-          "sha256": "6813374c7d0a1eb11758fb3fef757568e6e6690d24500ecd325d5378299938fa",
-          "bytes": 28036,
+          "sha256": "ba5f0b41ca431c2d7e27136aa98e41bc13579fb2c69ac27ef8f6a848442bebc5",
+          "bytes": 28424,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128652,8 +128750,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/foundry_generative_ai_apps_agents_and_client_interaction/AI901-N03-B12.json",
-          "sha256": "aace804405cbe5f9dd3934b7a3101c83f18ce61a4b8380abbe66fc80b16a00a0",
-          "bytes": 30337,
+          "sha256": "d86bbc358d7ed8342ede4fdad20371305b6aac94ec1b2d4b145cef627fce95b1",
+          "bytes": 30640,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128664,8 +128762,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/foundry_generative_ai_apps_agents_and_client_interaction/AI901-N03-B13.json",
-          "sha256": "2086aec61bb71d16d042c18acb91c648fb589ab0e92692ead0dc71ad51df10c6",
-          "bytes": 27584,
+          "sha256": "2bdc583e710caf7c4e1c9e290b1a760f1a6cd378411d9ed8bddd38705f496e17",
+          "bytes": 27976,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128676,8 +128774,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/foundry_generative_ai_apps_agents_and_client_interaction/AI901-N03-B14.json",
-          "sha256": "a218b05375d2a4736baeb56bb31c0af79e0e8525af2564de217e3b02b8af735c",
-          "bytes": 26870,
+          "sha256": "93cf2328be870df72b4d4c30a6e951123a2ef6a9df0d9134675c3bcd127e990d",
+          "bytes": 27266,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128688,8 +128786,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/foundry_generative_ai_apps_agents_and_client_interaction/AI901-N03-B15.json",
-          "sha256": "ed4efe353e12f5274bd9daf85b7ed5141935f756a80a9a82dcd5efbca6af4af8",
-          "bytes": 27007,
+          "sha256": "02afc015803cc5ecdc35be46ff65c2034978ef2a3fa4a7a6191465881bff8f3a",
+          "bytes": 27426,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128700,8 +128798,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/foundry_generative_ai_apps_agents_and_client_interaction/AI901-N03-B16.json",
-          "sha256": "9b2418488fc4c6749e295c525f607b140250f4c8141da13917db6a90a7e513a7",
-          "bytes": 27983,
+          "sha256": "a8acd8f64c89509e3c7d4bd5df56653e03613b60f0017840fd770bf08221685a",
+          "bytes": 28386,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128712,8 +128810,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/responsible_ai_model_foundations_and_deployment_choices/AI901-N01-B01.json",
-          "sha256": "585b4473c6354acb1306baafe4b383620744148a28e66ec59dde51e16242233e",
-          "bytes": 36212,
+          "sha256": "470c147cb500cee13ad7a09704ed329e6da5e837e29a0cb140d06bd423526127",
+          "bytes": 36456,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128724,8 +128822,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/responsible_ai_model_foundations_and_deployment_choices/AI901-N01-B02.json",
-          "sha256": "b3b2e86fda367bfd8ff72aeb181cb7614649c186353aede1f76fde84a0a49fd9",
-          "bytes": 32319,
+          "sha256": "a4aea565cccb157323d9e01a65e983f7548d85a80d5d60d780d3dfdd95bc4822",
+          "bytes": 32456,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128736,8 +128834,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/responsible_ai_model_foundations_and_deployment_choices/AI901-N01-B03.json",
-          "sha256": "c855d40c44e573f4317699c57061c95ca8ccef87d7bacb9b383561e330deaedf",
-          "bytes": 35130,
+          "sha256": "09b60e363a55e3342ff794d038fa44f365eb09d3ea1ccf7b49b0bc7520246f1a",
+          "bytes": 35214,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128748,8 +128846,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/responsible_ai_model_foundations_and_deployment_choices/AI901-N01-B04.json",
-          "sha256": "e3ed8462afe96fc654f84d49d203bb412c0cc847cbe7036751219892da25add3",
-          "bytes": 29814,
+          "sha256": "175dbec47b271b1259b9db43c5fd16bf618fa8f3d6723a3693e81a43e025e341",
+          "bytes": 29894,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128760,8 +128858,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/responsible_ai_model_foundations_and_deployment_choices/AI901-N01-B05.json",
-          "sha256": "6ea0aa07d7fc9f311f65c955d92046f679d22b6033c7d0e22731c664ca3f542e",
-          "bytes": 28106,
+          "sha256": "7ef8a73c1302474b7e09307f7694dcb33f163659b658b2631f1a9f2ea9db45be",
+          "bytes": 28288,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128772,8 +128870,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/responsible_ai_model_foundations_and_deployment_choices/AI901-N01-B06.json",
-          "sha256": "1ef30f5e1eee5c6a390bc7ae9e078cd3b5c62861ab064de3b18f06c50943d644",
-          "bytes": 27560,
+          "sha256": "2ee523e0f1fc6ea7ffa6ec6bfe0f76c70b75562dcaacced704e5e71e5cd9d0f0",
+          "bytes": 27841,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128784,8 +128882,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/responsible_ai_model_foundations_and_deployment_choices/AI901-N01-B07.json",
-          "sha256": "ea24fc07352f27190592e8fc76b993059754f4e277fa014bc5b99e142a615ce8",
-          "bytes": 27890,
+          "sha256": "793df61af8ca58e0219042d079e712948cb0ca13615fb5d1e2d24a28388375b3",
+          "bytes": 28230,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128796,8 +128894,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/responsible_ai_model_foundations_and_deployment_choices/AI901-N01-B08.json",
-          "sha256": "6a8a1b543d3cf9cbcbe8cfc01b1f0207dc0bc190bb960f9a668fac8f8b207861",
-          "bytes": 27080,
+          "sha256": "3fb9339039c11d0c4026f1db49bb4a64f2dc8715f3051a7c77ad4467886c5cec",
+          "bytes": 27325,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128808,8 +128906,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/responsible_ai_model_foundations_and_deployment_choices/AI901-N01-B09.json",
-          "sha256": "28aea2cd5dd29f3c56f6e8dd00c53726568126531ac6c916fadcf8abb4df5394",
-          "bytes": 27424,
+          "sha256": "44f6277d305ae33ccb7ae1c2eb56e818cf2a676a08788ed5cfc50257aa7bda38",
+          "bytes": 27608,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128820,8 +128918,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/responsible_ai_model_foundations_and_deployment_choices/AI901-N01-B10.json",
-          "sha256": "65ce7486487a7913e7e5e62c2a48fe5c8cb2cab154aa97c310804bf43d2c57a9",
-          "bytes": 28436,
+          "sha256": "065158cb519dc3d529e285b102fe8c4a09f5325f038c662bd3bbb6f81463d7ea",
+          "bytes": 28657,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128832,8 +128930,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/responsible_ai_model_foundations_and_deployment_choices/AI901-N01-B11.json",
-          "sha256": "970ecfaf72f952d6660401f8c04dc0b412f3d44c1ffaa3d8f682191da351a1a5",
-          "bytes": 27829,
+          "sha256": "ac86c92e57b47e31112a657baf44ef406463092ab35dc543f5c62efe164857d5",
+          "bytes": 27994,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128844,8 +128942,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/responsible_ai_model_foundations_and_deployment_choices/AI901-N01-B12.json",
-          "sha256": "7cb55a8cff9c8fd57ef3398eb2af0f016881dd3f1be2c2860ce333b9ae354825",
-          "bytes": 30047,
+          "sha256": "1317070fb5d5d5587c65af77cdae5ef5ecff960c69756bd86cc1d10d6a6184af",
+          "bytes": 30540,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128856,8 +128954,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/text_speech_and_conversational_ai_solutions/AI901-N04-B01.json",
-          "sha256": "e5188c174dbff4942b467748be463429fb6ba7839ab08f602de6639f3f5d0c09",
-          "bytes": 27249,
+          "sha256": "ffad28152483a68f229294282632c10f5d03731209edfa60ad923c5dc8d127c1",
+          "bytes": 27601,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128868,8 +128966,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/text_speech_and_conversational_ai_solutions/AI901-N04-B02.json",
-          "sha256": "4bfcf8c5c1dbdbaa7c53b738893a2ffa76db0ed00d62ac4a13a51baf747c742c",
-          "bytes": 24929,
+          "sha256": "9d3f5272de02e6c873a115702f59a279b429e39efe0bf194675e8039770d458c",
+          "bytes": 25287,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128880,8 +128978,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/text_speech_and_conversational_ai_solutions/AI901-N04-B03.json",
-          "sha256": "f7e30e2172d4f5bd97153d8eddd2f0d781c2824b4ce282031afe7ac6a604da57",
-          "bytes": 25129,
+          "sha256": "e5567ac2ff4e722db66f9a592b3171c6cc1abab1876b9787dbff1885fb42f456",
+          "bytes": 25403,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128892,8 +128990,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/text_speech_and_conversational_ai_solutions/AI901-N04-B04.json",
-          "sha256": "fbd01663230ed6cd6d4db3f2891a45f00900e7d85c68b919904a4cf5e7c0122f",
-          "bytes": 26781,
+          "sha256": "822f98592369b771603c0cf54e68874b63787cfba8c1faeade81bf392d909ff0",
+          "bytes": 27160,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128904,8 +129002,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/text_speech_and_conversational_ai_solutions/AI901-N04-B05.json",
-          "sha256": "d4f1e1089445cf8d9a86bc512b5c7d32db1da7d0e529e4595ef2cb8bea6f56b8",
-          "bytes": 27586,
+          "sha256": "5229fe2ec6752dfcbf795f03443d125586c121256a9ce8c620f45c063661c99f",
+          "bytes": 27900,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128916,8 +129014,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/text_speech_and_conversational_ai_solutions/AI901-N04-B06.json",
-          "sha256": "ea13bbbfa5f01da49bee340ec8958d2f86a1395558a1376272c07e2d1263b0af",
-          "bytes": 26697,
+          "sha256": "210aa81a46824ab972f755715adf3f163d939a2af9e09ee044848d3a869b254f",
+          "bytes": 27286,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128928,8 +129026,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/text_speech_and_conversational_ai_solutions/AI901-N04-B07.json",
-          "sha256": "a4170ee0ec8c93b8093135e698c3bd7e0d375fad700b926f34f34acbd0242897",
-          "bytes": 25529,
+          "sha256": "f2b9863c4bf57b1ca7659a8c7bfa9e3b153312636a06bcd581e75cd88c737809",
+          "bytes": 25632,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128940,8 +129038,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/text_speech_and_conversational_ai_solutions/AI901-N04-B08.json",
-          "sha256": "db0e99af57614780e6698ce86a79996c81612669c09b715a59c9972b7e92726f",
-          "bytes": 23407,
+          "sha256": "3232639cfa514966eadb7a27b5e6331c88b4d6d762457d36ec810e0a4074e70e",
+          "bytes": 23561,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128952,8 +129050,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/text_speech_and_conversational_ai_solutions/AI901-N04-B09.json",
-          "sha256": "757ab67a7e4dfbfbd1a280e92bfae26702ceae4acdde78908bf4011c543bd608",
-          "bytes": 23736,
+          "sha256": "ad2a8549d08fb3c05f3c30048d6ca07fd373505a91db172a9eb8374c82038e40",
+          "bytes": 23864,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128964,8 +129062,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/text_speech_and_conversational_ai_solutions/AI901-N04-B10.json",
-          "sha256": "cb5d8da7287d8188ba216b5f01801faf60bd52295d8c60eb0ee7696d07081455",
-          "bytes": 26149,
+          "sha256": "7a1978c3dd798a326bd88469bafe0c160f2c187d6d04d9f645bbe24128d41061",
+          "bytes": 26476,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128976,8 +129074,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/text_speech_and_conversational_ai_solutions/AI901-N04-B11.json",
-          "sha256": "091e1d1ceb9e43c577b8b9e0ea4668a4df5cb898249e8879e4b7cead375cbb82",
-          "bytes": 24610,
+          "sha256": "b5ed6d3a37cdca90222cceac15390eefc04350ec7e5b11bda6772ae3ad3bf741",
+          "bytes": 25101,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -128988,8 +129086,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/text_speech_and_conversational_ai_solutions/AI901-N04-B12.json",
-          "sha256": "7bf15ea7a3a171fba553649e726a8f279b272e4cb9da083830fa84f9c4848081",
-          "bytes": 26622,
+          "sha256": "5fb04570492c17262019b2b383b2abec339b6313cd16c03db2cebecdecc9011f",
+          "bytes": 26796,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -129000,8 +129098,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/vision_image_generation_and_content_understanding_solutions/AI901-N05-B01.json",
-          "sha256": "77ad2898307d409b62ec7c8cb478e0d8d9fb6a9254ce0f584febeffe9c5695e9",
-          "bytes": 26868,
+          "sha256": "ec139c414885986e5c93af6d278c97f2ffe3c9ce3bb0fa19ed710c0dbb0b2554",
+          "bytes": 26964,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -129012,8 +129110,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/vision_image_generation_and_content_understanding_solutions/AI901-N05-B02.json",
-          "sha256": "bbf1f0c4ff6527ac78b86147a127af1229e85fd8c755c710f5bdab94696f1403",
-          "bytes": 25687,
+          "sha256": "0fad1aadf5c11e875ee1c17dd6107fe48295c2756d18966d448e25711e558199",
+          "bytes": 25872,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -129024,8 +129122,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/vision_image_generation_and_content_understanding_solutions/AI901-N05-B03.json",
-          "sha256": "d7fe9960e4098a6e2c30bac9e3743b6780d1da2e7c3530956f44cbe83a461138",
-          "bytes": 25319,
+          "sha256": "3d78ccd8b628164a8edd4f459c79efe142ab57908efbe082e0fd843457547097",
+          "bytes": 25389,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -129036,8 +129134,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/vision_image_generation_and_content_understanding_solutions/AI901-N05-B04.json",
-          "sha256": "a664cdd2ce279d14b131e3a556484a21752798e535a5f71263fb36c82a368b8e",
-          "bytes": 26596,
+          "sha256": "c1baa5c712bc6e3aaae0aa1ed4a77fd2874aee23f08bbe11085b21a9a4d2501d",
+          "bytes": 26760,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -129048,8 +129146,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/vision_image_generation_and_content_understanding_solutions/AI901-N05-B05.json",
-          "sha256": "c004dfef3d0cdcba89e2ce8bbfc8d5a30460be756b61a18706bb93d9e4f39685",
-          "bytes": 27198,
+          "sha256": "2b80c675ef470fcaa42a72fa26cea81a147eeab096b15f8d8542d8bc31438a0f",
+          "bytes": 27295,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -129060,8 +129158,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/vision_image_generation_and_content_understanding_solutions/AI901-N05-B06.json",
-          "sha256": "b16017326895a0b1ed5e67b83f24ce85a62e1e4716f6561c4eb8e016e97259cc",
-          "bytes": 27116,
+          "sha256": "021781a64c97c3213d4db69c33893c19a70dc041851f51a557778ff98bc7941c",
+          "bytes": 27348,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -129072,8 +129170,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/vision_image_generation_and_content_understanding_solutions/AI901-N05-B07.json",
-          "sha256": "ec753a310455fac0e752e054b8ac812ccda4a5378cbe172ed148ad27612772dc",
-          "bytes": 25572,
+          "sha256": "3dbe88cdda45ab1d8cf87543cd945d97e86b5d0844fcd1f9bcc43929600d1315",
+          "bytes": 25732,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -129084,8 +129182,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/vision_image_generation_and_content_understanding_solutions/AI901-N05-B08.json",
-          "sha256": "6dfcaf009ecb018083bf2cf7e3ddb55889e256a1ca8c43ce2c66903fec196554",
-          "bytes": 25871,
+          "sha256": "a996557f85e7e0ceac359f8f50e30f70892d6c4d4b74127ab313132275b744e5",
+          "bytes": 26107,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -129096,8 +129194,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/vision_image_generation_and_content_understanding_solutions/AI901-N05-B09.json",
-          "sha256": "3ce25f2df52a8958e4fdbd45f10bf2065052b43cce981f5610eee11f88e5d81b",
-          "bytes": 26186,
+          "sha256": "3cc252a28a65ec590f3922d1c257215582977469d1c3b17d834c26a7b0042281",
+          "bytes": 26504,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -129108,8 +129206,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/vision_image_generation_and_content_understanding_solutions/AI901-N05-B10.json",
-          "sha256": "53df95f3c38eb03c6e45549383c534ed6ae7a4a639a8c8bf0817209bed5c300b",
-          "bytes": 25892,
+          "sha256": "c51695ad0dae2f807d511b41ca2de63229cdb1d38b81ed83e5a68f70cadc0380",
+          "bytes": 26103,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -129120,8 +129218,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/vision_image_generation_and_content_understanding_solutions/AI901-N05-B11.json",
-          "sha256": "36b1b65677b4d70ca8aa6d5c68877a0a1248705d339843e4d8a4b4bce3f5b432",
-          "bytes": 25518,
+          "sha256": "adaeb84e50b4d7be9458dab77b21c0e187e906a5e01dcd4b3c28899078de6ce9",
+          "bytes": 25666,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -129132,8 +129230,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/vision_image_generation_and_content_understanding_solutions/AI901-N05-B12.json",
-          "sha256": "d677df3821810a59818135b52e17791b3e4d7498be6728ba01f69b22f8ae7f77",
-          "bytes": 25305,
+          "sha256": "f8f23dc60337645dc3eb776342a14bf979536b35734e82b673cac9f7e4e692fb",
+          "bytes": 25395,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -129144,8 +129242,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/vision_image_generation_and_content_understanding_solutions/AI901-N05-B13.json",
-          "sha256": "008d63c61be38f96ce0bdf34f50ae7b51d47d95f216034c7eb4b5f43d059cc64",
-          "bytes": 26582,
+          "sha256": "7f87a05ed666fdeb1a80888379be67b904cb25c85c8a2e3c9ccf9897b6d47372",
+          "bytes": 26767,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -129156,8 +129254,8 @@
         },
         {
           "path": "content/microsoft-azure-ai-fundamentals-ai-901/vision_image_generation_and_content_understanding_solutions/AI901-N05-B14.json",
-          "sha256": "eb090dd6a96f308184fadba3b469a65a464ca45956fc7b014ca49ce06c7f8efe",
-          "bytes": 25894,
+          "sha256": "ec21e543d3b7634ed46cc1af88f89f9a16c436d62dd56817defbfe96df6b70e0",
+          "bytes": 26236,
           "symbols": [],
           "imports": [],
           "jsonKeys": [
@@ -137305,8 +137403,8 @@
         },
         {
           "path": "tests/fesd-n08-repair.test.mjs",
-          "sha256": "996fabbed2666d66a03b74db987065073bbcf6c500f40afaa009f8b9933745b7",
-          "bytes": 11315,
+          "sha256": "aa0b8af50cc21eb2fc437307a94d5d2124de094ff4e8fef61dab487535a6555a",
+          "bytes": 11258,
           "symbols": [],
           "imports": [
             {
@@ -137379,7 +137477,7 @@
               "specifier": "tsx/cjs",
               "kind": "require",
               "resolution": "external",
-              "line": 137
+              "line": 136
             }
           ],
           "jsonKeys": [],
@@ -137389,13 +137487,13 @@
             "one-track builder preserves all source questions in the actual artifact",
             "real application scorer and presentation consume rebuilt questions without changing the app pin"
           ],
-          "lines": 181,
+          "lines": 180,
           "dynamicLoads": 2
         },
         {
           "path": "tests/fesd-n09-core-20261020.test.mjs",
-          "sha256": "41da8e826544318337109ac531c878ea9943fddbe58092a2a08840a373e44560",
-          "bytes": 9303,
+          "sha256": "d2ac60cda44f4d8403d688f9b19bc62d07cb99f95d42d50683a628219463a89f",
+          "bytes": 9234,
           "symbols": [],
           "imports": [
             {
@@ -137442,7 +137540,7 @@
             "ordering remains causally complete, starts in [2,0,3,1], and scores the authored three relations",
             "decision matrices cover each dimension, invalid values, and current partial-credit behavior"
           ],
-          "lines": 144
+          "lines": 143
         },
         {
           "path": "tests/fesd-n09-presentation-20261020.test.mjs",
@@ -137524,8 +137622,8 @@
         },
         {
           "path": "tests/fesd-n09-security-20261020.test.mjs",
-          "sha256": "8791fbb0c48a05b4b7cec1f4ec060f3fc195c2a8221ddbf76fab129a3efe9c18",
-          "bytes": 10573,
+          "sha256": "7872e48f8ddc068418643efaec332aeb25112e096f755539a83b48f9d645477c",
+          "bytes": 10865,
           "symbols": [],
           "imports": [
             {
@@ -137578,12 +137676,12 @@
             "retained ordering questions encode three causal prerequisites each, with a scrambled visible source order",
             "13 blind-reviewed ambiguous orderings are represented as scenario-specific decisions"
           ],
-          "lines": 157
+          "lines": 160
         },
         {
           "path": "tests/fesd-n09-session-privacy-20261020.test.mjs",
-          "sha256": "e4ed36294c12633607dfa5baa735ca1313e67d6b2dccbd669a0c5eb462ba9042",
-          "bytes": 10279,
+          "sha256": "55f98420acda2ebff9ff6756cbc65a1b65ec37bb4a70b3d0fe051869504dd574",
+          "bytes": 10177,
           "symbols": [],
           "imports": [
             {
@@ -137619,7 +137717,7 @@
             "ordering answers remain correct while source presentation hides the answer and each causal edge is scored",
             "decision matrices score each scenario dimension independently and reject missing or invalid values"
           ],
-          "lines": 151
+          "lines": 150
         },
         {
           "path": "tests/fixtures/applicationContractSnapshot.mjs",
@@ -138488,8 +138586,8 @@
         },
         {
           "path": "tests/glossary-tagging.test.mjs",
-          "sha256": "dbff7f3fca56a875acb36d550c6c0baca657d5997a0c7d010e839c9d427b23ca",
-          "bytes": 2189,
+          "sha256": "05862ec82c61af09bb0f9bcfc90a25d59a6f5fe8f4e46c7230229ec70fa81588",
+          "bytes": 2413,
           "symbols": [],
           "imports": [
             {
@@ -138531,11 +138629,9 @@
           ],
           "jsonKeys": [],
           "testNames": [
-            "tagging config references only known terms",
-            "every glossaryTermIds in the DSA bank equals the deterministic tagging result",
             "every prompt occurrence is tagged, except blocked phrases and implied terms"
           ],
-          "lines": 34
+          "lines": 40
         },
         {
           "path": "tests/helpers/ai901-round3.mjs",
@@ -143237,9 +143333,9 @@
     }
   },
   "noteLayoutVersion": 2,
-  "catalogHash": "24d689bed4a2f546cb2b66d736499ecf48c75b33e5b0364b00e48fecca7072e2",
+  "catalogHash": "a28aa164548df4c5ee5e94cb543f61308009f2166dfe60970559f4671eef5c88",
   "notes": {
-    "Atlas/Struktura/patternly/aplikacja — repozytorium.md": "95c25d497e10e39420e3070c79a62ba13797d495aed3e67f2b44d27d33babc59",
+    "Atlas/Struktura/patternly/aplikacja — repozytorium.md": "57c722b3ae1818cef9bc0d6615b76407ffad3768373d2638cdb9c89ec0d5755e",
     "Atlas/Struktura/patternly/~2E~github/~2E~github — folder aplikacja.md": "32cd65f402258bcb4d38fb22f296803b905c0ea2b22ddcd01808ba4c6ea80873",
     "Atlas/Struktura/patternly/~2E~github/workflows/workflows — folder aplikacja · ~2E~github.md": "ccf46ba77ca3765d99a803b3aef8bc60e98f09a861a19d48698dd270b4c44d9d",
     "Atlas/Struktura/patternly/~2E~maestro/~2E~maestro — folder aplikacja.md": "40e8dff1b6c9e0e40f7edfb234211d71e05c926e00bda10ce74981e2745a3d7c",
@@ -143253,7 +143349,7 @@
     "Atlas/Struktura/patternly/docs/specs/business-quality/business-quality — folder aplikacja · docs › specs.md": "3f2dc21a1e06d9196258bce35d5850a94dfdc05ee219e581569affce09c821d6",
     "Atlas/Struktura/patternly/integration/integration — folder aplikacja.md": "ea69ec29309eeec40531a615039ded5a7c6dd12103f14449e379b37904b508ad",
     "Atlas/Struktura/patternly/integration/contracts/contracts — folder aplikacja · integration.md": "604a62800c807cdeef9cea7e1fe6398929691182a50f1a3ac82650220ab8d227",
-    "Atlas/Struktura/patternly/integration/contracts/content-release/content-release — folder aplikacja · integration › contracts.md": "7c1ea78847696bd0d5b7b1337b8a8eb0f2af39e0f7f517177e91165950c29e8e",
+    "Atlas/Struktura/patternly/integration/contracts/content-release/content-release — folder aplikacja · integration › contracts.md": "abfe5bc2873f6bbc88dfc003f4eceb0e80372836d379566120929e6c4bd22f49",
     "Atlas/Struktura/patternly/integration/contracts/content-release/local-claude/local-claude — folder aplikacja · integration › contracts › content-release.md": "c45a1bf32276f2f1fd315cccba48ca727fb82292e09635d49243416ddefe38a5",
     "Atlas/Struktura/patternly/integration/contracts/identity-parity/identity-parity — folder aplikacja · integration › contracts.md": "03343e1c164e093fd56bd608ed6bf971a29e024e12358484792a223b5906df21",
     "Atlas/Struktura/patternly/integration/contracts/record-fingerprint/record-fingerprint — folder aplikacja · integration › contracts.md": "6ad8dad34a539714a2f75a540476a8edd428bb1b2eeaafc72a06a3069af26d9e",
@@ -143352,7 +143448,7 @@
     "Atlas/Struktura/patternly/scripts/qa/soloUi22/soloUi22 — folder aplikacja · scripts › qa.md": "dc7428d51d0f2ba51cfa39601c1e5d35642e2eb452ceb0e8fd6e94b89615b388",
     "Atlas/Struktura/patternly/scripts/qa/uiReview/uiReview — folder aplikacja · scripts › qa.md": "77fed80533b6a0026a690b2e7c1d62c96ab0dbbf33bc5d5e35d39c968f2d8795",
     "Atlas/Struktura/patternly/scripts/qa/uiReview/flows/flows — folder aplikacja · scripts › qa › uiReview.md": "ad098371eb438e53300d1e3ab94d1873b55ef8ca48e84eb2e262c02c7f94b52c",
-    "Atlas/Struktura/patternly/src/src — folder aplikacja.md": "6884da37771e363368fe2700170c00f3ad7f22e8c5b2fde93bd10045e0353588",
+    "Atlas/Struktura/patternly/src/src — folder aplikacja.md": "c2cd7d0f419418c6390108db7ce5870f2f7975b5cb4652635ea927fe2b1265af",
     "Atlas/Struktura/patternly/src/application/application — folder aplikacja · src.md": "d28d7a55e5ee009656b479988a6f9aa9c334fc85259edd325c5595a896fca99a",
     "Atlas/Struktura/patternly/src/application/account/account — folder aplikacja · src › application.md": "396ca641e8fa5d4d39d89a8191e364339a5ea05edb50db6ca06aafe842039070",
     "Atlas/Struktura/patternly/src/application/bootstrap/bootstrap — folder aplikacja · src › application.md": "afe8cfac8bf2643946d79683fa9347a77031fcb1cfa80f5df1c6066701818621",
@@ -143399,9 +143495,9 @@
     "Atlas/Struktura/patternly/src/content/contracts/contracts — folder aplikacja · src › content.md": "9b9e4b507e82e5c734e4fc6f1a103d83ba2c4db748c15d66a31705d9ba89bbbe",
     "Atlas/Struktura/patternly/src/content/errors/errors — folder aplikacja · src › content.md": "5fbc809d696272a65065cc765bb39e33fa07fd02f080048121bb1564f390f4cc",
     "Atlas/Struktura/patternly/src/content/generated/generated — folder aplikacja · src › content.md": "f5b8a4b3db9d120d0493b5da2154625076095a7b77cf8c4f79d8feceeb8664be",
-    "Atlas/Struktura/patternly/src/content/generated/canonical-content/canonical-content — folder aplikacja · src › content › generated.md": "49cab293e133b47db089b5853e357986c6f65b700b842db467bca2948d7c62f3",
+    "Atlas/Struktura/patternly/src/content/generated/canonical-content/canonical-content — folder aplikacja · src › content › generated.md": "310428fa53441ca710aba008c6165e260a279422f96de6c0eae170048d0ef415",
     "Atlas/Struktura/patternly/src/content/generated/retained-content/retained-content — folder aplikacja · src › content › generated.md": "c472e599b169b2d79bd60ad388fac2dcef5d4aa753f9c422b4f9a734055c8da1",
-    "Atlas/Struktura/patternly/src/content/glossary/glossary — folder aplikacja · src › content.md": "a576a070a8c68dc0fd2af5bd46a6868e7024a39fe9b3eaf11070e7478ae2e6e4",
+    "Atlas/Struktura/patternly/src/content/glossary/glossary — folder aplikacja · src › content.md": "d40abfe25a877c686faa39c25aaf31da32f8b172e5cb65b33c91d059650da1b2",
     "Atlas/Struktura/patternly/src/content/runtime/runtime — folder aplikacja · src › content.md": "b318bd9c7c770d298eb120c5f973c098c177c8d06f694f2601225160bd6b69d0",
     "Atlas/Struktura/patternly/src/domain/domain — folder aplikacja · src.md": "8a5557e7af604e6bac6977c1e83610b51f73d350fbf727d5fea331b5aa915dbd",
     "Atlas/Struktura/patternly/src/domain/account/account — folder aplikacja · src › domain.md": "ea643c84e7041b762272760b88e6429db1b3d96efc4e4594f3b2370d70fc0c5a",
@@ -143426,7 +143522,7 @@
     "Atlas/Struktura/patternly/src/features/simulation/simulation — folder aplikacja · src › features.md": "40fdc23c2f889630407cbedb9058ac2e972c90f30147a19e8d4046b3571e495b",
     "Atlas/Struktura/patternly/src/features/simulation/navigator/navigator — folder aplikacja · src › features › simulation.md": "2079488796b6d823db20a99faae194d2f94042534a3a462c53b8305fd680dff6",
     "Atlas/Struktura/patternly/src/features/simulation/operation/operation — folder aplikacja · src › features › simulation.md": "b7f1a6d80613b24350b1bd7715c5b9fde1cb9db992e793f0f614852475ef962f",
-    "Atlas/Struktura/patternly/src/glossaries/glossaries — folder aplikacja · src.md": "211f61976b351888221ada2790a0ac76d6150186136b9ca3684667da65040439",
+    "Atlas/Struktura/patternly/src/glossaries/glossaries — folder aplikacja · src.md": "78c8a7008edae75adac3aa873efed1b4a2d09e4aee6166e122927d6597b793ee",
     "Atlas/Struktura/patternly/src/i18n/i18n — folder aplikacja · src.md": "7cf916cd3f1040c7e6210e44f38e48d4b5de55eacd2b14456825e21021c84b32",
     "Atlas/Struktura/patternly/src/infrastructure/infrastructure — folder aplikacja · src.md": "5865dcf6f8564c4b3dfceace429a33772cbd7a6bc580ecaedc6288dee1087432",
     "Atlas/Struktura/patternly/src/infrastructure/clients/clients — folder aplikacja · src › infrastructure.md": "34d69cc068ce800030a53e62eaeae3f4bd0f89f3430f5be8a2a1c184d1e43d2a",
@@ -143481,7 +143577,7 @@
     "Atlas/Struktura/patternly/_Pliki/app.config.js — aplikacja.md": "4a433dda9f6dd75a61b00f9c1e673be854c6ac23281d0e7d4d0f146ee3162f32",
     "Atlas/Struktura/patternly/_Pliki/App.tsx — aplikacja.md": "207727163fb538a5778c21200703292023b7b5fd79e41e1530f283876a5c9a54",
     "Atlas/Struktura/patternly/config/_Pliki/public-legal.release.json — aplikacja · config.md": "19fcac2f34fd5df5d3ed6f7d68076ae94cb9a7408f3d25b465be2f8fe16e60b3",
-    "Atlas/Struktura/patternly/integration/contracts/content-release/_Pliki/release.lock.json — aplikacja · integration › contracts › content-release.md": "c9a84d727aaa8434ae235e821ff981f3bd919d5c7a4210f3bdb5f5a1f8667b65",
+    "Atlas/Struktura/patternly/integration/contracts/content-release/_Pliki/release.lock.json — aplikacja · integration › contracts › content-release.md": "91bb051f4088bb258fc9273b1364fc0b022a92f4ddffb1fd40f7a253399e8851",
     "Atlas/Struktura/patternly/integration/contracts/identity-parity/_Pliki/vectors.v1.json — aplikacja · integration › contracts › identity-parity.md": "639d94c58e8105f325baed96e2a4de0f9b24f14b1f6b76e9b544739026d028a4",
     "Atlas/Struktura/patternly/_Pliki/metro.config.js — aplikacja.md": "a2a209fe21a55082b914d3b2feb958c7021e7eb8dad182bacfe9fa42181f4e29",
     "Atlas/Struktura/patternly/native/foreground-clock/_Pliki/ACMNativeFixtureIdentity.mm — aplikacja · native › foreground-clock.md": "4b7ac4139d8f8c91c9b28a6572871c8efc7387c950b119545c135480b4e1a0ea",
@@ -144399,21 +144495,21 @@
     "Atlas/Struktura/patternly/src/content/generated/canonical-content/_Pliki/backend-system-design-interview.json — aplikacja · src › content › generated › canonical-content.md": "854ce76612774654e2605ed1c6e6cf6f2a99ac86012f26d9c8c87c1338c6fec4",
     "Atlas/Struktura/patternly/src/content/generated/canonical-content/_Pliki/claude-certified-architect-professional-certification.json — aplikacja · src › content › generated › canonical-content.md": "3e5c88b8015219da9bfa6948bd5e7201a485a998f661cc4fa6b6f6898a425ae9",
     "Atlas/Struktura/patternly/src/content/generated/canonical-content/_Pliki/coding-interview-dsa-problem-solving.json — aplikacja · src › content › generated › canonical-content.md": "ecaa2d9b73882ee3d8748a12f646ff2dba1d3eda2a4e7459d3827493e5a83aee",
-    "Atlas/Struktura/patternly/src/content/generated/canonical-content/_Pliki/content-lock.json — aplikacja · src › content › generated › canonical-content.md": "50731b3d7e55b22f4252f70b272b118f15aa7231a34004a4992a447f47e20b30",
-    "Atlas/Struktura/patternly/src/content/generated/canonical-content/_Pliki/content-successor-ledger.json — aplikacja · src › content › generated › canonical-content.md": "20e5723c524fac0d1b1779fd366244e3a63afc42b3550d16db7f2e64ef818285",
-    "Atlas/Struktura/patternly/src/content/generated/canonical-content/_Pliki/frontend-system-design-interview.json — aplikacja · src › content › generated › canonical-content.md": "c169a0cb541549d33c0b7d455822b43e817c636a90e193d3319d6cf73a950667",
+    "Atlas/Struktura/patternly/src/content/generated/canonical-content/_Pliki/content-lock.json — aplikacja · src › content › generated › canonical-content.md": "d6310501ad6841584c8cc425289cb29a71722fb404815f332cf1d1dcca629eee",
+    "Atlas/Struktura/patternly/src/content/generated/canonical-content/_Pliki/content-successor-ledger.json — aplikacja · src › content › generated › canonical-content.md": "ec682cbc035aaacac5e9749aca1d26f12b4d865e381660f45db2c536016cd407",
+    "Atlas/Struktura/patternly/src/content/generated/canonical-content/_Pliki/frontend-system-design-interview.json — aplikacja · src › content › generated › canonical-content.md": "626dad8fb29bd9a3ccd73774f647349f5ebd9731f4f0580bcdeb3c736b7dd4d5",
     "Atlas/Struktura/patternly/src/content/generated/canonical-content/_Pliki/google-cloud-associate-cloud-engineer.json — aplikacja · src › content › generated › canonical-content.md": "c3e2331ef8b87bdb69c23dbff9b97b2209ce80097ad40416ff5bc6436174db3f",
     "Atlas/Struktura/patternly/src/content/generated/canonical-content/_Pliki/microsoft-azure-administrator-associate-az-104.json — aplikacja · src › content › generated › canonical-content.md": "6f7fe96efbebbd5e09d8ee8c2340d2709f79a35f6da336a82751ca1e60c4666f",
-    "Atlas/Struktura/patternly/src/content/generated/canonical-content/_Pliki/microsoft-azure-ai-fundamentals-ai-901.json — aplikacja · src › content › generated › canonical-content.md": "ec28e99333d2790a8130bf74a65611758cda4a4bbd9067849964cd10e5e34b72",
+    "Atlas/Struktura/patternly/src/content/generated/canonical-content/_Pliki/microsoft-azure-ai-fundamentals-ai-901.json — aplikacja · src › content › generated › canonical-content.md": "95e8c5520e2f792f4b7aec3def0aa7c682f90f1b850c25ec8113835e82516b04",
     "Atlas/Struktura/patternly/src/content/generated/canonical-content/_Pliki/object-oriented-design-interview.json — aplikacja · src › content › generated › canonical-content.md": "70c566006a639e766b4b2a48086b2c706b053713a9b9015e8dc2415ffbb528dd",
-    "Atlas/Struktura/patternly/src/content/generated/_Pliki/content-trust-manifest.json — aplikacja · src › content › generated.md": "e8d7a38bbbc3760854d3513d6ca6bab8b5526dc73c3e818f888776e9fa4cb3c5",
+    "Atlas/Struktura/patternly/src/content/generated/_Pliki/content-trust-manifest.json — aplikacja · src › content › generated.md": "979962ce38e3f8c97947937310578978fcfab5017220a5c7becc5e63fb0fd9f1",
     "Atlas/Struktura/patternly/src/content/generated/_Pliki/premium-node-offer.json — aplikacja · src › content › generated.md": "738b1e0e261bc3479571a5fc6ffcb477eff6cc140d63082a5caf850e8a36936e",
     "Atlas/Struktura/patternly/src/content/generated/retained-content/_Pliki/claude-pre-qle-v2.json — aplikacja · src › content › generated › retained-content.md": "427c1fe280662efb0b6aa09c34bfac9cb11c7a99a0290f56764d75a902c495c4",
     "Atlas/Struktura/patternly/src/content/generated/retained-content/_Pliki/claude-qle-v2-before-identity.json — aplikacja · src › content › generated › retained-content.md": "ff9d95a402b6f6a437832f040faf9232948eb785424c12e8314ea9e881824687",
     "Atlas/Struktura/patternly/src/content/glossary/_Pliki/glossaryMatch.test.ts — aplikacja · src › content › glossary.md": "1ce935c37b427572e3bd551c4524f4b1931bddf5021a9518212b55b3a1ecaf32",
     "Atlas/Struktura/patternly/src/content/glossary/_Pliki/glossaryMatch.ts — aplikacja · src › content › glossary.md": "9844d63176f063d3159176525b7d5a431ab281157e05a78b4b21b670fdee8410",
-    "Atlas/Struktura/patternly/src/content/glossary/_Pliki/glossaryRegistry.test.ts — aplikacja · src › content › glossary.md": "ef991246be1d94a3da3098c5ab38aeb27d0e61f95da99158beb9961c1d0d7f5f",
-    "Atlas/Struktura/patternly/src/content/glossary/_Pliki/glossaryRegistry.ts — aplikacja · src › content › glossary.md": "d621f61873a9e00ad53c1315779cce3e54de24f138c3c9f100f69c415c3a9ea3",
+    "Atlas/Struktura/patternly/src/content/glossary/_Pliki/glossaryRegistry.test.ts — aplikacja · src › content › glossary.md": "1d649ef27feafc0db9420f3a3e595051c9564a180b75a3de60c1cfc8f0b6bd7e",
+    "Atlas/Struktura/patternly/src/content/glossary/_Pliki/glossaryRegistry.ts — aplikacja · src › content › glossary.md": "774eba352ac7a828b3b83071c697119de889f116c9dfe6836b9476a6731fe55a",
     "Atlas/Struktura/patternly/src/content/glossary/_Pliki/glossaryTypes.ts — aplikacja · src › content › glossary.md": "6b75eb6132103553881a8730e501f1eb64f736e41795d1de4c1e8b83c27d7222",
     "Atlas/Struktura/patternly/src/content/glossary/_Pliki/glossaryValidation.ts — aplikacja · src › content › glossary.md": "ee801212966b0c2de96650921dfa49a7614fa09886c0df5722accadf7bed34f1",
     "Atlas/Struktura/patternly/src/content/_Pliki/index.ts — aplikacja · src › content.md": "882e6cf1f01bb9163e03ee65136dbcc014747587d0344661f2bf1e1caa0eefc1",
@@ -144829,6 +144925,8 @@
     "Atlas/Struktura/patternly/src/features/_Pliki/textInputAccessibility.test.ts — aplikacja · src › features.md": "fbed7a89f79906dfce8cfda77bcec6fe449f27b6ad9d26a640e1c9f0cd8506f9",
     "Atlas/Struktura/patternly/src/features/_Pliki/touchTargetSize.test.ts — aplikacja · src › features.md": "0a98847132285b0c85e64cff12bb406997fd657fb6023ae6de20ce44e2df42df",
     "Atlas/Struktura/patternly/src/glossaries/_Pliki/coding-interview-dsa-problem-solving.json — aplikacja · src › glossaries.md": "f3d43f2e64247a81b12e5279af77f704da506c4e9e64aa2ce8f64ea03b77345a",
+    "Atlas/Struktura/patternly/src/glossaries/_Pliki/frontend-system-design-interview.json — aplikacja · src › glossaries.md": "2f1abbe234716d63ea62455e0238a3eb5f0f3f2eff09939c427dfe1a1c5489fa",
+    "Atlas/Struktura/patternly/src/glossaries/_Pliki/microsoft-azure-ai-fundamentals-ai-901.json — aplikacja · src › glossaries.md": "4aafd412d3b9e6fcbdc36b702fecce15a40803079fb55c7b6e28b2f10ca5a84c",
     "Atlas/Struktura/patternly/src/_Pliki/i18n.ts — aplikacja · src.md": "225bbe361f6b22da4cfa1b6026a31a2a53fec0852bacac64d0f317be4ffe3008",
     "Atlas/Struktura/patternly/src/i18n/_Pliki/errorCodes.architecture.test.ts — aplikacja · src › i18n.md": "e6a8edd7fc6d0dfde848f93202464ec71347829eef82057725d2f08857a03dc0",
     "Atlas/Struktura/patternly/src/i18n/_Pliki/i18nLocaleParity.test.ts — aplikacja · src › i18n.md": "cae88053baf943c07b855c77090528011900caf30811c755457629a1cf240b5d",
@@ -145475,22 +145573,22 @@
     "Atlas/Struktura/patternly-backend/tests/_Pliki/support.ts — backend · tests.md": "71ebd98f523f75a6386f122e9dfb94766c46bb5c163776e74432ee4c6587b386",
     "Atlas/Struktura/patternly-backend/tests/_Pliki/syncMutationReceipts.emulator.test.ts — backend · tests.md": "7e3d3f961233d471aa0ca5db72f3e4441876e6bacf5027d3b5ef0242563ac53e",
     "Atlas/Struktura/patternly-backend/tests/_Pliki/usersStoreLegacyDeletedIdentities.test.ts — backend · tests.md": "7de85800844223fb492216b9d966955e86c81d94860afce8c3050bab344e0e8f",
-    "Atlas/Struktura/patternly-content/treści — repozytorium.md": "a380409a951cf67d9f1609764dc09567f99c68841a35a125cc3899d67e8907cc",
+    "Atlas/Struktura/patternly-content/treści — repozytorium.md": "218075c67626db9824efa85e9b42cd1bfbbcbf89eb0416f58b123cc14158ace6",
     "Atlas/Struktura/patternly-content/~2E~github/~2E~github — folder treści.md": "bd629df900e15ab94891128aa6a67ca55b3798151a8ac297c45ca9cdc797394d",
     "Atlas/Struktura/patternly-content/~2E~github/workflows/workflows — folder treści · ~2E~github.md": "1fe70087df2cd44609a399430cf48a2e6fc46c4db4c284ef6dac49b0019acdec",
-    "Atlas/Struktura/patternly-content/config/config — folder treści.md": "68506ebf450e9d8114e7c4cbebf17bd2b76f6591ddf759c86ed0c7d783402054",
+    "Atlas/Struktura/patternly-content/config/config — folder treści.md": "00e58ba62e4801c8a1a5044d50e2f83822e7d309c5210bf6bb152669455235a6",
     "Atlas/Struktura/patternly-content/config/approach-challenge-registries/approach-challenge-registries — folder treści · config.md": "5f4a5a66537fda8472e31c681baad34b689d1c119296a169d7b7a6d344b59761",
     "Atlas/Struktura/patternly-content/config/certification-objective-registries/certification-objective-registries — folder treści · config.md": "f6c524ef85e59a022f32101903c2485ee42c94412c1e7c27fea2592c9578f185",
     "Atlas/Struktura/patternly-content/config/certification-source-registries/certification-source-registries — folder treści · config.md": "a8050b4c0170a17a6a7b6bcce4ab5673664859c40b7ad86ea1cdbd081aaa399d",
     "Atlas/Struktura/patternly-content/config/curricula/curricula — folder treści · config.md": "3753e569f64d38d39adc3109375c587aa998b77e9b6fa36b8b9ba00542779abd",
     "Atlas/Struktura/patternly-content/config/families/families — folder treści · config.md": "5c12d7333fff4e122adfde57683bab62a11df15de6b90a235b1ed334d9c52d17",
     "Atlas/Struktura/patternly-content/config/free-node-experience-profiles/free-node-experience-profiles — folder treści · config.md": "8cc266bb05ab3c94c7bf751dbacf4455f1550bffbb609bb69dd35a6861004e2b",
-    "Atlas/Struktura/patternly-content/config/glossary-tagging/glossary-tagging — folder treści · config.md": "00a69dd6e6332209d947ecaab74c4e6f097286e4dff6452e7cef5cae6aa5a888",
+    "Atlas/Struktura/patternly-content/config/glossary-tagging/glossary-tagging — folder treści · config.md": "6baf00e89fe2b1eeabe517e8909a066f67a3c23f9861f36672a690e9755b048a",
     "Atlas/Struktura/patternly-content/config/quality-ratchet/quality-ratchet — folder treści · config.md": "8754721d3c20378c1ac8fb3f6f298ad47b4af1518b6bb66808dc1316bd82c1a6",
     "Atlas/Struktura/patternly-content/config/simulation-profiles/simulation-profiles — folder treści · config.md": "5483637011fa900be8159e707bb3b02cdfcbc34ad7972be6f485b132f219ea1f",
     "Atlas/Struktura/patternly-content/config/taxonomy/taxonomy — folder treści · config.md": "cd56066dc1366b6f65e8261c50b6b2c562c30e3bb7a3db4bedeae2e1dc6be9a9",
     "Atlas/Struktura/patternly-content/config/tracks/tracks — folder treści · config.md": "8e707d45eb2e901721679e6c504c39f602d839142fa95d1184ba2715886f48d3",
-    "Atlas/Struktura/patternly-content/content/content — folder treści.md": "dd8aa91c88c369a371b63839705d46d9ffb0b534d05b6b7b038bea7158627cd9",
+    "Atlas/Struktura/patternly-content/content/content — folder treści.md": "d781e109dfab05d11693af0d18c574a41d4952c35d3bb68fad0430594fe0ea32",
     "Atlas/Struktura/patternly-content/content/approach-challenges/approach-challenges — folder treści · content.md": "b6c6412c695f81d068e584f7a0a19491204f4f2bb0acbdbcc842ea1aefe4299b",
     "Atlas/Struktura/patternly-content/content/approach-challenges/coding-interview-dsa-problem-solving/coding-interview-dsa-problem-solving — folder treści · content › approach-challenges.md": "cf51e0491e095e313df0c59bd26a7d58ee9cd2eacbc379c596f86d51610c26d1",
     "Atlas/Struktura/patternly-content/content/approach-challenges/coding-interview-dsa-problem-solving/arrays_and_strings/arrays_and_strings — folder treści · content › approach-challenges › coding-interview-dsa-problem-solving.md": "d71b7a4ba344a5d15855df0563f9472248b2875705ffb40ad77f1e13628fea13",
@@ -145593,7 +145691,7 @@
     "Atlas/Struktura/patternly-content/content/frontend-system-design-interview/requirements_user_journeys_constraints_and_frontend_decomposition/requirements_user_journeys_constraints_and_frontend_decomposition — folder treści · content › frontend-system-design-interview.md": "2c02ee48311f707ec1609c9ba69ff2b54c763654d38ad9c92cdf143648e162b7",
     "Atlas/Struktura/patternly-content/content/frontend-system-design-interview/security_privacy_authentication_and_untrusted_content/security_privacy_authentication_and_untrusted_content — folder treści · content › frontend-system-design-interview.md": "6ebd16e2f96fd8b54dd0a1317b56016f90749c621f610f654ae22a045bcdb3b6",
     "Atlas/Struktura/patternly-content/content/frontend-system-design-interview/testing_observability_compatibility_deployment_and_evolution/testing_observability_compatibility_deployment_and_evolution — folder treści · content › frontend-system-design-interview.md": "3060b6238a1e807fed636d38c338afa7204369bbb84735d356878769bf17e40f",
-    "Atlas/Struktura/patternly-content/content/glossaries/glossaries — folder treści · content.md": "9d366977f75d19cddd5c72285b54126779bd02e13cadd8753b4948a362e4f3b3",
+    "Atlas/Struktura/patternly-content/content/glossaries/glossaries — folder treści · content.md": "71f2a892abe2e49907b3b4575b2d4bb54ee9023600ffe187b673a9d3d6ba597f",
     "Atlas/Struktura/patternly-content/content/google-cloud-associate-cloud-engineer/google-cloud-associate-cloud-engineer — folder treści · content.md": "11770ae567d1c6c431ae36eba5bc1b8ec6f0869abe1c35cc305cd61295c45efb",
     "Atlas/Struktura/patternly-content/content/google-cloud-associate-cloud-engineer/agent_runtime_notebooks_and_developer_environments/agent_runtime_notebooks_and_developer_environments — folder treści · content › google-cloud-associate-cloud-engineer.md": "dc9e56491c409b2567ac01ce8993efc5768b4fbf1d14e7d0470bb812a663a41c",
     "Atlas/Struktura/patternly-content/content/google-cloud-associate-cloud-engineer/analytics_streaming_messaging_and_cache_services/analytics_streaming_messaging_and_cache_services — folder treści · content › google-cloud-associate-cloud-engineer.md": "f7299d99796bc8adad4f127277d9290fffb37bb70783cf45b94a3906a1f83bb4",
@@ -145672,7 +145770,7 @@
     "Atlas/Struktura/patternly-content/supplements/supplements — folder treści.md": "4f4cd5cc9b0552f090a63a752ca48202b152cb0ba22c3d06399ea5a6a8f67866",
     "Atlas/Struktura/patternly-content/supplements/claude-certified-architect-professional-certification/claude-certified-architect-professional-certification — folder treści · supplements.md": "63878e372743a7d77accbee472aaac8d2593273e4f28c0c42193152ddbb488e1",
     "Atlas/Struktura/patternly-content/supplements/claude-certified-architect-professional-certification/cc02-course-supplement-v1/cc02-course-supplement-v1 — folder treści · supplements › claude-certified-architect-professional-certification.md": "5b47aadb9495fa51d4bab9752dafb2e3022840d8617838add18e97d9769e8eec",
-    "Atlas/Struktura/patternly-content/tests/tests — folder treści.md": "a8d29538b80883fa2fdeeb215fcb257303a4606c4f6c3d0c9c8d6e9f14532888",
+    "Atlas/Struktura/patternly-content/tests/tests — folder treści.md": "2f1748b58bc25edccfc18f4544b3939a90435e043b7bf4de27e85fb488088d05",
     "Atlas/Struktura/patternly-content/tests/fixtures/fixtures — folder treści · tests.md": "385edb9398ff145c100c1636477133c9e6707627ed2de4f145bc1ccc42bde763",
     "Atlas/Struktura/patternly-content/tests/fixtures/approach-challenge/approach-challenge — folder treści · tests › fixtures.md": "21859b387ff3514d7facafd5434837b87c70e43c6c6c7fb48546bb38af57e4fd",
     "Atlas/Struktura/patternly-content/tests/fixtures/design-rewrites/design-rewrites — folder treści · tests › fixtures.md": "6c660a1c23f580e9619d74f1acf1a598d93967e5664bae99bf868ad01ee905b8",
@@ -145682,9 +145780,13 @@
     "Atlas/Struktura/patternly-content/config/_Pliki/bundled-free-node-packages.json — treści · config.md": "cccd133cf10b22efc719cd9cc1eaa713a2ccf2da366f6878a474573245884c7d",
     "Atlas/Struktura/patternly-content/config/_Pliki/ccarp-exam-authoring-review.json — treści · config.md": "55df4e7585eb0589a3c643b265ebb55ecdcc9d743e886e746c28a7d60e3b76e2",
     "Atlas/Struktura/patternly-content/config/glossary-tagging/_Pliki/coding-interview-dsa-problem-solving.json — treści · config › glossary-tagging.md": "76409abc75464c90459d27f79f57bdb18f97f4740717b8635a588e8345467119",
+    "Atlas/Struktura/patternly-content/config/glossary-tagging/_Pliki/frontend-system-design-interview.json — treści · config › glossary-tagging.md": "d114635af3b5dac3b2d21befd00d76bbc08c1795fb519ac548afe0efc956dec8",
+    "Atlas/Struktura/patternly-content/config/glossary-tagging/_Pliki/microsoft-azure-ai-fundamentals-ai-901.json — treści · config › glossary-tagging.md": "962b29efe6f9d97d9d6a680995bd1c252b96217abaa0b4960dcf2debebcf5019",
     "Atlas/Struktura/patternly-content/config/_Pliki/track-runtime-bindings.json — treści · config.md": "d4816ae7463b54902e981f077de7f2bc0cc64b41e76dbd7b5aff4c0292a268df",
     "Atlas/Struktura/patternly-content/content/_Pliki/catalog.json — treści · content.md": "6ab893bbb8cf5480c4c287faee390edb3fd688991c6f6aaaa12d12b3fa2f606f",
     "Atlas/Struktura/patternly-content/content/glossaries/_Pliki/coding-interview-dsa-problem-solving.json — treści · content › glossaries.md": "0610959e24471ea8dd8864153a6d03f84b89798012e514568a2f64a55acc2e96",
+    "Atlas/Struktura/patternly-content/content/glossaries/_Pliki/frontend-system-design-interview.json — treści · content › glossaries.md": "7798e95b33ec451bf4039dff0b85a67a87fae514a64f72b9d11529705031493e",
+    "Atlas/Struktura/patternly-content/content/glossaries/_Pliki/microsoft-azure-ai-fundamentals-ai-901.json — treści · content › glossaries.md": "b59040d6bddd6d1b7915fe777a60a37c3ef4d7f36956da705015d1c0b30519e9",
     "Atlas/Struktura/patternly-content/schemas/content/_Pliki/approach-challenge-problem.schema.json — treści · schemas › content.md": "dbf232b709912651c14e66603377122112d49ae5440690990eff689d8d44abdd",
     "Atlas/Struktura/patternly-content/schemas/content/_Pliki/question.schema.json — treści · schemas › content.md": "0534556dee16013ff1332e376fcb3e1c59d94d3892e32e71423f5a3f9b430f66",
     "Atlas/Struktura/patternly-content/schemas/vocabulary/_Pliki/difficulty-vocabulary.json — treści · schemas › vocabulary.md": "68feeb49a7350b2ba667c0989d51b4ad1b8deed57e8afa2a4e36ec1a7ce509f0",
@@ -145804,11 +145906,11 @@
     "Atlas/Struktura/patternly-content/tests/_Pliki/dsa-20261018-targeted-corrections.test.mjs — treści · tests.md": "f05bbb52455c8214c63a31720365e04d9440092a39354c76401c1d13c71f4a21",
     "Atlas/Struktura/patternly-content/tests/_Pliki/dsa-20261024-targeted-corrections.test.mjs — treści · tests.md": "25ef701974c777ce6dd87d91b25d66f0238aa3cd72f314b8d19f05fba3ce94f7",
     "Atlas/Struktura/patternly-content/tests/_Pliki/dsa-length-signal.test.mjs — treści · tests.md": "ad8e97a0598eb0b86ca2a1e7c1129a68578f4a2e6d6692d5d3970e593f733cc2",
-    "Atlas/Struktura/patternly-content/tests/_Pliki/fesd-n08-repair.test.mjs — treści · tests.md": "1e510167d0848f915d97a7fc6afdee55017abf20d34adaa8092c8d80219a5ff7",
-    "Atlas/Struktura/patternly-content/tests/_Pliki/fesd-n09-core-20261020.test.mjs — treści · tests.md": "8924e81e4caaf6661f07737e01455ca2d1114a3c020b9dc2d0932af8fb2f27c3",
+    "Atlas/Struktura/patternly-content/tests/_Pliki/fesd-n08-repair.test.mjs — treści · tests.md": "6785836acb9fe6e712fba688893331fa25334c8c9840dd2a30c5c10e2669b58e",
+    "Atlas/Struktura/patternly-content/tests/_Pliki/fesd-n09-core-20261020.test.mjs — treści · tests.md": "17caa0f41b6de45ca1d71e111413b206cb87f3c1b1ed27e26b68f6614aa1927b",
     "Atlas/Struktura/patternly-content/tests/_Pliki/fesd-n09-presentation-20261020.test.mjs — treści · tests.md": "d0212c9ebb586d07fd94c4d9d345eab3e4977c3a6e149fd5eb0032fe7dcec75e",
-    "Atlas/Struktura/patternly-content/tests/_Pliki/fesd-n09-security-20261020.test.mjs — treści · tests.md": "39994343fb8a0b07c9f8fc496b900f35664e711987afe32acf67e6bfaf2270d2",
-    "Atlas/Struktura/patternly-content/tests/_Pliki/fesd-n09-session-privacy-20261020.test.mjs — treści · tests.md": "cb5917b1f82d420c9d5574080bd24c53fa8373434fed0eb86b9fe070ab19e35d",
+    "Atlas/Struktura/patternly-content/tests/_Pliki/fesd-n09-security-20261020.test.mjs — treści · tests.md": "2b247028d84197cd9822894b542458f78fd4fc92ed659a6c1a44a47cc9eb32e5",
+    "Atlas/Struktura/patternly-content/tests/_Pliki/fesd-n09-session-privacy-20261020.test.mjs — treści · tests.md": "00b544d459de820aaf5b3c1641edaf575e7c19054a0e33698c561d46ffdec588",
     "Atlas/Struktura/patternly-content/tests/fixtures/_Pliki/applicationContractSnapshot.mjs — treści · tests › fixtures.md": "c35757ea8f967c6155ac4271163f0acde94f478f2580ae0c223d9f8628873ff6",
     "Atlas/Struktura/patternly-content/tests/_Pliki/gcp-ace-20261018-repairs.test.mjs — treści · tests.md": "793c6a881c6e019cead7b1e5de19dc456ab1e3920a6383c4221a5e1dd9034542",
     "Atlas/Struktura/patternly-content/tests/_Pliki/gcp-ace-20261025-targeted-corrections.test.mjs — treści · tests.md": "88a20e0a66fa83b3b168059fb30e2266095bb4675e1d396bbafe91f5f8228627",
@@ -145816,7 +145918,7 @@
     "Atlas/Struktura/patternly-content/tests/_Pliki/gcp-ace-20261204-feedback-grammar.test.mjs — treści · tests.md": "cb0cbeb2e7a1310f344ece8a4884e9b97a9d9433728a2e669348ecc7e54fc15a",
     "Atlas/Struktura/patternly-content/tests/_Pliki/gcp-ace-20261204-round3.test.mjs — treści · tests.md": "de4f6401533ce2185ca0ecdfbb1205ed7eaa48b2a0e4797bea361925b0d8cf57",
     "Atlas/Struktura/patternly-content/tests/_Pliki/glossary-contract.test.mjs — treści · tests.md": "50f460b24e541712425e9ecdd4c419f5b44c6789d96997c2491a17fd19c046c8",
-    "Atlas/Struktura/patternly-content/tests/_Pliki/glossary-tagging.test.mjs — treści · tests.md": "fc9142b36021e9852cf15866a9393bdd5a4e5780891f3c8a3a5360959d1ec88b",
+    "Atlas/Struktura/patternly-content/tests/_Pliki/glossary-tagging.test.mjs — treści · tests.md": "04f261dc0d4f74b9ecf6731ea87b7d13b2c07b88868154e069aa8b0d1e562204",
     "Atlas/Struktura/patternly-content/tests/helpers/_Pliki/ai901-round3.mjs — treści · tests › helpers.md": "3f8ba903d20ecb2c3fa07f9777d3a1e84a0bd0c45c65a26f3a721edffc660aba",
     "Atlas/Struktura/patternly-content/tests/helpers/_Pliki/current-question-bank.mjs — treści · tests › helpers.md": "e06b1100a619bb81e51d5c549f58bf6060d088d319f8ba4fc123587f1a30a31a",
     "Atlas/Struktura/patternly-content/tests/helpers/_Pliki/quality-ratchet-detectors.mjs — treści · tests › helpers.md": "9fe2c273a7d05bceb9af0a5610742b6c4f90bd45771d85adedc3e6c691618bb7",

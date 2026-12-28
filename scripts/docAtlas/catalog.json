@@ -1665,9 +1665,8 @@
       "reviewedHash": "48d291a35d32ea94912295eeb7c5f417f283a0f612aca531a624432aec1ee9f3"
     },
     "patternly/integration/contracts/content-release/release.lock.json": {
-      "description": "Pochodna tożsamość dziewięciu zwykłych banków APP: fingerprint źródeł, hashe/rozmiary i kategorie kontroli. ACM przechowuje osobny, dokładnie przypięty challenge bank i nie zmienia liczby ani zakresu zwykłych banków w tym locku. Lock przypina czysty CONTENT (sourceTree clean); od 08.12.2026 (APP #44) commit 35862c6b. Semantic approval, publikacja, deployment i device acceptance nie są deklarowane. Od 10.12.2026 lock przypina CONTENT commit b5ce9cfa (poprzednio 35862c6b), odświeżony po usunięciu wyjaśnień opcji i dodaniu słownika trudności. Od 10.12.2026 (wieczór) lock przypina CONTENT commit fef29faa (profil egzaminu AI-901, metadane curriculum AI-901, timeout testu audytu); poprzednio b5ce9cfa. Od 11.12.2026 (wieczór): lock przypina CONTENT commit c2ab3882 (poprzednio fef29faa), po synchronizacjach banków O14 (AZ-104 N07, GCP ACE N10, FESD); bundleId a786268fd2a0. Stan 25.12.2026: lock przypina CONTENT commit 6dc6535f (poprzednio cc82515d i c2ab3882), po rozszerzeniu słownika DSA; bundleId 492a091234e7.",
-      "flow": "Treść od producenta do sesji",
-      "reviewedHash": "3df15baf9195e4446cf2f60ab3e2dd1a64d84e83dfe8f2d59ebf83ec347e31ea"
+      "description": "Pochodna tożsamość dziewięciu zwykłych banków APP: fingerprint źródeł, hashe/rozmiary i kategorie kontroli. ACM przechowuje osobny, dokładnie przypięty challenge bank i nie zmienia liczby ani zakresu zwykłych banków w tym locku. Lock przypina czysty CONTENT (sourceTree clean); od 08.12.2026 (APP #44) commit 35862c6b. Semantic approval, publikacja, deployment i device acceptance nie są deklarowane. Od 10.12.2026 lock przypina CONTENT commit b5ce9cfa (poprzednio 35862c6b), odświeżony po usunięciu wyjaśnień opcji i dodaniu słownika trudności. Od 10.12.2026 (wieczór) lock przypina CONTENT commit fef29faa (profil egzaminu AI-901, metadane curriculum AI-901, timeout testu audytu); poprzednio b5ce9cfa. Od 11.12.2026 (wieczór): lock przypina CONTENT commit c2ab3882 (poprzednio fef29faa), po synchronizacjach banków O14 (AZ-104 N07, GCP ACE N10, FESD); bundleId a786268fd2a0. Stan 25.12.2026: lock przypina CONTENT commit 6dc6535f (poprzednio cc82515d i c2ab3882), po rozszerzeniu słownika DSA; bundleId 492a091234e7. Od 28.12.2026 (APP #125) lock przypina CONTENT `91f74d1c`: słowniczki AI-901 i FESD; w bankach zmieniły się tylko `glossaryTermIds`.",
+      "reviewedHash": "511ffc93fa7868e27cf9dff882d40c2ac7595c635cd44655743ab6f14aa42178"
     },
     "patternly/scripts/fixtures/currentContentProducer.ts": {
       "description": "Wejście aktualnych testów integracyjnych: sprawdza pełną bieżącą tożsamość wybranego CONTENT i niezależnie zweryfikowany pakiet APP, porównując fingerprint oraz dokładny hash i rozmiar ścieżki. Bez odtwarzania historii Git. Od 04.12.2026 (APP #41) katalog CONTENT rozwiązuje `scripts/contentRepositoryRoot.mjs`, także z linked worktree.",
@@ -3132,12 +3131,12 @@
       "reviewedHash": "8614e9683ed7f60b13641fa0494ff9288f344b6595625f6a9c182a57da92fdfc"
     },
     "patternly/src/content/glossary/glossaryRegistry.ts": {
-      "description": "Rejestr dołączonych słowników banków (statyczne importy dla Metro); ścieżka bez pliku nie ma słownika i nic nie jest podkreślane; wyniki w pamięci podręcznej.",
-      "reviewedHash": "0de850d120855b63f8bae17ebff86bc329f2a196e786ca19d7a672b9b7d7e030"
+      "description": "Rejestr dołączonych słowników banków (statyczne importy dla Metro); ścieżka bez pliku nie ma słownika i nic nie jest podkreślane; wyniki w pamięci podręcznej. Od 28.12.2026 dołączone są słowniki DSA, FESD i AI-901.",
+      "reviewedHash": "59dfd171e83df516a78944869b657efefdcdc5654cba15674d780ca11c8932e4"
     },
     "patternly/src/content/glossary/glossaryRegistry.test.ts": {
-      "description": "Testy rejestru słowników: wybór po `trackId`, brak słownika, pamięć podręczna. Liczba terminów nie jest przypięta; test wymaga tylko niepustego słownika.",
-      "reviewedHash": "e8b2ba1e38361e9ec8e0ae20fa3de3c67cce3069ceae03de67b8f11fe78aefa6"
+      "description": "Testy rejestru słowników: wybór po `trackId`, brak słownika, pamięć podręczna, każdy dołączony słownik się wczytuje. Liczba terminów nie jest przypięta.",
+      "reviewedHash": "ad7c4fd579c14c50aca9efc1d7a203b18589dfd4490ab0768766b5c1be346a96"
     },
     "patternly/src/content/glossary/glossaryValidation.ts": {
       "description": "Walidacja kształtu dołączonego słownika w czasie działania (klucze, identyfikatory kebab-case, niepuste pola); reguły treściowe są w CONTENT `glossary-contract.mjs`.",
@@ -3260,8 +3259,8 @@
       "reviewedHash": "3aed256bc0eeb8c0875d8d306415384613c5c04de40381d61922b3ebbc866e19"
     },
     "patternly-content/tests/glossary-tagging.test.mjs": {
-      "description": "Testy tagowania słownika: konfiguracja wskazuje tylko znane terminy, tagi w banku DSA zgadzają się z przeliczeniem, każde wystąpienie w `prompt` jest tagowane poza frazami blokowanymi i `impliedBy`.",
-      "reviewedHash": "dbff7f3fca56a875acb36d550c6c0baca657d5997a0c7d010e839c9d427b23ca"
+      "description": "Testy tagowania słownika dla każdego banku ze słownikiem: konfiguracja wskazuje tylko znane terminy, tagi zgadzają się z przeliczeniem; reguły fraz blokowanych i `impliedBy` sprawdzane na DSA.",
+      "reviewedHash": "05862ec82c61af09bb0f9bcfc90a25d59a6f5fe8f4e46c7230229ec70fa81588"
     },
     "patternly-content/tests/presample-scan.test.mjs": {
       "description": "Testy skanu przed próbką: reguły R1–R4 i kod wyjścia.",
@@ -3665,6 +3664,30 @@
     "patternly-web/src/pointerLight.js": {
       "description": "Światło podążające za wskaźnikiem na stronie publicznej.",
       "reviewedHash": "460d100c6b8ff50e8a82c9dba3898ffe75a4ebb1b4dd44cc7f6ab757107ca388"
+    },
+    "patternly/src/glossaries/frontend-system-design-interview.json": {
+      "description": "Dane (kopia z CONTENT): słownik banku Frontend System Design — 93 terminów z aliasami, definicją i `sourceRef`. Treść, nie kod.",
+      "reviewedHash": "1bfc7b70091ecc13318f7848d8a59f930b62d9cebf33a01c7a4d454dd475e20d"
+    },
+    "patternly-content/content/glossaries/frontend-system-design-interview.json": {
+      "description": "Źródłowy słownik banku Frontend System Design (`patternly-glossary-v1`): 93 terminów z definicją i `sourceRef`, bez przykładów. Treść autorska.",
+      "reviewedHash": "1bfc7b70091ecc13318f7848d8a59f930b62d9cebf33a01c7a4d454dd475e20d"
+    },
+    "patternly-content/config/glossary-tagging/frontend-system-design-interview.json": {
+      "description": "Konfiguracja tagowania słownika Frontend System Design: frazy blokowane dla słów w złym znaczeniu (`blockedPhrases`) i terminy implikowane (`impliedBy`). Dane, nie kod.",
+      "reviewedHash": "342536b04020f5aa895b58ce83237945a3c3acd54f164157f8e47ffe8c06dcc6"
+    },
+    "patternly/src/glossaries/microsoft-azure-ai-fundamentals-ai-901.json": {
+      "description": "Dane (kopia z CONTENT): słownik banku AI-901 — 77 terminów z aliasami, definicją i `sourceRef`. Treść, nie kod.",
+      "reviewedHash": "30fcebbaf030232b748c1f7e2e0e37d7a76366861e11e5930514f40a23e3d026"
+    },
+    "patternly-content/content/glossaries/microsoft-azure-ai-fundamentals-ai-901.json": {
+      "description": "Źródłowy słownik banku AI-901 (`patternly-glossary-v1`): 77 terminów z definicją i `sourceRef`, bez przykładów. Treść autorska.",
+      "reviewedHash": "30fcebbaf030232b748c1f7e2e0e37d7a76366861e11e5930514f40a23e3d026"
+    },
+    "patternly-content/config/glossary-tagging/microsoft-azure-ai-fundamentals-ai-901.json": {
+      "description": "Konfiguracja tagowania słownika AI-901: frazy blokowane dla słów w złym znaczeniu (`blockedPhrases`) i terminy implikowane (`impliedBy`). Dane, nie kod.",
+      "reviewedHash": "244cd46c764d80d2056def56e698bf44bf0f0d22ccaab60876e86b483c9f6e63"
     }
   },
   "flows": [
@@ -3701,7 +3724,7 @@
         "patternly/scripts/syncBundledContentRelease",
         "patternly/scripts/releaseManifest.test.mjs"
       ],
-      "reviewedDigest": "46c6ee65b56a828e1c92d4da8116bcc7bfdea98c2e37af9d7f94d09c76888856"
+      "reviewedDigest": "f017d09f020877a74bf5ae4bc9f23695228027456e726dbcaa33b53c6eb1fe2d"
     },
     {
       "name": "Sesja, odpowiedź i trwały wynik",
