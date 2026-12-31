@@ -1,7 +1,7 @@
 {
   "schemaVersion": "patternly-content-trust-manifest-v1",
-  "lockSha": "003311ef82dea411794d1bff23ffeeef3d9fd691f82bf4dd0dd0f277a957fe04",
-  "ledgerSha": "1949cbb2157da8a25c9b07a718ea92058e9122a14478da8130ddaa35738da719",
+  "lockSha": "3909cf1f12cd496ef85032e7cc7357ac352eafaaf7d5235b3aefb1a65a79c927",
+  "ledgerSha": "5facab59e4b749661b21d5c1a050f5702af9a069d36ba0ab05ea68945fa6a15f",
   "artifacts": [
     {
       "trackId": "aws-certified-solutions-architect-associate",
@@ -25,7 +25,7 @@
     },
     {
       "trackId": "google-cloud-associate-cloud-engineer",
-      "sha": "010a224e85e8f96cc8397faee5b9e236f00c2da5baf03463d7185b89eb7b0e8e"
+      "sha": "9e597d00999c16f45e6f69d1e7f0582f3011cc9b42b2540cbd2d444ba3236a44"
     },
     {
       "trackId": "microsoft-azure-administrator-associate-az-104",

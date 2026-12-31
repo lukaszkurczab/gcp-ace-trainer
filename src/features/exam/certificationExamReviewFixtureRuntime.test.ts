@@ -55,7 +55,7 @@ test("fixture creates validator-approved fixed-50 canonical evidence without par
   assert.equal(fixture.projection.items[2]?.questionId, "gcp-ace-gcpace-n01-b02-003");
   assert.equal(fixture.projection.items[49]?.questionId, "gcp-ace-gcpace-n18-b01-010");
   assert.equal(fixture.sourceQuestionId, "gcp-ace-gcpace-n01-b02-003");
-  assert.equal(fixture.sourceUrl, "https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy");
+  assert.equal(fixture.sourceUrl, "https://docs.cloud.google.com/resource-manager/reference/rest/v3/folders");
   const source = readFileSync("src/testing/certificationExamReviewFixture.ts", "utf8");
   assert.doesNotMatch(source, /node:assert|node:test|storage\/repositories|TrainingLifecycleUseCases|Premium|entitlement/i);
 });
