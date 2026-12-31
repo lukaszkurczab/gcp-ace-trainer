@@ -48,9 +48,9 @@ test("OOD12 consumer resolves only the source-bound completed switch outcomes re
   assert.equal(replacement.answer.optionId, "completed_switch_outcomes");
   const optionText = new Map(replacement.interaction.options.map(({ optionId, text }) => [optionId, text]));
   assert.match(optionText.get("completed_switch_outcomes") ?? "", /requested ready provider is active and the stream contract still holds/u);
-  assert.match(optionText.get("supervisor_runs_protocol") ?? "", /supervisor prepares the provider and invokes the handover steps in order/u);
-  assert.match(optionText.get("accepted_request_is_success") ?? "", /accepts the request and reports the requested provider as selected/u);
-  assert.match(optionText.get("provider_ready_is_success") ?? "", /provider reports ready while the current provider continues the stream/u);
+  assert.match(optionText.get("supervisor_runs_protocol") ?? "", /either the new or the current provider active and the stream intact/u);
+  assert.match(optionText.get("accepted_request_is_success") ?? "", /defined in the handover design/u);
+  assert.match(optionText.get("provider_ready_is_success") ?? "", /marks the new provider active in its configuration and closes the switch job/u);
   const wrongMessages: readonly CanonicalFeedbackMessage[] = replacement.feedback.messages?.filter((message) => message.kind === "wrong_option") ?? [];
   assert.deepEqual(new Set(wrongMessages.map((message) => message.targetId)), new Set(optionIds.filter((id) => id !== replacement.answer.optionId)));
   assert.match(replacement.prompt, /current provider remains active and the stream retains its timing and error contract/u);

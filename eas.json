@@ -28,12 +28,12 @@
     "release": {
       "distribution": "store",
       "channel": "production",
-      "autoIncrement": true,
       "environment": "production",
       "env": {
         "PATTERNLY_RUNTIME_MODE": "release",
         "EXPO_PUBLIC_PATTERNLY_RUNTIME_MODE": "release"
-      }
+      },
+      "node": "24.21.0"
     },
     "android-clock-probe": {
       "extends": "sandbox",

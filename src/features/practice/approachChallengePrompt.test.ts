@@ -27,7 +27,7 @@ test("real plural examples are independent input/output pairs and the task stays
       assert.equal(pair.output.includes("Choose"), false);
       assert.equal(pair.input.includes("2. "), false);
     }
-    assert.ok(document.parts.some(part => part.kind === "paragraph" && part.text.startsWith("Choose")));
+    assert.equal(document.parts.some(part => part.kind === "paragraph" && part.text.startsWith("Choose")), problem.approachQuestion.prompt.includes("Choose"), id);
   }
   assert.equal(formatApproachExample("[OPEN_A, CLOSE_A] returns true. [OPEN_A] returns false."), null, "ambiguous combined cases retain their authored prose");
 });
