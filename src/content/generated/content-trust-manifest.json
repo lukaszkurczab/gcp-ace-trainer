@@ -1,11 +1,11 @@
 {
   "schemaVersion": "patternly-content-trust-manifest-v1",
-  "lockSha": "3909cf1f12cd496ef85032e7cc7357ac352eafaaf7d5235b3aefb1a65a79c927",
-  "ledgerSha": "5facab59e4b749661b21d5c1a050f5702af9a069d36ba0ab05ea68945fa6a15f",
+  "lockSha": "cc2014073ec1a69dcc15705daec9238e3a8aac3feaf7f02c49723f7db453d620",
+  "ledgerSha": "1d86fdaac6575fa83a9e297318a05efcf2abe74be092d6393136f04794bbf1f4",
   "artifacts": [
     {
       "trackId": "aws-certified-solutions-architect-associate",
-      "sha": "c9fd9a047e39339a7d5268f47461c971d4e72a2e6dbc337d25d492fc62c41dc8"
+      "sha": "345df62c79f8a5e7fe159355aa03131004642247af63308f45835707b010c9f9"
     },
     {
       "trackId": "backend-system-design-interview",
@@ -13,11 +13,11 @@
     },
     {
       "trackId": "claude-certified-architect-professional-certification",
-      "sha": "0ed8cbb03ff28d24a3bc1bc044e5aa0355bc920b3940161108a2f89ca535e606"
+      "sha": "02995d806092549f757ae6e64f9dbbde4dad2b4f0022c5de5f7ed1bcfb997bf9"
     },
     {
       "trackId": "coding-interview-dsa-problem-solving",
-      "sha": "55182da97e297803e4b1e8009d947b57ba183885e7326b9dd3ad2c526a3457f0"
+      "sha": "96b1b8687d1f3bb98c08b4adb93a41d341fa795d237992a26a845a7cf7be99e4"
     },
     {
       "trackId": "frontend-system-design-interview",
@@ -29,7 +29,7 @@
     },
     {
       "trackId": "microsoft-azure-administrator-associate-az-104",
-      "sha": "3485c8e8243f2d4a4555e5be308a52db8d7352c4d3421e2fb7d680edd7711543"
+      "sha": "9aee373509658a6c9ff8993141bc3015c6c1e1f01727c0988a83b8a04f3ea9ed"
     },
     {
       "trackId": "microsoft-azure-ai-fundamentals-ai-901",
@@ -37,7 +37,7 @@
     },
     {
       "trackId": "object-oriented-design-interview",
-      "sha": "571b0adf5a8dd67da3d5bc8fab1396084156fb52db420a57a2f271abbf831d1d"
+      "sha": "0adbee57a1678bc04f694b05e3370342e9fefc72f9199a03f424583f7ba3d378"
     }
   ],
   "retained": [
