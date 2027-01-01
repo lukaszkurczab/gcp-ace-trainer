@@ -1,5 +1,6 @@
 import codingInterviewDsa from "../../glossaries/coding-interview-dsa-problem-solving.json";
 import frontendSystemDesign from "../../glossaries/frontend-system-design-interview.json";
+import googleCloudAce from "../../glossaries/google-cloud-associate-cloud-engineer.json";
 import azureAi901 from "../../glossaries/microsoft-azure-ai-fundamentals-ai-901.json";
 import { assertTrackGlossary } from "./glossaryValidation";
 import type { GlossaryTerm, TrackGlossary } from "./glossaryTypes";
@@ -12,6 +13,7 @@ import type { GlossaryTerm, TrackGlossary } from "./glossaryTypes";
 const BUNDLED: Readonly<Record<string, unknown>> = Object.freeze({
   "coding-interview-dsa-problem-solving": codingInterviewDsa,
   "frontend-system-design-interview": frontendSystemDesign,
+  "google-cloud-associate-cloud-engineer": googleCloudAce,
   "microsoft-azure-ai-fundamentals-ai-901": azureAi901,
 });
 
