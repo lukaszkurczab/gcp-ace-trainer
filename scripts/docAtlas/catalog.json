@@ -3131,12 +3131,24 @@
       "reviewedHash": "8614e9683ed7f60b13641fa0494ff9288f344b6595625f6a9c182a57da92fdfc"
     },
     "patternly/src/content/glossary/glossaryRegistry.ts": {
-      "description": "Rejestr dołączonych słowników banków (statyczne importy dla Metro); ścieżka bez pliku nie ma słownika i nic nie jest podkreślane; wyniki w pamięci podręcznej. Od 28.12.2026 dołączone są słowniki DSA, FESD i AI-901.",
-      "reviewedHash": "59dfd171e83df516a78944869b657efefdcdc5654cba15674d780ca11c8932e4"
+      "description": "Rejestr dołączonych słowników banków (statyczne importy dla Metro); ścieżka bez pliku nie ma słownika i nic nie jest podkreślane; wyniki w pamięci podręcznej. Od 01.01.2027 dołączone są słowniki DSA, FESD, AI-901 i GCP ACE.",
+      "reviewedHash": "97ed8c0f817d23fa9915838c52fff2f8232a39ffd0f2a5879be737e4dad11d52"
+    },
+    "patternly/src/glossaries/google-cloud-associate-cloud-engineer.json": {
+      "description": "Dane (kopia z CONTENT): słownik banku GCP ACE — terminy z aliasami, definicją i `sourceRef`. Treść, nie kod.",
+      "reviewedHash": "40e878421d36e4306a689012d6c2225e92e4b7806e55b2d19001dac979e57e46"
+    },
+    "patternly-content/content/glossaries/google-cloud-associate-cloud-engineer.json": {
+      "description": "Źródłowy słownik banku GCP ACE (`patternly-glossary-v1`): 118 terminów z definicją i `sourceRef`, bez przykładów. Treść autorska, definicje po niezależnym przeglądzie ze stronami źródłowymi (01.01.2027).",
+      "reviewedHash": "40e878421d36e4306a689012d6c2225e92e4b7806e55b2d19001dac979e57e46"
+    },
+    "patternly-content/config/glossary-tagging/google-cloud-associate-cloud-engineer.json": {
+      "description": "Konfiguracja tagowania słownika GCP ACE: frazy blokowane dla słów w złym znaczeniu (`blockedPhrases`, m.in. „revision”, „zone”, „budget”, „bucket”, „organization”) i terminy implikowane (`impliedBy`). Dane, nie kod.",
+      "reviewedHash": "83425abdbca4d214dabc536d25da1a9c881e33aec51953646f4bf2089afa5849"
     },
     "patternly/src/content/glossary/glossaryRegistry.test.ts": {
       "description": "Testy rejestru słowników: wybór po `trackId`, brak słownika, pamięć podręczna, każdy dołączony słownik się wczytuje. Liczba terminów nie jest przypięta.",
-      "reviewedHash": "ad7c4fd579c14c50aca9efc1d7a203b18589dfd4490ab0768766b5c1be346a96"
+      "reviewedHash": "ddc7dabab6be673d4adc93f9eb398c698d0489093351e3a78dcf0327cc3f5235"
     },
     "patternly/src/content/glossary/glossaryValidation.ts": {
       "description": "Walidacja kształtu dołączonego słownika w czasie działania (klucze, identyfikatory kebab-case, niepuste pola); reguły treściowe są w CONTENT `glossary-contract.mjs`.",

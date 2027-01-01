@@ -1,0 +1,832 @@
+{
+  "schemaVersion": "patternly-glossary-v1",
+  "trackId": "google-cloud-associate-cloud-engineer",
+  "terms": [
+    {
+      "termId": "alloydb",
+      "term": "AlloyDB for PostgreSQL",
+      "aliases": ["AlloyDB"],
+      "definition": "A Google Cloud managed database that is compatible with PostgreSQL and aimed at demanding transactional and analytical workloads.",
+      "sourceRef": "https://cloud.google.com/alloydb/docs/overview"
+    },
+    {
+      "termId": "alerting-policy",
+      "term": "Alerting policy",
+      "aliases": ["alerting policy", "alerting policies", "alert policy"],
+      "definition": "A Cloud Monitoring rule that describes a condition on a metric or log and which notification channels to use when the condition is met.",
+      "sourceRef": "https://cloud.google.com/monitoring/alerts"
+    },
+    {
+      "termId": "application-default-credentials",
+      "term": "Application Default Credentials (ADC)",
+      "aliases": ["Application Default Credentials", "ADC"],
+      "definition": "A strategy used by Google client libraries to find credentials automatically, checking an environment variable, local user credentials and then the attached service account of the runtime.",
+      "sourceRef": "https://cloud.google.com/docs/authentication/application-default-credentials"
+    },
+    {
+      "termId": "application-design-center",
+      "term": "Application Design Center",
+      "aliases": ["Application Design Center"],
+      "definition": "A Google Cloud service for designing application architectures visually from templates, on a canvas or in natural language, and deploying them.",
+      "sourceRef": "https://cloud.google.com/application-design-center/docs/overview"
+    },
+    {
+      "termId": "application-load-balancer",
+      "term": "Application Load Balancer",
+      "aliases": ["Application Load Balancer", "Application Load Balancers"],
+      "definition": "A layer 7 load balancer that routes HTTP and HTTPS traffic using information such as host names and URL paths.",
+      "sourceRef": "https://cloud.google.com/load-balancing/docs/application-load-balancer"
+    },
+    {
+      "termId": "artifact-registry",
+      "term": "Artifact Registry",
+      "aliases": ["Artifact Registry"],
+      "definition": "A managed service for storing container images and language or OS packages, with access controlled by IAM.",
+      "sourceRef": "https://cloud.google.com/artifact-registry/docs/overview"
+    },
+    {
+      "termId": "audit-logs",
+      "term": "Cloud Audit Logs",
+      "aliases": ["Cloud Audit Logs", "audit logs", "audit log"],
+      "definition": "Logs that record who did what, where and when in Google Cloud. Admin Activity logs are always on, while Data Access logs must usually be enabled.",
+      "sourceRef": "https://cloud.google.com/logging/docs/audit"
+    },
+    {
+      "termId": "autoscaling",
+      "term": "Autoscaling",
+      "aliases": ["autoscaling", "autoscaler", "autoscale"],
+      "definition": "Automatically adding or removing VMs in a managed instance group based on a signal like CPU utilization or load. GKE scales Pods and nodes with its own autoscalers.",
+      "sourceRef": "https://cloud.google.com/compute/docs/autoscaler"
+    },
+    {
+      "termId": "bigquery",
+      "term": "BigQuery",
+      "aliases": ["BigQuery"],
+      "definition": "A fully managed, serverless data warehouse and analytics platform for running SQL queries over very large datasets. Queries are billed by data processed or by reserved capacity, and storage is billed separately.",
+      "sourceRef": "https://cloud.google.com/bigquery/docs/introduction"
+    },
+    {
+      "termId": "bigquery-dataset",
+      "term": "BigQuery dataset",
+      "aliases": ["dataset", "datasets"],
+      "definition": "A container in BigQuery that holds tables and views and sets their location and default access control.",
+      "sourceRef": "https://cloud.google.com/bigquery/docs/datasets-intro"
+    },
+    {
+      "termId": "bigtable",
+      "term": "Bigtable",
+      "aliases": ["Bigtable"],
+      "definition": "A wide-column NoSQL database built for very high throughput and low latency at large scale, such as time series and telemetry.",
+      "sourceRef": "https://cloud.google.com/bigtable/docs/overview"
+    },
+    {
+      "termId": "billing-account",
+      "term": "Cloud Billing account",
+      "aliases": ["billing account", "billing accounts"],
+      "definition": "The account that pays for usage of Google Cloud resources. Projects are linked to a billing account to be charged.",
+      "sourceRef": "https://cloud.google.com/billing/docs/how-to/manage-billing-account"
+    },
+    {
+      "termId": "billing-export",
+      "term": "Billing export",
+      "aliases": ["billing export", "billing exports", "Cloud Billing export"],
+      "definition": "A feature that writes detailed cost and usage data continuously to a BigQuery dataset so it can be queried and analyzed.",
+      "sourceRef": "https://cloud.google.com/billing/docs/how-to/export-data-bigquery"
+    },
+    {
+      "termId": "bucket",
+      "term": "Cloud Storage bucket",
+      "aliases": ["bucket", "buckets"],
+      "definition": "The basic container in Cloud Storage that holds objects. Its name is globally unique and its location is set at creation.",
+      "sourceRef": "https://cloud.google.com/storage/docs/buckets"
+    },
+    {
+      "termId": "budget-alert",
+      "term": "Budget and budget alert",
+      "aliases": ["budget", "budgets", "budget alert", "budget alerts"],
+      "definition": "A Cloud Billing setting that tracks spend against a chosen amount and sends notifications at thresholds. An alerts-only budget does not stop usage by itself.",
+      "sourceRef": "https://cloud.google.com/billing/docs/how-to/budgets"
+    },
+    {
+      "termId": "cloud-asset-inventory",
+      "term": "Cloud Asset Inventory",
+      "aliases": ["Cloud Asset Inventory", "asset inventory"],
+      "definition": "A service that keeps an inventory of resources and IAM policies across a project, folder or organization and can show their history.",
+      "sourceRef": "https://cloud.google.com/asset-inventory/docs/overview"
+    },
+    {
+      "termId": "cloud-dns",
+      "term": "Cloud DNS",
+      "aliases": ["Cloud DNS"],
+      "definition": "A managed authoritative DNS service that hosts public and private zones and their records.",
+      "sourceRef": "https://cloud.google.com/dns/docs/overview"
+    },
+    {
+      "termId": "cloud-interconnect",
+      "term": "Cloud Interconnect",
+      "aliases": ["Cloud Interconnect", "Dedicated Interconnect", "Partner Interconnect"],
+      "definition": "A private, high-bandwidth connection between an on-premises network and Google Cloud that does not travel over the public internet.",
+      "sourceRef": "https://cloud.google.com/network-connectivity/docs/interconnect/concepts/overview"
+    },
+    {
+      "termId": "cloud-kms",
+      "term": "Cloud KMS",
+      "aliases": ["Cloud KMS"],
+      "definition": "A managed service for creating and controlling cryptographic keys that protect data and sign or verify it.",
+      "sourceRef": "https://cloud.google.com/kms/docs/key-management-service"
+    },
+    {
+      "termId": "cloud-logging",
+      "term": "Cloud Logging",
+      "aliases": ["Cloud Logging"],
+      "definition": "A managed service that collects, stores, searches and routes logs from Google Cloud services and applications.",
+      "sourceRef": "https://cloud.google.com/logging/docs/overview"
+    },
+    {
+      "termId": "cloud-monitoring",
+      "term": "Cloud Monitoring",
+      "aliases": ["Cloud Monitoring"],
+      "definition": "A managed service that collects metrics, builds dashboards and raises alerts about the health and performance of resources and applications.",
+      "sourceRef": "https://cloud.google.com/monitoring/docs/monitoring-overview"
+    },
+    {
+      "termId": "cloud-nat",
+      "term": "Cloud NAT",
+      "aliases": ["Cloud NAT"],
+      "definition": "A managed service that lets resources without external IP addresses open outbound connections to the internet, without accepting unsolicited inbound connections.",
+      "sourceRef": "https://cloud.google.com/nat/docs/overview"
+    },
+    {
+      "termId": "cloud-router",
+      "term": "Cloud Router",
+      "aliases": ["Cloud Router"],
+      "definition": "A managed service that exchanges routes dynamically between a VPC network and another network using BGP.",
+      "sourceRef": "https://cloud.google.com/network-connectivity/docs/router/concepts/overview"
+    },
+    {
+      "termId": "cloud-run",
+      "term": "Cloud Run",
+      "aliases": ["Cloud Run"],
+      "definition": "A managed serverless platform that runs containers and scales them automatically, including down to zero when there are no requests.",
+      "sourceRef": "https://cloud.google.com/run/docs/overview/what-is-cloud-run"
+    },
+    {
+      "termId": "cloud-run-functions",
+      "term": "Cloud Run functions",
+      "aliases": ["Cloud Run functions", "Cloud Run function", "Cloud Functions"],
+      "definition": "A serverless way to run single-purpose functions that respond to HTTP requests or to events from other Google Cloud services.",
+      "sourceRef": "https://cloud.google.com/run/docs/functions/overview"
+    },
+    {
+      "termId": "cloud-run-revision",
+      "term": "Cloud Run revision",
+      "aliases": ["revision", "revisions"],
+      "definition": "An immutable snapshot of a Cloud Run service's container image and configuration. Each deployment creates a new revision, and traffic can be split between revisions.",
+      "sourceRef": "https://cloud.google.com/run/docs/managing/revisions"
+    },
+    {
+      "termId": "cloud-scheduler",
+      "term": "Cloud Scheduler",
+      "aliases": ["Cloud Scheduler"],
+      "definition": "A managed cron service that triggers HTTP endpoints, Pub/Sub topics or other targets on a schedule.",
+      "sourceRef": "https://cloud.google.com/scheduler/docs/overview"
+    },
+    {
+      "termId": "cloud-shell",
+      "term": "Cloud Shell",
+      "aliases": ["Cloud Shell"],
+      "definition": "A browser-based command line with the gcloud CLI and common tools preinstalled, running on a temporary VM with a persistent home directory.",
+      "sourceRef": "https://cloud.google.com/shell/docs/how-cloud-shell-works"
+    },
+    {
+      "termId": "cloud-sql",
+      "term": "Cloud SQL",
+      "aliases": ["Cloud SQL"],
+      "definition": "A managed relational database service for MySQL, PostgreSQL and SQL Server that handles backups, patching and replication.",
+      "sourceRef": "https://cloud.google.com/sql/docs/introduction"
+    },
+    {
+      "termId": "cloud-storage",
+      "term": "Cloud Storage",
+      "aliases": ["Cloud Storage"],
+      "definition": "A managed object storage service for unstructured data such as files, images and backups, organized into buckets.",
+      "sourceRef": "https://cloud.google.com/storage/docs/introduction"
+    },
+    {
+      "termId": "cloud-trace",
+      "term": "Cloud Trace",
+      "aliases": ["Cloud Trace"],
+      "definition": "A service that collects latency data for requests and shows how a request moves through an application.",
+      "sourceRef": "https://cloud.google.com/trace/docs/overview"
+    },
+    {
+      "termId": "cloud-vpn",
+      "term": "Cloud VPN",
+      "aliases": ["Cloud VPN"],
+      "definition": "A service that connects a VPC network to another network through an encrypted IPsec tunnel over the public internet.",
+      "sourceRef": "https://cloud.google.com/network-connectivity/docs/vpn/concepts/overview"
+    },
+    {
+      "termId": "cmek",
+      "term": "Customer-managed encryption keys (CMEK)",
+      "aliases": ["CMEK", "customer-managed encryption keys", "customer-managed encryption key"],
+      "definition": "Encryption keys that the customer creates and controls in Cloud KMS, used instead of Google-managed keys to protect data at rest.",
+      "sourceRef": "https://cloud.google.com/kms/docs/cmek"
+    },
+    {
+      "termId": "compute-engine",
+      "term": "Compute Engine",
+      "aliases": ["Compute Engine"],
+      "definition": "Google Cloud's infrastructure-as-a-service product for creating and running virtual machines with full control of the operating system.",
+      "sourceRef": "https://cloud.google.com/compute/docs/overview"
+    },
+    {
+      "termId": "custom-role",
+      "term": "Custom role",
+      "aliases": ["custom role", "custom roles"],
+      "definition": "An IAM role that you define with a chosen set of permissions, created at the project or organization level when no predefined role fits.",
+      "sourceRef": "https://cloud.google.com/iam/docs/roles-overview"
+    },
+    {
+      "termId": "dataflow",
+      "term": "Dataflow",
+      "aliases": ["Dataflow"],
+      "definition": "A managed service for running batch and streaming data pipelines written with Apache Beam.",
+      "sourceRef": "https://cloud.google.com/dataflow/docs/overview"
+    },
+    {
+      "termId": "deny-policy",
+      "term": "IAM deny policy",
+      "aliases": ["deny policy", "deny policies"],
+      "definition": "An IAM policy that lists permissions a set of principals can't use, apart from any exceptions it names, and that is checked before the allow policies.",
+      "sourceRef": "https://cloud.google.com/iam/docs/deny-overview"
+    },
+    {
+      "termId": "disk-snapshot",
+      "term": "Snapshot",
+      "aliases": ["snapshot", "snapshots"],
+      "definition": "A point-in-time copy of a disk that can be used for backup or to create a new disk. Later snapshots of the same disk store only the changes.",
+      "sourceRef": "https://cloud.google.com/compute/docs/disks/snapshots"
+    },
+    {
+      "termId": "eventarc",
+      "term": "Eventarc",
+      "aliases": ["Eventarc"],
+      "definition": "A service that routes events from Google Cloud services, Pub/Sub and other sources to targets such as Cloud Run.",
+      "sourceRef": "https://cloud.google.com/eventarc/docs/overview"
+    },
+    {
+      "termId": "filestore",
+      "term": "Filestore",
+      "aliases": ["Filestore"],
+      "definition": "A managed network file storage service that serves NFS file shares to VMs and GKE workloads.",
+      "sourceRef": "https://cloud.google.com/filestore/docs/overview"
+    },
+    {
+      "termId": "firestore",
+      "term": "Firestore",
+      "aliases": ["Firestore"],
+      "definition": "A serverless NoSQL document database with real-time updates, offline support and automatic scaling.",
+      "sourceRef": "https://cloud.google.com/firestore/docs"
+    },
+    {
+      "termId": "firewall-rule",
+      "term": "Firewall rule",
+      "aliases": ["firewall rule", "firewall rules", "firewall"],
+      "definition": "A rule that allows or denies network traffic by criteria such as direction, source or destination, protocol and port. In Google Cloud, VPC firewall rules protect VM instances in one network, where incoming traffic is blocked unless a rule allows it, and firewall policies group rules for an organization, folder or network.",
+      "sourceRef": "https://cloud.google.com/firewall/docs/firewalls"
+    },
+    {
+      "termId": "folder",
+      "term": "Folder",
+      "aliases": ["folder", "folders"],
+      "definition": "A resource that groups projects or other folders under an organization, so policies set on it are inherited by everything inside.",
+      "sourceRef": "https://cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy"
+    },
+    {
+      "termId": "gcloud-cli",
+      "term": "gcloud CLI",
+      "aliases": ["gcloud", "gcloud CLI"],
+      "definition": "The command-line tool for creating and managing Google Cloud resources and configuration.",
+      "sourceRef": "https://cloud.google.com/sdk/gcloud"
+    },
+    {
+      "termId": "gemini-cli",
+      "term": "Gemini CLI",
+      "aliases": ["Gemini CLI"],
+      "definition": "An open-source command-line AI agent that works in the terminal and can read and change files and run commands on request.",
+      "sourceRef": "https://cloud.google.com/gemini/docs/codeassist/gemini-cli"
+    },
+    {
+      "termId": "gemini-cloud-assist",
+      "term": "Gemini Cloud Assist",
+      "aliases": ["Gemini Cloud Assist", "Cloud Assist"],
+      "definition": "An AI assistant in the Google Cloud console that helps design, operate and troubleshoot resources and applications using natural language.",
+      "sourceRef": "https://cloud.google.com/gemini/docs/cloud-assist/overview"
+    },
+    {
+      "termId": "gke",
+      "term": "Google Kubernetes Engine (GKE)",
+      "aliases": ["GKE", "Google Kubernetes Engine"],
+      "definition": "Google Cloud's managed Kubernetes service. Google operates the control plane, and workloads run on nodes in a cluster.",
+      "sourceRef": "https://cloud.google.com/kubernetes-engine/docs/concepts/kubernetes-engine-overview"
+    },
+    {
+      "termId": "gke-autopilot",
+      "term": "GKE Autopilot",
+      "aliases": ["Autopilot"],
+      "definition": "A GKE mode in which Google manages the nodes and scaling, and you pay mainly for the resources that Pods request.",
+      "sourceRef": "https://cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview"
+    },
+    {
+      "termId": "gpu",
+      "term": "GPU",
+      "aliases": ["GPU", "GPUs"],
+      "definition": "A graphics processing unit, attached to VMs or nodes to speed up parallel work such as machine learning and rendering.",
+      "sourceRef": "https://cloud.google.com/compute/docs/gpus"
+    },
+    {
+      "termId": "health-check",
+      "term": "Health check",
+      "aliases": ["health check", "health checks"],
+      "definition": "A periodic probe that tests whether an instance or backend can serve traffic, used by load balancers and autohealing.",
+      "sourceRef": "https://cloud.google.com/load-balancing/docs/health-check-concepts"
+    },
+    {
+      "termId": "hpa",
+      "term": "Horizontal Pod Autoscaler",
+      "aliases": ["Horizontal Pod Autoscaler", "HPA"],
+      "definition": "A Kubernetes controller that changes the number of Pod replicas of a workload based on metrics such as CPU use.",
+      "sourceRef": "https://cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler"
+    },
+    {
+      "termId": "iam",
+      "term": "Identity and Access Management (IAM)",
+      "aliases": ["IAM"],
+      "definition": "The Google Cloud system that controls who (a principal) can do what (a role) on which resource.",
+      "sourceRef": "https://cloud.google.com/iam/docs/overview"
+    },
+    {
+      "termId": "iam-condition",
+      "term": "IAM condition",
+      "aliases": ["IAM condition", "IAM conditions"],
+      "definition": "An attribute-based rule attached to a role binding, for example on time, resource name or tag, so the role applies only when the condition is true.",
+      "sourceRef": "https://cloud.google.com/iam/docs/conditions-overview"
+    },
+    {
+      "termId": "iap",
+      "term": "Identity-Aware Proxy (IAP)",
+      "aliases": ["Identity-Aware Proxy", "IAP"],
+      "definition": "A service that checks user identity and IAM access before allowing requests to an application or to a VM over SSH or RDP.",
+      "sourceRef": "https://cloud.google.com/iap/docs/concepts-overview"
+    },
+    {
+      "termId": "idp",
+      "term": "Identity provider (IdP)",
+      "aliases": ["IdP", "IdPs", "identity provider", "identity providers"],
+      "definition": "An external system, such as Okta, Microsoft Entra ID or AWS, that authenticates users or workloads and issues the tokens that Google Cloud can trust through federation.",
+      "sourceRef": "https://cloud.google.com/iam/docs/workload-identity-federation"
+    },
+    {
+      "termId": "impersonation",
+      "term": "Service account impersonation",
+      "aliases": ["impersonation", "impersonate", "impersonates", "impersonating"],
+      "definition": "Letting a principal act as a service account and receive short-lived credentials for it, which requires a role such as Service Account Token Creator on that service account.",
+      "sourceRef": "https://cloud.google.com/iam/docs/service-account-impersonation"
+    },
+    {
+      "termId": "index-advisor",
+      "term": "Index Advisor",
+      "aliases": ["Index Advisor"],
+      "definition": "A Cloud SQL feature for MySQL and PostgreSQL, available in the Enterprise Plus edition, that analyzes queries and recommends indexes that would speed them up.",
+      "sourceRef": "https://cloud.google.com/sql/docs/mysql/use-index-advisor"
+    },
+    {
+      "termId": "instance-template",
+      "term": "Instance template",
+      "aliases": ["instance template", "instance templates"],
+      "definition": "An immutable resource that stores the machine type, image, disks and other settings used to create VMs or a managed instance group.",
+      "sourceRef": "https://cloud.google.com/compute/docs/instance-templates"
+    },
+    {
+      "termId": "kafka",
+      "term": "Apache Kafka and Managed Service for Apache Kafka",
+      "aliases": ["Kafka"],
+      "definition": "Apache Kafka is an open-source platform for streaming events through topics. Google Cloud offers it as a managed service, so the cluster does not have to be installed and patched by hand.",
+      "sourceRef": "https://cloud.google.com/managed-service-for-apache-kafka/docs/overview"
+    },
+    {
+      "termId": "kubectl",
+      "term": "kubectl",
+      "aliases": ["kubectl"],
+      "definition": "The command-line tool for talking to a Kubernetes cluster to deploy, inspect and manage its objects.",
+      "sourceRef": "https://kubernetes.io/docs/reference/kubectl/"
+    },
+    {
+      "termId": "kubernetes",
+      "term": "Kubernetes",
+      "aliases": ["Kubernetes"],
+      "definition": "An open-source system for running and managing containerized applications across a cluster of machines.",
+      "sourceRef": "https://kubernetes.io/docs/concepts/overview/"
+    },
+    {
+      "termId": "kubernetes-namespace",
+      "term": "Kubernetes namespace",
+      "aliases": ["namespace", "namespaces"],
+      "definition": "A way to divide a cluster into separate scopes for names, access rules and resource quotas.",
+      "sourceRef": "https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/"
+    },
+    {
+      "termId": "kubernetes-deployment",
+      "term": "Kubernetes Deployment",
+      "aliases": ["Kubernetes Deployment", "Kubernetes Deployments", "GKE Deployment"],
+      "definition": "A Kubernetes object that declares the desired state of a set of identical Pods and rolls out updates to it gradually.",
+      "sourceRef": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+    },
+    {
+      "termId": "label",
+      "term": "Resource label",
+      "aliases": ["resource label", "resource labels", "project label", "project labels", "team labels"],
+      "definition": "A key-value pair attached to a resource to organize it, filter it and break down billing by team or environment.",
+      "sourceRef": "https://cloud.google.com/resource-manager/docs/labels-overview"
+    },
+    {
+      "termId": "live-migration",
+      "term": "Live migration",
+      "aliases": ["live migration", "live migrate"],
+      "definition": "A Compute Engine capability that moves a running VM to another host during maintenance without rebooting it.",
+      "sourceRef": "https://cloud.google.com/compute/docs/instances/live-migration-process"
+    },
+    {
+      "termId": "load-balancer",
+      "term": "Cloud Load Balancing",
+      "aliases": ["load balancer", "load balancers", "load balancing", "load-balanced"],
+      "definition": "A service that distributes incoming traffic across backends, such as VMs or Pods, and can span regions behind a single IP address.",
+      "sourceRef": "https://cloud.google.com/load-balancing/docs/load-balancing-overview"
+    },
+    {
+      "termId": "log-bucket",
+      "term": "Log bucket",
+      "aliases": ["log bucket", "log buckets"],
+      "definition": "A Cloud Logging container that stores log entries. It has its own retention period and location.",
+      "sourceRef": "https://cloud.google.com/logging/docs/buckets"
+    },
+    {
+      "termId": "log-sink",
+      "term": "Log sink",
+      "aliases": ["log sink", "log sinks", "sink", "sinks"],
+      "definition": "A Cloud Logging rule that routes matching log entries to a destination such as Cloud Storage, BigQuery, Pub/Sub or another log bucket.",
+      "sourceRef": "https://cloud.google.com/logging/docs/routing/overview"
+    },
+    {
+      "termId": "logs-explorer",
+      "term": "Logs Explorer",
+      "aliases": ["Logs Explorer"],
+      "definition": "The console interface for searching, filtering and analyzing log entries with queries.",
+      "sourceRef": "https://cloud.google.com/logging/docs/view/logs-explorer-interface"
+    },
+    {
+      "termId": "machine-type",
+      "term": "Machine type",
+      "aliases": ["machine type", "machine types"],
+      "definition": "The set of virtualized hardware resources of a VM, such as vCPUs and memory, chosen when the VM is created.",
+      "sourceRef": "https://cloud.google.com/compute/docs/machine-resource"
+    },
+    {
+      "termId": "managed-instance-group",
+      "term": "Managed instance group (MIG)",
+      "aliases": ["managed instance group", "managed instance groups", "MIG", "MIGs"],
+      "definition": "A group of identical VMs created from an instance template. It supports autoscaling, autohealing and rolling updates across the group.",
+      "sourceRef": "https://cloud.google.com/compute/docs/instance-groups"
+    },
+    {
+      "termId": "memorystore",
+      "term": "Memorystore",
+      "aliases": ["Memorystore"],
+      "definition": "A managed in-memory data store service based on open-source engines such as Valkey and Redis, used for caching and fast lookups.",
+      "sourceRef": "https://cloud.google.com/memorystore/docs"
+    },
+    {
+      "termId": "metadata-server",
+      "term": "Metadata server",
+      "aliases": ["metadata server"],
+      "definition": "An internal endpoint available to a VM that returns information about the instance and its configuration, and access tokens for its service account. On GKE, the GKE metadata server answers such requests from Pods.",
+      "sourceRef": "https://cloud.google.com/compute/docs/metadata/overview"
+    },
+    {
+      "termId": "node-pool",
+      "term": "GKE node pool",
+      "aliases": ["node pool", "node pools"],
+      "definition": "A group of nodes in a GKE Standard cluster that share the same configuration, such as machine type and image.",
+      "sourceRef": "https://cloud.google.com/kubernetes-engine/docs/concepts/node-pools"
+    },
+    {
+      "termId": "oidc",
+      "term": "OpenID Connect (OIDC)",
+      "aliases": ["OIDC", "OpenID Connect"],
+      "definition": "An identity layer on top of OAuth 2.0 in which an identity provider issues signed ID tokens that describe who the user or workload is.",
+      "sourceRef": "https://openid.net/developers/how-connect-works/"
+    },
+    {
+      "termId": "ops-agent",
+      "term": "Ops Agent",
+      "aliases": ["Ops Agent"],
+      "definition": "The agent installed on VMs that collects logs and metrics, and can collect traces, including from third-party applications, and sends them to Google Cloud's observability services such as Cloud Logging and Cloud Monitoring.",
+      "sourceRef": "https://cloud.google.com/stackdriver/docs/solutions/agents/ops-agent"
+    },
+    {
+      "termId": "organization-policy",
+      "term": "Organization Policy",
+      "aliases": ["organization policy", "organization policies", "Organization Policy Service"],
+      "definition": "A constraint set on the resource hierarchy that limits how resources can be configured, whatever IAM permissions a principal has.",
+      "sourceRef": "https://cloud.google.com/resource-manager/docs/organization-policy/overview"
+    },
+    {
+      "termId": "organization-resource",
+      "term": "Organization",
+      "aliases": ["organization"],
+      "definition": "The root node of the Google Cloud resource hierarchy, which contains folders and projects and is where company-wide policies are set.",
+      "sourceRef": "https://cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy"
+    },
+    {
+      "termId": "os-login",
+      "term": "OS Login",
+      "aliases": ["OS Login"],
+      "definition": "A way to control SSH access to Linux VMs with IAM roles and user accounts instead of managing SSH keys by hand.",
+      "sourceRef": "https://cloud.google.com/compute/docs/oslogin"
+    },
+    {
+      "termId": "persistent-disk",
+      "term": "Persistent Disk",
+      "aliases": ["Persistent Disk", "persistent disks"],
+      "definition": "Durable network block storage for VMs. It is kept independently of the VM and can be resized or attached to another VM. Google recommends Hyperdisk where the machine series supports it.",
+      "sourceRef": "https://cloud.google.com/compute/docs/disks"
+    },
+    {
+      "termId": "point-in-time-recovery",
+      "term": "Point-in-time recovery (PITR)",
+      "aliases": ["point-in-time recovery", "PITR"],
+      "definition": "Restoring a database to its state at a chosen moment using a backup plus the log of later changes.",
+      "sourceRef": "https://cloud.google.com/sql/docs/mysql/backup-recovery/pitr"
+    },
+    {
+      "termId": "pod",
+      "term": "Pod",
+      "aliases": ["Pod", "Pods"],
+      "definition": "The smallest deployable unit in Kubernetes: one or more containers that share network and storage and run together on a node.",
+      "sourceRef": "https://kubernetes.io/docs/concepts/workloads/pods/"
+    },
+    {
+      "termId": "predefined-role",
+      "term": "Predefined role",
+      "aliases": ["predefined role", "predefined roles"],
+      "definition": "An IAM role created and maintained by Google for a specific service or job function, with a set of permissions that Google keeps up to date.",
+      "sourceRef": "https://cloud.google.com/iam/docs/roles-overview"
+    },
+    {
+      "termId": "basic-role",
+      "term": "Basic role",
+      "aliases": ["basic role", "basic roles", "primitive role", "primitive roles"],
+      "definition": "The broad roles that grant many permissions across almost all services: the legacy Owner, Editor and Viewer, and the newer Admin, Writer and Reader.",
+      "sourceRef": "https://cloud.google.com/iam/docs/roles-overview"
+    },
+    {
+      "termId": "principal",
+      "term": "Principal",
+      "aliases": ["principal", "principals"],
+      "definition": "An identity that can be granted access in IAM, such as a user, group, service account or federated identity.",
+      "sourceRef": "https://cloud.google.com/iam/docs/overview"
+    },
+    {
+      "termId": "prometheus",
+      "term": "Prometheus and Managed Service for Prometheus",
+      "aliases": ["Prometheus"],
+      "definition": "Prometheus is an open-source system for collecting and querying metrics. Google Cloud offers a managed, Prometheus-compatible service that stores those metrics at scale.",
+      "sourceRef": "https://cloud.google.com/stackdriver/docs/managed-prometheus"
+    },
+    {
+      "termId": "pubsub",
+      "term": "Pub/Sub",
+      "aliases": ["Pub/Sub"],
+      "definition": "A managed messaging service in which publishers send messages to topics and subscribers receive them from subscriptions, decoupling producers from consumers.",
+      "sourceRef": "https://cloud.google.com/pubsub/docs/overview"
+    },
+    {
+      "termId": "pubsub-subscription",
+      "term": "Pub/Sub subscription",
+      "aliases": ["subscription", "subscriptions"],
+      "definition": "A named Pub/Sub resource that represents the stream of messages from one topic. Messages are pushed to an endpoint, pulled by the subscriber or exported to BigQuery or Cloud Storage, and push and pull messages must be acknowledged.",
+      "sourceRef": "https://cloud.google.com/pubsub/docs/subscription-overview"
+    },
+    {
+      "termId": "quota",
+      "term": "Quota",
+      "aliases": ["quota", "quotas"],
+      "definition": "A limit on how much of a resource or API a project or a user can use, which can sometimes be raised by request.",
+      "sourceRef": "https://cloud.google.com/docs/quotas/overview"
+    },
+    {
+      "termId": "read-replica",
+      "term": "Read replica",
+      "aliases": ["read replica", "read replicas"],
+      "definition": "A copy of a database instance that receives changes from the primary and serves read queries to offload it.",
+      "sourceRef": "https://cloud.google.com/sql/docs/mysql/replication"
+    },
+    {
+      "termId": "region-zone",
+      "term": "Region and zone",
+      "aliases": ["region", "regions", "zone", "zones", "regional", "zonal"],
+      "definition": "A region is a geographic location with several zones. A zone is a deployment area within a region, designed to minimize the risk of correlated failures between zones.",
+      "sourceRef": "https://cloud.google.com/compute/docs/regions-zones"
+    },
+    {
+      "termId": "retention-policy",
+      "term": "Bucket retention policy",
+      "aliases": ["retention policy", "retention policies", "retention period"],
+      "definition": "A Cloud Storage setting that prevents objects from being deleted or overwritten until they reach a minimum age.",
+      "sourceRef": "https://cloud.google.com/storage/docs/bucket-lock"
+    },
+    {
+      "termId": "role-binding",
+      "term": "Role binding",
+      "aliases": ["role binding", "role bindings"],
+      "definition": "An entry in an IAM allow policy that connects a role to one or more principals, optionally with a condition.",
+      "sourceRef": "https://cloud.google.com/iam/docs/policies"
+    },
+    {
+      "termId": "allow-policy",
+      "term": "IAM allow policy",
+      "aliases": ["allow policy", "allow policies", "IAM policy", "IAM policies"],
+      "definition": "A collection of role bindings attached to a resource that defines who has which access to it and to the resources below it.",
+      "sourceRef": "https://cloud.google.com/iam/docs/policies"
+    },
+    {
+      "termId": "secret-manager",
+      "term": "Secret Manager",
+      "aliases": ["Secret Manager"],
+      "definition": "A service that stores, versions and controls access to sensitive values such as API keys and passwords.",
+      "sourceRef": "https://cloud.google.com/secret-manager/docs/overview"
+    },
+    {
+      "termId": "service-account",
+      "term": "Service account",
+      "aliases": ["service account", "service accounts", "service-account"],
+      "definition": "A non-human identity used by an application or VM to call Google Cloud APIs. It is both a principal that can be granted roles and a resource that others can be allowed to use.",
+      "sourceRef": "https://cloud.google.com/iam/docs/service-account-overview"
+    },
+    {
+      "termId": "service-account-key",
+      "term": "Service account key",
+      "aliases": ["service account key", "service account keys"],
+      "definition": "A long-lived credential file for a service account. If it leaks, anyone holding it can act as that account, so keyless options are preferred.",
+      "sourceRef": "https://cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys"
+    },
+    {
+      "termId": "service-account-user",
+      "term": "Service Account User role",
+      "aliases": ["Service Account User"],
+      "definition": "The role (roles/iam.serviceAccountUser) that lets a principal attach a service account to a resource, such as a VM, so the resource runs as that account.",
+      "sourceRef": "https://cloud.google.com/iam/docs/service-account-permissions"
+    },
+    {
+      "termId": "shared-vpc",
+      "term": "Shared VPC",
+      "aliases": ["Shared VPC"],
+      "definition": "A setup in which a host project owns a VPC network and service projects use its subnets, so network control stays central.",
+      "sourceRef": "https://cloud.google.com/vpc/docs/shared-vpc"
+    },
+    {
+      "termId": "spanner",
+      "term": "Spanner",
+      "aliases": ["Spanner"],
+      "definition": "A globally distributed relational database with strong consistency and horizontal scaling.",
+      "sourceRef": "https://cloud.google.com/spanner/docs/overview"
+    },
+    {
+      "termId": "spot-vm",
+      "term": "Spot VM",
+      "aliases": ["Spot VM", "Spot VMs"],
+      "definition": "A VM offered at a steep discount that Google can stop at any time when it needs the capacity back.",
+      "sourceRef": "https://cloud.google.com/compute/docs/instances/spot"
+    },
+    {
+      "termId": "ssh",
+      "term": "SSH",
+      "aliases": ["SSH"],
+      "definition": "Secure Shell, an encrypted protocol for logging in to and running commands on a remote machine, usually on TCP port 22.",
+      "sourceRef": "https://datatracker.ietf.org/doc/html/rfc4251"
+    },
+    {
+      "termId": "startup-script",
+      "term": "Startup script",
+      "aliases": ["startup script", "startup scripts"],
+      "definition": "A script stored in VM metadata that runs every time the VM boots.",
+      "sourceRef": "https://cloud.google.com/compute/docs/instances/startup-scripts"
+    },
+    {
+      "termId": "static-ip",
+      "term": "Static IP address",
+      "aliases": ["static IP", "static IPs", "static external IP", "reserved IP"],
+      "definition": "An IP address that is reserved for a project and stays the same when it is moved to another resource, unlike an ephemeral address.",
+      "sourceRef": "https://cloud.google.com/compute/docs/ip-addresses"
+    },
+    {
+      "termId": "storage-class",
+      "term": "Storage class",
+      "aliases": ["storage class", "storage classes", "Nearline", "Coldline", "Archive storage"],
+      "definition": "A Cloud Storage setting that matches cost to how often data is accessed. The main classes are Standard, Nearline, Coldline and Archive; the colder ones cost less to store but have retrieval fees and a minimum storage duration.",
+      "sourceRef": "https://cloud.google.com/storage/docs/storage-classes"
+    },
+    {
+      "termId": "subnet",
+      "term": "Subnet",
+      "aliases": ["subnet", "subnets", "subnetwork", "subnetworks"],
+      "definition": "A regional IP address range inside a VPC network where resources such as VMs get their internal addresses.",
+      "sourceRef": "https://cloud.google.com/vpc/docs/subnets"
+    },
+    {
+      "termId": "tag",
+      "term": "Resource tag",
+      "aliases": ["resource tag", "resource tags", "tag binding", "tag bindings"],
+      "definition": "A key-value resource defined at an organization or project and bound to resources such as folders, projects or VMs, which IAM conditions, firewall policies and organization policies can refer to. It differs from a label, which is only metadata.",
+      "sourceRef": "https://cloud.google.com/resource-manager/docs/tags/tags-overview"
+    },
+    {
+      "termId": "terraform",
+      "term": "Terraform",
+      "aliases": ["Terraform"],
+      "definition": "An infrastructure-as-code tool that creates and updates cloud resources from declarative configuration files.",
+      "sourceRef": "https://cloud.google.com/docs/terraform/terraform-overview"
+    },
+    {
+      "termId": "uniform-bucket-level-access",
+      "term": "Uniform bucket-level access",
+      "aliases": ["uniform bucket-level access"],
+      "definition": "A bucket setting that turns off object ACLs so access is controlled only by IAM for the whole bucket.",
+      "sourceRef": "https://cloud.google.com/storage/docs/uniform-bucket-level-access"
+    },
+    {
+      "termId": "agent-platform",
+      "term": "Agent Platform",
+      "aliases": ["Agent Platform", "Vertex AI"],
+      "definition": "Google Cloud's platform for building, deploying and managing AI agents and machine learning models. It was named Vertex AI until April 2026, and its documentation now also calls it the Gemini platform.",
+      "sourceRef": "https://docs.cloud.google.com/gemini/platform/overview"
+    },
+    {
+      "termId": "agent-runtime",
+      "term": "Agent Runtime",
+      "aliases": ["Agent Runtime", "Agent Engine"],
+      "definition": "A managed runtime in Agent Platform that hosts, runs and scales AI agents, without the team managing the underlying infrastructure. It was previously named Vertex AI Agent Engine.",
+      "sourceRef": "https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview"
+    },
+    {
+      "termId": "vm-instance",
+      "term": "Virtual machine (VM)",
+      "aliases": ["VM", "VMs", "virtual machine", "virtual machines"],
+      "definition": "A virtual computer with its own operating system, CPU, memory and disks, running on Google's hardware. In Google Cloud, VMs are provided by Compute Engine.",
+      "sourceRef": "https://cloud.google.com/compute/docs/instances"
+    },
+    {
+      "termId": "vpc",
+      "term": "Virtual Private Cloud (VPC)",
+      "aliases": ["VPC", "VPCs", "VPC network", "VPC networks"],
+      "definition": "A global, private virtual network in a project that contains subnets, routes and firewall rules.",
+      "sourceRef": "https://cloud.google.com/vpc/docs/vpc"
+    },
+    {
+      "termId": "vpc-peering",
+      "term": "VPC Network Peering",
+      "aliases": ["VPC Network Peering", "VPC peering"],
+      "definition": "A connection that lets two VPC networks exchange traffic using internal IP addresses. It is not transitive, and the subnet IP ranges of the peered networks must not overlap.",
+      "sourceRef": "https://cloud.google.com/vpc/docs/vpc-peering"
+    },
+    {
+      "termId": "workbench",
+      "term": "Workbench",
+      "aliases": ["Workbench", "Workbench instance", "Workbench instances"],
+      "definition": "A managed Jupyter notebook environment for data science and machine learning work, running on a VM. Its full name is Agent Platform Workbench, previously Vertex AI Workbench.",
+      "sourceRef": "https://cloud.google.com/vertex-ai/docs/workbench/introduction"
+    },
+    {
+      "termId": "workforce-identity-federation",
+      "term": "Workforce Identity Federation",
+      "aliases": ["Workforce Identity Federation", "workforce identity"],
+      "definition": "A feature that lets people from an external identity provider sign in to Google Cloud and receive IAM access without a Google account.",
+      "sourceRef": "https://cloud.google.com/iam/docs/workforce-identity-federation"
+    },
+    {
+      "termId": "workload-identity-federation",
+      "term": "Workload Identity Federation",
+      "aliases": ["Workload Identity Federation", "workload identity"],
+      "definition": "A way for workloads to access Google Cloud with short-lived tokens instead of service account keys. Workloads outside Google Cloud exchange tokens from their own identity provider, and Workload Identity Federation for GKE gives Pods in a GKE cluster the same keyless access through their Kubernetes service account.",
+      "sourceRef": "https://cloud.google.com/iam/docs/workload-identity-federation"
+    },
+    {
+      "termId": "workload-identity-pool",
+      "term": "Workload identity pool",
+      "aliases": ["workload identity pool", "workload identity pools"],
+      "definition": "An IAM entity that lets you manage external identities for federation, with providers that map attributes of external tokens to Google Cloud principals.",
+      "sourceRef": "https://cloud.google.com/iam/docs/workload-identity-federation"
+    }
+  ]
+}

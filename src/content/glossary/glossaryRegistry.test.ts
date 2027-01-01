@@ -7,7 +7,7 @@ import { validateGlossaryShape } from "./glossaryValidation";
 const DSA = "coding-interview-dsa-problem-solving";
 
 test("the bundled glossaries load, pass the shape check and resolves terms", () => {
-  assert.deepEqual(listBundledGlossaryTrackIds(), [DSA, "frontend-system-design-interview", "microsoft-azure-ai-fundamentals-ai-901"]);
+  assert.deepEqual(listBundledGlossaryTrackIds(), [DSA, "frontend-system-design-interview", "google-cloud-associate-cloud-engineer", "microsoft-azure-ai-fundamentals-ai-901"]);
   for (const trackId of listBundledGlossaryTrackIds()) assert.ok(getTrackGlossary(trackId)?.terms.length, trackId);
   const glossary = getTrackGlossary(DSA);
   assert.ok(glossary && glossary.terms.length > 0);
