@@ -99,6 +99,7 @@ export function SettingsTab({
   onSignOut,
 }: SettingsTabProps) {
   const styles = useThemedStyles(createStyles);
+  const { fontScale } = useWindowDimensions();
   const { appearance, colors, language } = useAppPreferences();
   const { t } = useTranslation("settings");
   const { t: tCommon } = useTranslation("common");
@@ -215,7 +216,8 @@ export function SettingsTab({
   const languageValue = languageOption?.endonym ?? t(languageOption?.labelKey ?? "languageSystem");
 
   return (
-    <View style={styles.page} testID="settings-screen">
+    // A new text size remounts the content: iOS keeps the old text measurements and clips the labels.
+    <View key={`settings:${fontScale}`} style={styles.page} testID="settings-screen">
       <TabScreenName title={text.appSettings} />
       <View style={styles.identity} testID="settings-identity">
         <IconTile name="user" tone="settings" />
