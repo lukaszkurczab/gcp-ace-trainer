@@ -210,7 +210,7 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
   const premiumTopicAccess = premiumTopicId === null ? "allowed"
     : contentPackageRuntimeOwner.getPreparedDiscovery(activeTrack.id).track.getQuestionsForNode(premiumTopicId).length > 0 ? account.readCurrentPremiumAccess() : "denied";
   if (premiumTopicId !== null && premiumTopicAccess !== "allowed") {
-    const requestedTopicTitle = topicTitleForNode(activeTrack.id, premiumTopicId);
+    const requestedTopicTitle = t(topicTitleForNode(activeTrack.id, premiumTopicId));
     return renderUnavailable(
       premiumTopicAccess === "denied" ? t("This topic is not included in your free content.") : t("Premium access is currently unavailable. Check your account and try again."),
       t("Choose another topic"),

@@ -31,7 +31,7 @@ export function formatPracticeTopicTitle(
 ): string {
   switch (title.kind) {
     case "authored":
-      return title.value;
+      return t(title.value);
     case "translation-key":
       return t(title.key);
   }
