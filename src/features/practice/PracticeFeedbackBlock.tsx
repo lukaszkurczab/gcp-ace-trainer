@@ -14,7 +14,7 @@ import { ContentReportSheet, type ContentReportSurfaceContext } from "../reports
 import { FeedbackImage } from "./FeedbackImage";
 import { detailItems, splitFeedbackMessages } from "./feedbackDetails";
 import { createOneTimeTextMinimumHeight, textMeasurementKey } from "../../components/textLayoutHeight";
-import { withInlineCode } from "../../components/inlineCode";
+import { inlineCodeLabel, withInlineCode } from "../../components/inlineCode";
 import { useGlossaryText } from "../glossary/GlossaryPrompt";
 import type { PracticeGlossaryInput } from "../glossary/glossaryPolicy";
 
@@ -57,7 +57,7 @@ export function PracticeFeedbackContent({ feedback, itemId, initiallyExpanded = 
     <View style={styles.feedbackCard} testID={runtimeSelectors.session.feedback(itemId)}>
       <View style={styles.reasonPanel} testID={runtimeSelectors.session.result(itemId, feedback.result)}>
         <Text key={`reason-label:${fontScale}`} maxFontSizeMultiplier={2} style={styles.reasonLabel}>{t("Reason")}</Text>
-        <Text key={`reason:${fontScale}`} accessibilityLabel={`${t("Answer explanation.")} ${feedback.reason}`} maxFontSizeMultiplier={2} style={styles.reason} testID={runtimeSelectors.session.reason(itemId)}>{renderText(0)}</Text>
+        <Text key={`reason:${fontScale}`} accessibilityLabel={`${t("Answer explanation.")} ${inlineCodeLabel(feedback.reason)}`} maxFontSizeMultiplier={2} style={styles.reason} testID={runtimeSelectors.session.reason(itemId)}>{renderText(0)}</Text>
       </View>
       {inlineMessages.length > 0 ? <View style={styles.reasonPanel} testID={runtimeSelectors.session.answerChoiceFeedback(itemId)}>
         <Text key={`choice-label:${fontScale}`} maxFontSizeMultiplier={2} style={styles.reasonLabel}>{t("feedback.yourAnswer")}</Text>

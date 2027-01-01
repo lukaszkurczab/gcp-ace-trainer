@@ -59,7 +59,7 @@
   "startFreshHold": "Hold to start fresh",
   "startFreshHint": "Hold for at least 3 seconds, then release. Releasing early cancels.",
   "transferGuestDataDescription": "Your guest progress, learning goals, and plans will be saved to your account when you continue.",
-  "discardGuestDataExistingDescription": "All guest progress, learning goals, and plans on this device will be permanently lost when you continue. Your existing account data will be kept.",
+  "discardGuestDataExistingDescription": "Start fresh. All guest progress, learning goals, and plans on this device will be permanently lost when you continue. Your existing account data will be kept.",
   "discardGuestDataDescription": "Start fresh. All guest progress, learning goals, and plans on this device will be permanently lost when you continue.",
   "conflictChoiceTitle": "Choose one version",
   "conflictChoiceDescription": "Some progress differs. Choose which version to keep for all differences.",

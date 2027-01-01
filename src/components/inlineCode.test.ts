@@ -6,7 +6,7 @@ import vm from "node:vm";
 import { buildGlossaryPresentation } from "../features/glossary/glossaryPolicy";
 
 type Part = Readonly<{ code: boolean; text: string }>;
-type Module = Readonly<{ splitInlineCode(text: string): readonly Part[]; withInlineCode(text: string): unknown }>;
+type Module = Readonly<{ splitInlineCode(text: string): readonly Part[]; withInlineCode(text: string): unknown; inlineCodeLabel(text: string): string }>;
 
 function load(): Module {
   const source = readFileSync(new URL("./inlineCode.tsx", import.meta.url), "utf8");
@@ -26,6 +26,12 @@ test("backticked spans become monospace text without the backticks", () => {
   const { withInlineCode } = load();
   assert.deepEqual(plain(withInlineCode("Depth of `root` is `0`.")), ["Depth of ", { code: "root", font: "Menlo" }, " is ", { code: "0", font: "Menlo" }, "."]);
   assert.equal(withInlineCode("No code here."), "No code here.");
+});
+
+test("screen-reader labels drop the backticks of code spans only", () => {
+  const { inlineCodeLabel } = load();
+  assert.equal(inlineCodeLabel("Depth of `root` is `0`."), "Depth of root is 0.");
+  assert.equal(inlineCodeLabel("const fullName = `${first}`"), "const fullName = `${first}`");
 });
 
 test("a lone backtick and a JavaScript template literal stay as written", () => {

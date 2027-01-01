@@ -48,7 +48,7 @@ def expected_texts(scene, locale, root):
         # Brand is not a translation key.
         result=['Patternly']
         if scene=='recovery-base': keys+=['Try again']
-        keys+=['Removing unavailable data permanently deletes unsent sessions and Guest progress stored only on this device.','Remove unavailable data']
+        keys+=['Removing unavailable data permanently deletes unsent sessions and Guest progress stored only on this device.','Hold to remove unavailable data']
         if scene=='recovery-retry-limit': keys+=['You’ve reached the retry limit. You can remove unavailable local data to continue.']
         return result+[common[key] for key in keys]
     elif scene=='profile-transition-retry': return [common['Preparing Patternly'],account['profileTransitionRetry']]

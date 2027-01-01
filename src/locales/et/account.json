@@ -59,7 +59,7 @@
   "startFreshHold": "Hoia all, et alustada nullist",
   "startFreshHint": "Hoia all vähemalt 3 sekundit, siis lase lahti. Varem lahtilaskmine tühistab.",
   "transferGuestDataDescription": "Jätkamisel salvestatakse külalise edenemine, õpieesmärgid ja plaanid sinu kontole.",
-  "discardGuestDataExistingDescription": "Jätkamisel kaovad jäädavalt kõik selle seadme külalise edenemisandmed, õpieesmärgid ja plaanid. Sinu kontole varem salvestatud andmed säilivad.",
+  "discardGuestDataExistingDescription": "Alusta uuesti. Jätkamisel kaovad jäädavalt kõik selle seadme külalise edenemisandmed, õpieesmärgid ja plaanid. Sinu kontole varem salvestatud andmed säilivad.",
   "discardGuestDataDescription": "Alusta uuesti. Jätkamisel kaovad jäädavalt kõik selle seadme külalise edenemisandmed, õpieesmärgid ja plaanid.",
   "conflictChoiceTitle": "Vali üks versioon",
   "conflictChoiceDescription": "Osa edenemise andmeid on erinevad. Vali, milline versioon kõigi erinevuste puhul säilitada.",

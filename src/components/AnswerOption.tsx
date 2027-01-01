@@ -5,7 +5,7 @@ import { useThemedStyles } from "../preferences";
 import { radius, spacing, typography } from "../theme";
 import type { AppColors } from "../theme";
 import { Icon } from "./Icon";
-import { withInlineCode } from "./inlineCode";
+import { inlineCodeLabel, withInlineCode } from "./inlineCode";
 import { createOneTimeTextMinimumHeight, textMeasurementKey } from "./textLayoutHeight";
 
 export type AnswerOptionState = "default" | "selected" | "correct" | "partial" | "incorrect" | "omitted_correct" | "not_selected";
@@ -56,7 +56,7 @@ export function AnswerOption({
 
   return (
     <Pressable
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={inlineCodeLabel(accessibilityLabel)}
       accessibilityRole={accessibilityRole}
       accessibilityState={{ ...accessibilityState, checked: accessibilityState?.checked ?? selected, disabled }}
       accessibilityValue={accessibilityValue}

@@ -334,7 +334,7 @@ function ChapterList({ chapters, onOpenChapter }: Readonly<{ chapters: readonly 
           );
         })}
         {collapsible ? (
-          <Button onPress={() => setShowAll((current) => !current)} variant="ghost">
+          <Button labelStyle={styles.linkLabel} onPress={() => setShowAll((current) => !current)} variant="ghost">
             {showAll ? t("planOutlook.showFewerChapters") : t("planOutlook.showAllChapters", { count: chapters.length })}
           </Button>
         ) : null}

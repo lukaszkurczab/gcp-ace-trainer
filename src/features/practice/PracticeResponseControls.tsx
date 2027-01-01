@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { AnswerOption, type AnswerOptionState } from "../../components";
-import { withInlineCode } from "../../components/inlineCode";
+import { inlineCodeLabel, withInlineCode } from "../../components/inlineCode";
 import { radius, spacing, typography } from "../../theme";
 import {
   complexityValueAccessibilityLabel,
@@ -168,7 +168,7 @@ function OrderingMove({ direction, disabled, elementLabel, index, onPress, total
   const styles = useThemedStyles(createStyles);
   return (
     <Pressable
-      accessibilityLabel={orderingMoveAccessibilityLabel(elementLabel, index, total, direction, t)}
+      accessibilityLabel={orderingMoveAccessibilityLabel(inlineCodeLabel(elementLabel), index, total, direction, t)}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}

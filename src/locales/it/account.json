@@ -59,7 +59,7 @@
   "startFreshHold": "Tieni premuto per ricominciare",
   "startFreshHint": "Tieni premuto almeno 3 secondi, poi rilascia. Rilasciare prima annulla.",
   "transferGuestDataDescription": "I progressi, gli obiettivi e i piani come ospite verranno salvati nel tuo account quando continui.",
-  "discardGuestDataExistingDescription": "Continuando, tutti i progressi, gli obiettivi e i piani come ospite su questo dispositivo andranno persi definitivamente. I dati già salvati nel tuo account verranno conservati.",
+  "discardGuestDataExistingDescription": "Ricomincia da zero. Continuando, tutti i progressi, gli obiettivi e i piani come ospite su questo dispositivo andranno persi definitivamente. I dati già salvati nel tuo account verranno conservati.",
   "discardGuestDataDescription": "Ricomincia da zero. Continuando, tutti i progressi, gli obiettivi e i piani come ospite su questo dispositivo andranno persi definitivamente.",
   "conflictChoiceTitle": "Scegli una versione",
   "conflictChoiceDescription": "Alcuni progressi sono diversi. Scegli quale versione conservare per tutte le differenze.",

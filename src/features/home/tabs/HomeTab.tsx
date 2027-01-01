@@ -372,7 +372,7 @@ export function HomeTab({
           ]}
           testID={runtimeSelectors.home.changeTrack()}
         >
-          <View style={styles.trackContextCopy}>
+          <View style={[styles.trackContextCopy, largeText ? styles.trackContextCopyLargeText : null]}>
             <View style={styles.trackIconContainer}>
               <Icon color={palette.primary} name={trackIcon} size={22} />
             </View>
@@ -569,6 +569,11 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
   trackContextLargeText: {
     alignItems: "flex-start",
     alignSelf: "stretch",
+    flexDirection: "column",
+  },
+  trackContextCopyLargeText: {
+    alignSelf: "stretch",
+    flex: 0,
   },
   trackContextCopy: {
     alignItems: "center",

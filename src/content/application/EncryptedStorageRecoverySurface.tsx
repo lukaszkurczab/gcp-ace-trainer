@@ -124,13 +124,13 @@ export function EncryptedStorageRecoverySurface({ canRetry, onContinue, onRemove
           <View style={styles.section} testID={runtimeSelectors.content.encryptedStorageRemoval(status)}>
             <Text maxFontSizeMultiplier={2} style={styles.sectionDescription}>{t("Removing unavailable data permanently deletes unsent sessions and Guest progress stored only on this device.")}</Text>
             <HoldToConfirmButton
-              accessibilityLabel={t("Remove unavailable data")}
+              accessibilityLabel={t("Hold to remove unavailable data")}
               hint={t("Hold for at least 3 seconds, then release. Releasing early cancels.")}
               onConfirm={onRemove}
               testID={runtimeSelectors.content.encryptedStorageHold()}
               variant="destructive"
             >
-              {t("Remove unavailable data")}
+              {t("Hold to remove unavailable data")}
             </HoldToConfirmButton>
           </View>
         </View>

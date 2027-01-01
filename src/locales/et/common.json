@@ -802,7 +802,7 @@
   "Application unavailable": "Patternly ei saanud käivituda",
   "Data on this device can’t be opened": "Selles seadmes olevaid andmeid ei saa avada",
   "The key protecting local data is missing. Try again. If the key cannot be recovered, you can remove the unavailable data from this device.": "Kohalikke andmeid kaitsev võti puudub. Proovi uuesti. Kui võtit ei õnnestu taastada, saad sellest seadmest eemaldada andmed, mida ei saa avada.",
-  "Remove unavailable data": "Eemalda andmed, mida ei saa avada",
+  "Hold to remove unavailable data": "Hoia all, et eemaldada andmed, mida ei saa avada",
   "Remove data from device": "Eemalda andmed seadmest",
   "Hold to retry removal": "Uuesti proovimiseks hoia all",
   "Hold for at least 3 seconds, then release. Releasing early cancels.": "Hoia vähemalt 3 sekundit all ja lase siis lahti. Varem lahtilaskmine katkestab toimingu.",
