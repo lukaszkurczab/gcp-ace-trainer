@@ -315,7 +315,7 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
                   activeTrackId={activeTrackId}
                   key={topic.id}
                   onPress={() => selectTopic(topic)}
-                  prerequisites={prerequisiteTitles(topics, topic)}
+                  prerequisites={prerequisiteTitles(topics, topic).map((title) => t(title))}
                   selected={isTopicSelected(topic, resolvedSelectedTopicId)}
                   topic={topic}
                 />
@@ -327,7 +327,7 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
       <AppBottomNavigation activeId="practice" navigation={navigation} />
       <SettingsBottomSheet
         closeLabel={t("Close")}
-        intro={earlierTopicNotice ? t("Not finished yet: {{topics}}.", { topics: earlierTopicNotice.earlierTopics.map((item) => item.title).join(", ") }) : undefined}
+        intro={earlierTopicNotice ? t("Not finished yet: {{topics}}.", { topics: earlierTopicNotice.earlierTopics.map((item) => t(item.title)).join(", ") }) : undefined}
         onClose={() => setEarlierTopicNotice(null)}
         title={t("We recommend finishing the earlier topics first")}
         visible={earlierTopicNotice !== null}
@@ -335,7 +335,7 @@ export function TopicRoadmapScreen({ navigation, route }: TopicRoadmapScreenProp
         {earlierTopicNotice?.earlierTopics[0] ? (
           <View style={styles.noticeActions}>
             <Button onPress={() => chooseFromNotice(earlierTopicNotice.earlierTopics[0]!.id)} testID="patternly:practice:topic-chooser:choose-recommended" variant="primary">
-              {t("Choose {{topic}}", { topic: earlierTopicNotice.earlierTopics[0].title })}
+              {t("Choose {{topic}}", { topic: t(earlierTopicNotice.earlierTopics[0].title) })}
             </Button>
             <Button onPress={() => chooseFromNotice(earlierTopicNotice.topicId)} testID="patternly:practice:topic-chooser:continue-anyway" variant="secondary">
               {t("Continue anyway")}
@@ -391,7 +391,7 @@ function RoadmapNode({
 
   return (
     <Pressable
-      accessibilityLabel={[topic.title, t(topic.label), ...(prerequisites.length > 0 ? [t("Recommended after: {{topics}}", { topics: prerequisites.join(", ") })] : [])].join(", ")}
+      accessibilityLabel={[t(topic.title), t(topic.label), ...(prerequisites.length > 0 ? [t("Recommended after: {{topics}}", { topics: prerequisites.join(", ") })] : [])].join(", ")}
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
@@ -410,7 +410,7 @@ function RoadmapNode({
       </View>
       <View style={styles.nodeCopy}>
         <Text maxFontSizeMultiplier={2} style={styles.nodeTitle}>
-          {topic.title}
+          {t(topic.title)}
         </Text>
         {prerequisites.length > 0 ? (
           <Text maxFontSizeMultiplier={2} style={styles.nodePrerequisites}>

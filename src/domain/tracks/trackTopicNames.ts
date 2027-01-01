@@ -4,9 +4,9 @@ import type { TrackId } from "../learning/trackIdentity";
  * Learner-facing topic names for the eight tracks whose roadmap metadata is not
  * bundled with their content (Coding Interview DSA ships its own labels).
  *
- * Names are content, not interface copy: like DSA roadmap labels they are shown
- * as authored and are not translated. A description is present only where it
- * says more than the name.
+ * Titles are English source text and double as translation keys in `common.json`
+ * (like DSA roadmap labels); screens translate them and fall back to English.
+ * A description is present only where it says more than the name.
  *
  * Temporary home (UI-49, D6): this data belongs to the canonical track
  * configuration in CONTENT and moves there in a later content task.

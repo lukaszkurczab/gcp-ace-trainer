@@ -507,7 +507,7 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
           <Pressable
             accessibilityLabel={t("Change topic")}
             accessibilityRole="button"
-            accessibilityValue={{ text: selectedPremiumOffer ? topicTitleForNode(selectedPremiumOffer.trackId, selectedPremiumOffer.nodeId) : formatPracticeTopicTitle(topic.title, t) }}
+            accessibilityValue={{ text: selectedPremiumOffer ? t(topicTitleForNode(selectedPremiumOffer.trackId, selectedPremiumOffer.nodeId)) : formatPracticeTopicTitle(topic.title, t) }}
             onPress={() => {
               setSetupError(null);
               navigation.navigate(ROUTES.TOPIC_ROADMAP, {
@@ -533,7 +533,7 @@ export function PracticeSetupScreen({ navigation, route }: PracticeSetupScreenPr
             testID={runtimeSelectors.practice.changeTopic()}
           >
             <Text maxFontSizeMultiplier={2} style={styles.selectedTopicTitle} testID={runtimeSelectors.practice.selectedTopic()}>
-              {selectedPremiumOffer ? topicTitleForNode(selectedPremiumOffer.trackId, selectedPremiumOffer.nodeId) : formatPracticeTopicTitle(topic.title, t)}
+              {selectedPremiumOffer ? t(topicTitleForNode(selectedPremiumOffer.trackId, selectedPremiumOffer.nodeId)) : formatPracticeTopicTitle(topic.title, t)}
             </Text>
             <Icon name="chevron-right" size={22} />
           </Pressable>

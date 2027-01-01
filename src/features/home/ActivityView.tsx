@@ -268,7 +268,7 @@ function ActivityRow({ expanded, item, last, onPress }: Readonly<{ expanded?: bo
       </View>
       <View style={styles.copy}>
         <Text maxFontSizeMultiplier={2} style={styles.title}>{t(item.modeTitle)}</Text>
-        <Text maxFontSizeMultiplier={2} style={styles.detail}>{[t(item.trackTitle), item.scopeLabel].filter(Boolean).join(" · ")}</Text>
+        <Text maxFontSizeMultiplier={2} style={styles.detail}>{[t(item.trackTitle), item.scopeLabel ? t(item.scopeLabel) : null].filter(Boolean).join(" · ")}</Text>
         <Text maxFontSizeMultiplier={2} style={styles.detail}>{`${activityCountLabel(item, t)} · ${item.duration}`}</Text>
         <Text maxFontSizeMultiplier={2} style={[styles.detail, item.kind === "unavailable" || item.status !== "completed" ? styles.statusDetail : null]}>{`${t(item.statusLabel)} · ${formatActivityDateLabel(item.dateLabel, locale, t)}`}</Text>
       </View>
