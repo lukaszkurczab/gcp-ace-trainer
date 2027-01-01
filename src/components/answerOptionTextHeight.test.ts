@@ -47,9 +47,9 @@ test("selection keeps measured text mounted; badge or review border geometry sti
   }).outputText.replace("export function", "function");
   type Element = { type: unknown; props: Record<string, unknown>; children: Element[] };
   const jsx = (type: unknown, props: Record<string, unknown>, ...children: Element[]): Element => ({ type, props, children });
-  const renderOption = new Function("useThemedStyles", "createStyles", "useWindowDimensions", "textMeasurementKey", "stateStyle", "jsx", "Pressable", "View", "Text", "OptionTextLayout", "Icon", `${compiled}; return AnswerOption;`)(
+  const renderOption = new Function("useThemedStyles", "createStyles", "useWindowDimensions", "textMeasurementKey", "stateStyle", "jsx", "Pressable", "View", "Text", "OptionTextLayout", "Icon", "inlineCodeLabel", `${compiled}; return AnswerOption;`)(
     () => new Proxy({}, { get: () => ({}) }), () => ({}), () => ({ width: 393, fontScale: 2, scale: 3 }), textMeasurementKey,
-    () => null, jsx, "Pressable", "View", "Text", "OptionTextLayout", "Icon",
+    () => null, jsx, "Pressable", "View", "Text", "OptionTextLayout", "Icon", (value: string) => value,
   ) as (props: unknown) => Element;
   const props = { accessibilityLabel: "Full option", accessibilityRole: "radio", onPress: () => {}, testID: "answer-a", text: "Full option ending.", letter: "A", state: "default" };
   const original = renderOption(props);

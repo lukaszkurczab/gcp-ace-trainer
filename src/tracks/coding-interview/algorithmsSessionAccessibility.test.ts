@@ -98,7 +98,7 @@ test("canonical session surfaces expose deterministic state and do not group int
   const simulation = source("src/features/simulation/SimulationSessionSurface.tsx");
 
   assert.match(button, /accessibilityState=\{\{ \.\.\.accessibilityState, busy: loading, disabled: isDisabled \}\}/);
-  assert.match(practice, /orderingMoveAccessibilityLabel\(elementLabel, index, total, direction, t\)/);
+  assert.match(practice, /orderingMoveAccessibilityLabel\(inlineCodeLabel\(elementLabel\), index, total, direction, t\)/);
   assert.match(practice, /accessibilityLabel=\{option\.text\}/);
   assert.match(practice, /accessibilityState=\{\{ checked: selected, disabled: !editable \}\}/);
   assert.match(practice, /accessibilityValue=\{correctness \? \{ text: t\(correctness\) \} : undefined\}/);
@@ -297,7 +297,7 @@ test("practice runtime selectors are derived from the canonical session projecti
   assert.match(controls, /runtimeSelectors\.session\.option\(itemId, option\.id\)/);
   assert.match(controls, /runtimeSelectors\.session\.complexityValue\(itemId, dimension\.id, value\.id\)/);
   assert.match(feedback, /runtimeSelectors\.session\.result\(itemId, feedback\.result\)/);
-  assert.match(feedback, /accessibilityLabel=\{`\$\{t\("Answer explanation\."\)\} \$\{feedback\.reason\}`\}/);
+  assert.match(feedback, /accessibilityLabel=\{`\$\{t\("Answer explanation\."\)\} \$\{inlineCodeLabel\(feedback\.reason\)\}`\}/);
   assert.match(feedback, /reasonLabel:\s*\{[^}]*fontSize:\s*12[^}]*lineHeight:\s*16/);
   assert.match(feedback, /feedbackCard:\s*\{[^}]*borderRadius:\s*radius\.xl[^}]*borderWidth:\s*1/);
   assert.doesNotMatch(feedback, /reasonLabel:\s*\{[^}]*typography\.caption/);

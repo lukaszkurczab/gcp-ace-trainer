@@ -426,15 +426,16 @@ export function PracticeHubScreen({ navigation, route }: PracticeHubScreenProps)
 
   return (
     <View style={styles.shell} testID={runtimeSelectors.practice.hubRoot()}>
-      <Screen edges={["top"]} style={styles.screenContent}>
+      {/* A new text size remounts the content: iOS keeps the old text measurements and clips the labels. */}
+      <Screen edges={["top"]} key={`practice-hub:${fontScale}`} style={styles.screenContent}>
         <View style={styles.pageIntro}>
           <TabScreenName title={t("Practice")} />
           <Pressable
             accessibilityRole="button"
             onPress={() => navigation.navigate(ROUTES.SELECT_TRACK)}
-            style={({ pressed }) => [styles.trackContext, pressed ? styles.pressed : null]}
+            style={({ pressed }) => [styles.trackContext, largeText ? styles.trackContextLargeText : null, pressed ? styles.pressed : null]}
           >
-            <View style={styles.trackContextCopy}>
+            <View style={[styles.trackContextCopy, largeText ? styles.trackContextCopyLargeText : null]}>
               <IconTile name={getTrackIconName(activeTrack.id)} iconSize={22} size={32} tone="primary" />
               <Text maxFontSizeMultiplier={2} style={styles.trackContextTitle}>{t(activeTrack.shortTitle)}</Text>
             </View>
@@ -750,6 +751,14 @@ const createStyles = (palette: AppColors) => StyleSheet.create({
     gap: spacing.sm,
     justifyContent: "space-between",
     minHeight: 44,
+  },
+  trackContextLargeText: {
+    alignItems: "flex-start",
+    flexDirection: "column",
+  },
+  trackContextCopyLargeText: {
+    alignSelf: "stretch",
+    flex: 0,
   },
   trackContextCopy: {
     alignItems: "center",

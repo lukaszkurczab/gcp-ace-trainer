@@ -14,6 +14,11 @@ export function splitInlineCode(text: string): readonly Readonly<{ code: boolean
   });
 }
 
+/** Plain text for a screen-reader label: the same spans lose their backticks. */
+export function inlineCodeLabel(text: string): string {
+  return splitInlineCode(text).map((part) => part.text).join("");
+}
+
 /** Children for an existing `<Text>`: code spans lose their backticks and get a monospace font. */
 export function withInlineCode(text: string): ReactNode {
   const parts = splitInlineCode(text);

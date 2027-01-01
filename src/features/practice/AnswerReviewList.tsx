@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-na
 import { useTranslation } from "react-i18next";
 
 import { Badge, EmptyState, ErrorState, Icon, Screen, ScreenHeader, SkeletonShape, useSkeletonGlassMotion } from "../../components";
-import { withInlineCode } from "../../components/inlineCode";
+import { inlineCodeLabel, withInlineCode } from "../../components/inlineCode";
 import type { AnswerReviewFilter } from "../../navigation/types";
 import { useThemedStyles } from "../../preferences";
 import { runtimeSelectors } from "../../testing/runtimeSelectors";
@@ -71,7 +71,7 @@ function AnswerReviewListRow({ row }: Readonly<{ row: AnswerReviewRow }>) {
   const label = `${t("Question")} ${row.number}: ${row.title}${/[.?!…:]$/u.test(row.title) ? "" : "."} ${row.badges.map((badge) => badge.label).join(", ")}`;
   return (
     <Pressable
-      accessibilityLabel={label}
+      accessibilityLabel={inlineCodeLabel(label)}
       accessibilityRole="button"
       onPress={row.onPress}
       style={({ pressed }) => [styles.row, pressed ? styles.pressed : null]}

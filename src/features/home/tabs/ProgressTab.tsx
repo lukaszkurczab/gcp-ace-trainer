@@ -114,6 +114,7 @@ export function ProgressTab({
   homePlan = null,
 }: ProgressTabProps) {
   const styles = useThemedStyles(createStyles);
+  const { fontScale } = useWindowDimensions();
   const { colors: palette, locale } = useAppPreferences();
   const { t: tCommon } = useTranslation("common");
   const { t } = useTranslation("learningPlan");
@@ -126,7 +127,8 @@ export function ProgressTab({
   const recent = model.activity.slice(0, RECENT_ACTIVITY_COUNT);
 
   return (
-    <View style={styles.root} testID={runtimeSelectors.progress.root()}>
+    // A new text size remounts the content: iOS keeps the old text measurements and clips the labels.
+    <View key={`progress:${fontScale}`} style={styles.root} testID={runtimeSelectors.progress.root()}>
       <TabScreenName title={tCommon("Progress")} />
       <Pressable
         accessibilityRole="button"
@@ -334,7 +336,7 @@ function ChapterList({ chapters, onOpenChapter }: Readonly<{ chapters: readonly 
           );
         })}
         {collapsible ? (
-          <Button onPress={() => setShowAll((current) => !current)} variant="ghost">
+          <Button labelStyle={styles.linkLabel} onPress={() => setShowAll((current) => !current)} variant="ghost">
             {showAll ? t("planOutlook.showFewerChapters") : t("planOutlook.showAllChapters", { count: chapters.length })}
           </Button>
         ) : null}

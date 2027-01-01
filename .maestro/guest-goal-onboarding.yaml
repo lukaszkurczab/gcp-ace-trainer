@@ -30,13 +30,17 @@ tags:
           timeout: 10000
 - runFlow:
     when:
-      visible: "Remove unavailable data"
+      visible:
+        id: "patternly:content:encrypted-storage:hold"
     commands:
-      - tapOn: "Remove unavailable data"
+      - longPressOn:
+          id: "patternly:content:encrypted-storage:hold"
       - extendedWaitUntil:
-          visible: "Remove data from device"
-          timeout: 10000
-      - tapOn: "Remove data from device"
+          visible:
+            id: "patternly:content:encrypted-storage:success"
+          timeout: 60000
+      - tapOn:
+          id: "patternly:content:encrypted-storage:continue"
 - extendedWaitUntil:
     visible:
       id: "account-guest"

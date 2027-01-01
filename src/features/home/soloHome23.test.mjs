@@ -110,6 +110,7 @@ test('local Progress projection failure retains Settings, shows Retry and recove
     EmptyState: 'EmptyState', ErrorState: 'ErrorState', useState: value => [value, () => {}],
     useThemedStyles: () => ({}), createStyles: () => ({}),
     useAppPreferences: () => ({ colors: {}, locale: 'en' }), useTranslation: () => ({ t: key => key }),
+    useWindowDimensions: () => ({ fontScale: 1 }),
   });
   const unavailable = actualProgress(progress.props);
   assert.equal(unavailable.props.actionLabel, 'Try again');

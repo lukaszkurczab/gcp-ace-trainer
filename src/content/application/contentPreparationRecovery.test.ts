@@ -51,7 +51,8 @@ test("lost-key recovery uses the typed failure code and the canonical hold-to-re
   assert.doesNotMatch(surface, /<Text[^>]*>[^<]*\{t\("Hold for at least 3 seconds/u);
   assert.match(surface, /variant="destructive"/);
   assert.match(surface, /PatternlyMark decorative size=\{36\}/);
-  assert.match(surface, /accessibilityLabel=\{t\("Remove unavailable data"\)\}/);
+  assert.match(surface, /accessibilityLabel=\{t\("Hold to remove unavailable data"\)\}/);
+  assert.match(surface, />\s*\{t\("Hold to remove unavailable data"\)\}\s*<\/HoldToConfirmButton>/); // UI-78
   assert.match(surface, /accessibilityLabel=\{t\("Hold to retry removal"\)\}/);
   assert.doesNotMatch(source, /setConfirmUnavailableDataRemoval/);
   assert.doesNotMatch(source, /clearPatternlyLocalHistory/);

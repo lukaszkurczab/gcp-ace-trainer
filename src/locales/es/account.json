@@ -59,7 +59,7 @@
   "startFreshHold": "Mantén pulsado para empezar de cero",
   "startFreshHint": "Mantén pulsado al menos 3 segundos y suelta. Soltar antes cancela.",
   "transferGuestDataDescription": "Tu progreso, objetivos y planes como invitado se guardarán en tu cuenta al continuar.",
-  "discardGuestDataExistingDescription": "Al continuar, se perderán permanentemente todo el progreso, los objetivos y los planes de invitado de este dispositivo. Se conservarán los datos que ya tienes en tu cuenta.",
+  "discardGuestDataExistingDescription": "Empieza de cero. Al continuar, se perderán permanentemente todo el progreso, los objetivos y los planes de invitado de este dispositivo. Se conservarán los datos que ya tienes en tu cuenta.",
   "discardGuestDataDescription": "Empieza de cero. Al continuar, se perderán permanentemente todo el progreso, los objetivos y los planes de invitado de este dispositivo.",
   "conflictChoiceTitle": "Elige una versión",
   "conflictChoiceDescription": "Hay diferencias en parte del progreso. Elige qué versión conservar para todas las diferencias.",

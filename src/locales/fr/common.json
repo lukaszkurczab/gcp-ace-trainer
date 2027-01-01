@@ -802,7 +802,7 @@
   "Application unavailable": "Patternly n’a pas pu démarrer",
   "Data on this device can’t be opened": "Impossible d’ouvrir les données de cet appareil",
   "The key protecting local data is missing. Try again. If the key cannot be recovered, you can remove the unavailable data from this device.": "La clé qui protège les données locales est manquante. Réessayez. Si elle ne peut pas être récupérée, vous pouvez supprimer les données indisponibles de cet appareil.",
-  "Remove unavailable data": "Supprimer les données indisponibles",
+  "Hold to remove unavailable data": "Maintenir pour supprimer les données indisponibles",
   "Remove data from device": "Supprimer les données de l’appareil",
   "Hold to retry removal": "Maintenir pour réessayer la suppression",
   "Hold for at least 3 seconds, then release. Releasing early cancels.": "Maintenez pendant au moins 3 secondes, puis relâchez. Un relâchement anticipé annule l’opération.",

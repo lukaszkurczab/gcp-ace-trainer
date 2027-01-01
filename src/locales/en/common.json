@@ -803,7 +803,7 @@
   "Application unavailable": "Patternly couldn’t start",
   "Data on this device can’t be opened": "Data on this device can’t be opened",
   "The key protecting local data is missing. Try again. If the key cannot be recovered, you can remove the unavailable data from this device.": "The key protecting local data is missing. Try again. If the key cannot be recovered, you can remove the unavailable data from this device.",
-  "Remove unavailable data": "Remove unavailable data",
+  "Hold to remove unavailable data": "Hold to remove unavailable data",
   "Remove data from device": "Remove data from device",
   "Hold to retry removal": "Hold to retry removal",
   "Hold for at least 3 seconds, then release. Releasing early cancels.": "Hold for at least 3 seconds, then release. Releasing early cancels.",
